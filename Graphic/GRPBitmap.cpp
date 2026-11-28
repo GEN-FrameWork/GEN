@@ -407,16 +407,24 @@ bool GRPBITMAP::FindSubBitmap(GRPBITMAP* bitmapref, int& x, int& y, XBYTE diffli
       return false;
     }
 
-  bool found = false;
+  bool   found    = false;
+  XDWORD bestdiff = 0xFFFFFFFFu;
+  int    bestx    = 0;
+  int    besty    = 0;
 
   // DIB buffers are bottom-up. Only test origins where the full template fits
   // (avoids read AVs when the needle is near the right/bottom edge).
+  //
+  // Best-match (lowest total differing pixels), not first-match: small gray
+  // placeholders (e.g. "Email") otherwise hit weak false positives earlier in
+  // the scan and ASQ clicks/types in the wrong place while still reporting PASS.
   for(XDWORD line = 0; line <= (screenh - bmph); line++)
     {
       for(XDWORD xoff = 0; xoff <= (screenw - bmpw); xoff++)
         {
-          XDWORD bmpidx = 0;
-          bool   rowok  = true;
+          XDWORD bmpidx    = 0;
+          XDWORD totaldiff = 0;
+          bool   rowok     = true;
 
           for(XDWORD brow = 0; brow < bmph; brow++)
             {
@@ -448,21 +456,31 @@ bool GRPBITMAP::FindSubBitmap(GRPBITMAP* bitmapref, int& x, int& y, XBYTE diffli
                   rowok = false;
                   break;
                 }
+
+              totaldiff += ndiff;
             }
 
-          if(rowok)
+          if(rowok && (totaldiff < bestdiff))
             {
-              x     = (int)xoff;
-              y     = (int)(screenh - line - bmph);
-              found = true;
-              break;
+              bestdiff = totaldiff;
+              bestx    = (int)xoff;
+              besty    = (int)(screenh - line - bmph);
+              found    = true;
+
+              // Perfect template match: no need to keep scanning.
+              if(bestdiff == 0) break;
             }
         }
 
-      if(found) break;
+      if(found && (bestdiff == 0)) break;
     }
 
-  if(!found)
+  if(found)
+    {
+      x = bestx;
+      y = besty;
+    }
+   else
     {
       x = 0;
       y = 0;

@@ -1597,67 +1597,6 @@ GRPBITMAP* GRPWINDOWSSCREEN::CaptureContent(GRPRECTINT* rect, void* handle_windo
         }
     }
 
-  // 3) Fresh helper process — Chrome PW_RENDERFULLCONTENT often paints solid black
-  //    in-process under console hosts (Windows Terminal + ASQ), while the same API
-  //    succeeds in a short-lived child. gen_wndcapture.exe lives next to the app.
-  if(!have)
-    {
-      wchar_t modpath[MAX_PATH];
-      modpath[0] = 0;
-      GetModuleFileNameW(NULL, modpath, MAX_PATH);
-      wchar_t* slash = wcsrchr(modpath, L'\\');
-      if(slash) slash[1] = 0;
-      else modpath[0] = 0;
-
-      wchar_t helper[MAX_PATH];
-      wchar_t bmppath[MAX_PATH];
-      _snwprintf_s(helper, _TRUNCATE, L"%sgen_wndcapture.exe", modpath);
-      _snwprintf_s(bmppath, _TRUNCATE, L"%sgen_wndcapture_%u.bmp", modpath, GetCurrentProcessId());
-
-      if(GetFileAttributesW(helper) != INVALID_FILE_ATTRIBUTES)
-        {
-          wchar_t cmdline[1024];
-          _snwprintf_s(cmdline, _TRUNCATE, L"\"%s\" %IX %d %d %d %d \"%s\"",
-                       helper, (uintptr_t)hwndsrc, x, y, cx, cy, bmppath);
-
-          STARTUPINFOW si;
-          PROCESS_INFORMATION pi;
-          memset(&si, 0, sizeof(si));
-          memset(&pi, 0, sizeof(pi));
-          si.cb = sizeof(si);
-          si.dwFlags = STARTF_USESHOWWINDOW;
-          si.wShowWindow = SW_HIDE;
-
-          if(CreateProcessW(helper, cmdline, NULL, NULL, FALSE, CREATE_NO_WINDOW, NULL, NULL, &si, &pi))
-            {
-              WaitForSingleObject(pi.hProcess, 8000);
-              CloseHandle(pi.hThread);
-              CloseHandle(pi.hProcess);
-
-              HANDLE fh = CreateFileW(bmppath, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING, 0, NULL);
-              if(fh != INVALID_HANDLE_VALUE)
-                {
-                  BITMAPFILEHEADER bf;
-                  BITMAPINFOHEADER bi;
-                  DWORD rd = 0;
-                  if(ReadFile(fh, &bf, sizeof(bf), &rd, NULL) && rd == sizeof(bf) && bf.bfType == 0x4D42 &&
-                     ReadFile(fh, &bi, sizeof(bi), &rd, NULL) && rd == sizeof(bi) &&
-                     bi.biWidth == cx && abs(bi.biHeight) == cy && bi.biBitCount == 32)
-                    {
-                      DWORD nbytes = (DWORD)cx * (DWORD)cy * 4u;
-                      if(ReadFile(fh, cropbits, nbytes, &rd, NULL) && rd == nbytes)
-                        {
-                          // Helper writes top-down (negative biHeight).
-                          have = !ismostlyblack();
-                        }
-                    }
-                  CloseHandle(fh);
-                }
-              DeleteFileW(bmppath);
-            }
-        }
-    }
-
   GRPBITMAP* grpbitmap = NULL;
   if(have)
     {

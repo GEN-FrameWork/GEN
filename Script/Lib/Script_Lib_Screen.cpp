@@ -506,7 +506,10 @@ void Call_Screen_GetPosY(SCRIPT_LIB* library, SCRIPT* script, XVECTOR<XVARIANT*>
 * 
 * @param[in]  library : Library pointer to use.
 * @param[in]  script : Script pointer to use.
-* @param[in]  params : Params pointer to use (app, title [, bmp...], out_x, out_y).
+* @param[in]  params : app, title [, bmp...], out_x, out_y [, timeoutms].
+*                      Optional timeoutms is the last argument. JS number literals arrive as DOUBLE
+*                      (out-param boxes {value:n} arrive as INTEGER), so a trailing DOUBLE/FLOAT is
+*                      treated as timeout. timeoutms<=0 → single attempt (legacy behaviour).
 * @param[in]  returnvalue : Returnvalue pointer to use (status int).
 * 
 * --------------------------------------------------------------------------------------------------------------------*/
@@ -520,19 +523,60 @@ void Call_Screen_GetPosXY(SCRIPT_LIB* library, SCRIPT* script, XVECTOR<XVARIANT*
   returnvalue->Set();
   (*returnvalue) = (int)SCRIPT_LIB_SCREEN_POSSTATUS_NOTFOUND;
 
-  SCRIPT_LIB_SCREEN_POS pos;
+  XDWORD nparams        = params->GetSize();
+  XDWORD ntrailingouts  = 2;
+  int    timeoutms      = 0;
+  int    intervalms     = 500;
 
-  if(!Script_Lib_Screen_ResolvePos(library, script, params, pos, 2))
+  // Optional last timeout: JS number → DOUBLE/FLOAT; out-param objects → INTEGER.
+  if(nparams >= 5)
     {
+      XVARIANT* last = params->Get(nparams - 1);
+      if(last && ((last->GetType() == XVARIANT_TYPE_DOUBLE) || (last->GetType() == XVARIANT_TYPE_FLOAT)))
+        {
+          library->GetParamConverted(last, timeoutms);
+          ntrailingouts = 3;
+        }
+    }
+
+  if(nparams < (2 + ntrailingouts))
+    {
+      script->HaveError(SCRIPT_ERRORCODE_INSUF_PARAMS);
       return;
     }
 
-  XVARIANT* outx = params->Get(params->GetSize() - 2);
-  XVARIANT* outy = params->Get(params->GetSize() - 1);
-  if(outx) (*outx) = pos.IsOk() ? pos.x : 0;
-  if(outy) (*outy) = pos.IsOk() ? pos.y : 0;
+  XVARIANT* outx = params->Get(nparams - ntrailingouts);
+  XVARIANT* outy = params->Get(nparams - ntrailingouts + 1);
 
-  (*returnvalue) = (int)pos.status;
+  if(timeoutms < 0) timeoutms = 0;
+  if(intervalms < 1) intervalms = 100;
+
+  int waited = 0;
+
+  while(true)
+    {
+      SCRIPT_LIB_SCREEN_POS pos;
+
+      if(!Script_Lib_Screen_ResolvePos(library, script, params, pos, ntrailingouts))
+        {
+          return;
+        }
+
+      if(outx) (*outx) = pos.IsOk() ? pos.x : 0;
+      if(outy) (*outy) = pos.IsOk() ? pos.y : 0;
+      (*returnvalue) = (int)pos.status;
+
+      if(pos.IsOk()) return;
+      if(timeoutms <= 0) return;
+      if(waited >= timeoutms) return;
+
+      int sleepms = intervalms;
+      if((waited + sleepms) > timeoutms) sleepms = timeoutms - waited;
+      if(sleepms <= 0) return;
+
+      GEN_XSLEEP.MilliSeconds(sleepms);
+      waited += sleepms;
+    }
 }
 
 
