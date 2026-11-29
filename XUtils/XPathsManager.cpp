@@ -476,7 +476,7 @@ bool XPATHSMANAGER::AdjustRootPathDefault(XCHAR* assetsdirname)
   // wins over a parent tree that also happens to contain an "assets" folder
   // (e.g. deploying under Utilities/ActionScriptQA used to steal ASQ's assets,
   // load the wrong .lng and exit during Ini).
-  do{ int indexslash  = xpathroot.Find(NL("/"),  false, indexfound);
+  do{ int indexslash  = xpathroot.Find(NL("/"),  false, indexfound); 
       int indexbslash = xpathroot.Find(NL("\\"), false, indexfound);
 
       if(indexslash == XSTRING_NOTFOUND)       indexfound = indexbslash;
