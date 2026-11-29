@@ -37,7 +37,7 @@
 #define VERSIONFRAMEWORK_NAME         "GEN FrameWork"
 #define VERSIONFRAMEWORK_VERSION      0
 #define VERSIONFRAMEWORK_SUBVERSION   30
-#define VERSIONFRAMEWORK_SUBERROR     0
+#define VERSIONFRAMEWORK_SUBERROR     1
 #define VERSIONFRAMEWORK_CODENAME     "Balanger M2"
 
 /*---- CLASS ---------------------------------------------------------------------------------------------------------*/
