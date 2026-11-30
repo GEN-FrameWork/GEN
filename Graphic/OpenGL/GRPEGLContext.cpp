@@ -360,7 +360,7 @@ bool GRPEGLCONTEXT::ChooseConfig(EGLNativeDisplayType native_display, bool with_
       XTRACE_PRINTCOLOR(XTRACE_COLOR_RED, NL("[EGL]     ANGLE instead of Mesa. Recommended: link Linux against system Mesa"));
       XTRACE_PRINTCOLOR(XTRACE_COLOR_RED, NL("[EGL]     (apt install libegl1 libgles2 libegl-mesa0 libgl1-mesa-dri)."));
       XTRACE_PRINTCOLOR(XTRACE_COLOR_RED, NL("[EGL]   - On real Linux desktop / Raspberry Pi this normally works out of the box."));
-      XTRACE_PRINTCOLOR(XTRACE_COLOR_RED, NL("[EGL]   - Workaround on WSL: build without GRP_OPENGL_FEATURE (the GDI/X11 path keeps working)."));
+      XTRACE_PRINTCOLOR(XTRACE_COLOR_RED, NL("[EGL]   - Workaround on WSL: build with GRP_DIRECTBUFFER_FEATURE (GDI/X11 path; no GLES)."));
       return false;
     }
 
