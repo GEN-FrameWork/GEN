@@ -138,6 +138,17 @@
 
 #include "DIOWINDOWSNotificationsManager.h"
 
+#ifdef DIO_CAMERA_ACTIVE
+#include "DIOCameraConfig.h"
+#include "DIOWINDOWSCameraEnumDevices.h"
+  #ifdef DIO_CAMERA_USB_ACTIVE
+  #include "DIOWINDOWSCameraMF.h"
+  #endif
+  #ifdef DIO_CAMERA_IP_ACTIVE
+  #include "DIOCameraIP.h"
+  #endif
+#endif
+
 
 
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
@@ -391,6 +402,58 @@ DELETEFUNC(DIOWINDOWSFACTORY, DIOWINDOWSWFP   , DIOWINDOWSWFP    , DeleteWFP)
 
 CREATEFUNC(DIOWINDOWSFACTORY, DIONOTIFICATIONSMANAGER   , DIOWINDOWSNOTIFICATIONSMANAGER    , CreateNotificationsManager)
 DELETEFUNC(DIOWINDOWSFACTORY, DIONOTIFICATIONSMANAGER   , DIOWINDOWSNOTIFICATIONSMANAGER    , DeleteNotificationsManager)
+
+
+#ifdef DIO_CAMERA_ACTIVE
+
+/**-------------------------------------------------------------------------------------------------------------------
+*
+* @fn         DIOCAMERAENUMDEVICES* DIOWINDOWSFACTORY::CreateCameraEnumDevices()
+* @brief      Create camera enum devices
+* @ingroup    PLATFORM_WINDOWS
+*
+* --------------------------------------------------------------------------------------------------------------------*/
+DIOCAMERAENUMDEVICES* DIOWINDOWSFACTORY::CreateCameraEnumDevices()
+{
+  return GEN_NEW DIOWINDOWSCAMERAENUMDEVICES();
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
+*
+* @fn         DIOCAMERA* DIOWINDOWSFACTORY::CreateCamera(DIOCAMERACONFIG* config)
+* @brief      Create camera (USB -> DIOWINDOWSCAMERAMF, IP -> DIOCAMERAIP)
+* @ingroup    PLATFORM_WINDOWS
+*
+* --------------------------------------------------------------------------------------------------------------------*/
+DIOCAMERA* DIOWINDOWSFACTORY::CreateCamera(DIOCAMERACONFIG* config)
+{
+  if(!config) return NULL;
+
+  DIOCAMERA* camera = NULL;
+
+  switch(config->GetType())
+    {
+      case DIOCAMERA_TYPE_USB_WEB :
+                                    #ifdef DIO_CAMERA_USB_ACTIVE
+                                    camera = GEN_NEW DIOWINDOWSCAMERAMF();
+                                    #endif
+                                    break;
+
+      case DIOCAMERA_TYPE_IP_MJPEG:
+                                    #ifdef DIO_CAMERA_IP_ACTIVE
+                                    camera = GEN_NEW DIOCAMERAIP();
+                                    #endif
+                                    break;
+
+                          default : break;
+    }
+
+  if(camera) camera->SetConfig(config);
+  return camera;
+}
+
+#endif
 
 
 

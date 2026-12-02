@@ -65,6 +65,11 @@ class DIOANDROIDFACTORY : public DIOFACTORY
     DIOGPIO*                        CreateGPIO                      ();
     bool                            DeleteGPIO                      (DIOGPIO* gpio);
     #endif
+
+    #ifdef DIO_CAMERA_ACTIVE
+    virtual DIOCAMERAENUMDEVICES*   CreateCameraEnumDevices         ();
+    virtual DIOCAMERA*              CreateCamera                    (DIOCAMERACONFIG* config);
+    #endif
 };
 
 

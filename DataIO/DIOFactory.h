@@ -50,6 +50,9 @@
 class DIOWIFIMANAGERMODE;
 class DIOPCAP;
 class DIONOTIFICATIONSMANAGER;
+class DIOCAMERA;
+class DIOCAMERACONFIG;
+class DIOCAMERAENUMDEVICES;
 #ifdef DIO_LEDNEOPIXELWS2812B_ACTIVE 
 class DIOLEDNEOPIXELWS2812B;
 #endif
@@ -87,6 +90,14 @@ class DIOFACTORY
   
     virtual DIONOTIFICATIONSMANAGER*      CreateNotificationsManager  ();
     virtual bool                          DeleteNotificationsManager  (DIONOTIFICATIONSMANAGER* notificationsmanager);
+
+    #ifdef DIO_CAMERA_ACTIVE
+    virtual DIOCAMERAENUMDEVICES*         CreateCameraEnumDevices     ();
+    virtual bool                          DeleteCameraEnumDevices     (DIOCAMERAENUMDEVICES* enumdevices);
+
+    virtual DIOCAMERA*                    CreateCamera                (DIOCAMERACONFIG* config);
+    virtual bool                          DeleteCamera                (DIOCAMERA* camera);
+    #endif
 
     #ifdef DIO_LEDNEOPIXELWS2812B_ACTIVE    
     virtual DIOLEDNEOPIXELWS2812B*        CreateLedNeopixelWS2812B    ();

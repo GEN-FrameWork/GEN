@@ -103,8 +103,16 @@ typedef struct
 
 } GRPVIDEOFILEAVI_INDEXENTRY;
 
-#define GRPVIDEOFILEAVI_TYPECHUNKFRAME        NL("00dc")  
-#define GRPVIDEOFILEAVI_INDEXENTRY_MAXSIZE    16
+#define GRPVIDEOFILEAVI_TYPECHUNKFRAME            NL("00dc")  
+#define GRPVIDEOFILEAVI_INDEXENTRY_MAXSIZE        16
+
+#define GRPVIDEOFILEAVI_FLAG_HASINDEX             0x00000010
+#define GRPVIDEOFILEAVI_FLAG_ISINTERLEAVED        0x00000100
+#define GRPVIDEOFILEAVI_FLAG_TRUSTCKTYPE          0x00000800
+
+#define GRPVIDEOFILEAVI_INDEXFLAG_KEYFRAME        0x00000010
+
+#define GRPVIDEOFILEAVI_DEFAULT_CODEC             NL("MJPG")
 
 /*---- CLASS ---------------------------------------------------------------------------------------------------------*/
 
@@ -123,6 +131,9 @@ class GRPVIDEOFILEAVI : public GRPVIDEOFILE
 
     XBYTE*                                        GetDataFrame              (XDWORD index_frame, XDWORD& sizeframe);
     bool                                          AddFrame                  (XBYTE* dataframe, XDWORD dataframesize);
+
+    GRPBITMAP*                                    GetBitmapFrame            (XDWORD index_frame);
+    bool                                          AddBitmapFrame            (GRPBITMAP* bitmap);
 
     bool                                          Close                     ();        
 
@@ -151,15 +162,10 @@ class GRPVIDEOFILEAVI : public GRPVIDEOFILE
     
     XFILERIFF_LIST_NODE*                          frames_node;
     XVECTOR<GRPVIDEOFILEAVI_INDEXENTRY*>          indexentrys;  
-    XDWORD                                        offsetforentrys;      
+    XDWORD                                        offsetforentrys;
+    XDWORD                                        maxframesize;
 };
 
 
 
 /*---- INLINE FUNCTIONS + PROTOTYPES ---------------------------------------------------------------------------------*/
-
-
-
-
-
-

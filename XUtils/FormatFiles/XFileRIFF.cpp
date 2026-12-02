@@ -511,10 +511,9 @@ XQWORD XFILERIFF::ReadNodeLists(XFILERIFF_LIST_NODE* node)
           //XTRACE_PRINTCOLOR(XTRACE_COLOR_BLUE, NL("%s%s"), tabulated.Get(), string.Get()); 
                  
           XDWORD inc = list->GetSize(); 
+          if(inc % 2) inc++;
 
-          xfilebase->SetPosition(positionfiledata + inc); 
-          
-          //inc += (inc % 2)?1:0;           
+          xfilebase->SetPosition(positionfiledata + list->GetSize() + ((list->GetSize() % 2) ? 1 : 0)); 
                    
           currentsizenode += inc;            
         }
@@ -1053,7 +1052,9 @@ XDWORD XFILERIFF::AdjustSizeOfLists(XFILERIFF_LIST_NODE* node)
                 }
                else 
                 {
-                  currentsize += (sublist->GetSize() + (sizeof(XDWORD) * 2)); 
+                  XDWORD chunksize = sublist->GetSize();
+                  currentsize += (chunksize + (sizeof(XDWORD) * 2));
+                  if(chunksize % 2) currentsize++;
                 }        
             }
         }

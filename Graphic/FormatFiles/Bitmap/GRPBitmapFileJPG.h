@@ -35,6 +35,7 @@
 #include "XBase.h"
 #include "XFile.h"
 #include "XPath.h"
+#include "XBuffer.h"
 
 #include "GRPBitmapFile.h"
 
@@ -76,6 +77,7 @@ class GRPBITMAPFILEJPG : public GRPBITMAPFILEBASE
     GRPBITMAP*                      CreateBitmapFromBuffer        (XBYTE* buffer, XDWORD size, GRPPROPERTYMODE forcemode = GRPPROPERTYMODE_XX_UNKNOWN);
 
     bool                            CreateFileFromBitmap          (XPATH& xpath, GRPBITMAP* bitmap, int quality = 100);
+    bool                            CreateBufferFromBitmap        (GRPBITMAP* bitmap, XBUFFER& outbuffer, int quality = 100);
 
   private:
   
@@ -86,6 +88,7 @@ class GRPBITMAPFILEJPG : public GRPBITMAPFILEBASE
     bool                            DecodeToBufferFromRawBuffer   (XBYTE* buffer, XDWORD size, XBYTE* tobuffer);
 
     bool                            EncodeToFile                  (int width, int height, XBYTE* buffer, int quality, bool baseline);
+    bool                            EncodeToBuffer                (int width, int height, XBYTE* buffer, int quality, bool baseline, XBUFFER& outbuffer);
 
     void                            Clean                         ();
 

@@ -130,6 +130,20 @@
 
 #endif
 
+#ifdef DIO_CAMERA_ACTIVE
+#include "DIOCameraConfig.h"
+#include "DIOLINUXCameraEnumDevices.h"
+  #ifdef DIO_CAMERA_USB_ACTIVE
+  #include "DIOLINUXCameraV4L2.h"
+  #endif
+  #ifdef DIO_CAMERA_RPI_ACTIVE
+  #include "DIOLINUXCameraLibCamera.h"
+  #endif
+  #ifdef DIO_CAMERA_IP_ACTIVE
+  #include "DIOCameraIP.h"
+  #endif
+#endif
+
 
 
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
@@ -414,6 +428,64 @@ bool DIOLINUXFACTORY::DeleteLedNeopixelWS2812B(DIOLEDNEOPIXELWS2812B* ledneopixe
   return true;
 }
 
+
+#endif
+
+
+#ifdef DIO_CAMERA_ACTIVE
+
+/**-------------------------------------------------------------------------------------------------------------------
+*
+* @fn         DIOCAMERAENUMDEVICES* DIOLINUXFACTORY::CreateCameraEnumDevices()
+* @brief      Create camera enum devices
+* @ingroup    PLATFORM_LINUX
+*
+* --------------------------------------------------------------------------------------------------------------------*/
+DIOCAMERAENUMDEVICES* DIOLINUXFACTORY::CreateCameraEnumDevices()
+{
+  return GEN_NEW DIOLINUXCAMERAENUMDEVICES();
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
+*
+* @fn         DIOCAMERA* DIOLINUXFACTORY::CreateCamera(DIOCAMERACONFIG* config)
+* @brief      Create camera (USB -> DIOLINUXCAMERAV4L2, RPI -> DIOLINUXCAMERALIBCAMERA, IP -> DIOCAMERAIP)
+* @ingroup    PLATFORM_LINUX
+*
+* --------------------------------------------------------------------------------------------------------------------*/
+DIOCAMERA* DIOLINUXFACTORY::CreateCamera(DIOCAMERACONFIG* config)
+{
+  if(!config) return NULL;
+
+  DIOCAMERA* camera = NULL;
+
+  switch(config->GetType())
+    {
+      case DIOCAMERA_TYPE_USB_WEB :
+                                    #ifdef DIO_CAMERA_USB_ACTIVE
+                                    camera = GEN_NEW DIOLINUXCAMERAV4L2();
+                                    #endif
+                                    break;
+
+      case DIOCAMERA_TYPE_RPI     :
+                                    #ifdef DIO_CAMERA_RPI_ACTIVE
+                                    camera = GEN_NEW DIOLINUXCAMERALIBCAMERA();
+                                    #endif
+                                    break;
+
+      case DIOCAMERA_TYPE_IP_MJPEG:
+                                    #ifdef DIO_CAMERA_IP_ACTIVE
+                                    camera = GEN_NEW DIOCAMERAIP();
+                                    #endif
+                                    break;
+
+                          default : break;
+    }
+
+  if(camera) camera->SetConfig(config);
+  return camera;
+}
 
 #endif
 

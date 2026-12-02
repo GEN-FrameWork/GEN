@@ -3,9 +3,12 @@
 * @file       DIOCamera.h
 * 
 * @class      DIOCAMERA
-* @brief      Data Input/Output Camera class
+* @brief      Data Input/Output Camera class (capture / receive)
 * @ingroup    DATAIO
-* 
+*
+* Hierarchy (USB): DIOCAMERA -> DIOCAMERAUSB -> DIOLINUXCAMERAV4L2 (Linux) / DIOWINDOWSCAMERAMF (Windows).
+* Activate/Deactivate: exclusive local device ownership; IP is session-only; enum does not lock.
+*
 * @copyright  EndoraSoft. All rights reserved.
 * 
 * @cond
@@ -28,44 +31,91 @@
 
 #pragma once
 
+#ifdef DIO_CAMERA_ACTIVE
+
 /*---- INCLUDES ------------------------------------------------------------------------------------------------------*/
 
-#include "XObserver.h"
 #include "XSubject.h"
+#include "XString.h"
+
+#include "DIOCameraConfig.h"
+#include "DIOCameraFrame.h"
+
+
 
 /*---- DEFINES & ENUMS  ----------------------------------------------------------------------------------------------*/
 
-enum DIOCAMERA_TASKID
-{
-  DIOCAMERA_TASKID_UNKNOWN                      = 0 ,
-  DIOCAMERA_TASKID_GETIMAGE                         ,  
-};
 
 
 /*---- CLASS ---------------------------------------------------------------------------------------------------------*/
 
+class XMUTEX;
+class XTHREADCOLLECTED;
+class DIOCAMERACONFIG;
 
-class XSCHEDULER;
-class XSCHEDULER_XEVENT;
-
-
-class DIOCAMERA : public XOBSERVER, public XSUBJECT
+class DIOCAMERA : public XSUBJECT
 {
   public:
-                            DIOCAMERA         ();
-    virtual                ~DIOCAMERA         ();
+                            DIOCAMERA                     ();
+    virtual                ~DIOCAMERA                     ();
 
-    bool                    Ini               ();  
-    bool                    End               ();  
+    virtual bool            Ini                           ();
+    virtual bool            End                           ();
+
+    DIOCAMERACONFIG*        GetConfig                     ();
+    void                    SetConfig                     (DIOCAMERACONFIG* config);
+
+    virtual bool            Activate                      ();
+    virtual bool            Deactivate                    ();
+    virtual bool            IsActive                      ();
+
+    virtual bool            LockExclusive                 ();
+    virtual bool            UnlockExclusive               ();
+    virtual bool            IsExclusiveLocked             ();
+
+    virtual bool            Open                          ();
+    virtual bool            Close                         ();
+    virtual bool            IsOpen                        ();
+
+    virtual bool            Start                         ();
+    virtual bool            Stop                          ();
+    virtual bool            IsCapturing                   ();
+
+    virtual bool            GetLastFrame                  (DIOCAMERAFRAME& frame);
+
+    XSTRING*                GetLastError                  ();
+    XDWORD                  GetLastErrorCode              ();
+
+  protected:
+
+    virtual bool            OpenDevice                    () = 0;
+    virtual bool            CloseDevice                   () = 0;
+    virtual bool            CaptureOneFrame               (DIOCAMERAFRAME& frame) = 0;
+
+    bool                    SetLastFrame                  (DIOCAMERAFRAME& frame);
+    void                    SetLastError                  (XDWORD code, XCHAR* message);
+    void                    PostCameraEvent               (XDWORD type);
+
+    static void             ThreadCapture                 (void* param);
+
+    DIOCAMERACONFIG*        config;
+    bool                    isopen;
+    bool                    iscapturing;
+    bool                    isactive;
+    bool                    isexclusivelocked;
+
+    DIOCAMERAFRAME          lastframe;
+    XMUTEX*                 framemutex;
+    XQWORD                  framesequence;
+
+    XTHREADCOLLECTED*       xthreadcapture;
+
+    XSTRING                 lasterror;
+    XDWORD                  lasterrorcode;
 
   private:
 
-    void                    HandleEvent_Scheduler           (XSCHEDULER_XEVENT* xevent);
-    void                    HandleEvent                     (XEVENT* xevent);
-
-    void                    Clean             ();
-
-    XSCHEDULER*             xscheduler;
+    void                    Clean                         ();
 };
 
 
@@ -76,5 +126,4 @@ class DIOCAMERA : public XOBSERVER, public XSUBJECT
 
 
 
-
-
+#endif

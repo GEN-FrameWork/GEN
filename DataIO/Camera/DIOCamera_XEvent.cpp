@@ -3,7 +3,7 @@
 * @file       DIOCamera_XEvent.cpp
 * 
 * @class      DIOCAMERA_XEVENT
-* @brief      Data Input/Output eXtended event camera class
+* @brief      Data Input/Output Camera extended event
 * @ingroup    DATAIO
 * 
 * @copyright  EndoraSoft. All rights reserved.
@@ -32,6 +32,8 @@
 
 
 
+#ifdef DIO_CAMERA_ACTIVE
+
 /*---- INCLUDES ------------------------------------------------------------------------------------------------------*/
 
 #include "DIOCamera_XEvent.h"
@@ -54,16 +56,12 @@
 
 /**-------------------------------------------------------------------------------------------------------------------
 * 
-* @fn         DIOCAMERA_XEVENT::DIOCAMERA_XEVENT(XSUBJECT* subject, XDWORD type, XDWORD family): XEVENT(subject, type, family)
+* @fn         DIOCAMERA_XEVENT::DIOCAMERA_XEVENT(XSUBJECT* subject, XDWORD type, XDWORD family)
 * @brief      Constructor of class
 * @ingroup    DATAIO
 * 
-* @param[in]  subject : Subject pointer to use.
-* @param[in]  type : Type value.
-* @param[in]  family : Family value.
-* 
 * --------------------------------------------------------------------------------------------------------------------*/
-DIOCAMERA_XEVENT::DIOCAMERA_XEVENT(XSUBJECT* subject, XDWORD type, XDWORD family): XEVENT(subject, type, family)
+DIOCAMERA_XEVENT::DIOCAMERA_XEVENT(XSUBJECT* subject, XDWORD type, XDWORD family) : XEVENT(subject, type, family)
 {
   Clean();
 }
@@ -85,6 +83,97 @@ DIOCAMERA_XEVENT::~DIOCAMERA_XEVENT()
 
 /**-------------------------------------------------------------------------------------------------------------------
 * 
+* @fn         DIOCAMERA* DIOCAMERA_XEVENT::GetCamera()
+* @brief      Get camera
+* @ingroup    DATAIO
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
+DIOCAMERA* DIOCAMERA_XEVENT::GetCamera()
+{
+  return camera;
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @fn         void DIOCAMERA_XEVENT::SetCamera(DIOCAMERA* camera)
+* @brief      Set camera
+* @ingroup    DATAIO
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
+void DIOCAMERA_XEVENT::SetCamera(DIOCAMERA* camera)
+{
+  this->camera = camera;
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @fn         DIOCAMERAFRAME* DIOCAMERA_XEVENT::GetFrame()
+* @brief      Get frame
+* @ingroup    DATAIO
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
+DIOCAMERAFRAME* DIOCAMERA_XEVENT::GetFrame()
+{
+  return frame;
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @fn         void DIOCAMERA_XEVENT::SetFrame(DIOCAMERAFRAME* frame)
+* @brief      Set frame
+* @ingroup    DATAIO
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
+void DIOCAMERA_XEVENT::SetFrame(DIOCAMERAFRAME* frame)
+{
+  this->frame = frame;
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @fn         XDWORD DIOCAMERA_XEVENT::GetErrorCode()
+* @brief      Get error code
+* @ingroup    DATAIO
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
+XDWORD DIOCAMERA_XEVENT::GetErrorCode()
+{
+  return errorcode;
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @fn         void DIOCAMERA_XEVENT::SetErrorCode(XDWORD code)
+* @brief      Set error code
+* @ingroup    DATAIO
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
+void DIOCAMERA_XEVENT::SetErrorCode(XDWORD code)
+{
+  errorcode = code;
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @fn         XSTRING* DIOCAMERA_XEVENT::GetErrorMessage()
+* @brief      Get error message
+* @ingroup    DATAIO
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
+XSTRING* DIOCAMERA_XEVENT::GetErrorMessage()
+{
+  return &errormessage;
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
+* 
 * @fn         void DIOCAMERA_XEVENT::Clean()
 * @brief      Clean the attributes of the class: Default initialize
 * @note       INTERNAL
@@ -93,8 +182,10 @@ DIOCAMERA_XEVENT::~DIOCAMERA_XEVENT()
 * --------------------------------------------------------------------------------------------------------------------*/
 void DIOCAMERA_XEVENT::Clean()
 {
-  
+  camera    = NULL;
+  frame     = NULL;
+  errorcode = 0;
 }
 
 
-
+#endif

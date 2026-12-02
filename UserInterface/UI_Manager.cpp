@@ -99,6 +99,7 @@
 #include "UI_Element_Tree.h"
 #include "UI_Element_Image.h"
 #include "UI_Element_Animation.h"
+#include "UI_Element_Video.h"
 #include "UI_Element_Option.h"
 #include "UI_Element_MultiOption.h"
 #include "UI_Element_Button.h"
@@ -7095,6 +7096,110 @@ UI_ELEMENT* UI_MANAGER::GetLayoutElement_Animation(XFILEXMLELEMENT* node, UI_LAY
 
 /**-------------------------------------------------------------------------------------------------------------------
 * 
+* @fn         UI_ELEMENT* UI_MANAGER::GetLayoutElement_Video(XFILEXMLELEMENT* node, UI_LAYOUT* layout, UI_ELEMENT* father, UI_ELEMENT* element_legacy)
+* @brief      Get layout element video
+* @ingroup    USERINTERFACE
+* 
+* @param[in]  node : Node pointer to use.
+* @param[in]  layout : Layout pointer to use.
+* @param[in]  father : Father pointer to use.
+* @param[in]  element_legacy : Element legacy pointer to use.
+* 
+* @return     UI_ELEMENT* : Pointer to the requested object; NULL if it is not available.
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
+UI_ELEMENT* UI_MANAGER::GetLayoutElement_Video(XFILEXMLELEMENT* node, UI_LAYOUT* layout, UI_ELEMENT* father, UI_ELEMENT* element_legacy)
+{
+  UI_ELEMENT_VIDEO* element_video = NULL;
+
+  if(element_legacy)
+    {
+      element_video = (UI_ELEMENT_VIDEO*)element_legacy;
+    }
+   else
+    {
+      element_video = GEN_NEW UI_ELEMENT_VIDEO();
+      if(!element_video) return NULL;
+    }
+
+  element_video->SetFather(father);
+
+  UI_COMPUTEDSTYLE outstyle;
+  if(!GetLayoutElement_Base(node, layout, element_video, outstyle))
+    {
+      GEN_DELETE element_video;
+      return NULL;
+    }
+
+  SetLevelAuto(element_video, father);
+
+  XSTRING fitstr;
+  if(outstyle.Get(NL("fit"), fitstr))
+    {
+      if(!fitstr.Compare(NL("contain"), true)) element_video->SetFitMode(UI_ELEMENT_VIDEO_FIT_CONTAIN);
+    }
+
+  XSTRING loopstr;
+  if(outstyle.Get(NL("loop"), loopstr))
+    {
+      if(!loopstr.Compare(NL("true"), true) || !loopstr.Compare(NL("yes"), true) || !loopstr.Compare(NL("1"), true))
+        {
+          element_video->SetLoop(true);
+        }
+       else
+        {
+          element_video->SetLoop(false);
+        }
+    }
+
+  XSTRING autoplaystr;
+  if(outstyle.Get(NL("autoplay"), autoplaystr))
+    {
+      if(!autoplaystr.Compare(NL("true"), true) || !autoplaystr.Compare(NL("yes"), true) || !autoplaystr.Compare(NL("1"), true))
+        {
+          element_video->SetAutoPlay(true);
+        }
+       else
+        {
+          element_video->SetAutoPlay(false);
+        }
+    }
+
+  double alpha = 0;
+  if(outstyle.Get(NL("alpha"), alpha))
+    {
+      element_video->SetAlpha((XBYTE)alpha);
+    }
+
+  XSTRING pathstr;
+  if(!outstyle.Get(NL("path"), pathstr) || pathstr.IsEmpty())
+    {
+      pathstr = node->GetValue().Get();
+    }
+
+  if(!pathstr.IsEmpty())
+    {
+      // Prefer absolute / already-resolved paths; otherwise try UI layouts graphics root then as-is.
+      XPATH xpath;
+      xpath = pathstr.Get();
+
+      if(!element_video->Open(xpath.Get()))
+        {
+          GEN_XPATHSMANAGER.GetPathOfSection(XPATHSMANAGERSECTIONTYPE_GRAPHICS, xpath);
+          xpath.Slash_Add();
+          xpath.Add(pathstr.Get());
+          element_video->Open(xpath.Get());
+        }
+    }
+
+  GetLayoutElement_CalculateBoundaryLine(layout, element_video);
+
+  return element_video;
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
+* 
 * @fn         UI_ELEMENT* UI_MANAGER::GetLayoutElement_Option(XFILEXMLELEMENT* node, UI_LAYOUT* layout, UI_ELEMENT* father, UI_ELEMENT* element_legacy)
 * @brief      Get layout element option
 * @ingroup    USERINTERFACE
@@ -8336,6 +8441,11 @@ UI_ELEMENT* UI_MANAGER::CreatePartialLayout(XFILEXMLELEMENT* nodeelement, UI_LAY
       if(!value.Compare(NL("animation")      , true))  
         {
           element = GetLayoutElement_Animation(nodeelement, layout, father);          
+        }
+
+      if(!value.Compare(NL("video")          , true))  
+        {
+          element = GetLayoutElement_Video(nodeelement, layout, father);          
         }
 
       if(!value.Compare(NL("option")         , true))  

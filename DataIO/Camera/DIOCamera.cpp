@@ -3,7 +3,7 @@
 * @file       DIOCamera.cpp
 * 
 * @class      DIOCAMERA
-* @brief      Data Input/Output Camera class
+* @brief      Data Input/Output Camera class (capture / receive)
 * @ingroup    DATAIO
 * 
 * @copyright  EndoraSoft. All rights reserved.
@@ -32,12 +32,17 @@
 
 
 
+#ifdef DIO_CAMERA_ACTIVE
+
 /*---- INCLUDES ------------------------------------------------------------------------------------------------------*/
 
-#include "DIOCamera.h"
+#include "XFactory.h"
+#include "XThread.h"
+#include "XThreadCollected.h"
+#include "XTimer.h"
 
-#include "XScheduler.h"
-#include "XScheduler_XEvent.h"
+#include "DIOCamera_XEvent.h"
+#include "DIOCamera.h"
 
 
 
@@ -65,6 +70,13 @@
 DIOCAMERA::DIOCAMERA()
 {
   Clean();
+
+  RegisterEvent(DIOCAMERA_XEVENT_TYPE_OPENED);
+  RegisterEvent(DIOCAMERA_XEVENT_TYPE_CLOSED);
+  RegisterEvent(DIOCAMERA_XEVENT_TYPE_FRAME);
+  RegisterEvent(DIOCAMERA_XEVENT_TYPE_ERROR);
+  RegisterEvent(DIOCAMERA_XEVENT_TYPE_ACTIVATED);
+  RegisterEvent(DIOCAMERA_XEVENT_TYPE_DEACTIVATED);
 }
 
 
@@ -78,6 +90,15 @@ DIOCAMERA::DIOCAMERA()
 * --------------------------------------------------------------------------------------------------------------------*/
 DIOCAMERA::~DIOCAMERA()
 {
+  End();
+
+  DeRegisterEvent(DIOCAMERA_XEVENT_TYPE_OPENED);
+  DeRegisterEvent(DIOCAMERA_XEVENT_TYPE_CLOSED);
+  DeRegisterEvent(DIOCAMERA_XEVENT_TYPE_FRAME);
+  DeRegisterEvent(DIOCAMERA_XEVENT_TYPE_ERROR);
+  DeRegisterEvent(DIOCAMERA_XEVENT_TYPE_ACTIVATED);
+  DeRegisterEvent(DIOCAMERA_XEVENT_TYPE_DEACTIVATED);
+
   Clean();
 }
 
@@ -85,18 +106,17 @@ DIOCAMERA::~DIOCAMERA()
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         bool DIOCAMERA::Ini()
-* @brief      Initialize the object
+* @brief      Ini
 * @ingroup    DATAIO
-* 
-* @return     bool : true if the operation is successful; otherwise false.
 * 
 * --------------------------------------------------------------------------------------------------------------------*/
 bool DIOCAMERA::Ini()
 {
-  xscheduler = GEN_NEW XSCHEDULER();
-  if(!xscheduler) return false;
-
-  SubscribeEvent(XEVENT_TYPE_SCHEDULER, xscheduler);
+  if(!framemutex)
+    {
+      framemutex = GEN_XFACTORY.Create_Mutex();
+      if(!framemutex) return false;
+    }
 
   return true;
 }
@@ -105,18 +125,18 @@ bool DIOCAMERA::Ini()
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         bool DIOCAMERA::End()
-* @brief      End the object
+* @brief      End
 * @ingroup    DATAIO
-* 
-* @return     bool : true if the operation is successful; otherwise false.
 * 
 * --------------------------------------------------------------------------------------------------------------------*/
 bool DIOCAMERA::End()
 {
-  if(xscheduler)
+  Deactivate();
+
+  if(framemutex)
     {
-      GEN_DELETE xscheduler;
-      xscheduler = NULL;
+      GEN_XFACTORY.Delete_Mutex(framemutex);
+      framemutex = NULL;
     }
 
   return true;
@@ -125,48 +145,398 @@ bool DIOCAMERA::End()
 
 /**-------------------------------------------------------------------------------------------------------------------
 * 
-* @fn         void DIOCAMERA::HandleEvent_Scheduler(XSCHEDULER_XEVENT* event)
-* @brief      Handle event scheduler
-* @note       INTERNAL
+* @fn         DIOCAMERACONFIG* DIOCAMERA::GetConfig()
+* @brief      Get config
 * @ingroup    DATAIO
 * 
-* @param[in]  event : Event to process.
-* 
 * --------------------------------------------------------------------------------------------------------------------*/
-void DIOCAMERA::HandleEvent_Scheduler(XSCHEDULER_XEVENT* event)
+DIOCAMERACONFIG* DIOCAMERA::GetConfig()
 {
-  
-  switch(event->GetTask()->GetID())
-    {
-      case DIOCAMERA_TASKID_GETIMAGE    : break;
-    }
-   
+  return config;
 }
 
 
 /**-------------------------------------------------------------------------------------------------------------------
 * 
-* @fn         void DIOCAMERA::HandleEvent(XEVENT* xevent)
-* @brief      Handle event
-* @note       INTERNAL
+* @fn         void DIOCAMERA::SetConfig(DIOCAMERACONFIG* config)
+* @brief      Set config
 * @ingroup    DATAIO
 * 
-* @param[in]  xevent : Xevent pointer to use.
+* --------------------------------------------------------------------------------------------------------------------*/
+void DIOCAMERA::SetConfig(DIOCAMERACONFIG* config)
+{
+  this->config = config;
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @fn         bool DIOCAMERA::Activate()
+* @brief      Activate exclusive ownership and start capture
+* @ingroup    DATAIO
 * 
 * --------------------------------------------------------------------------------------------------------------------*/
-void DIOCAMERA::HandleEvent(XEVENT* xevent)
+bool DIOCAMERA::Activate()
 {
-  if(!xevent) return;
+  if(isactive) return true;
 
-  switch(xevent->GetEventFamily())
+  if(!LockExclusive()) return false;
+  if(!Start())
     {
-      case XEVENT_TYPE_SCHEDULER       : {  XSCHEDULER_XEVENT* event = (XSCHEDULER_XEVENT*)xevent;
-                                            if(!event) return;
-
-                                            HandleEvent_Scheduler(event);
-                                         }
-                                         break;
+      UnlockExclusive();
+      return false;
     }
+
+  isactive = true;
+  PostCameraEvent(DIOCAMERA_XEVENT_TYPE_ACTIVATED);
+  return true;
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @fn         bool DIOCAMERA::Deactivate()
+* @brief      Deactivate capture and release exclusive lock
+* @ingroup    DATAIO
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
+bool DIOCAMERA::Deactivate()
+{
+  if(!isactive && !isexclusivelocked && !iscapturing && !isopen) return true;
+
+  Stop();
+  UnlockExclusive();
+
+  isactive = false;
+  PostCameraEvent(DIOCAMERA_XEVENT_TYPE_DEACTIVATED);
+  return true;
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @fn         bool DIOCAMERA::IsActive()
+* @brief      Is active
+* @ingroup    DATAIO
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
+bool DIOCAMERA::IsActive()
+{
+  return isactive;
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @fn         bool DIOCAMERA::LockExclusive()
+* @brief      Lock exclusive without starting capture
+* @ingroup    DATAIO
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
+bool DIOCAMERA::LockExclusive()
+{
+  if(isexclusivelocked) return true;
+  if(!Open()) return false;
+
+  isexclusivelocked = true;
+  return true;
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @fn         bool DIOCAMERA::UnlockExclusive()
+* @brief      Unlock exclusive
+* @ingroup    DATAIO
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
+bool DIOCAMERA::UnlockExclusive()
+{
+  if(!isexclusivelocked && !isopen) return true;
+
+  if(iscapturing) Stop();
+  if(!Close()) return false;
+
+  isexclusivelocked = false;
+  return true;
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @fn         bool DIOCAMERA::IsExclusiveLocked()
+* @brief      Is exclusive locked
+* @ingroup    DATAIO
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
+bool DIOCAMERA::IsExclusiveLocked()
+{
+  return isexclusivelocked;
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @fn         bool DIOCAMERA::Open()
+* @brief      Open
+* @ingroup    DATAIO
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
+bool DIOCAMERA::Open()
+{
+  if(isopen) return true;
+  if(!OpenDevice()) return false;
+
+  isopen = true;
+  PostCameraEvent(DIOCAMERA_XEVENT_TYPE_OPENED);
+  return true;
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @fn         bool DIOCAMERA::Close()
+* @brief      Close
+* @ingroup    DATAIO
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
+bool DIOCAMERA::Close()
+{
+  if(!isopen) return true;
+  if(iscapturing) Stop();
+
+  if(!CloseDevice()) return false;
+
+  isopen            = false;
+  isexclusivelocked = false;
+  PostCameraEvent(DIOCAMERA_XEVENT_TYPE_CLOSED);
+  return true;
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @fn         bool DIOCAMERA::IsOpen()
+* @brief      Is open
+* @ingroup    DATAIO
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
+bool DIOCAMERA::IsOpen()
+{
+  return isopen;
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @fn         bool DIOCAMERA::Start()
+* @brief      Start
+* @ingroup    DATAIO
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
+bool DIOCAMERA::Start()
+{
+  if(iscapturing) return true;
+  if(!isopen)
+    {
+      if(!LockExclusive()) return false;
+    }
+
+  #ifdef XTHREADCOLLECTED_ACTIVE
+  if(!xthreadcapture)
+    {
+      xthreadcapture = CREATEXTHREAD(XTHREADGROUPID_VIDEO, _L("DIOCAMERA::Capture"), ThreadCapture, this);
+      if(!xthreadcapture)
+        {
+          SetLastError(1, _L("Could not create camera capture thread."));
+          return false;
+        }
+    }
+
+  if(!xthreadcapture->Ini(true))
+    {
+      SetLastError(2, _L("Could not start camera capture thread."));
+      return false;
+    }
+  #else
+  SetLastError(3, _L("XTHREADCOLLECTED is required for DIOCAMERA capture."));
+  return false;
+  #endif
+
+  iscapturing = true;
+  return true;
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @fn         bool DIOCAMERA::Stop()
+* @brief      Stop
+* @ingroup    DATAIO
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
+bool DIOCAMERA::Stop()
+{
+  if(!iscapturing) return true;
+
+  #ifdef XTHREADCOLLECTED_ACTIVE
+  if(xthreadcapture)
+    {
+      xthreadcapture->End();
+      DELETEXTHREAD(XTHREADGROUPID_VIDEO, xthreadcapture);
+      xthreadcapture = NULL;
+    }
+  #endif
+
+  iscapturing = false;
+  return true;
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @fn         bool DIOCAMERA::IsCapturing()
+* @brief      Is capturing
+* @ingroup    DATAIO
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
+bool DIOCAMERA::IsCapturing()
+{
+  return iscapturing;
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @fn         bool DIOCAMERA::GetLastFrame(DIOCAMERAFRAME& frame)
+* @brief      Get last frame
+* @ingroup    DATAIO
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
+bool DIOCAMERA::GetLastFrame(DIOCAMERAFRAME& frame)
+{
+  if(!framemutex) return false;
+
+  framemutex->Lock();
+  bool status = frame.CopyFrom(lastframe);
+  framemutex->UnLock();
+
+  return status;
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @fn         XSTRING* DIOCAMERA::GetLastError()
+* @brief      Get last error
+* @ingroup    DATAIO
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
+XSTRING* DIOCAMERA::GetLastError()
+{
+  return &lasterror;
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @fn         XDWORD DIOCAMERA::GetLastErrorCode()
+* @brief      Get last error code
+* @ingroup    DATAIO
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
+XDWORD DIOCAMERA::GetLastErrorCode()
+{
+  return lasterrorcode;
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @fn         bool DIOCAMERA::SetLastFrame(DIOCAMERAFRAME& frame)
+* @brief      Set last frame
+* @ingroup    DATAIO
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
+bool DIOCAMERA::SetLastFrame(DIOCAMERAFRAME& frame)
+{
+  if(!framemutex) return false;
+
+  framemutex->Lock();
+  framesequence++;
+  frame.SetSequence(framesequence);
+  lastframe.CopyFrom(frame);
+  framemutex->UnLock();
+
+  PostCameraEvent(DIOCAMERA_XEVENT_TYPE_FRAME);
+  return true;
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @fn         void DIOCAMERA::SetLastError(XDWORD code, XCHAR* message)
+* @brief      Set last error
+* @ingroup    DATAIO
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
+void DIOCAMERA::SetLastError(XDWORD code, XCHAR* message)
+{
+  lasterrorcode = code;
+  lasterror.Empty();
+  if(message) lasterror = message;
+
+  PostCameraEvent(DIOCAMERA_XEVENT_TYPE_ERROR);
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @fn         void DIOCAMERA::PostCameraEvent(XDWORD type)
+* @brief      Post camera event
+* @ingroup    DATAIO
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
+void DIOCAMERA::PostCameraEvent(XDWORD type)
+{
+  DIOCAMERA_XEVENT xevent(this, type);
+  xevent.SetCamera(this);
+  xevent.SetFrame(&lastframe);
+  xevent.SetErrorCode(lasterrorcode);
+  xevent.GetErrorMessage()->Set(lasterror);
+  PostEvent(&xevent);
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @fn         void DIOCAMERA::ThreadCapture(void* param)
+* @brief      Thread capture
+* @ingroup    DATAIO
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
+void DIOCAMERA::ThreadCapture(void* param)
+{
+  DIOCAMERA* camera = (DIOCAMERA*)param;
+  if(!camera) return;
+
+  DIOCAMERAFRAME frame;
+  if(camera->CaptureOneFrame(frame))
+    {
+      if(!frame.GetTimestamp())
+        {
+          XTIMER* xtimer = GEN_XFACTORY.CreateTimer();
+          if(xtimer)
+            {
+              frame.SetTimestamp(xtimer->GetMeasureMilliSeconds());
+              GEN_XFACTORY.DeleteTimer(xtimer);
+            }
+        }
+
+      camera->SetLastFrame(frame);
+    }
+
+  if(camera->xthreadcapture) camera->xthreadcapture->Wait(1);
 }
 
 
@@ -180,9 +550,16 @@ void DIOCAMERA::HandleEvent(XEVENT* xevent)
 * --------------------------------------------------------------------------------------------------------------------*/
 void DIOCAMERA::Clean()
 {
-  xscheduler  = NULL;
+  config            = NULL;
+  isopen            = false;
+  iscapturing       = false;
+  isactive          = false;
+  isexclusivelocked = false;
+  framemutex        = NULL;
+  framesequence     = 0;
+  xthreadcapture    = NULL;
+  lasterrorcode     = 0;
 }
 
 
-
-
+#endif

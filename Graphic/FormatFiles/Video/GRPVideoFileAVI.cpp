@@ -39,11 +39,15 @@
 #include <string.h>
 
 #include "XFactory.h"
+#include "XBuffer.h"
 
 #include "GRPProperties.h"
 #include "GRPBitmap.h"
 #include "GRPBitmapSequence.h"
 
+#ifdef GRP_BITMAP_FILE_JPG_ACTIVE
+#include "GRPBitmapFileJPG.h"
+#endif
 
 
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
@@ -87,11 +91,12 @@ GRPVIDEOFILEAVI::~GRPVIDEOFILEAVI()
 {
   if(fileRIFF)
     {
-      //fileRIFF->Close();
-
       GEN_DELETE fileRIFF;
       fileRIFF = NULL;
     }
+
+  indexentrys.DeleteContents();
+  indexentrys.DeleteAll();
 
   Clean();
 }
@@ -141,7 +146,20 @@ bool GRPVIDEOFILEAVI::Open(XCHAR* path)
   propertys.width       = mainheader.width;
   propertys.height      = mainheader.height;  
   propertys.nframes     = mainheader.totalframes;
-  propertys.framerate   = streamheader.rate;
+  if(streamheader.scale)  propertys.framerate = streamheader.rate / streamheader.scale;
+                     else propertys.framerate = streamheader.rate;
+
+  {
+    XCHAR fourcc[5] = { 0, 0, 0, 0, 0 };
+    XDWORD handler  = streamheader.fcchandler;
+
+    fourcc[0] = (XCHAR)( handler        & 0xFF);
+    fourcc[1] = (XCHAR)((handler >>  8) & 0xFF);
+    fourcc[2] = (XCHAR)((handler >> 16) & 0xFF);
+    fourcc[3] = (XCHAR)((handler >> 24) & 0xFF);
+
+    propertys.codecstr = fourcc;
+  }
 
   frames_node = fileRIFF->GetListNode(NL("movi"));
   if(!frames_node) return false;
@@ -150,6 +168,9 @@ bool GRPVIDEOFILEAVI::Open(XCHAR* path)
   if(!index_list) return false;
  
   fileRIFF->GetFileBase()->SetPosition(index_list->GetPositionFileData());
+
+  indexentrys.DeleteContents();
+  indexentrys.DeleteAll();
 
   for(XDWORD index=0; index < propertys.nframes; index++)
     { 
@@ -183,6 +204,15 @@ bool GRPVIDEOFILEAVI::Create(XCHAR* path, GRPVIDEOFILE_PROPERTYS& propertys)
 {
   if(!fileRIFF->Create(path)) return false; 
 
+  this->propertys = propertys;
+
+  if(!this->propertys.framerate) this->propertys.framerate = GRPVIDEOFILE_DEFAULTFRAMERATE;
+  if(this->propertys.codecstr.IsEmpty()) this->propertys.codecstr = GRPVIDEOFILEAVI_DEFAULT_CODEC;
+  if(!this->propertys.quality) this->propertys.quality = GRPVIDEOFILE_DEFAULTQUALITY;
+
+  XDWORD framerate = this->propertys.framerate;
+  XDWORD microsec  = 1000000 / framerate;
+
   //--------------------------------------------------------------------
   // AVI (Root)
 
@@ -215,16 +245,16 @@ bool GRPVIDEOFILEAVI::Create(XCHAR* path, GRPVIDEOFILE_PROPERTYS& propertys)
 
   memset((XBYTE*)&mainheader, 0, sizeof(GRPVIDEOFILEAVI_MAINHEADER));
   
-  mainheader.microsecperframe     = 40000;               
-  mainheader.maxbytespersec       = 40000;                 
+  mainheader.microsecperframe     = microsec;               
+  mainheader.maxbytespersec       = 0;                 
   mainheader.paddinggranularity   = 0;             
-  mainheader.flags                = 2320;                          
+  mainheader.flags                = GRPVIDEOFILEAVI_FLAG_HASINDEX | GRPVIDEOFILEAVI_FLAG_ISINTERLEAVED | GRPVIDEOFILEAVI_FLAG_TRUSTCKTYPE;
   mainheader.totalframes          = 0;                    
   mainheader.initialframes        = 0;
   mainheader.streams              = 1;
-  mainheader.suggestedbuffersize  = 1048576;
-  mainheader.width                = propertys.width;
-  mainheader.height               = propertys.height;
+  mainheader.suggestedbuffersize  = 0;
+  mainheader.width                = this->propertys.width;
+  mainheader.height               = this->propertys.height;
   mainheader.reserved[0]          = 0;
   mainheader.reserved[1]          = 0;
   mainheader.reserved[2]          = 0;
@@ -237,7 +267,7 @@ bool GRPVIDEOFILEAVI::Create(XCHAR* path, GRPVIDEOFILE_PROPERTYS& propertys)
 
 
   //--------------------------------------------------------------------
-  // AVI->hdrl->srtl
+  // AVI->hdrl->strl
   
   strl_node = fileRIFF->CreateListNode(NL("LIST"), NL("strl"));
   if(!strl_node) return false;
@@ -249,32 +279,30 @@ bool GRPVIDEOFILEAVI::Create(XCHAR* path, GRPVIDEOFILE_PROPERTYS& propertys)
 
 
   //--------------------------------------------------------------------
-  // AVI->hdrl->srtl->strh
+  // AVI->hdrl->strl->strh
   
   strh_node = fileRIFF->CreateChunkNode(NL("strh"), sizeof(GRPVIDEOFILEAVI_STREAMHEADER));
   if(!strh_node) return false;
 
   memset((XBYTE*)&streamheader, 0, sizeof(GRPVIDEOFILEAVI_STREAMHEADER));
 
-  if(!propertys.framerate) propertys.framerate = GRPVIDEOFILE_DEFAULTFRAMERATE;
-
   streamheader.fcctype              = fileRIFF->GetTypeFromString(NL("vids"));
-  streamheader.fcchandler           = fileRIFF->GetTypeFromString(propertys.codecstr.Get());  
+  streamheader.fcchandler           = fileRIFF->GetTypeFromString(this->propertys.codecstr.Get());  
   streamheader.flags                = 0;
   streamheader.priority             = 0;
   streamheader.language             = 0;
   streamheader.initialframes        = 0;
   streamheader.scale                = 1;
-  streamheader.rate                 = propertys.framerate;       // dwRate / dwScale == samples/second 
+  streamheader.rate                 = framerate;
   streamheader.start                = 0;
-  streamheader.length               = 497;                       // In units above... 
-  streamheader.suggestedbuffersize  = 1048576295;
+  streamheader.length               = 0;
+  streamheader.suggestedbuffersize  = 0;
   streamheader.quality              = 0xFFFFFFFF;
   streamheader.samplesize           = 0;
   streamheader.rect[0]              = 0;
   streamheader.rect[1]              = 0;
-  streamheader.rect[2]              = propertys.width;
-  streamheader.rect[3]              = propertys.height;
+  streamheader.rect[2]              = (XDWORDSIG)this->propertys.width;
+  streamheader.rect[3]              = (XDWORDSIG)this->propertys.height;
   
   fileRIFF->UpdateFilePosition(strh_node);    
   if(!fileRIFF->WriteListToFile(strh_node->GetData(), (XBYTE*)&streamheader, sizeof(GRPVIDEOFILEAVI_STREAMHEADER))) return false;  
@@ -283,7 +311,7 @@ bool GRPVIDEOFILEAVI::Create(XCHAR* path, GRPVIDEOFILE_PROPERTYS& propertys)
 
 
   //--------------------------------------------------------------------
-  // AVI->hdrl->srtl->strf
+  // AVI->hdrl->strl->strf
   
   strf_node = fileRIFF->CreateChunkNode(NL("strf"), sizeof(GRPVIDEOFILEAVI_BITMAPHEADER));
   if(!strf_node) return false;
@@ -291,12 +319,12 @@ bool GRPVIDEOFILEAVI::Create(XCHAR* path, GRPVIDEOFILE_PROPERTYS& propertys)
   memset((XBYTE*)&bitmapheader, 0, sizeof(GRPVIDEOFILEAVI_BITMAPHEADER));
 
   bitmapheader.size                 = sizeof(GRPVIDEOFILEAVI_BITMAPHEADER);
-  bitmapheader.width                = propertys.width;
-  bitmapheader.height               = propertys.height;
+  bitmapheader.width                = (XDWORDSIG)this->propertys.width;
+  bitmapheader.height               = (XDWORDSIG)this->propertys.height;
   bitmapheader.planes               = 1;
   bitmapheader.bitcount             = 24;
-  bitmapheader.compression          = fileRIFF->GetTypeFromString(propertys.codecstr.Get());
-  bitmapheader.sizeimage            = (propertys.width * propertys.height) * (bitmapheader.bitcount/3);
+  bitmapheader.compression          = fileRIFF->GetTypeFromString(this->propertys.codecstr.Get());
+  bitmapheader.sizeimage            = this->propertys.width * this->propertys.height * 3;
   bitmapheader.xpelspermeter        = 0;
   bitmapheader.ypelspermeter        = 0;
   bitmapheader.clrused              = 0;
@@ -322,9 +350,9 @@ bool GRPVIDEOFILEAVI::Create(XCHAR* path, GRPVIDEOFILE_PROPERTYS& propertys)
   //--------------------------------------------------------------------
   
 
-  offsetforentrys = 4;  // initial offset
-
-  iscreate = true;
+  offsetforentrys = 4;
+  maxframesize    = 0;
+  iscreate        = true;
 
   return true;
 }
@@ -344,26 +372,28 @@ bool GRPVIDEOFILEAVI::Create(XCHAR* path, GRPVIDEOFILE_PROPERTYS& propertys)
 * --------------------------------------------------------------------------------------------------------------------*/
 XBYTE* GRPVIDEOFILEAVI::GetDataFrame(XDWORD index_frame, XDWORD& sizeframe)
 {
-  if(!frames_node)                      return NULL;
+  sizeframe = 0;
+
   if(index_frame >= propertys.nframes)  return NULL;
-
-  XFILERIFF_LIST_NODE* frame_node = frames_node->GetChild(index_frame);
-  if(!frame_node) return NULL;
-
-  XFILERIFF_LIST* frame_list = frame_node->GetData();
-  if(!frame_list) return NULL;
-
-  XDWORD datasize = frame_list->GetSize();
 
   GRPVIDEOFILEAVI_INDEXENTRY* indexentry = indexentrys.Get(index_frame);
   if(!indexentry) return NULL;
-    
-  if(datasize != indexentry->chunklength) return NULL;  
-    
+
+  if(!frames_node) return NULL;
+
+  XFILERIFF_LIST* movi_list = frames_node->GetData();
+  if(!movi_list) return NULL;
+
+  // idx1 offsets are relative to the 'movi' FOURCC; list positionfiledata points at first child.
+  XQWORD framepos = movi_list->GetPositionFileData() + (indexentry->chunkoffset - 4) + 8;
+
+  XDWORD datasize = indexentry->chunklength;
+  if(!datasize) return NULL;
+
   XBYTE* data = GEN_NEW XBYTE[datasize];
   if(!data) return NULL;
   
-  if(!fileRIFF->GetFileBase()->SetPosition(frame_list->GetPositionFileData()))
+  if(!fileRIFF->GetFileBase()->SetPosition(framepos))
     {
       GEN_DELETE_ARRAY data;
       return NULL;
@@ -397,13 +427,10 @@ bool GRPVIDEOFILEAVI::AddFrame(XBYTE* dataframe, XDWORD dataframesize)
 {
   if(!dataframe)      return false;
   if(!dataframesize)  return false;
-
   if(!movi_node)      return false;
-
+  if(!iscreate)       return false;
 
   XDWORD framesize = dataframesize;
-
-  //framesize += ((framesize % 2)?1:0);
 
   //--------------------------------------------------------------------
   // AVI->movi->00dc
@@ -414,26 +441,99 @@ bool GRPVIDEOFILEAVI::AddFrame(XBYTE* dataframe, XDWORD dataframesize)
   fileRIFF->UpdateFilePosition(frame_node);    
   if(!fileRIFF->WriteListToFile(frame_node->GetData(), dataframe, framesize)) return false;  
 
+  if(framesize % 2)
+    {
+      XBYTE pad = 0;
+      if(!fileRIFF->GetFileBase()->Write(&pad, 1)) return false;
+    }
+
   mainheader.totalframes++;
+  propertys.nframes = mainheader.totalframes;
   movi_node->AddChild(frame_node);
-  
+
+  if(framesize > maxframesize) maxframesize = framesize;
 
   GRPVIDEOFILEAVI_INDEXENTRY* indexentry = GEN_NEW GRPVIDEOFILEAVI_INDEXENTRY();
   if(indexentry) 
     {
       indexentry->chunkID     = fileRIFF->GetTypeFromString(GRPVIDEOFILEAVI_TYPECHUNKFRAME);
-      indexentry->flags       = 16;
+      indexentry->flags       = GRPVIDEOFILEAVI_INDEXFLAG_KEYFRAME;
       indexentry->chunklength = framesize;
       indexentry->chunkoffset = offsetforentrys;
 
       indexentrys.Add(indexentry);
 
-      //offsetforentrys += (framesize + sizeof(GRPVIDEOFILEAVI_INDEXENTRY));
-
       offsetforentrys += (framesize + 8);
+      if(framesize % 2) offsetforentrys++;
     }
  
   return true;
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @fn         GRPBITMAP* GRPVIDEOFILEAVI::GetBitmapFrame(XDWORD index_frame)
+* @brief      Get bitmap frame
+* @ingroup    GRAPHIC
+* 
+* @param[in]  index_frame : Index frame value.
+* 
+* @return     GRPBITMAP* : Pointer to the requested object; NULL if it is not available.
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
+GRPBITMAP* GRPVIDEOFILEAVI::GetBitmapFrame(XDWORD index_frame)
+{
+  #ifndef GRP_BITMAP_FILE_JPG_ACTIVE
+  return NULL;
+  #else
+
+  XDWORD sizeframe = 0;
+  XBYTE* data      = GetDataFrame(index_frame, sizeframe);
+  if(!data) return NULL;
+
+  GRPBITMAPFILEJPG jpg;
+  GRPBITMAP*       bitmap = jpg.CreateBitmapFromBuffer(data, sizeframe, propertys.pixelformat);
+
+  GEN_DELETE_ARRAY data;
+
+  return bitmap;
+
+  #endif
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @fn         bool GRPVIDEOFILEAVI::AddBitmapFrame(GRPBITMAP* bitmap)
+* @brief      Add bitmap frame
+* @ingroup    GRAPHIC
+* 
+* @param[in]  bitmap : Bitmap pointer to use.
+* 
+* @return     bool : true if the operation is successful; otherwise false.
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
+bool GRPVIDEOFILEAVI::AddBitmapFrame(GRPBITMAP* bitmap)
+{
+  #ifndef GRP_BITMAP_FILE_JPG_ACTIVE
+  return false;
+  #else
+
+  if(!bitmap) return false;
+
+  XDWORD quality = propertys.quality;
+  if(!quality) quality = GRPVIDEOFILE_DEFAULTQUALITY;
+
+  XBUFFER jpegbuffer;
+  GRPBITMAPFILEJPG jpg;
+
+  if(!jpg.CreateBufferFromBitmap(bitmap, jpegbuffer, (int)quality)) return false;
+  if(!jpegbuffer.GetSize()) return false;
+
+  return AddFrame(jpegbuffer.Get(), jpegbuffer.GetSize());
+
+  #endif
 }
 
 
@@ -450,11 +550,21 @@ bool GRPVIDEOFILEAVI::Close()
 {
   if(iscreate)
     {
+      XDWORD framerate = propertys.framerate;
+      if(!framerate) framerate = GRPVIDEOFILE_DEFAULTFRAMERATE;
+
+      mainheader.suggestedbuffersize = maxframesize;
+      mainheader.maxbytespersec      = maxframesize * framerate;
+
+      streamheader.length              = mainheader.totalframes;
+      streamheader.suggestedbuffersize = maxframesize;
+
       CreateIndexofFrames();
 
       fileRIFF->AdjustSizeOfLists(fileRIFF->GetXTreeList()->GetRoot());
 
-      if(!fileRIFF->WriteListToFile(avih_node->GetData(), (XBYTE*)&mainheader, sizeof(GRPVIDEOFILEAVI_MAINHEADER))) return false;  
+      if(!fileRIFF->WriteListToFile(avih_node->GetData(), (XBYTE*)&mainheader, sizeof(GRPVIDEOFILEAVI_MAINHEADER))) return false;
+      if(!fileRIFF->WriteListToFile(strh_node->GetData(), (XBYTE*)&streamheader, sizeof(GRPVIDEOFILEAVI_STREAMHEADER))) return false;
 
       avi_node  = NULL;
       hdrl_node = NULL;
@@ -469,6 +579,8 @@ bool GRPVIDEOFILEAVI::Close()
 
   indexentrys.DeleteContents();
   indexentrys.DeleteAll();
+
+  iscreate = false;
 
   return true;
 }
@@ -571,7 +683,5 @@ void GRPVIDEOFILEAVI::Clean()
 
   frames_node     = NULL;
   offsetforentrys = 0;
+  maxframesize    = 0;
 }
-
-
-

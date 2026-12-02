@@ -168,6 +168,7 @@ class UI_SKIN
     virtual bool                      CalculateBoundaryLine_Tooltip         (UI_ELEMENT* element, bool adjustsizemargin = false);
 	  virtual bool                      CalculateBoundaryLine_Image   	      (UI_ELEMENT* element, bool adjustsizemargin = false);
     virtual bool                      CalculateBoundaryLine_Animation	      (UI_ELEMENT* element, bool adjustsizemargin = false);
+    virtual bool                      CalculateBoundaryLine_Video		        (UI_ELEMENT* element, bool adjustsizemargin = false);
     virtual bool                      CalculateBoundaryLine_Option		      (UI_ELEMENT* element, bool adjustsizemargin = false);
     virtual bool                      CalculateBoundaryLine_MultiOption	    (UI_ELEMENT* element, bool adjustsizemargin = false);
 	  virtual bool                      CalculateBoundaryLine_Button		      (UI_ELEMENT* element, bool adjustsizemargin = false);	
@@ -203,6 +204,7 @@ class UI_SKIN
     virtual bool                      Draw_Tooltip                          (UI_ELEMENT* element);
 	  virtual bool                      Draw_Image   	                        (UI_ELEMENT* element);
     virtual bool                      Draw_Animation   	                    (UI_ELEMENT* element);
+    virtual bool                      Draw_Video   	                        (UI_ELEMENT* element);
     virtual bool                      Draw_Option                           (UI_ELEMENT* element);
     virtual bool                      Draw_MultiOption                      (UI_ELEMENT* element);
 	  virtual bool                      Draw_Button		                        (UI_ELEMENT* element);	 	  

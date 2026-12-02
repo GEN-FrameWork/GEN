@@ -64,6 +64,11 @@ class DIOLINUXFACTORY : public DIOFACTORY
     virtual DIOLEDNEOPIXELWS2812B*        CreateLedNeopixelWS2812B    ();
     virtual bool                          DeleteLedNeopixelWS2812B    (DIOLEDNEOPIXELWS2812B* ledneopixelws2812b);
     #endif
+
+    #ifdef DIO_CAMERA_ACTIVE
+    virtual DIOCAMERAENUMDEVICES*         CreateCameraEnumDevices     ();
+    virtual DIOCAMERA*                    CreateCamera                (DIOCAMERACONFIG* config);
+    #endif
 };
 
 

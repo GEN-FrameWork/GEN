@@ -3,7 +3,7 @@
 * @file       DIOCamera_XEvent.h
 * 
 * @class      DIOCAMERA_XEVENT
-* @brief      Data Input/Output eXtended event camera class
+* @brief      Data Input/Output Camera extended event
 * @ingroup    DATAIO
 * 
 * @copyright  EndoraSoft. All rights reserved.
@@ -28,38 +28,61 @@
 
 #pragma once
 
+#ifdef DIO_CAMERA_ACTIVE
+
 /*---- INCLUDES ------------------------------------------------------------------------------------------------------*/
 
 #include "XEvent.h"
+#include "XString.h"
+
+
 
 /*---- DEFINES & ENUMS  ----------------------------------------------------------------------------------------------*/
-
 
 enum DIOCAMERA_XEVENT_TYPE
 {
   DIOCAMERA_XEVENT_TYPE_UNKNOWN                 = XEVENT_TYPE_CAMERA  ,
-  DIOCAMERA_XEVENT_TYPE_GETIMAGE                                      ,
+  DIOCAMERA_XEVENT_TYPE_OPENED                                        ,
+  DIOCAMERA_XEVENT_TYPE_CLOSED                                        ,
+  DIOCAMERA_XEVENT_TYPE_ACTIVATED                                     ,
+  DIOCAMERA_XEVENT_TYPE_DEACTIVATED                                   ,
+  DIOCAMERA_XEVENT_TYPE_FRAME                                         ,
+  DIOCAMERA_XEVENT_TYPE_ERROR                                         ,
 };
-
 
 
 
 /*---- CLASS ---------------------------------------------------------------------------------------------------------*/
 
+class DIOCAMERA;
+class DIOCAMERAFRAME;
 
 class DIOCAMERA_XEVENT : public XEVENT
 {
   public:
-                        DIOCAMERA_XEVENT              (XSUBJECT* subject, XDWORD type = DIOCAMERA_XEVENT_TYPE_UNKNOWN, XDWORD family = XEVENT_TYPE_PROTOCOL);
+                        DIOCAMERA_XEVENT              (XSUBJECT* subject, XDWORD type = DIOCAMERA_XEVENT_TYPE_UNKNOWN, XDWORD family = XEVENT_TYPE_CAMERA);
     virtual            ~DIOCAMERA_XEVENT              ();
 
-    
+    DIOCAMERA*          GetCamera                     ();
+    void                SetCamera                     (DIOCAMERA* camera);
+
+    DIOCAMERAFRAME*     GetFrame                      ();
+    void                SetFrame                      (DIOCAMERAFRAME* frame);
+
+    XDWORD              GetErrorCode                  ();
+    void                SetErrorCode                  (XDWORD code);
+
+    XSTRING*            GetErrorMessage               ();
+
   private:
 
     void                Clean                         ();
 
+    DIOCAMERA*          camera;
+    DIOCAMERAFRAME*     frame;
+    XDWORD              errorcode;
+    XSTRING             errormessage;
 };
-
 
 
 
@@ -68,3 +91,5 @@ class DIOCAMERA_XEVENT : public XEVENT
 
 
 
+
+#endif

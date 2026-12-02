@@ -34,10 +34,13 @@
 #include "XFile.h"
 #include "XPath.h"
 
+#include "GRPProperties.h"
+
 /*---- DEFINES & ENUMS  ----------------------------------------------------------------------------------------------*/
 
-#define GRPVIDEOFILE_DEFAULTFRAMERATE 25
-
+#define GRPVIDEOFILE_DEFAULTFRAMERATE   25
+#define GRPVIDEOFILE_DEFAULTQUALITY     75
+#define GRPVIDEOFILE_DEFAULTBITRATE     2000000
 
 
 /*---- CLASS ---------------------------------------------------------------------------------------------------------*/
@@ -46,6 +49,7 @@
 class GRPPROPERTY;
 class GRPBITMAP;
 class GRPBITMAPSEQUENCE;
+
 
 class GRPVIDEOFILE_PROPERTYS
 {
@@ -57,7 +61,11 @@ class GRPVIDEOFILE_PROPERTYS
     XDWORD                      height;
     XDWORD                      nframes;
     XSTRING                     codecstr;  
-    XDWORD                      framerate;  
+    XDWORD                      framerate;
+    XDWORD                      bitrate;
+    XDWORD                      quality;
+    GRPPROPERTYMODE             pixelformat;
+    bool                        framesareencoded;
 
   private:
 
@@ -71,6 +79,9 @@ class GRPVIDEOFILE
                                 GRPVIDEOFILE                ();
     virtual                    ~GRPVIDEOFILE                ();
 
+    static GRPVIDEOFILE*        CreateByExtension           (XCHAR* xpath);
+    static bool                 DeleteInstance              (GRPVIDEOFILE* videofile);
+
     virtual bool                Open                        (XCHAR* xpath);  
     virtual bool                Create                      (XCHAR* xpath, GRPVIDEOFILE_PROPERTYS& propertys);
 
@@ -78,6 +89,9 @@ class GRPVIDEOFILE
     
     virtual XBYTE*              GetDataFrame                (XDWORD index_frame, XDWORD& sizeframe);
     virtual bool                AddFrame                    (XBYTE* dataframe, XDWORD dataframesize);
+
+    virtual GRPBITMAP*          GetBitmapFrame              (XDWORD index_frame);
+    virtual bool                AddBitmapFrame              (GRPBITMAP* bitmap);
   
     virtual bool                Close                       ();  
 
@@ -95,8 +109,3 @@ class GRPVIDEOFILE
 
 
 /*---- INLINE FUNCTIONS + PROTOTYPES ---------------------------------------------------------------------------------*/
-
-
-
-
-

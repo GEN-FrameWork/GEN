@@ -311,7 +311,55 @@ bool GRPBITMAPFILEJPG::CreateFileFromBitmap(XPATH& xpath, GRPBITMAP* bitmap, int
 
   Close();
 
-  return true;
+  return status;
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @fn         bool GRPBITMAPFILEJPG::CreateBufferFromBitmap(GRPBITMAP* bitmap, XBUFFER& outbuffer, int quality)
+* @brief      Create buffer from bitmap
+* @ingroup    GRAPHIC
+* 
+* @param[in]  bitmap : Bitmap pointer to use.
+* @param[out] outbuffer : Outbuffer value.
+* @param[in]  quality : Quality value.
+* 
+* @return     bool : true if the operation is successful; otherwise false.
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
+bool GRPBITMAPFILEJPG::CreateBufferFromBitmap(GRPBITMAP* bitmap, XBUFFER& outbuffer, int quality)
+{
+  if(!bitmap) return false;
+
+  outbuffer.Empty();
+
+  int size = bitmap->GetWidth() * bitmap->GetHeight() * 3;
+
+  XBYTE* databuffer = GEN_NEW XBYTE[size];
+  if(!databuffer) return false;
+
+  int index = 0;
+
+  for(int y=(int)(bitmap->GetHeight()-1); y>-1; y--)
+    {
+      for(int x=0; x<(int)bitmap->GetWidth(); x++)
+        {
+          GRP2DCOLOR_RGBA8* color = (GRP2DCOLOR_RGBA8*)bitmap->GetPixel(x, y);
+
+          databuffer[index + 0] = color->r;
+          databuffer[index + 1] = color->g;
+          databuffer[index + 2] = color->b;
+
+          index+=3;
+        }
+    }
+
+  bool status = EncodeToBuffer(bitmap->GetWidth(), bitmap->GetHeight(), databuffer, quality, false, outbuffer);
+
+  GEN_DELETE_ARRAY databuffer;
+
+  return status;
 }
 
 
@@ -658,6 +706,73 @@ bool GRPBITMAPFILEJPG::EncodeToFile(int width, int height, XBYTE* buffer, int qu
   jpeg_destroy_compress(&cinfo);
 
   GetPrimaryFile()->SetPosition(0);
+
+  return true;
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @fn         bool GRPBITMAPFILEJPG::EncodeToBuffer(int width, int height, XBYTE* buffer, int quality, bool baseline, XBUFFER& outbuffer)
+* @brief      Encode to buffer
+* @ingroup    GRAPHIC
+* 
+* @param[in]  width : Width value.
+* @param[in]  height : Height value.
+* @param[in]  buffer : Buffer to use.
+* @param[in]  quality : Quality value.
+* @param[in]  baseline : Baseline value.
+* @param[out] outbuffer : Outbuffer value.
+* 
+* @return     bool : true if the operation is successful; otherwise false.
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
+bool GRPBITMAPFILEJPG::EncodeToBuffer(int width, int height, XBYTE* buffer, int quality, bool baseline, XBUFFER& outbuffer)
+{
+  if(!buffer) return false;
+
+  struct jpeg_error_mgr jerr;
+
+  JSAMPROW rowpointer[1];
+  int      rowstride;
+
+  unsigned char* outmem  = NULL;
+  size_t         outsize = 0;
+
+  cinfo.err = jpeg_std_error(&jerr);
+
+  jpeg_create_compress(&cinfo);
+
+  jpeg_mem_dest(&cinfo, &outmem, &outsize);
+
+  cinfo.image_width       = width;
+  cinfo.image_height      = height;
+  cinfo.input_components  = 3;
+  cinfo.in_color_space    = JCS_RGB;
+
+  jpeg_set_defaults(&cinfo);
+  jpeg_set_quality(&cinfo, quality, baseline);
+  jpeg_start_compress(&cinfo, TRUE);
+
+  rowstride = width * 3;
+
+  int size = width * height * 3;
+  size -= rowstride;
+
+  while(cinfo.next_scanline < cinfo.image_height)
+    {
+      rowpointer[0] = &buffer[size-(cinfo.next_scanline * rowstride)];
+      jpeg_write_scanlines(&cinfo, rowpointer, 1);
+    }
+
+  jpeg_finish_compress(&cinfo);
+  jpeg_destroy_compress(&cinfo);
+
+  if(!outmem || !outsize) return false;
+
+  outbuffer.Add(outmem, (XDWORD)outsize);
+
+  free(outmem);
 
   return true;
 }

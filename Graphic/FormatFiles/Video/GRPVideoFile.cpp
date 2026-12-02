@@ -37,11 +37,20 @@
 #include "GRPVideoFile.h"
 
 #include "XFactory.h"
+#include "XPath.h"
+#include "XString.h"
 
 #include "GRPProperties.h"
 #include "GRPBitmap.h"
 #include "GRPBitmapSequence.h"
 
+#ifdef GRP_VIDEO_FILE_AVI_ACTIVE
+#include "GRPVideoFileAVI.h"
+#endif
+
+#ifdef GRP_VIDEO_FILE_MP4_ACTIVE
+#include "GRPVideoFileMP4.h"
+#endif
 
 
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
@@ -98,10 +107,16 @@ GRPVIDEOFILE_PROPERTYS::~GRPVIDEOFILE_PROPERTYS()
 * --------------------------------------------------------------------------------------------------------------------*/
 void GRPVIDEOFILE_PROPERTYS::Clean()
 {
-  width     = 0;
-  height    = 0;
-  nframes   = 0;
-  framerate = 0;
+  width             = 0;
+  height            = 0;
+  nframes           = 0;
+  framerate         = 0;
+  bitrate           = 0;
+  quality           = 0;
+  pixelformat       = GRPPROPERTYMODE_24_RGB_888;
+  framesareencoded  = true;
+
+  codecstr.Empty();
 }
 
 
@@ -129,6 +144,66 @@ GRPVIDEOFILE::GRPVIDEOFILE()
 GRPVIDEOFILE::~GRPVIDEOFILE()
 {
   Clean();
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @fn         GRPVIDEOFILE* GRPVIDEOFILE::CreateByExtension(XCHAR* xpath)
+* @brief      Create by extension
+* @ingroup    GRAPHIC
+* 
+* @param[in]  xpath : Path to use.
+* 
+* @return     GRPVIDEOFILE* : Pointer to the requested object; NULL if it is not available.
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
+GRPVIDEOFILE* GRPVIDEOFILE::CreateByExtension(XCHAR* xpath)
+{
+  if(!xpath) return NULL;
+
+  XPATH   path;
+  XSTRING ext;
+
+  path = xpath;
+  if(!path.GetExt(ext)) return NULL;
+
+  #ifdef GRP_VIDEO_FILE_AVI_ACTIVE
+  if(!ext.Compare(NL(".avi"), true) || !ext.Compare(NL("avi"), true))
+    {
+      return GEN_NEW GRPVIDEOFILEAVI();
+    }
+  #endif
+
+  #ifdef GRP_VIDEO_FILE_MP4_ACTIVE
+  if(!ext.Compare(NL(".mp4"), true) || !ext.Compare(NL("mp4"), true) ||
+     !ext.Compare(NL(".m4v"), true) || !ext.Compare(NL("m4v"), true))
+    {
+      return GEN_NEW GRPVIDEOFILEMP4();
+    }
+  #endif
+
+  return NULL;
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @fn         bool GRPVIDEOFILE::DeleteInstance(GRPVIDEOFILE* videofile)
+* @brief      Delete instance
+* @ingroup    GRAPHIC
+* 
+* @param[in]  videofile : Videofile pointer to use.
+* 
+* @return     bool : true if the operation is successful; otherwise false.
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
+bool GRPVIDEOFILE::DeleteInstance(GRPVIDEOFILE* videofile)
+{
+  if(!videofile) return false;
+
+  GEN_DELETE videofile;
+  return true;
 }
 
 
@@ -217,6 +292,40 @@ bool GRPVIDEOFILE::AddFrame(XBYTE* dataframe, XDWORD dataframesize)
   return false;
 }
 
+
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @fn         GRPBITMAP* GRPVIDEOFILE::GetBitmapFrame(XDWORD index_frame)
+* @brief      Get bitmap frame
+* @ingroup    GRAPHIC
+* 
+* @param[in]  index_frame : Index frame value.
+* 
+* @return     GRPBITMAP* : Pointer to the requested object; NULL if it is not available.
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
+GRPBITMAP* GRPVIDEOFILE::GetBitmapFrame(XDWORD index_frame)
+{
+  return NULL;
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @fn         bool GRPVIDEOFILE::AddBitmapFrame(GRPBITMAP* bitmap)
+* @brief      Add bitmap frame
+* @ingroup    GRAPHIC
+* 
+* @param[in]  bitmap : Bitmap pointer to use.
+* 
+* @return     bool : true if the operation is successful; otherwise false.
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
+bool GRPVIDEOFILE::AddBitmapFrame(GRPBITMAP* bitmap)
+{
+  return false;
+}
+
     
 /**-------------------------------------------------------------------------------------------------------------------
 * 
@@ -245,8 +354,3 @@ void GRPVIDEOFILE::Clean()
 {
 
 }
-
-
-
-
-

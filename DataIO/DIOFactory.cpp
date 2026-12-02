@@ -41,6 +41,10 @@
 
 #include "DIOGPIO.h"
 #include "DIOLedNeoPixelWS2812B.h"
+#ifdef DIO_CAMERA_ACTIVE
+#include "DIOCamera.h"
+#include "DIOCameraEnumDevices.h"
+#endif
 
 
 
@@ -341,6 +345,67 @@ bool DIOFACTORY::DeleteNotificationsManager(DIONOTIFICATIONSMANAGER* notificatio
 {
   return false;
 }
+
+
+#ifdef DIO_CAMERA_ACTIVE
+
+/**-------------------------------------------------------------------------------------------------------------------
+*
+* @fn         DIOCAMERAENUMDEVICES* DIOFACTORY::CreateCameraEnumDevices()
+* @brief      Create camera enum devices
+* @ingroup    DATAIO
+*
+* --------------------------------------------------------------------------------------------------------------------*/
+DIOCAMERAENUMDEVICES* DIOFACTORY::CreateCameraEnumDevices()
+{
+  return NULL;
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
+*
+* @fn         bool DIOFACTORY::DeleteCameraEnumDevices(DIOCAMERAENUMDEVICES* enumdevices)
+* @brief      Delete camera enum devices
+* @ingroup    DATAIO
+*
+* --------------------------------------------------------------------------------------------------------------------*/
+bool DIOFACTORY::DeleteCameraEnumDevices(DIOCAMERAENUMDEVICES* enumdevices)
+{
+  if(!enumdevices) return false;
+  GEN_DELETE enumdevices;
+  return true;
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
+*
+* @fn         DIOCAMERA* DIOFACTORY::CreateCamera(DIOCAMERACONFIG* config)
+* @brief      Create camera
+* @ingroup    DATAIO
+*
+* --------------------------------------------------------------------------------------------------------------------*/
+DIOCAMERA* DIOFACTORY::CreateCamera(DIOCAMERACONFIG* config)
+{
+  return NULL;
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
+*
+* @fn         bool DIOFACTORY::DeleteCamera(DIOCAMERA* camera)
+* @brief      Delete camera
+* @ingroup    DATAIO
+*
+* --------------------------------------------------------------------------------------------------------------------*/
+bool DIOFACTORY::DeleteCamera(DIOCAMERA* camera)
+{
+  if(!camera) return false;
+  camera->End();
+  GEN_DELETE camera;
+  return true;
+}
+
+#endif
 
 
 #ifdef DIO_LEDNEOPIXELWS2812B_ACTIVE 

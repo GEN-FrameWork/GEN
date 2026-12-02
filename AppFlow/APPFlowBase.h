@@ -72,6 +72,7 @@ enum APPFLOWBASE_MODE_TYPE
 #define APPFLOW_DEFAULT_DIRECTORY_GRAPHICS        NL("graphics")
 #define APPFLOW_DEFAULT_DIRECTORY_UI_LAYOUTS      NL("ui_layouts")
 #define APPFLOW_DEFAULT_DIRECTORY_SOUNDS          NL("sounds")
+#define APPFLOW_DEFAULT_DIRECTORY_VIDEOS          NL("videos")
 #define APPFLOW_DEFAULT_DIRECTORY_FONTS           NL("fonts")
 #define APPFLOW_DEFAULT_DIRECTORY_SCRIPTS         NL("scripts")
 #define APPFLOW_DEFAULT_DIRECTORY_SCRAPERS        NL("scripts/scrapers")

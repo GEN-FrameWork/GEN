@@ -77,6 +77,7 @@
 #include "UI_Element_Tree.h"
 #include "UI_Element_Image.h"
 #include "UI_Element_Animation.h"
+#include "UI_Element_Video.h"
 #include "UI_Element_Option.h"
 #include "UI_Element_MultiOption.h"
 #include "UI_Element_Button.h"
@@ -481,9 +482,8 @@ static void UI_SkinCanvas_PunchRoundRectCornerTips(GRP2DCANVAS* canvas, GRP2DREB
 
   GRPBITMAP* bmp = (backdrop) ? backdrop->GetBitmap() : NULL;
 
-  // Parent ink: override (must be non-black) > FormBackdrop mid-edge > sample just OUTSIDE the AABB
-  // (true screen backdrop for top-level panels) > father's CSS bg (passed as override).
-  // Never punch with 0,0,0 — that paints black picos worse than AGG tips.
+  // Parent ink: override > FormBackdrop mid-edge > sample just OUTSIDE the AABB.
+  // Never punch with 0,0,0 — that paints black tips worse than AGG leftovers.
   GRP2DCOLOR_RGBA8 parent(0, 0, 0, 255);
   bool have_parent = false;
   if(parent_override && parent_override->a > 0 &&
@@ -509,8 +509,6 @@ static void UI_SkinCanvas_PunchRoundRectCornerTips(GRP2DCANVAS* canvas, GRP2DREB
           if(s.a > 0 && (s.r + s.g + s.b) > 8) { parent = s; have_parent = true; }
         }
     }
-  // Top-level forms often have no father and a FormBackdrop mid-edge that already baked panel ink.
-  // Sample the live canvas just outside each AABB corner and pick the first non-black neighbour.
   if(!have_parent)
     {
       const int ox[4] = { x0 - 2, x0 + w + 1, x0 + w + 1, x0 - 2 };
@@ -525,14 +523,11 @@ static void UI_SkinCanvas_PunchRoundRectCornerTips(GRP2DCANVAS* canvas, GRP2DREB
     }
   if(!have_parent) return;
 
-  // Inflate tip boxes by +2 so outline AA spikes past the geometric radius are still cleared.
   int rTLi = (int)(rTL + 2.0); if(rTLi > pw) rTLi = pw; if(rTLi > ph) rTLi = ph;
   int rTRi = (int)(rTR + 2.0); if(rTRi > pw) rTRi = pw; if(rTRi > ph) rTRi = ph;
   int rBRi = (int)(rBR + 2.0); if(rBRi > pw) rBRi = pw; if(rBRi > ph) rBRi = ph;
   int rBLi = (int)(rBL + 2.0); if(rBLi > pw) rBLi = pw; if(rBLi > ph) rBLi = ph;
 
-  // Keep the border stroke ring: AGG centres the stroke on the path, so ~0.5..1.5px of border AA
-  // sits outside the fill radius. Punching with the raw radius ate those pixels at BL/BR.
   const double keep = 1.25;
 
   double ox1 = 0.0, oy1 = 0.0, ox2 = 0.0, oy2 = 0.0;
@@ -553,7 +548,6 @@ static void UI_SkinCanvas_PunchRoundRectCornerTips(GRP2DCANVAS* canvas, GRP2DREB
           bool in_BL = (px <= rBLi) && (py >= (ph - rBLi));
           if(!in_TL && !in_TR && !in_BR && !in_BL) continue;
 
-          // Clear only deep AABB tips outside the stroke-inflated arc (preserve rounded border).
           bool inside_shape = (px >= 0 && py >= 0 && px < pw && py < ph) &&
                               UI_SkinCanvas_RoundedRectInside(px, py, pw, ph, rTL + keep, rTR + keep, rBR + keep, rBL + keep);
           if(inside_shape) continue;
@@ -583,24 +577,38 @@ static bool UI_SkinCanvas_DrawFramedPanelBackground(GRP2DCANVAS* canvas, GRPSCRE
 
   double y_top = UI_BOUNDARYLINE_EdgeTop(y_position, box_h);
 
-  bool has_bg     = element->IsBackgroundColorSet() && (element->GetBackgroundColor()->GetAlpha() > 0);
-  bool has_border = element->IsBorderColorSet() && (element->GetBorderWidth() > 0.0);
-  if(!has_bg && !has_border) return false;
+  // Fill: prefer background_color (bckgrdcolor); forms also historically fall back to "color".
+  UI_COLOR* fillsrc = NULL;
+  if(element->IsBackgroundColorSet() && element->GetBackgroundColor() && element->GetBackgroundColor()->GetAlpha() > 0)
+    fillsrc = element->GetBackgroundColor();
+  else if(element->GetType() == UI_ELEMENT_TYPE_FORM && element->GetColor() && element->GetColor()->GetAlpha() > 0)
+    fillsrc = element->GetColor();
+
+  // Stroke: same resolution as Draw_Form — border-color if authored, else form linecolor.
+  UI_COLOR* bcsrc = NULL;
+  if(element->IsBorderColorSet() && element->GetBorderColor() && element->GetBorderColor()->GetAlpha() > 0)
+    bcsrc = element->GetBorderColor();
+  else if(element->GetType() == UI_ELEMENT_TYPE_FORM)
+    {
+      UI_ELEMENT_FORM* form = (UI_ELEMENT_FORM*)element;
+      if(form->GetLineColor() && form->GetLineColor()->GetAlpha() > 0) bcsrc = form->GetLineColor();
+    }
+
+  double bw = element->GetBorderWidth();
+  // Draw_Form: -1 = historical 1px container stroke; 0 = fill-only; >0 = author thickness.
+  bool want_stroke = (bw != 0.0) && (bcsrc != NULL);
+  float stroke_w = (!want_stroke) ? 0.0f : ((bw < 0.0) ? 1.0f : (float)bw);
+
+  bool has_bg = (fillsrc != NULL);
+  if(!has_bg && !want_stroke) return false;
 
   GRP2DCOLOR_RGBA8 fill(0, 0, 0, 0);
   if(has_bg)
-    {
-      UI_COLOR* bg = element->GetBackgroundColor();
-      fill = GRP2DCOLOR_RGBA8(bg->GetRed(), bg->GetGreen(), bg->GetBlue(), bg->GetAlpha());
-    }
+    fill = GRP2DCOLOR_RGBA8(fillsrc->GetRed(), fillsrc->GetGreen(), fillsrc->GetBlue(), fillsrc->GetAlpha());
 
-  double           bw = element->GetBorderWidth();
   GRP2DCOLOR_RGBA8 line(0, 0, 0, 0);
-  if(has_border)
-    {
-      UI_COLOR* lc = element->GetBorderColor();
-      line = GRP2DCOLOR_RGBA8(lc->GetRed(), lc->GetGreen(), lc->GetBlue(), lc->GetAlpha());
-    }
+  if(want_stroke)
+    line = GRP2DCOLOR_RGBA8(bcsrc->GetRed(), bcsrc->GetGreen(), bcsrc->GetBlue(), bcsrc->GetAlpha());
 
   double minx = x_position;
   double maxx = x_position + box_w;
@@ -608,12 +616,10 @@ static bool UI_SkinCanvas_DrawFramedPanelBackground(GRP2DCANVAS* canvas, GRPSCRE
   double maxy = y_position;
   double rr   = (double)element->GetRoundRect();
 
-  // Page-seed under the AABB (father bg → neighbour sample → opaque page). Needed when a stroked
-  // RoundRect would leave dark AA tips; for *borderless* plates (tooltips) skip it entirely — the
-  // fill-only RoundRect paints the shape and real backdrop stays in the corner tips. Seeding with the
-  // dark fallback (0x191E24) was painting a visible black rim around pastel tips ("a veces").
+  // Page-seed under the AABB whenever we round (and when stroking): same anti-"picos" contract as
+  // Draw_Form. Seed clears the square corner tips that AGG RoundRect AA would otherwise leave.
   GRP2DCOLOR_RGBA8 seed_bg(0, 0, 0, 0);
-  if(has_border)
+  if((rr > 0.0) || want_stroke)
     {
       UI_ELEMENT* father = element->GetFather();
       UI_COLOR*   fbg    = NULL;
@@ -626,7 +632,8 @@ static bool UI_SkinCanvas_DrawFramedPanelBackground(GRP2DCANVAS* canvas, GRPSCRE
         {
           seed_bg = GRP2DCOLOR_RGBA8((XBYTE)fbg->GetRed(), (XBYTE)fbg->GetGreen(), (XBYTE)fbg->GetBlue(), (XBYTE)fbg->GetAlpha());
         }
-       else if(screen && !screen->Style_Is(GRPSCREENSTYLE_TRANSPARENT))
+       else if(screen && !screen->Style_Is(GRPSCREENSTYLE_TRANSPARENT) &&
+               !GEN_USERINTERFACE.ModalLayer_IsCompositing())
         {
           const double sx[4] = { minx - 2.0, maxx + 1.0, maxx + 1.0, minx - 2.0 };
           const double sy[4] = { miny - 2.0, miny - 2.0, maxy + 1.0, maxy + 1.0 };
@@ -651,10 +658,7 @@ static bool UI_SkinCanvas_DrawFramedPanelBackground(GRP2DCANVAS* canvas, GRPSCRE
         }
     }
 
-  // No-border must use linewidth 0. RoundRect (AGG) treats lw>=1 as "underpaint outer in
-  // line colour, then punch fill inset by lw". With a transparent line that left a 1px dark
-  // rim ("borde negro") on tooltips / borderless plates — intermittent over dark backdrops.
-  if(!has_border || (bw == 0.0))
+  if(!want_stroke)
     {
       GRP2DCOLOR_RGBA8 line_none(0, 0, 0, 0);
       canvas->SetLineColor(&line_none);
@@ -663,23 +667,147 @@ static bool UI_SkinCanvas_DrawFramedPanelBackground(GRP2DCANVAS* canvas, GRPSCRE
    else
     {
       canvas->SetLineColor(&line);
-      canvas->SetLineWidth((bw < 0.0) ? 1.0f : (float)bw);
+      canvas->SetLineWidth(stroke_w);
     }
   canvas->SetFillColor(&fill);
 
   if(rr > 0.0)
     {
       canvas->RoundRect(minx, maxy, maxx, miny, rr, true);
-      // Seeded AABB already removes pico negro; punching the tip box can erase the border stroke
-      // on the bottom corners of overflow:hidden rounded panels.
+      // Same as Draw_Form: punch only when we could not seed (seed already clears tip spikes).
       if(seed_bg.a == 0)
         {
-          UI_SkinCanvas_PunchRoundRectCornerTips(canvas, NULL, minx, miny, maxx, maxy, rr, rr, rr, rr, &seed_bg);
+          UI_SkinCanvas_PunchRoundRectCornerTips(canvas, NULL, minx, miny, maxx, maxy, rr, rr, rr, rr,
+                                                 has_bg ? &fill : NULL);
         }
     }
    else
     {
       canvas->Rectangle(minx, maxy, maxx, miny, true);
+    }
+
+  return true;
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
+*
+* @fn         bool UI_SkinCanvas_DrawFramedLeafBackground
+* @brief      Fill + stroke a nested Option/Button with rounded corners without FORM-host chrome.
+* @note       INTERNAL / FILE LOCAL. HOST panels (Draw_Form / DrawFramedPanelBackground) own the surface and
+*             may page-seed an expanded rect under the AABB. Nested leaves must NOT expand into the parent:
+*             that eats the parent border and can bake damage into FormBackdrop. Leaf contract: (1) local
+*             father-ink seed on the exact AABB, (2) RoundRect at full size clipped to that AABB, (3) local
+*             tip punch — same visual as FORM, no influence outside the button box.
+* @ingroup    USERINTERFACE
+*
+* --------------------------------------------------------------------------------------------------------------------*/
+static bool UI_SkinCanvas_DrawFramedLeafBackground(GRP2DCANVAS* canvas, UI_ELEMENT* element,
+                                                   double x_position, double y_position, double box_w, double box_h)
+{
+  if(!canvas || !element) return false;
+
+  double y_top = UI_BOUNDARYLINE_EdgeTop(y_position, box_h);
+
+  UI_COLOR* fillsrc = NULL;
+  if(element->IsBackgroundColorSet() && element->GetBackgroundColor() && element->GetBackgroundColor()->GetAlpha() > 0)
+    fillsrc = element->GetBackgroundColor();
+
+  // Explicit authored stroke only (border-color + border-width > 0). Do not treat historical -1 as a request.
+  UI_COLOR* bcsrc = NULL;
+  double    bw    = element->GetBorderWidth();
+  if(element->IsBorderColorSet() && element->GetBorderColor() && element->GetBorderColor()->GetAlpha() > 0 && (bw > 0.0))
+    bcsrc = element->GetBorderColor();
+
+  bool  want_stroke = (bcsrc != NULL);
+  float stroke_w    = want_stroke ? (float)bw : 0.0f;
+
+  bool has_bg = (fillsrc != NULL);
+  if(!has_bg && !want_stroke) return false;
+
+  GRP2DCOLOR_RGBA8 fill(0, 0, 0, 0);
+  if(has_bg)
+    fill = GRP2DCOLOR_RGBA8(fillsrc->GetRed(), fillsrc->GetGreen(), fillsrc->GetBlue(), fillsrc->GetAlpha());
+
+  GRP2DCOLOR_RGBA8 line(0, 0, 0, 0);
+  if(want_stroke)
+    line = GRP2DCOLOR_RGBA8(bcsrc->GetRed(), bcsrc->GetGreen(), bcsrc->GetBlue(), bcsrc->GetAlpha());
+
+  double minx = x_position;
+  double maxx = x_position + box_w;
+  double miny = y_top;
+  double maxy = y_position;
+  double rr   = (double)element->GetRoundRect();
+
+  // Father ink: local seed inside the leaf AABB only (never the HOST expanded page-seed).
+  GRP2DCOLOR_RGBA8 parent_ink(0, 0, 0, 0);
+  bool have_parent = false;
+  {
+    UI_ELEMENT* father = element->GetFather();
+    UI_COLOR*   fbg    = NULL;
+    if(father)
+      {
+        if(father->IsBackgroundColorSet()) fbg = father->GetBackgroundColor();
+        else                               fbg = father->GetColor();
+      }
+    if(fbg && (fbg->GetAlpha() > 0) && ((fbg->GetRed() + fbg->GetGreen() + fbg->GetBlue()) > 8))
+      {
+        parent_ink = GRP2DCOLOR_RGBA8((XBYTE)fbg->GetRed(), (XBYTE)fbg->GetGreen(), (XBYTE)fbg->GetBlue(), (XBYTE)fbg->GetAlpha());
+        have_parent = true;
+      }
+  }
+
+  // Clear corner tips to father colour within the authored box (exact AABB — not ±1 into the parent).
+  if(have_parent && (rr > 0.0))
+    {
+      GRP2DCOLOR_RGBA8 line_none(0, 0, 0, 0);
+      canvas->SetFillColor(&parent_ink);
+      canvas->SetLineColor(&line_none);
+      canvas->SetLineWidth(0.0f);
+      canvas->Rectangle(minx, maxy, maxx, miny, true);
+    }
+
+  if(!want_stroke)
+    {
+      GRP2DCOLOR_RGBA8 line_none(0, 0, 0, 0);
+      canvas->SetLineColor(&line_none);
+      canvas->SetLineWidth(0.0f);
+    }
+   else
+    {
+      canvas->SetLineColor(&line);
+      canvas->SetLineWidth(stroke_w);
+    }
+  canvas->SetFillColor(&fill);
+
+  // Clip to the leaf AABB so AGG RoundRect AA cannot write into the parent frame / FormBackdrop.
+  XRECT clip_saved;
+  canvas->GetClipBox(clip_saved);
+  {
+    double cminx = __MAX(__MIN(clip_saved.x1, clip_saved.x2), minx);
+    double cmaxx = __MIN(__MAX(clip_saved.x1, clip_saved.x2), maxx);
+    double cminy = __MAX(__MIN(clip_saved.y1, clip_saved.y2), miny);
+    double cmaxy = __MIN(__MAX(clip_saved.y1, clip_saved.y2), maxy);
+    if(cmaxx > cminx && cmaxy > cminy)
+      canvas->SetClipBox(cminx, cmaxy, cmaxx, cminy);
+  }
+
+  if(rr > 0.0)
+    {
+      canvas->RoundRect(minx, maxy, maxx, miny, rr, true);
+    }
+   else
+    {
+      canvas->Rectangle(minx, maxy, maxx, miny, true);
+    }
+
+  canvas->SetClipBox(clip_saved);
+
+  // Tip punch only when we could not local-seed: PunchRoundRectCornerTips expands clip ±2 and
+  // must not run after a successful father seed (would write into the parent / FormBackdrop).
+  if((rr > 0.0) && !have_parent)
+    {
+      UI_SkinCanvas_PunchRoundRectCornerTips(canvas, NULL, minx, miny, maxx, maxy, rr, rr, rr, rr, NULL);
     }
 
   return true;
@@ -3409,6 +3537,51 @@ bool UI_SKINCANVAS::CalculateBoundaryLine_Animation(UI_ELEMENT* element, bool ad
     }
 
   return true;
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @fn         bool UI_SKINCANVAS::CalculateBoundaryLine_Video(UI_ELEMENT* element, bool adjustsizemargin)
+* @brief      Calculate boundary line video
+* @ingroup    USERINTERFACE
+* 
+* @param[in]  element : Element to process.
+* @param[in]  adjustsizemargin : Adjustsizemargin value.
+* 
+* @return     bool : true if the operation is successful; otherwise false.
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
+bool UI_SKINCANVAS::CalculateBoundaryLine_Video(UI_ELEMENT* element, bool adjustsizemargin)
+{
+  if(!element) return false;
+
+  UI_ELEMENT_VIDEO* element_video = (UI_ELEMENT_VIDEO*)element;
+  if(!element_video) return false;
+
+  double fatherwidth  = 0.0f;
+  double fatherheight = 0.0f;
+
+  GetFatherSize(element, fatherwidth, fatherheight);
+
+  // Authored box (like form/image with explicit width/height). No intrinsic video size in v1.
+  switch((int)element->GetBoundaryLine()->width)
+    {
+      case UI_ELEMENT_TYPE_ALIGN_AUTO   :
+      case                            0 : break;
+      case UI_ELEMENT_TYPE_ALIGN_MAX    : element->GetBoundaryLine()->width = UI_SKINCANVAS_ResolveMaxSize(element, fatherwidth);
+                                          break;
+    }
+
+  switch((int)element->GetBoundaryLine()->height)
+    {
+      case UI_ELEMENT_TYPE_ALIGN_AUTO   :
+      case                            0 : break;
+      case UI_ELEMENT_TYPE_ALIGN_MAX    : element->GetBoundaryLine()->height = UI_SKINCANVAS_ResolveMaxSize(element, fatherheight);
+                                          break;
+    }
+
+  return CalculePosition(element, fatherwidth, fatherheight, adjustsizemargin);
 }
 
 
@@ -7991,6 +8164,84 @@ bool UI_SKINCANVAS::Draw_Animation(UI_ELEMENT* element)
 
 /**-------------------------------------------------------------------------------------------------------------------
 * 
+* @fn         bool UI_SKINCANVAS::Draw_Video(UI_ELEMENT* element)
+* @brief      Draw video
+* @ingroup    USERINTERFACE
+* 
+* @param[in]  element : Element to process.
+* 
+* @return     bool : true if the operation is successful; otherwise false.
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
+bool UI_SKINCANVAS::Draw_Video(UI_ELEMENT* element)  
+{
+  if(!element) return false;
+
+  UI_ELEMENT_VIDEO* element_video = (UI_ELEMENT_VIDEO*)element;
+  GRP2DCANVAS*      canvas        = GetCanvas();
+  double            x_position    = 0.0f;
+  double            y_position    = 0.0f;
+  XRECT             clip_rect;
+  bool              redraw        = false;
+
+  if(!element_video || !canvas) return false;
+
+  if(element_video->AdvancePlayback()) redraw = true;
+
+  PreDrawFunction(element, canvas, clip_rect, x_position, y_position);
+
+  if(element->MustReDraw() || redraw)
+    {
+      DrawElementBoxShadow(canvas, element, x_position, y_position);
+
+      // Chrome: prefer authored background; fall back to color= fill (forms often use color= only).
+      bool bg_temp = false;
+      if(!element->IsBackgroundColorSet() && element->GetColor() && element->GetColor()->GetAlpha())
+        {
+          element->GetBackgroundColor()->CopyFrom(element->GetColor());
+          element->SetBackgroundColorSet(true);
+          bg_temp = true;
+        }
+
+      DrawBackgroundColor(element, canvas, x_position, y_position);
+
+      if(bg_temp) element->SetBackgroundColorSet(false);
+
+      UI_BOUNDARYLINE* box = element->GetBoundaryLine();
+      if(box && element_video->GetFrameBitmap())
+        {
+          int tw = (int)box->width;
+          int th = (int)box->height;
+          if(tw > 0 && th > 0 && element_video->RebuildScaledBitmap(tw, th))
+            {
+              GRPBITMAP* scaled = element_video->GetScaledBitmap();
+              if(scaled)
+                {
+                  double dw = (double)scaled->GetWidth();
+                  double dh = (double)scaled->GetHeight();
+                  double x  = x_position + (box->width  - dw) / 2.0;
+                  double y  = (y_position - box->height) + (box->height - dh) / 2.0;
+
+                  canvas->PutBitmapNoAlpha(x, y, scaled);
+                  element_video->SetBlitRect(x, y, dw, dh);
+                }
+            }
+        }
+    }
+
+  PostDrawFunction(element, canvas, clip_rect, x_position, y_position);
+
+  if(element_video->GetState() == UI_ELEMENT_VIDEO_STATE_PLAY || redraw)
+    {
+      Elements_SetToRedraw(element_video);
+    }
+
+  return true;
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
+* 
 * @fn         bool UI_SKINCANVAS::Draw_Option(UI_ELEMENT* element)
 * @brief      Draw option
 * @ingroup    USERINTERFACE
@@ -8187,6 +8438,8 @@ bool UI_SKINCANVAS::Draw_Option(UI_ELEMENT* element)
             }
         }
 
+      // Rounded/bordered Options use DrawFramedLeafBackground via DrawBackgroundColor (inset,
+      // no HOST page-seed). Sharp Rectangle fill kept only for plain plates.
       DrawBackgroundColor(element_option, canvas, x_position, y_position);
 
       // Radiobutton/checkbox selection is the glyph (off/on frames), not Option chrome plates.
@@ -11622,16 +11875,32 @@ bool UI_SKINCANVAS::SetFontSize(XDWORD size)
 * --------------------------------------------------------------------------------------------------------------------*/
 bool UI_SKINCANVAS::DrawBackgroundColor(UI_ELEMENT* element, GRP2DCANVAS* canvas, double x_position, double y_position)
 {
-  if(!element->GetBackgroundColor()->GetAlpha()) return false;
+  if(!element || !canvas || !element->GetBoundaryLine()) return false;
+  if(!element->GetBackgroundColor() || !element->GetBackgroundColor()->GetAlpha()) return false;
+
+  double box_w = element->GetBoundaryLine()->width;
+  double box_h = element->GetBoundaryLine()->height;
+  if(box_w < 1.0 || box_h < 1.0) return false;
+
+  // Nested Option/Button chrome: same visual goal as FORM (rounded + stroke, no corner picos) but
+  // NOT the HOST path (page-seed under AABB). That seed/AA eats parent borders / FormBackdrop.
+  // Gate: explicit roundrect with visible fill, or explicit border-color + border-width > 0
+  // (never treat historical default border-width -1 as a request — would frame every Option).
+  const bool has_visible_bg = (element->GetBackgroundColor()->GetAlpha() > 0);
+  const bool want_round     = (element->GetRoundRect() > 0) && has_visible_bg;
+  const bool want_border    = element->IsBorderColorSet() && (element->GetBorderWidth() > 0.0);
+  if(want_round || want_border)
+    {
+      return UI_SkinCanvas_DrawFramedLeafBackground(canvas, element, x_position, y_position, box_w, box_h);
+    }
 
   GRP2DCOLOR_RGBA8  bkgcolor(element->GetBackgroundColor()->GetRed(), element->GetBackgroundColor()->GetGreen(), element->GetBackgroundColor()->GetBlue(), element->GetBackgroundColor()->GetAlpha());
-
 
   canvas->SetLineWidth(0.0f);
   canvas->SetLineColor(&bkgcolor);
   canvas->SetFillColor(&bkgcolor);
 
-  canvas->Rectangle(x_position, y_position, x_position + element->GetBoundaryLine()->width, UI_BOUNDARYLINE_EdgeTop(y_position, element->GetBoundaryLine()->height), true);      
+  canvas->Rectangle(x_position, y_position, x_position + box_w, UI_BOUNDARYLINE_EdgeTop(y_position, box_h), true);
 
   return true;  
 }
@@ -11756,18 +12025,21 @@ bool UI_SKINCANVAS::PreDrawFunction(UI_ELEMENT* element, GRP2DCANVAS* canvas, XR
       // container's scroll, and the area's save/restore (a fixed screen rectangle) would repaint ghosts at
       // stale/scrolled positions. The container's single rebuild area covers all its content and redraws it as a unit.
       //
-      // EXCEPTION — UI_ELEMENT_TYPE_ANIMATION: keep a per-sprite rebuild area even inside a scrolleable. The
+      // EXCEPTION — UI_ELEMENT_TYPE_ANIMATION / VIDEO: keep a per-element rebuild area even inside a scrolleable. The
       // previous rule forced Draw_Animation to Elements_SetToRedraw(owner, true) on every frame advance so the
       // owner's area could erase the old sprite. That recursively re-dirtied every text/option child (UI_Options
       // textbox Quixote, multioption trees) and collapsed FPS to ~11. Clip still applies via SetClipBox; the
-      // animation's own area erases the prior frame without re-rasterizing the whole container.
+      // animation's own area erases the prior frame without re-rasterizing the whole container. VIDEO needs the
+      // same self-area so PLAY frame advances do not re-rasterize the whole panel_play host.
       UI_ELEMENT* ancestor = element->GetFather();
       while(ancestor)
         {
           if(ancestor->MustReDraw()) { createarea = false; break; }
 
           UI_PROPERTY_SCROLLEABLE* sc = dynamic_cast<UI_PROPERTY_SCROLLEABLE*>(ancestor);
-          if(sc && sc->Scroll_NeedClip() && (element->GetType() != UI_ELEMENT_TYPE_ANIMATION))
+          if(sc && sc->Scroll_NeedClip() &&
+             (element->GetType() != UI_ELEMENT_TYPE_ANIMATION) &&
+             (element->GetType() != UI_ELEMENT_TYPE_VIDEO))
             {
               createarea = false;
               break;
@@ -12119,12 +12391,15 @@ bool UI_SKINCANVAS::ResolveScrollPolicy(UI_ELEMENT* element, UI_PROPERTY_SCROLLE
       // Combo dropdown menus are mini-modals that may hang past the host form — never
       // count them in scroll content extent (would spuriously enable form scrollbars).
       if(subelement->GetType() == UI_ELEMENT_TYPE_MENU) continue;
+      // Hidden / zero-size slots (e.g. unused rec_* rows) must not inflate the scroll range.
+      if(!subelement->IsVisible()) continue;
       if(!subelement->GetBoundaryLine()) continue;
 
       double sx = GetPositionWithoutDefine(subelement->GetBoundaryLine()->x);
       double sy = GetPositionWithoutDefine(subelement->GetBoundaryLine()->y);
       double sw = subelement->GetBoundaryLine()->width;
       double sh = subelement->GetBoundaryLine()->height;
+      if((sw <= 0.0f) && (sh <= 0.0f)) continue;
 
       if(!has)
         {

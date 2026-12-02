@@ -107,6 +107,17 @@
 #include "DIOANDROIDGPIO.h"
 #endif
 
+#ifdef DIO_CAMERA_ACTIVE
+#include "DIOCameraConfig.h"
+#include "DIOANDROIDCameraEnumDevices.h"
+  #ifdef DIO_CAMERA_ANDROID_ACTIVE
+  #include "DIOANDROIDCamera.h"
+  #endif
+  #ifdef DIO_CAMERA_IP_ACTIVE
+  #include "DIOCameraIP.h"
+  #endif
+#endif
+
 
 
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
@@ -417,6 +428,58 @@ bool DIOANDROIDFACTORY::DeleteGPIO(DIOGPIO* port)
 
   return true;
 }
+#endif
+
+
+#ifdef DIO_CAMERA_ACTIVE
+
+/**-------------------------------------------------------------------------------------------------------------------
+*
+* @fn         DIOCAMERAENUMDEVICES* DIOANDROIDFACTORY::CreateCameraEnumDevices()
+* @brief      Create camera enum devices
+* @ingroup    PLATFORM_ANDROID
+*
+* --------------------------------------------------------------------------------------------------------------------*/
+DIOCAMERAENUMDEVICES* DIOANDROIDFACTORY::CreateCameraEnumDevices()
+{
+  return GEN_NEW DIOANDROIDCAMERAENUMDEVICES();
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
+*
+* @fn         DIOCAMERA* DIOANDROIDFACTORY::CreateCamera(DIOCAMERACONFIG* config)
+* @brief      Create camera
+* @ingroup    PLATFORM_ANDROID
+*
+* --------------------------------------------------------------------------------------------------------------------*/
+DIOCAMERA* DIOANDROIDFACTORY::CreateCamera(DIOCAMERACONFIG* config)
+{
+  if(!config) return NULL;
+
+  DIOCAMERA* camera = NULL;
+
+  switch(config->GetType())
+    {
+      case DIOCAMERA_TYPE_ANDROID :
+                                    #ifdef DIO_CAMERA_ANDROID_ACTIVE
+                                    camera = GEN_NEW DIOANDROIDCAMERA();
+                                    #endif
+                                    break;
+
+      case DIOCAMERA_TYPE_IP_MJPEG:
+                                    #ifdef DIO_CAMERA_IP_ACTIVE
+                                    camera = GEN_NEW DIOCAMERAIP();
+                                    #endif
+                                    break;
+
+                          default : break;
+    }
+
+  if(camera) camera->SetConfig(config);
+  return camera;
+}
+
 #endif
 
 

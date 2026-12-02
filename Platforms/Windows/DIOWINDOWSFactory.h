@@ -71,6 +71,11 @@ class DIOWINDOWSFACTORY : public DIOFACTORY
 
     DIONOTIFICATIONSMANAGER*  CreateNotificationsManager    ();
     bool                      DeleteNotificationsManager    (DIONOTIFICATIONSMANAGER* notificationsmanager);
+
+    #ifdef DIO_CAMERA_ACTIVE
+    virtual DIOCAMERAENUMDEVICES* CreateCameraEnumDevices   ();
+    virtual DIOCAMERA*            CreateCamera              (DIOCAMERACONFIG* config);
+    #endif
 };
 
 
