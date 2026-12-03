@@ -8194,36 +8194,72 @@ bool UI_SKINCANVAS::Draw_Video(UI_ELEMENT* element)
     {
       DrawElementBoxShadow(canvas, element, x_position, y_position);
 
-      // Chrome: prefer authored background; fall back to color= fill (forms often use color= only).
-      bool bg_temp = false;
-      if(!element->IsBackgroundColorSet() && element->GetColor() && element->GetColor()->GetAlpha())
-        {
-          element->GetBackgroundColor()->CopyFrom(element->GetColor());
-          element->SetBackgroundColorSet(true);
-          bg_temp = true;
-        }
-
-      DrawBackgroundColor(element, canvas, x_position, y_position);
-
-      if(bg_temp) element->SetBackgroundColorSet(false);
-
       UI_BOUNDARYLINE* box = element->GetBoundaryLine();
+      GRPBITMAP*       scaled = NULL;
+      int              tw = 0, th = 0, dw = 0, dh = 0, ix = 0, iy = 0;
+      bool             have_frame = false;
+
       if(box && element_video->GetFrameBitmap())
         {
-          int tw = (int)box->width;
-          int th = (int)box->height;
+          // Integer AABB: PutBitmapNoAlpha / AGG clip_box truncate with (int).
+          tw = (int)(box->width  + 0.5);
+          th = (int)(box->height + 0.5);
           if(tw > 0 && th > 0 && element_video->RebuildScaledBitmap(tw, th))
             {
-              GRPBITMAP* scaled = element_video->GetScaledBitmap();
+              scaled = element_video->GetScaledBitmap();
               if(scaled)
                 {
-                  double dw = (double)scaled->GetWidth();
-                  double dh = (double)scaled->GetHeight();
-                  double x  = x_position + (box->width  - dw) / 2.0;
-                  double y  = (y_position - box->height) + (box->height - dh) / 2.0;
+                  dw = (int)scaled->GetWidth();
+                  dh = (int)scaled->GetHeight();
+                  ix = (int)floor(x_position + 0.5) + (tw - dw) / 2;
+                  // Pin to plate bottom when nearly full; centre real letterbox gaps.
+                  if((th - dh) <= 2)
+                    iy = (int)floor(y_position + 0.5) - dh;
+                   else
+                    iy = (int)floor(y_position + 0.5) - th + (th - dh) / 2;
+                  have_frame = true;
+                }
+            }
+        }
 
-                  canvas->PutBitmapNoAlpha(x, y, scaled);
-                  element_video->SetBlitRect(x, y, dw, dh);
+      // Full-bleed frame: skip color_preview wash. AGG Rectangle fills the inclusive bottom
+      // scanline at y_position, while PutBitmap covers [EdgeTop, EdgeTop+h) — that 1px of
+      // preview colour reads as a black hairline under the image. Rebuild-area restore already
+      // left the parent panel colour there, which matches the chrome below.
+      const bool fullbleed = have_frame && ((tw - dw) <= 2) && ((th - dh) <= 2);
+      if(!fullbleed)
+        {
+          bool bg_temp = false;
+          if(!element->IsBackgroundColorSet() && element->GetColor() && element->GetColor()->GetAlpha())
+            {
+              element->GetBackgroundColor()->CopyFrom(element->GetColor());
+              element->SetBackgroundColorSet(true);
+              bg_temp = true;
+            }
+
+          DrawBackgroundColor(element, canvas, x_position, y_position);
+
+          if(bg_temp) element->SetBackgroundColorSet(false);
+        }
+
+      if(have_frame && scaled)
+        {
+          canvas->PutBitmapNoAlpha((double)ix, (double)iy, scaled);
+          element_video->SetBlitRect((double)ix, (double)iy, (double)dw, (double)dh);
+
+          // Belt-and-suspenders: if exclusive blit still ends above y_position, stamp the last
+          // source row onto that scanline so no preview/panel gap can show.
+          const int blit_last = iy + dh - 1;
+          const int plate_y   = (int)floor(y_position + 0.5);
+          if(fullbleed && blit_last < plate_y && dh > 0 && dw > 0)
+            {
+              GRPRECTINT row(0, dh - 1, dw, dh);
+              GRPBITMAP* strip = scaled->GetSubBitmap(row);
+              if(strip)
+                {
+                  for(int yy = blit_last + 1; yy <= plate_y; yy++)
+                    canvas->PutBitmapNoAlpha((double)ix, (double)yy, strip);
+                  GEN_DELETE strip;
                 }
             }
         }
@@ -9477,6 +9513,17 @@ bool UI_SKINCANVAS::Draw_EditText(UI_ELEMENT* element)
 
           if(is_combo && (drop_w > 0.0))
             {
+              UI_ELEMENT_COMBO* combo = (UI_ELEMENT_COMBO*)element_edittext;
+              // Dim chevron when the menu cannot open (0–1 items): still drawn, not pressable.
+              GRP2DCOLOR_RGBA8 chevron = glyph;
+              if(combo && !combo->CanOpenMenu())
+                {
+                  chevron.a = (XBYTE)((chevron.a * 90) / 255);
+                  if(chevron.a < 70) chevron.a = 70;
+                }
+              canvas->SetLineColor(&chevron);
+              canvas->SetFillColor(&chevron);
+
               double cx   = drop_l + ((box_r - drop_l) * 0.5);
               double cy   = mid_y;
               double arm  = 4.0;

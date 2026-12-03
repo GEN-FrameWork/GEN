@@ -83,6 +83,13 @@ class UI_ELEMENT_COMBO : public UI_ELEMENT_EDITTEXT
 
     bool                            HitTestDropButton               (int design_x, int design_y);
 
+    // When false the field is display-only (no caret / keyboard); click opens the menu if CanOpenMenu().
+    bool                            IsTextEditable                  ();
+    void                            SetTextEditable                 (bool editable);
+
+    // Dropdown makes sense only with 2+ items (one choice needs no menu).
+    bool                            CanOpenMenu                     ();
+
     void                            ClearItems                      ();
     bool                            AddItem                         (XCHAR* display, XCHAR* value);
     bool                            AddItem                         (XSTRING& display, XSTRING& value);
@@ -101,8 +108,11 @@ class UI_ELEMENT_COMBO : public UI_ELEMENT_EDITTEXT
     bool                            IsMenuVisible                   ();
     bool                            IsPointInMenu                   (int design_x, int design_y);
 
-    // Apply menu option selection: writes item value into the edit text.
+    // Apply menu option selection: writes item display into the edit text (value kept separately).
     bool                            ApplyMenuOption                 (UI_ELEMENT* option_element);
+    // Last applied item value (stable id); empty until a menu pick. Prefer this over GetText() for ids.
+    XSTRING*                        GetLastAppliedValue             ();
+    int                             GetLastAppliedIndex             ();
 
     // Mini-modal helpers: close every open combo popup under root (except optional keep).
     static bool                     CloseAllVisibleMenus            (UI_ELEMENT* root, UI_ELEMENT_COMBO* keep_open = NULL);
@@ -126,7 +136,10 @@ class UI_ELEMENT_COMBO : public UI_ELEMENT_EDITTEXT
 
     UI_ELEMENT_MENU*                UImenu;
     bool                            menu_owned;
+    bool                            text_editable;
     XVECTOR<UI_ELEMENT_COMBO_ITEM*> items;
+    XSTRING                         last_applied_value;
+    int                             last_applied_index;
     // Idle option ink cached by SyncMenuChrome for RebuildMenu.
     XBYTE                           menu_idle_ink_r;
     XBYTE                           menu_idle_ink_g;

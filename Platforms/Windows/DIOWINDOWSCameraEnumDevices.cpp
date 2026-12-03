@@ -99,6 +99,8 @@ bool DIOWINDOWSCAMERAENUMDEVICES::Search()
 {
   DeleteAllDevices();
 
+  // MFStartup/MFShutdown are refcounted. Pair this Search's Startup with Shutdown below; an
+  // active capture holds its own Startup so the platform stays up across hotplug polls.
   HRESULT hr = MFStartup(MF_VERSION);
   if(FAILED(hr)) return false;
 
@@ -118,20 +120,29 @@ bool DIOWINDOWSCAMERAENUMDEVICES::Search()
     {
       for(UINT32 i=0; i<count; i++)
         {
-          WCHAR* name = NULL;
+          WCHAR* name    = NULL;
+          WCHAR* symlink = NULL;
           UINT32 namelen = 0;
+          UINT32 linklen = 0;
           devices[i]->GetAllocatedString(MF_DEVSOURCE_ATTRIBUTE_FRIENDLY_NAME, &name, &namelen);
+          devices[i]->GetAllocatedString(MF_DEVSOURCE_ATTRIBUTE_SOURCE_TYPE_VIDCAP_SYMBOLIC_LINK, &symlink, &linklen);
 
           DIOCAMERADEVICE* device = GEN_NEW DIOCAMERADEVICE();
           if(device)
             {
               device->SetType(DIOCAMERA_TYPE_USB_WEB);
-              device->GetID()->Format(_L("%u"), (XDWORD)i);
+              // Stable ID across hot-plug (index shifts when a camera is removed). Fallback to index
+              // only when MF does not expose a symbolic link.
+              if(symlink && symlink[0]) device->GetID()->Set(symlink);
+               else                     device->GetID()->Format(_L("%u"), (XDWORD)i);
               if(name) device->GetName()->Set(name);
+               else if(symlink) device->GetName()->Set(symlink);
+               else device->GetName()->Format(_L("Camera %u"), (XDWORD)i);
               this->devices.Add(device);
             }
 
-          if(name) CoTaskMemFree(name);
+          if(name)    CoTaskMemFree(name);
+          if(symlink) CoTaskMemFree(symlink);
           devices[i]->Release();
         }
       CoTaskMemFree(devices);

@@ -2203,12 +2203,11 @@ void UI_MANAGER::ModalLayer_DirtyContentUnderCombo()
 * @ingroup    USERINTERFACE
 *
 *---------------------------------------------------------------------------------------------------------------------*/
-void UI_MANAGER::ModalLayer_SetComboMenuRect(double rx, double ry, double rw, double rh)
+void UI_MANAGER::ModalLayer_SetComboMenuRect(double rx, double ry, double rw, double rh, GRP2DCANVAS* live)
 {
   if(rw <= 0.5 || rh <= 0.5) return;
 
-  GRP2DCANVAS* live = NULL;
-  if(element_modal)
+  if(!live && element_modal)
     {
       UI_LAYOUT* layout = Element_GetLayout(element_modal);
       if(layout && layout->GetSkin() && layout->GetSkin()->GetDrawMode() == UI_SKIN_DRAWMODE_CANVAS)
@@ -2226,7 +2225,7 @@ void UI_MANAGER::ModalLayer_SetComboMenuRect(double rx, double ry, double rw, do
   modal_combo_menu_y = ry;
   modal_combo_menu_w = rw;
   modal_combo_menu_h = rh;
-  ModalLayer_UnionRect(rx, ry, rw, rh);
+  if(element_modal) ModalLayer_UnionRect(rx, ry, rw, rh);
 
   // Seed underlay before the menu paints. Later frames refresh this after content redraws.
   if(live) ModalLayer_CaptureComboMenuBackdrop(live, rx, ry, rw, rh);
@@ -2273,6 +2272,92 @@ void UI_MANAGER::ModalLayer_ClearComboMenuRect()
 bool UI_MANAGER::ModalLayer_IsComboMenuClearPending()
 {
   return modal_combo_menu_clear_pending;
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
+*
+* @fn         bool UI_MANAGER::ComboMenu_FlushClearPending(GRP2DCANVAS* live)
+* @brief      Restore the last combo underlay immediately (non-modal CloseMenu path).
+* @ingroup    USERINTERFACE
+*
+*---------------------------------------------------------------------------------------------------------------------*/
+bool UI_MANAGER::ComboMenu_FlushClearPending(GRP2DCANVAS* live)
+{
+  if(!modal_combo_menu_clear_pending) return false;
+  if(modal_combo_menu_clear_w <= 0.5 || modal_combo_menu_clear_h <= 0.5)
+    {
+      modal_combo_menu_clear_pending = false;
+      ModalLayer_FreeComboMenuBackdrop();
+      return false;
+    }
+
+  const double cx = modal_combo_menu_clear_x;
+  const double cy = modal_combo_menu_clear_y;
+  const double cw = modal_combo_menu_clear_w;
+  const double ch = modal_combo_menu_clear_h;
+
+  if(live)
+    {
+      XRECT clip_saved;
+      live->GetClipBox(clip_saved);
+      double canvas_w = live->GetWidth();
+      double canvas_h = live->GetHeight();
+      if(canvas_w < 1.0) canvas_w = 1.0;
+      if(canvas_h < 1.0) canvas_h = 1.0;
+      live->SetClipBox(0.0, canvas_h - 1.0, canvas_w - 1.0, 0.0);
+
+      // Always solid-wipe first so option glyphs cannot survive as "ghost" rows when the
+      // seed underlay was null, rejected, or accidentally captured with menu ink.
+      GRP2DCOLOR_RGBA8 fill(21, 26, 33, 255);
+      GRP2DCOLOR_RGBA8 noline(0, 0, 0, 0);
+      GRP2DCOLOR* sample = live->GetPixel((int)(cx + cw * 0.5), (int)(cy - 3.0));
+      if(!sample) sample = live->GetPixel((int)(cx + cw * 0.5), (int)(cy + ch + 3.0));
+      if(sample)
+        {
+          GRP2DCOLOR_RGBA8* s = (GRP2DCOLOR_RGBA8*)sample;
+          fill.r = s->r; fill.g = s->g; fill.b = s->b; fill.a = 255;
+        }
+      live->SetFillColor(&fill);
+      live->SetLineColor(&noline);
+      live->SetLineWidth(1.0f);
+      // Rectangle: (x1,y1 bottom-left) (x2,y2 top-right). cy is EdgeTop, ch height.
+      live->Rectangle(cx, cy + ch, cx + cw, cy, true);
+
+      // Do NOT PutBitmap the seed underlay here. For root/non-modal combos the capture can
+      // retain menu ink (or a shifted rect); stamping it after the solid wipe recreated the
+      // "rastros". Dirty + Update below repaints real content into the footprint.
+      live->SetClipBox(clip_saved);
+    }
+
+  ModalLayer_FreeComboMenuBackdrop();
+
+  // Dirty content that sat under the popup, then paint it this frame (gap may have no element).
+  modal_combo_menu_active = true;
+  modal_combo_menu_x = cx;
+  modal_combo_menu_y = cy;
+  modal_combo_menu_w = cw;
+  modal_combo_menu_h = ch;
+  ModalLayer_DirtyContentUnderCombo();
+  modal_combo_menu_active = false;
+  modal_combo_menu_x = modal_combo_menu_y = modal_combo_menu_w = modal_combo_menu_h = 0.0;
+
+  UI_LAYOUT* modal_layout = element_modal ? Element_GetLayout(element_modal) : NULL;
+  for(XDWORD lc=0; lc<layouts.GetSize(); lc++)
+    {
+      UI_LAYOUT* layout = layouts.Get(lc);
+      if(!layout) continue;
+      if(modal_layout && layout == modal_layout) continue;
+      #ifdef GRP_SCREEN_CUSTOMCHROMES_ACTIVE
+      if(IsCFGChromesLayout(layout)) continue;
+      #endif
+      Update(layout);
+    }
+
+  modal_combo_menu_clear_pending = false;
+  modal_combo_menu_clear_x = modal_combo_menu_clear_y = 0.0;
+  modal_combo_menu_clear_w = modal_combo_menu_clear_h = 0.0;
+  return true;
 }
 
 
@@ -7610,6 +7695,21 @@ UI_ELEMENT* UI_MANAGER::GetLayoutElement_Combo(XFILEXMLELEMENT* node, UI_LAYOUT*
       element_combo->SetValueStep((int)dval);
     }
 
+  XSTRING editablestr;
+  if(GetLayoutElementValue(node, NL("editable"), editablestr) && !editablestr.IsEmpty())
+    {
+      bool editable = true;
+      if(!editablestr.Compare(NL("false"), true) || !editablestr.Compare(NL("no"), true) || !editablestr.Compare(NL("0"), true))
+        {
+          editable = false;
+        }
+       else if(!editablestr.Compare(NL("true"), true) || !editablestr.Compare(NL("yes"), true) || !editablestr.Compare(NL("1"), true))
+        {
+          editable = true;
+        }
+      element_combo->SetTextEditable(editable);
+    }
+
   if(element_combo->GetInputMode() == UI_ELEMENT_EDITTEXT_INPUTMODE_NUMERIC)
     {
       element_combo->SanitizeTextToMode();
@@ -9445,6 +9545,18 @@ UI_ELEMENT* UI_MANAGER::PreSelectElement(UI_ELEMENT* element, int x, int y)
                 }
             }
 
+          // Open combo popup owns the hit: do not preselect the edit/drop field for points inside
+          // the menu (overlap / near the seam). Otherwise SelectElement walks the combo first,
+          // ToggleMenu closes the popup, and ApplyMenuOption never runs (camera list "no cambia").
+          if(preselect && (element->GetType() == UI_ELEMENT_TYPE_COMBO))
+            {
+              UI_ELEMENT_COMBO* combo_hit = (UI_ELEMENT_COMBO*)element;
+              if(combo_hit->IsMenuVisible() && combo_hit->IsPointInMenu(x, y))
+                {
+                  preselect = false;
+                }
+            }
+
           // A partially-hidden option (clipped by a scrollable ancestor's viewport) must NOT be selectable. Require the
           // option box to be fully inside the viewport on every axis the ancestor clips (a VISIBLE axis is never clipped,
           // so it is not restricted there).
@@ -9664,6 +9776,18 @@ bool UI_MANAGER::SelectedElement(UI_ELEMENT* element)
               if(element_modal) ModalLayer_Invalidate();
               return true;
             }
+
+          // Display-only combo: no caret/keyboard; field click toggles the menu when useful.
+          if(!combo->IsTextEditable())
+            {
+              if(combo->CanOpenMenu())
+                {
+                  combo->ToggleMenu();
+                  Elements_SetToRedraw(combo);
+                  if(element_modal) ModalLayer_Invalidate();
+                }
+              return true;
+            }
         }
 
       int spin = edit->HitTestSpin(hx, hy);
@@ -9773,35 +9897,14 @@ bool UI_MANAGER::SelectedElement(UI_ELEMENT* element)
       // Combo dropdown option → write value into the owning combo edit.
       if(element->GetType() == UI_ELEMENT_TYPE_OPTION)
         {
-          UI_ELEMENT* menufather = element->GetFather();
-          if(menufather && (menufather->GetType() == UI_ELEMENT_TYPE_MENU))
+          UI_ELEMENT_COMBO* combo = UI_ELEMENT_COMBO::FindOwnerOfMenu(element);
+          if(combo && combo->ApplyMenuOption(element))
             {
-              UI_ELEMENT_COMBO* combo = NULL;
-              UI_ELEMENT* host = menufather->GetFather();
-              if(host && (host->GetType() == UI_ELEMENT_TYPE_COMBO) &&
-                 (((UI_ELEMENT_COMBO*)host)->Get_UIMenu() == (UI_ELEMENT_MENU*)menufather))
-                {
-                  combo = (UI_ELEMENT_COMBO*)host;
-                }
-               else if(host)
-                {
-                  // Menu is a sibling under the form: find the combo that owns it.
-                  for(XDWORD i=0; i<host->GetComposeElements()->GetSize(); i++)
-                    {
-                      UI_ELEMENT* sib = host->GetComposeElements()->Get(i);
-                      if(!sib || (sib->GetType() != UI_ELEMENT_TYPE_COMBO)) continue;
-                      UI_ELEMENT_COMBO* c = (UI_ELEMENT_COMBO*)sib;
-                      if(c->Get_UIMenu() == (UI_ELEMENT_MENU*)menufather) { combo = c; break; }
-                    }
-                }
-              if(combo && combo->ApplyMenuOption(element))
-                {
-                  Elements_SetToRedraw(combo);
-                  if(element_modal) ModalLayer_Invalidate();
-                  SendEvent(UI_XEVENT_TYPE_OUTPUT_CHANGECONTENTS, combo);
-                  SendEvent(UI_XEVENT_TYPE_OUTPUT_SELECTED, element);
-                  return true;
-                }
+              Elements_SetToRedraw(combo);
+              if(element_modal) ModalLayer_Invalidate();
+              SendEvent(UI_XEVENT_TYPE_OUTPUT_CHANGECONTENTS, combo);
+              SendEvent(UI_XEVENT_TYPE_OUTPUT_SELECTED, element);
+              return true;
             }
         }
 
@@ -10959,6 +11062,7 @@ bool UI_MANAGER::EditText_OnPointer(int screen_x, int screen_y, bool pressed)
   if(target->GetType() == UI_ELEMENT_TYPE_COMBO)
     {
       UI_ELEMENT_COMBO* combo = (UI_ELEMENT_COMBO*)edit;
+      if(!combo->IsTextEditable()) return false;
       if(combo->HitTestDropButton(design_x, design_y)) return false;
     }
   if(edit->HitTestSpin(design_x, design_y) != 0) return false;
@@ -12471,6 +12575,10 @@ void UI_MANAGER::HandleEvent_UI(UI_XEVENT* event)
                                                                   int design_x = screen_x;
                                                                   int design_y = screen_y;
                                                                   MapScreenToDesign(layout, screen_x, screen_y, design_x, design_y);
+                                                                  // Same contract as modal: drop/spin hit-tests + SelectedElement
+                                                                  // use design px (root combos e.g. UI_Video camera list).
+                                                                  last_xposition = design_x;
+                                                                  last_yposition = design_y;
 
                                                                   for(XDWORD c=0; c<layout->Elements_Get()->GetSize(); c++)
                                                                     {
@@ -12493,25 +12601,47 @@ void UI_MANAGER::HandleEvent_UI(UI_XEVENT* event)
                                                         // Combo mini-modal: click outside an open dropdown closes it and
                                                         // rebuilds the overlay zone. Selection inside the menu keeps it
                                                         // for ApplyMenuOption; the owning combo drop button toggles itself.
-                                                        if(element_modal)
-                                                          {
-                                                            int design_x = screen_x;
-                                                            int design_y = screen_y;
-                                                            MapScreenToDesign(element_modal->GetLayout(), screen_x, screen_y, design_x, design_y);
+                                                        // Also for root / non-modal combos (UI_Video) — otherwise dismiss
+                                                        // never runs and the popup plate stays as "rastros".
+                                                        {
+                                                          int design_x = last_xposition;
+                                                          int design_y = last_yposition;
+                                                          if(element_modal && element_modal->GetLayout())
+                                                            {
+                                                              MapScreenToDesign(element_modal->GetLayout(), screen_x, screen_y, design_x, design_y);
+                                                            }
 
-                                                            bool keep_for_toggle = false;
-                                                            if(preselect_element && (preselect_element->GetType() == UI_ELEMENT_TYPE_COMBO))
-                                                              {
-                                                                UI_ELEMENT_COMBO* c = (UI_ELEMENT_COMBO*)preselect_element;
-                                                                if(c->IsMenuVisible() && c->HitTestDropButton(design_x, design_y))
-                                                                  keep_for_toggle = true;
-                                                              }
+                                                          bool keep_for_toggle = false;
+                                                          if(preselect_element && (preselect_element->GetType() == UI_ELEMENT_TYPE_COMBO))
+                                                            {
+                                                              UI_ELEMENT_COMBO* c = (UI_ELEMENT_COMBO*)preselect_element;
+                                                              // Whole field (not only the chevron): editable=false combos
+                                                              // toggle from the text AABB; CloseAll before Toggle would
+                                                              // dismiss then reopen and look like a no-op pick.
+                                                              if(c->IsMenuVisible()) keep_for_toggle = true;
+                                                            }
 
-                                                            if(!UI_ELEMENT_COMBO::ElementIsInsideOpenComboMenu(preselect_element) && !keep_for_toggle)
-                                                              {
-                                                                UI_ELEMENT_COMBO::CloseAllVisibleMenus(element_modal, NULL);
-                                                              }
-                                                          }
+                                                          if(!UI_ELEMENT_COMBO::ElementIsInsideOpenComboMenu(preselect_element) && !keep_for_toggle)
+                                                            {
+                                                              if(element_modal)
+                                                                {
+                                                                  UI_ELEMENT_COMBO::CloseAllVisibleMenus(element_modal, NULL);
+                                                                }
+                                                               else
+                                                                {
+                                                                  for(int d=0; d<layouts.GetSize(); d++)
+                                                                    {
+                                                                      UI_LAYOUT* layout = layouts.Get(d);
+                                                                      if(!layout || !layout->Elements_Get()) continue;
+                                                                      for(XDWORD c=0; c<layout->Elements_Get()->GetSize(); c++)
+                                                                        {
+                                                                          UI_ELEMENT* root = layout->Elements_Get()->Get(c);
+                                                                          if(root) UI_ELEMENT_COMBO::CloseAllVisibleMenus(root, NULL);
+                                                                        }
+                                                                    }
+                                                                }
+                                                            }
+                                                        }
 
                                                         // Phase 4: :pressed mirrors pointer-down on the hovered selectable.
                                                         if(preselect_element) preselect_element->SetPressed(true);
@@ -12541,20 +12671,30 @@ void UI_MANAGER::HandleEvent_UI(UI_XEVENT* event)
                                                           }
                                                          else
                                                           {
-                                                            for(int d=0; d<layouts.GetSize(); d++)
-                                                              {    
-                                                                UI_LAYOUT* layout = layouts.Get(d);                                                          
-                                                                if(layout) 
-                                                                  {
-                                                                    for(XDWORD c=0; c<layout->Elements_Get()->GetSize(); c++)
+                                                            // Same as modal: honor the click-time hover target. Walking
+                                                            // SelectElement first can ToggleMenu-close an open dropdown
+                                                            // when the combo field was also IsPreSelect (seam overlap).
+                                                            if(preselect_element)
+                                                              {
+                                                                SelectedElement(preselect_element);
+                                                              }
+                                                             else
+                                                              {
+                                                                for(int d=0; d<layouts.GetSize(); d++)
+                                                                  {    
+                                                                    UI_LAYOUT* layout = layouts.Get(d);                                                          
+                                                                    if(layout) 
                                                                       {
-                                                                        UI_ELEMENT* element = layout->Elements_Get()->Get(c);
-                                                                        if(element) 
+                                                                        for(XDWORD c=0; c<layout->Elements_Get()->GetSize(); c++)
                                                                           {
-                                                                            if(SelectElement(element)) 
+                                                                            UI_ELEMENT* element = layout->Elements_Get()->Get(c);
+                                                                            if(element) 
                                                                               {
-                                                                                break;
-                                                                              }                                                                                                                                                                                                                                                                                                                                      
+                                                                                if(SelectElement(element)) 
+                                                                                  {
+                                                                                    break;
+                                                                                  }                                                                                                                                                                                                                                                                                                                                      
+                                                                              }
                                                                           }
                                                                       }
                                                                   }

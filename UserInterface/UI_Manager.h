@@ -165,11 +165,15 @@ class UI_MANAGER : public XOBSERVER, public XSUBJECT
     // Sticky combo-popup AABB while the dropdown is open (merged into DrawModalOnTop's "new" rect).
     // Live underlay: content repaints under the overhang each frame; DrawModalOnTop re-captures
     // that rect before painting the menu; dismiss PutBitmap's the last fresh capture once.
-    // Gated to the modal-combo path only (no change for apps without overhanging modal combos).
-    void                            ModalLayer_SetComboMenuRect               (double rx, double ry, double rw, double rh);
+    // Works with or without Element_GetModal(): pass live canvas from the combo's layout when
+    // there is no modal (UI_Video root combos). Optional live=NULL falls back to the modal skin.
+    void                            ModalLayer_SetComboMenuRect               (double rx, double ry, double rw, double rh, GRP2DCANVAS* live = NULL);
     void                            ModalLayer_ClearComboMenuRect             ();
-    // True after CloseMenu until DrawModalOnTop consumes the popup clear (skip MENU RestoreOnHide).
+    // True after CloseMenu until DrawModalOnTop / ComboMenu_FlushClearPending consumes the clear.
     bool                            ModalLayer_IsComboMenuClearPending        ();
+    // Non-modal dismiss: PutBitmap underlay + dirty/Update content under the last popup rect now
+    // (DrawModalOnTop will not run without a modal). Safe no-op if nothing pending.
+    bool                            ComboMenu_FlushClearPending               (GRP2DCANVAS* live);
     bool                            ModalLayer_IsLayoutDrawDeferred           (UI_ELEMENT* element);
     bool                            ModalLayer_IsCompositing                  ();
     bool                            ModalLayer_IsRebuildProtected             (UI_ELEMENT* element);

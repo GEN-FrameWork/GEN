@@ -183,13 +183,23 @@ bool GRPVIDEOFILEMP4::Open(XCHAR* path)
   propertys.codecstr   = GRPVIDEOFILEMP4_DEFAULT_CODEC;
   propertys.pixelformat = GRPPROPERTYMODE_24_RGB_888;
 
-  if(stream->avg_frame_rate.den)
+  // Prefer avg, then r; round so 30000/1001 → 30 instead of truncating to 29.
+  if(stream->avg_frame_rate.num > 0 && stream->avg_frame_rate.den > 0)
     {
-      propertys.framerate = (XDWORD)(stream->avg_frame_rate.num / stream->avg_frame_rate.den);
+      propertys.framerate = (XDWORD)((stream->avg_frame_rate.num + stream->avg_frame_rate.den / 2) / stream->avg_frame_rate.den);
     }
-  if(!propertys.framerate && stream->r_frame_rate.den)
+  if(!propertys.framerate && stream->r_frame_rate.num > 0 && stream->r_frame_rate.den > 0)
     {
-      propertys.framerate = (XDWORD)(stream->r_frame_rate.num / stream->r_frame_rate.den);
+      propertys.framerate = (XDWORD)((stream->r_frame_rate.num + stream->r_frame_rate.den / 2) / stream->r_frame_rate.den);
+    }
+  if(!propertys.framerate && codecctx->framerate.num > 0 && codecctx->framerate.den > 0)
+    {
+      propertys.framerate = (XDWORD)((codecctx->framerate.num + codecctx->framerate.den / 2) / codecctx->framerate.den);
+    }
+  if(!propertys.framerate && stream->time_base.num > 0 && stream->time_base.den > 0)
+    {
+      // time_base 1/N → N fps for our writer
+      if(stream->time_base.num == 1) propertys.framerate = (XDWORD)stream->time_base.den;
     }
   if(!propertys.framerate) propertys.framerate = GRPVIDEOFILE_DEFAULTFRAMERATE;
 
@@ -337,6 +347,10 @@ bool GRPVIDEOFILEMP4::SetupEncoder()
 
   if(avcodec_parameters_from_context(stream->codecpar, codecctx) < 0) return false;
   stream->time_base = codecctx->time_base;
+  // Persist the record FPS so Open() reads the same rate (otherwise avg/r_frame_rate
+  // can be unset and playback falls back to GRPVIDEOFILE_DEFAULTFRAMERATE = 25).
+  stream->avg_frame_rate = codecctx->framerate;
+  stream->r_frame_rate   = codecctx->framerate;
 
   frame = av_frame_alloc();
   if(!frame) return false;
@@ -458,7 +472,9 @@ GRPBITMAP* GRPVIDEOFILEMP4::GetBitmapFrame(XDWORD index_frame)
   if(!DecodePacketToRGB(index_frame, rgb, width, height)) return NULL;
   if(!rgb.GetSize() || !width || !height) return NULL;
 
-  GRPBITMAP* bitmap = GRPFACTORY::GetInstance().CreateBitmap((int)width, (int)height, GRPPROPERTYMODE_24_RGB_888);
+  // Top-down RGB from sws_scale → positive AGG stride (isbufferinverse=true) so row_ptr(0)
+  // matches memory row 0. Default false uses DIB bottom-up and flips playback vs encode.
+  GRPBITMAP* bitmap = GRPFACTORY::GetInstance().CreateBitmap((int)width, (int)height, GRPPROPERTYMODE_24_RGB_888, true);
   if(!bitmap) return NULL;
 
   XBYTE* dst = bitmap->GetBuffer();
@@ -523,8 +539,22 @@ bool GRPVIDEOFILEMP4::AddBitmapFrame(GRPBITMAP* bitmap)
         }
     }
 
-  const uint8_t* srcslice[4]  = { rgb, NULL, NULL, NULL };
-  int            srcstride[4] = { (int)(propertys.width * 3), 0, 0, 0 };
+  // Match AGG buffer orientation: isbufferinverse=true → top-down; false → DIB bottom-up
+  // (first memory row is the bottom). Always feed FFmpeg a top-down RGB walk.
+  const int rowbytes = (int)(propertys.width * 3);
+  const uint8_t* srcslice[4]  = { NULL, NULL, NULL, NULL };
+  int            srcstride[4] = { 0, 0, 0, 0 };
+
+  if(bitmap->IsBufferInverse())
+    {
+      srcslice[0]  = rgb;
+      srcstride[0] = rowbytes;
+    }
+   else
+    {
+      srcslice[0]  = rgb + (propertys.height - 1) * (XDWORD)rowbytes;
+      srcstride[0] = -rowbytes;
+    }
 
   sws_scale(swsctx, srcslice, srcstride, 0, codecctx->height, frame->data, frame->linesize);
 

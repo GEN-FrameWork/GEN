@@ -134,12 +134,70 @@ bool DIOWINDOWSCAMERAMF::OpenDevice()
     }
 
   XDWORD index = 0;
-  if(!config->GetDeviceID()->IsEmpty())
+  XSTRING* wanted = config->GetDeviceID();
+  bool     matched = false;
+
+  if(wanted && !wanted->IsEmpty())
     {
-      int parsed = config->GetDeviceID()->ConvertToInt();
-      if(parsed < 0) parsed = 0;
-      index = (XDWORD)parsed;
+      // Prefer stable symbolic-link / name match (hot-plug safe). Numeric ID remains supported.
+      bool numeric = true;
+      for(XDWORD c=0; c<wanted->GetSize(); c++)
+        {
+          XCHAR ch = wanted->Get()[c];
+          if(ch < _C('0') || ch > _C('9')) { numeric = false; break; }
+        }
+
+      if(numeric)
+        {
+          int parsed = wanted->ConvertToInt();
+          if(parsed < 0) parsed = 0;
+          index = (XDWORD)parsed;
+          if(index >= count) index = 0;
+          matched = true;
+        }
+       else
+        {
+          for(UINT32 i=0; i<count; i++)
+            {
+              WCHAR* symlink = NULL;
+              WCHAR* name    = NULL;
+              UINT32 linklen = 0;
+              UINT32 namelen = 0;
+              devices[i]->GetAllocatedString(MF_DEVSOURCE_ATTRIBUTE_SOURCE_TYPE_VIDCAP_SYMBOLIC_LINK, &symlink, &linklen);
+              devices[i]->GetAllocatedString(MF_DEVSOURCE_ATTRIBUTE_FRIENDLY_NAME, &name, &namelen);
+
+              XSTRING sid;
+              XSTRING sname;
+              if(symlink) sid.Set(symlink);
+              if(name)    sname.Set(name);
+
+              bool hit = (!sid.IsEmpty() && !sid.Compare(wanted->Get(), true)) ||
+                         (!sname.IsEmpty() && !sname.Compare(wanted->Get(), true));
+
+              if(symlink) CoTaskMemFree(symlink);
+              if(name)    CoTaskMemFree(name);
+
+              if(hit)
+                {
+                  index = i;
+                  matched = true;
+                  break;
+                }
+            }
+        }
     }
+
+  // Never silently fall back to device 0 when a specific id/name was requested — that makes
+  // "select camera B" appear to do nothing (always reopen A).
+  if(wanted && !wanted->IsEmpty() && !matched)
+    {
+      for(UINT32 i=0; i<count; i++) devices[i]->Release();
+      CoTaskMemFree(devices);
+      SetLastError(0, _L("Requested camera id/name not found among MF devices."));
+      return false;
+    }
+
+  if(!matched) index = 0;
   if(index >= count) index = 0;
 
   // Activate takes exclusive ownership of the capture device for this process.
@@ -207,12 +265,34 @@ bool DIOWINDOWSCAMERAMF::OpenDevice()
     }
 
   IMFMediaType* current = NULL;
+  outputstride    = 0;
+  outputrotation  = 0;
   if(SUCCEEDED(sourcereader->GetCurrentMediaType((DWORD)MF_SOURCE_READER_FIRST_VIDEO_STREAM, &current)))
     {
       MFGetAttributeSize(current, MF_MT_FRAME_SIZE, &width, &height);
 
       GUID subtype = GUID_NULL;
       current->GetGUID(MF_MT_SUBTYPE, &subtype);
+
+      // Signed stride: positive = top-down, negative = bottom-up (RGB in system memory often bottom-up).
+      UINT32 stride_u = 0;
+      if(SUCCEEDED(current->GetUINT32(MF_MT_DEFAULT_STRIDE, &stride_u)))
+        {
+          outputstride = (int)(INT32)stride_u;
+        }
+       else
+        {
+          // RGB without an explicit stride is usually bottom-up in MF system memory.
+          const int bpp = (subtype == MFVideoFormat_RGB32) ? 4 : 3;
+          outputstride = -((int)width * bpp);
+        }
+
+      UINT32 rot = 0;
+      if(SUCCEEDED(current->GetUINT32(MF_MT_VIDEO_ROTATION, &rot)))
+        {
+          outputrotation = rot; // MFVideoRotationFormat: 0, 90, 180, 270 CCW
+        }
+
       current->Release();
 
       // Remember output layout for CaptureOneFrame conversion.
@@ -275,28 +355,69 @@ bool DIOWINDOWSCAMERAMF::CaptureOneFrame(DIOCAMERAFRAME& frame)
   sample->Release();
   if(FAILED(hr) || !buffer) return false;
 
-  BYTE* data = NULL;
-  DWORD maxLen = 0;
-  DWORD curLen = 0;
-  hr = buffer->Lock(&data, &maxLen, &curLen);
-  if(FAILED(hr) || !data)
+  // MF RGB32/RGB24 are BGR(A). Prefer Lock2D (do not mix with IMFMediaBuffer::Lock).
+  const XDWORD srcbpp = outputisrgb32 ? 4u : 3u;
+  BYTE*  scan0     = NULL;
+  LONG   srcstride = 0;
+  bool   use2d     = false;
+  DWORD  curLen    = 0;
+
+  IMF2DBuffer* buffer2d = NULL;
+  if(SUCCEEDED(buffer->QueryInterface(IID_PPV_ARGS(&buffer2d))) && buffer2d)
     {
-      buffer->Release();
-      return false;
+      BYTE* pbScanline0 = NULL;
+      LONG  lPitch      = 0;
+      if(SUCCEEDED(buffer2d->Lock2D(&pbScanline0, &lPitch)) && pbScanline0)
+        {
+          scan0     = pbScanline0;
+          srcstride = lPitch;
+          use2d     = true;
+        }
+       else
+        {
+          buffer2d->Release();
+          buffer2d = NULL;
+        }
     }
 
-  // MF RGB32/RGB24 are BGR(A) and frequently bottom-up. Convert to top-down RGB24.
+  if(!use2d)
+    {
+      BYTE* data   = NULL;
+      DWORD maxLen = 0;
+      hr = buffer->Lock(&data, &maxLen, &curLen);
+      if(FAILED(hr) || !data)
+        {
+          buffer->Release();
+          return false;
+        }
+
+      // Contiguous Lock(): pointer is the first byte in memory. Bottom-up RGB stores the
+      // bottom row there; top-down stores the top row. Build a top-down walk from stride sign.
+      const LONG def = outputstride ? (LONG)outputstride : (LONG)(width * srcbpp);
+      const LONG abspitch = (def < 0) ? -def : def;
+      if(curLen < (DWORD)abspitch * height)
+        {
+          buffer->Unlock();
+          buffer->Release();
+          return false;
+        }
+
+      if(def < 0)
+        {
+          // Bottom-up: first memory row is the bottom; point scan0 at the top row.
+          scan0     = data + (LONG)(height - 1) * abspitch;
+          srcstride = -abspitch;
+        }
+       else
+        {
+          scan0     = data;
+          srcstride = def;
+        }
+    }
+
+  // Canonical output: top-down RGB24 (row 0 = top) for preview + FFmpeg.
   const XDWORD dststride = width * 3;
   const XDWORD dstsize   = dststride * height;
-  const XDWORD srcbpp    = outputisrgb32 ? 4u : 3u;
-  const XDWORD srcstride = width * srcbpp;
-
-  if(curLen < srcstride * height)
-    {
-      buffer->Unlock();
-      buffer->Release();
-      return false;
-    }
 
   frame.SetWidth(width);
   frame.SetHeight(height);
@@ -307,7 +428,8 @@ bool DIOWINDOWSCAMERAMF::CaptureOneFrame(DIOCAMERAFRAME& frame)
   frame.GetBuffer()->Resize(dstsize);
   if(frame.GetBuffer()->GetSize() < dstsize)
     {
-      buffer->Unlock();
+      if(use2d) { buffer2d->Unlock2D(); buffer2d->Release(); }
+       else       buffer->Unlock();
       buffer->Release();
       return false;
     }
@@ -316,22 +438,92 @@ bool DIOWINDOWSCAMERAMF::CaptureOneFrame(DIOCAMERAFRAME& frame)
 
   for(XDWORD y=0; y<height; y++)
     {
-      // Assume bottom-up MF RGB layout (row 0 in buffer = bottom of image).
-      const BYTE* srcrow = data + (height - 1 - y) * srcstride;
+      const BYTE* srcrow = scan0 + (LONG)y * srcstride;
       XBYTE*      dstrow = dst + y * dststride;
 
       for(XDWORD x=0; x<width; x++)
         {
           const BYTE* px = srcrow + x * srcbpp;
-          // MF: B,G,R[,A] -> RGB24
           dstrow[x * 3 + 0] = px[2];
           dstrow[x * 3 + 1] = px[1];
           dstrow[x * 3 + 2] = px[0];
         }
     }
 
-  buffer->Unlock();
+  if(use2d)
+    {
+      buffer2d->Unlock2D();
+      buffer2d->Release();
+    }
+   else
+    {
+      buffer->Unlock();
+    }
   buffer->Release();
+
+  // Device-reported rotation (CCW). Keeps upright mounts consistent across live/record/file.
+  XDWORD fw = frame.GetWidth();
+  XDWORD fh = frame.GetHeight();
+  XDWORD fs = frame.GetStride();
+  XBYTE* fb = frame.GetBuffer()->Get();
+  if(!fb) return true;
+
+  if(outputrotation == 180)
+    {
+      XBUFFER tmp;
+      tmp.Resize(fs * fh);
+      XBYTE* t = tmp.Get();
+      if(t)
+        {
+          for(XDWORD y=0; y<fh; y++)
+            {
+              const XBYTE* srow = fb + y * fs;
+              XBYTE*       drow = t + (fh - 1 - y) * fs;
+              for(XDWORD x=0; x<fw; x++)
+                {
+                  drow[(fw - 1 - x) * 3 + 0] = srow[x * 3 + 0];
+                  drow[(fw - 1 - x) * 3 + 1] = srow[x * 3 + 1];
+                  drow[(fw - 1 - x) * 3 + 2] = srow[x * 3 + 2];
+                }
+            }
+          memcpy(fb, t, fs * fh);
+        }
+    }
+   else if(outputrotation == 90 || outputrotation == 270)
+    {
+      const XDWORD nw = fh;
+      const XDWORD nh = fw;
+      const XDWORD ns = nw * 3;
+      XBUFFER tmp;
+      tmp.Resize(ns * nh);
+      XBYTE* t = tmp.Get();
+      if(t)
+        {
+          for(XDWORD y=0; y<fh; y++)
+            {
+              for(XDWORD x=0; x<fw; x++)
+                {
+                  XDWORD nx, ny;
+                  if(outputrotation == 90)
+                    { nx = y; ny = fw - 1 - x; }
+                   else
+                    { nx = fh - 1 - y; ny = x; }
+
+                  t[ny * ns + nx * 3 + 0] = fb[y * fs + x * 3 + 0];
+                  t[ny * ns + nx * 3 + 1] = fb[y * fs + x * 3 + 1];
+                  t[ny * ns + nx * 3 + 2] = fb[y * fs + x * 3 + 2];
+                }
+            }
+          frame.SetWidth(nw);
+          frame.SetHeight(nh);
+          frame.SetStride(ns);
+          frame.GetBuffer()->Delete();
+          frame.GetBuffer()->Resize(ns * nh);
+          if(frame.GetBuffer()->Get() && frame.GetBuffer()->GetSize() >= ns * nh)
+            memcpy(frame.GetBuffer()->Get(), t, ns * nh);
+        }
+    }
+
   return true;
 }
 
@@ -352,6 +544,8 @@ void DIOWINDOWSCAMERAMF::Clean()
   height         = 0;
   mfstarted      = false;
   outputisrgb32  = false;
+  outputstride   = 0;
+  outputrotation = 0;
 }
 
 

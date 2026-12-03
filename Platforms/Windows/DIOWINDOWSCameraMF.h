@@ -68,6 +68,8 @@ class DIOWINDOWSCAMERAMF : public DIOCAMERAUSB
     XDWORD                  height;
     bool                    mfstarted;
     bool                    outputisrgb32;   // true: MF RGB32 (BGRA); false: MF RGB24 (BGR)
+    int                     outputstride;    // signed MF_MT_DEFAULT_STRIDE (neg = bottom-up)
+    XDWORD                  outputrotation;  // MF_MT_VIDEO_ROTATION degrees CCW (0/90/180/270)
 };
 
 

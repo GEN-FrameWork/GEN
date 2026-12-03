@@ -590,10 +590,18 @@ bool UI_ELEMENT_VIDEO::RebuildScaledBitmap(int box_w, int box_h)
   float sx = (float)box_w / (float)framebmp->GetWidth();
   float sy = (float)box_h / (float)framebmp->GetHeight();
   float s  = (sx < sy) ? sx : sy;
-  int   dw = (int)((float)framebmp->GetWidth()  * s);
-  int   dh = (int)((float)framebmp->GetHeight() * s);
+  // Round (not truncate): truncating both axes after the same s often yields dh = box_h-1
+  // and a 1px color_preview hairline under the frame.
+  int   dw = (int)((float)framebmp->GetWidth()  * s + 0.5f);
+  int   dh = (int)((float)framebmp->GetHeight() * s + 0.5f);
   if(dw < 1) dw = 1;
   if(dh < 1) dh = 1;
+  if(dw > box_w) dw = box_w;
+  if(dh > box_h) dh = box_h;
+  // Fitted plates (Preview_Fit) are already contain-sized; residual float error still leaves
+  // a 1–2px underfill. Snap near-full axes so Scale() matches the AABB exactly.
+  if(dw >= box_w - 2) dw = box_w;
+  if(dh >= box_h - 2) dh = box_h;
 
   if(scaledbmp)
     {

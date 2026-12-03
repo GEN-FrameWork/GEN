@@ -41,9 +41,13 @@
 #include "UI_Element_Text.h"
 #include "UI_Layout.h"
 #include "UI_Manager.h"
+#include "UI_Skin.h"
+#include "UI_SkinCanvas.h"
 #include "UI_Property_Selectable.h"
 #include "UI_Property_Scrolleable.h"
 #include "UI_StyleSheet.h"
+
+#include "GRP2DCanvas.h"
 
 #include "XMemory_Control.h"
 
@@ -247,6 +251,45 @@ int UI_ELEMENT_COMBO::HitTestSpin(int design_x, int design_y)
 
 /**-------------------------------------------------------------------------------------------------------------------
 *
+* @fn         bool UI_ELEMENT_COMBO::IsTextEditable()
+* @brief      True when the combo field accepts keyboard / caret editing.
+* @ingroup    USERINTERFACE
+*
+*---------------------------------------------------------------------------------------------------------------------*/
+bool UI_ELEMENT_COMBO::IsTextEditable()
+{
+  return text_editable;
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
+*
+* @fn         void UI_ELEMENT_COMBO::SetTextEditable(bool editable)
+* @brief      Enable / disable typing into the combo field.
+* @ingroup    USERINTERFACE
+*
+*---------------------------------------------------------------------------------------------------------------------*/
+void UI_ELEMENT_COMBO::SetTextEditable(bool editable)
+{
+  text_editable = editable;
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
+*
+* @fn         bool UI_ELEMENT_COMBO::CanOpenMenu()
+* @brief      True when the dropdown has more than one selectable item.
+* @ingroup    USERINTERFACE
+*
+*---------------------------------------------------------------------------------------------------------------------*/
+bool UI_ELEMENT_COMBO::CanOpenMenu()
+{
+  return (items.GetSize() > 1);
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
+*
 * @fn         bool UI_ELEMENT_COMBO::HitTestDropButton(int design_x, int design_y)
 * @brief      True when the point is inside the trailing drop button (rightmost strip).
 * @ingroup    USERINTERFACE
@@ -254,6 +297,7 @@ int UI_ELEMENT_COMBO::HitTestSpin(int design_x, int design_y)
 *---------------------------------------------------------------------------------------------------------------------*/
 bool UI_ELEMENT_COMBO::HitTestDropButton(int design_x, int design_y)
 {
+  if(!CanOpenMenu()) return false;
   if(!GetBoundaryLine()) return false;
 
   double drop_w = GetDropWidth();
@@ -434,6 +478,10 @@ bool UI_ELEMENT_COMBO::EnsureMenu(UI_LAYOUT* layout)
   UImenu->GetName()->Set(menuname);
   UImenu->SetVisible(false);
 
+  // Parent under the combo's father (form), NOT under the combo: Draw_EditText does not
+  // paint compose children, while Draw_Form does. Hosts that clip (overflow:hidden) must
+  // use overflow:visible if the dropdown needs to hang past the form AABB (see UI_Video
+  // panel_live) — reparenting to the layout root races XML EnsureMenu and is unsafe here.
   UI_ELEMENT* host = GetFather();
   if(host)
     {
@@ -896,13 +944,19 @@ bool UI_ELEMENT_COMBO::LayoutMenuUnderCombo()
 
   double menu_h = UImenu->GetBoundaryLine()->height;
   double menu_w = UImenu->GetBoundaryLine()->width;
+  double combo_h = GetBoundaryLine()->height;
 
-  // Absolute: dropdown sits just under the combo (may extend past the host form AABB).
+  // GEN stores ypos as EdgeBottom with EdgeTop = y - height (Y grows downward on screen).
+  // Open UPWARD into the field above the combo (preview) — hanging below painted into
+  // sibling panels / gaps and left uncleared "ghost" rows after CloseMenu.
+  // Sit flush on the combo top (no overlap): overlapping the edit AABB made both the
+  // combo and a menu option IsPreSelect, and SelectElement toggled the combo first.
   double abs_x = GetXPosition();
-  double abs_y = GetYPosition() + menu_h;
+  double abs_y = GetYPosition() - combo_h;
 
-  // Local to host father (form): abs = father_x + local_x ; abs_y = father_y - local_y.
-  // local_y can be negative when the menu hangs below the form's EdgeBottom.
+  // Local to host father (form): abs_x = father_x + local_x ; abs_y = father_y + local_y
+  // when both use EdgeBottom (same space). Keep the historical father_y - abs transform
+  // used by Compose layout for children.
   double local_x = abs_x;
   double local_y = abs_y;
   UI_ELEMENT* host = UImenu->GetFather();
@@ -934,7 +988,7 @@ bool UI_ELEMENT_COMBO::LayoutMenuUnderCombo()
 bool UI_ELEMENT_COMBO::OpenMenu()
 {
   if(!UImenu) return false;
-  if(items.GetSize() == 0) return false;
+  if(!CanOpenMenu()) return false;
 
   // One mini-modal popup at a time under the host (or active modal).
   UI_ELEMENT* dismiss_root = GetFather();
@@ -1005,7 +1059,8 @@ bool UI_ELEMENT_COMBO::OpenMenu()
   SnapshotRestoreHostFormSize(true);    // form AABB must stay fixed
 
   // Sticky popup AABB + seed live underlay BEFORE the menu becomes visible/drawn.
-  if(GEN_USERINTERFACE.Element_GetModal() && UImenu->GetBoundaryLine())
+  // Works without Element_GetModal (root combos e.g. UI_Video camera list).
+  if(UImenu->GetBoundaryLine())
     {
       const double mw = UImenu->GetBoundaryLine()->width;
       const double mh = UImenu->GetBoundaryLine()->height;
@@ -1013,7 +1068,17 @@ bool UI_ELEMENT_COMBO::OpenMenu()
         {
           const double ml = UImenu->GetXPosition();
           const double mb = UImenu->GetYPosition();
-          GEN_USERINTERFACE.ModalLayer_SetComboMenuRect(ml, mb - mh, mw, mh);
+
+          GRP2DCANVAS* live = NULL;
+          UI_LAYOUT*   lay  = GetLayout();
+          if(!lay) lay = GEN_USERINTERFACE.Element_GetLayout(this);
+          if(lay && lay->GetSkin() && lay->GetSkin()->GetDrawMode() == UI_SKIN_DRAWMODE_CANVAS)
+            {
+              UI_SKINCANVAS* skin = (UI_SKINCANVAS*)lay->GetSkin();
+              live = skin ? skin->GetCanvas() : NULL;
+            }
+
+          GEN_USERINTERFACE.ModalLayer_SetComboMenuRect(ml, mb - mh, mw, mh, live);
         }
     }
 
@@ -1040,6 +1105,15 @@ bool UI_ELEMENT_COMBO::CloseMenu()
   if(!UImenu) return false;
   if(!UImenu->IsVisible()) return true;
 
+  GRP2DCANVAS* live = NULL;
+  UI_LAYOUT*   lay  = GetLayout();
+  if(!lay) lay = GEN_USERINTERFACE.Element_GetLayout(this);
+  if(lay && lay->GetSkin() && lay->GetSkin()->GetDrawMode() == UI_SKIN_DRAWMODE_CANVAS)
+    {
+      UI_SKINCANVAS* skin = (UI_SKINCANVAS*)lay->GetSkin();
+      live = skin ? skin->GetCanvas() : NULL;
+    }
+
   // Capture popup AABB into the modal layer BEFORE hiding/clearing sticky so the next
   // DrawModalOnTop sees prev ⊃ form and runs the shrink restore.
   if(GEN_USERINTERFACE.Element_GetModal() && UImenu->GetBoundaryLine())
@@ -1056,6 +1130,13 @@ bool UI_ELEMENT_COMBO::CloseMenu()
   GEN_USERINTERFACE.ModalLayer_ClearComboMenuRect();
 
   UImenu->SetVisible(false);
+  // Drop the menu's formbackdrop BEFORE any Update/Redraw — otherwise RestoreOnHide
+  // PutBitmaps a plate captured while the popup was visible (combo "ghost" trails).
+  if(lay && lay->GetSkin() && lay->GetSkin()->GetDrawMode() == UI_SKIN_DRAWMODE_CANVAS)
+    {
+      UI_SKINCANVAS* skin = (UI_SKINCANVAS*)lay->GetSkin();
+      if(skin) skin->DiscardFormBackdrop(UImenu);
+    }
   // SetVisible dirties the menu + option children. Clear the whole subtree so a later
   // Draw of the host does not RestoreOnHide a stale plate over the form.
   UImenu->SetMustReDraw(false);
@@ -1071,23 +1152,49 @@ bool UI_ELEMENT_COMBO::CloseMenu()
   SnapshotRestoreHostFormSize(true);    // keep form size locked even after close
   host_size_locked = false;
 
-  if(GetFather()) GEN_USERINTERFACE.Elements_SetToRedraw(GetFather());
-  // Dirty ALL layouts so content under the overhang repaints; DrawModalOnTop then
-  // PutBitmap's the last live underlay capture into the popup footprint.
-  GEN_USERINTERFACE.Elements_SetToRedraw();
-  // Elements_SetToRedraw re-dirties this hidden MENU. Clear again so layout Update
-  // does not RestoreOnHide a stale formbackdrop plate before DrawModalOnTop runs
-  // (ModalLayer_IsComboMenuClearPending also blocks MENU RestoreOnHide).
-  UImenu->SetMustReDraw(false);
-  if(UImenu->GetComposeElements())
+  if(GEN_USERINTERFACE.Element_GetModal())
     {
-      for(XDWORD i=0; i<UImenu->GetComposeElements()->GetSize(); i++)
+      if(GetFather()) GEN_USERINTERFACE.Elements_SetToRedraw(GetFather());
+      // Dirty ALL layouts so content under the overhang repaints; DrawModalOnTop then
+      // PutBitmap's the last live underlay capture into the popup footprint.
+      GEN_USERINTERFACE.Elements_SetToRedraw();
+      // Elements_SetToRedraw re-dirties this hidden MENU. Clear again so layout Update
+      // does not RestoreOnHide a stale formbackdrop plate before DrawModalOnTop runs
+      // (ModalLayer_IsComboMenuClearPending also blocks MENU RestoreOnHide).
+      UImenu->SetMustReDraw(false);
+      if(UImenu->GetComposeElements())
         {
-          UI_ELEMENT* child = UImenu->GetComposeElements()->Get(i);
-          if(child) child->SetMustReDraw(false);
+          for(XDWORD i=0; i<UImenu->GetComposeElements()->GetSize(); i++)
+            {
+              UI_ELEMENT* child = UImenu->GetComposeElements()->Get(i);
+              if(child) child->SetMustReDraw(false);
+            }
         }
+      GEN_USERINTERFACE.ModalLayer_Invalidate();
     }
-  if(GEN_USERINTERFACE.Element_GetModal()) GEN_USERINTERFACE.ModalLayer_Invalidate();
+   else
+    {
+      // Root / non-modal combo: DrawModalOnTop never runs — restore underlay now.
+      GEN_USERINTERFACE.ComboMenu_FlushClearPending(live);
+      if(GetFather()) GEN_USERINTERFACE.Elements_SetToRedraw(GetFather());
+           else       GEN_USERINTERFACE.Elements_SetToRedraw(this);
+      UImenu->SetMustReDraw(false);
+      if(UImenu->GetComposeElements())
+        {
+          for(XDWORD i=0; i<UImenu->GetComposeElements()->GetSize(); i++)
+            {
+              UI_ELEMENT* child = UImenu->GetComposeElements()->Get(i);
+              if(child) child->SetMustReDraw(false);
+            }
+        }
+      // Father redraw re-dirties the hidden MENU — clear again + drop backdrop once more.
+      if(lay && lay->GetSkin() && lay->GetSkin()->GetDrawMode() == UI_SKIN_DRAWMODE_CANVAS)
+        {
+          UI_SKINCANVAS* skin = (UI_SKINCANVAS*)lay->GetSkin();
+          if(skin) skin->DiscardFormBackdrop(UImenu);
+        }
+      UImenu->SetMustReDraw(false);
+    }
   return true;
 }
 
@@ -1158,12 +1265,43 @@ bool UI_ELEMENT_COMBO::ApplyMenuOption(UI_ELEMENT* option_element)
   UI_ELEMENT_COMBO_ITEM* item = GetItem(index);
   if(!item) return false;
 
-  GetText()->Set(item->value);
+  // Keep full value (device id / symlink) out of the edit buffer — maxsizetext would truncate it
+  // and break later ID matching (UI_Video cameras). Field shows display; apps read GetLastAppliedValue().
+  last_applied_index = index;
+  last_applied_value = item->value;
+  if(!item->display.IsEmpty()) GetText()->Set(item->display.Get());
+   else                        GetText()->Set(item->value.Get());
   SanitizeTextToMode();
   SetMustReDraw(true);
 
   CloseMenu();
   return true;
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
+*
+* @fn         XSTRING* UI_ELEMENT_COMBO::GetLastAppliedValue()
+* @brief      Value of the last menu selection (not truncated by maxsizetext).
+* @ingroup    USERINTERFACE
+*
+*---------------------------------------------------------------------------------------------------------------------*/
+XSTRING* UI_ELEMENT_COMBO::GetLastAppliedValue()
+{
+  return &last_applied_value;
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
+*
+* @fn         int UI_ELEMENT_COMBO::GetLastAppliedIndex()
+* @brief      Index of the last menu selection, or -1.
+* @ingroup    USERINTERFACE
+*
+*---------------------------------------------------------------------------------------------------------------------*/
+int UI_ELEMENT_COMBO::GetLastAppliedIndex()
+{
+  return last_applied_index;
 }
 
 
@@ -1238,16 +1376,55 @@ UI_ELEMENT_COMBO* UI_ELEMENT_COMBO::FindOwnerOfMenu(UI_ELEMENT* menu_or_child)
     }
   if(!menu) return NULL;
 
+  // Sibling search (menu parented under the same form as the combo).
   UI_ELEMENT* host = menu->GetFather();
-  if(!host || !host->GetComposeElements()) return NULL;
-
-  for(XDWORD i=0; i<host->GetComposeElements()->GetSize(); i++)
+  if(host && host->GetComposeElements())
     {
-      UI_ELEMENT* sib = host->GetComposeElements()->Get(i);
-      if(!sib || (sib->GetType() != UI_ELEMENT_TYPE_COMBO)) continue;
-      UI_ELEMENT_COMBO* combo = (UI_ELEMENT_COMBO*)sib;
-      if(combo->Get_UIMenu() == (UI_ELEMENT_MENU*)menu) return combo;
+      for(XDWORD i=0; i<host->GetComposeElements()->GetSize(); i++)
+        {
+          UI_ELEMENT* sib = host->GetComposeElements()->Get(i);
+          if(!sib || (sib->GetType() != UI_ELEMENT_TYPE_COMBO)) continue;
+          UI_ELEMENT_COMBO* combo = (UI_ELEMENT_COMBO*)sib;
+          if(combo->Get_UIMenu() == (UI_ELEMENT_MENU*)menu) return combo;
+        }
     }
+
+  // Layout-root menu (escaped overflow:hidden host): walk the layout tree for the owner.
+  UI_LAYOUT* layout = menu->GetLayout();
+  if(!layout && host) layout = host->GetLayout();
+  if(!layout) return NULL;
+
+  XVECTOR<UI_ELEMENT*>* roots = layout->Elements_Get();
+  if(!roots) return NULL;
+
+  XVECTOR<UI_ELEMENT*> stack;
+  for(XDWORD i=0; i<roots->GetSize(); i++)
+    {
+      UI_ELEMENT* root = roots->Get(i);
+      if(root) stack.Add(root);
+    }
+
+  while(!stack.IsEmpty())
+    {
+      UI_ELEMENT* el = stack.Get(stack.GetSize() - 1);
+      stack.DeleteLast();
+      if(!el) continue;
+
+      if(el->GetType() == UI_ELEMENT_TYPE_COMBO)
+        {
+          UI_ELEMENT_COMBO* combo = (UI_ELEMENT_COMBO*)el;
+          if(combo->Get_UIMenu() == (UI_ELEMENT_MENU*)menu) return combo;
+        }
+
+      XVECTOR<UI_ELEMENT*>* kids = el->GetComposeElements();
+      if(!kids) continue;
+      for(XDWORD k=0; k<kids->GetSize(); k++)
+        {
+          UI_ELEMENT* kid = kids->Get(k);
+          if(kid) stack.Add(kid);
+        }
+    }
+
   return NULL;
 }
 
@@ -1358,14 +1535,17 @@ bool UI_ELEMENT_COMBO::SnapshotRestoreHostFormSize(bool restore)
 *---------------------------------------------------------------------------------------------------------------------*/
 void UI_ELEMENT_COMBO::Clean()
 {
-  UImenu           = NULL;
-  menu_owned       = false;
-  menu_idle_ink_r  = 200;
-  menu_idle_ink_g  = 208;
-  menu_idle_ink_b  = 220;
-  host_lock_w      = 0.0;
-  host_lock_h      = 0.0;
-  host_lock_vis_w  = 0.0;
-  host_lock_vis_h  = 0.0;
-  host_size_locked = false;
+  UImenu             = NULL;
+  menu_owned         = false;
+  text_editable      = true;
+  last_applied_value.Empty();
+  last_applied_index = -1;
+  menu_idle_ink_r    = 200;
+  menu_idle_ink_g    = 208;
+  menu_idle_ink_b    = 220;
+  host_lock_w        = 0.0;
+  host_lock_h        = 0.0;
+  host_lock_vis_w    = 0.0;
+  host_lock_vis_h    = 0.0;
+  host_size_locked   = false;
 }
