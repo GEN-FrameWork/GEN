@@ -211,6 +211,125 @@ bool DIOWINDOWSCAMERAMF::OpenDevice()
       return false;
     }
 
+  width  = config->GetWidth()  ? config->GetWidth()  : 640;
+  height = config->GetHeight() ? config->GetHeight() : 480;
+  const UINT32 want_fps = config->GetFPS() ? (UINT32)config->GetFPS() : 15u;
+
+  // Lock the sensor mode on the media source BEFORE creating the Source Reader.
+  // SetCurrentMediaType only on the reader often rematches a different native
+  // size (typically 1080p) — resolution picks then look like a no-op.
+  DWORD  best_index    = (DWORD)-1;
+  UINT32 best_w        = width;
+  UINT32 best_h        = height;
+  UINT32 best_fps_num  = want_fps;
+  UINT32 best_fps_den  = 1;
+  XQWORD best_pxdelta  = (XQWORD)-1;
+  XQWORD best_fpsdelta = (XQWORD)-1;
+  bool   best_exact    = false;
+  const XQWORD prefer  = (XQWORD)width * (XQWORD)height;
+  IMFMediaTypeHandler* typehandler = NULL;
+
+  {
+    IMFPresentationDescriptor* pd = NULL;
+    hr = mediasource->CreatePresentationDescriptor(&pd);
+    if(SUCCEEDED(hr) && pd)
+      {
+        DWORD nstreams = 0;
+        pd->GetStreamDescriptorCount(&nstreams);
+        for(DWORD s = 0; s < nstreams && !typehandler; s++)
+          {
+            BOOL selected = FALSE;
+            IMFStreamDescriptor* sd = NULL;
+            hr = pd->GetStreamDescriptorByIndex(s, &selected, &sd);
+            if(FAILED(hr) || !sd) continue;
+
+            IMFMediaTypeHandler* handler = NULL;
+            hr = sd->GetMediaTypeHandler(&handler);
+            if(SUCCEEDED(hr) && handler)
+              {
+                GUID major = GUID_NULL;
+                handler->GetMajorType(&major);
+                if(major == MFMediaType_Video) typehandler = handler;
+                 else handler->Release();
+              }
+            sd->Release();
+          }
+        pd->Release();
+      }
+  }
+
+  if(typehandler)
+    {
+      DWORD ntypes = 0;
+      typehandler->GetMediaTypeCount(&ntypes);
+      for(DWORD tindex = 0; tindex < ntypes; tindex++)
+        {
+          IMFMediaType* native = NULL;
+          hr = typehandler->GetMediaTypeByIndex(tindex, &native);
+          if(FAILED(hr) || !native) continue;
+
+          UINT32 nw = 0;
+          UINT32 nh = 0;
+          if(SUCCEEDED(MFGetAttributeSize(native, MF_MT_FRAME_SIZE, &nw, &nh)) && nw && nh)
+            {
+              UINT32 nnum = 0;
+              UINT32 nden = 1;
+              if(FAILED(MFGetAttributeRatio(native, MF_MT_FRAME_RATE, &nnum, &nden)) || !nden)
+                {
+                  nnum = want_fps;
+                  nden = 1;
+                }
+
+              const bool exact = (nw == width && nh == height);
+              const XQWORD px = (XQWORD)nw * (XQWORD)nh;
+              const XQWORD pxdelta = (px > prefer) ? (px - prefer) : (prefer - px);
+              const UINT32 nfps = (nden ? (nnum + nden / 2u) / nden : want_fps);
+              const XQWORD fpsdelta = (nfps > want_fps) ? (XQWORD)(nfps - want_fps) : (XQWORD)(want_fps - nfps);
+
+              bool take = false;
+              if(exact)
+                {
+                  if(!best_exact || fpsdelta < best_fpsdelta) take = true;
+                }
+               else if(!best_exact)
+                {
+                  if(pxdelta < best_pxdelta || (pxdelta == best_pxdelta && fpsdelta < best_fpsdelta)) take = true;
+                }
+
+              if(take)
+                {
+                  best_exact    = exact;
+                  best_pxdelta  = exact ? 0 : pxdelta;
+                  best_fpsdelta = fpsdelta;
+                  best_index    = tindex;
+                  best_w        = nw;
+                  best_h        = nh;
+                  best_fps_num  = nnum;
+                  best_fps_den  = nden;
+                }
+            }
+          native->Release();
+        }
+
+      // Lock the sensor only when the requested WxH is an advertised native mode.
+      // Otherwise keep the caller's size: MF may still accept it (unlisted native
+      // or software scale). Snapping to "closest" here made non-C920 picks a no-op.
+      if(best_index != (DWORD)-1 && best_exact)
+        {
+          width  = best_w;
+          height = best_h;
+          IMFMediaType* chosen = NULL;
+          hr = typehandler->GetMediaTypeByIndex(best_index, &chosen);
+          if(SUCCEEDED(hr) && chosen)
+            {
+              hr = typehandler->SetCurrentMediaType(chosen);
+              chosen->Release();
+            }
+        }
+      typehandler->Release();
+      typehandler = NULL;
+    }
+
   IMFAttributes* readerattr = NULL;
   hr = MFCreateAttributes(&readerattr, 2);
   if(FAILED(hr) || !readerattr)
@@ -233,28 +352,82 @@ bool DIOWINDOWSCAMERAMF::OpenDevice()
       return false;
     }
 
-  width  = config->GetWidth()  ? config->GetWidth()  : 640;
-  height = config->GetHeight() ? config->GetHeight() : 480;
-
-  // Prefer RGB32 (widely supported by MF converters); fall back to RGB24.
   const GUID subtypes[] = { MFVideoFormat_RGB32, MFVideoFormat_RGB24 };
   bool mediatypeok = false;
 
-  for(int i=0; i<(int)(sizeof(subtypes)/sizeof(subtypes[0])) && !mediatypeok; i++)
+  auto try_rgb_at = [&](UINT32 tw, UINT32 th, UINT32 fps_num, UINT32 fps_den) -> bool
     {
-      IMFMediaType* type = NULL;
-      hr = MFCreateMediaType(&type);
-      if(FAILED(hr) || !type) continue;
+      for(int i=0; i<(int)(sizeof(subtypes)/sizeof(subtypes[0])); i++)
+        {
+          IMFMediaType* type = NULL;
+          HRESULT hr2 = MFCreateMediaType(&type);
+          if(FAILED(hr2) || !type) continue;
 
-      type->SetGUID(MF_MT_MAJOR_TYPE, MFMediaType_Video);
-      type->SetGUID(MF_MT_SUBTYPE, subtypes[i]);
-      MFSetAttributeSize(type, MF_MT_FRAME_SIZE, width, height);
-      MFSetAttributeRatio(type, MF_MT_FRAME_RATE, config->GetFPS() ? config->GetFPS() : 15, 1);
-      MFSetAttributeRatio(type, MF_MT_PIXEL_ASPECT_RATIO, 1, 1);
+          type->SetGUID(MF_MT_MAJOR_TYPE, MFMediaType_Video);
+          type->SetGUID(MF_MT_SUBTYPE, subtypes[i]);
+          MFSetAttributeSize(type, MF_MT_FRAME_SIZE, tw, th);
+          MFSetAttributeRatio(type, MF_MT_FRAME_RATE, fps_num, fps_den);
+          MFSetAttributeRatio(type, MF_MT_PIXEL_ASPECT_RATIO, 1, 1);
 
-      hr = sourcereader->SetCurrentMediaType((DWORD)MF_SOURCE_READER_FIRST_VIDEO_STREAM, NULL, type);
-      type->Release();
-      if(SUCCEEDED(hr)) mediatypeok = true;
+          hr2 = sourcereader->SetCurrentMediaType((DWORD)MF_SOURCE_READER_FIRST_VIDEO_STREAM, NULL, type);
+          type->Release();
+          if(SUCCEEDED(hr2)) { hr = hr2; return true; }
+          hr = hr2;
+        }
+      return false;
+    };
+
+  // 1) Honored native lock: RGB conversion without re-specifying size.
+  if(best_exact)
+    {
+      for(int i=0; i<(int)(sizeof(subtypes)/sizeof(subtypes[0])) && !mediatypeok; i++)
+        {
+          IMFMediaType* type = NULL;
+          hr = MFCreateMediaType(&type);
+          if(FAILED(hr) || !type) continue;
+
+          type->SetGUID(MF_MT_MAJOR_TYPE, MFMediaType_Video);
+          type->SetGUID(MF_MT_SUBTYPE, subtypes[i]);
+
+          hr = sourcereader->SetCurrentMediaType((DWORD)MF_SOURCE_READER_FIRST_VIDEO_STREAM, NULL, type);
+          type->Release();
+          if(SUCCEEDED(hr)) mediatypeok = true;
+        }
+    }
+
+  // 2) Request the caller's WxH explicitly (unlisted native or MF scale).
+  if(!mediatypeok)
+    {
+      mediatypeok = try_rgb_at(width, height, want_fps, 1);
+    }
+
+  // 3) Last resort: closest advertised native mode.
+  if(!mediatypeok && best_index != (DWORD)-1)
+    {
+      width  = best_w;
+      height = best_h;
+      IMFMediaType* chosen = NULL;
+      hr = sourcereader->GetNativeMediaType((DWORD)MF_SOURCE_READER_FIRST_VIDEO_STREAM, best_index, &chosen);
+      if(SUCCEEDED(hr) && chosen)
+        {
+          hr = sourcereader->SetCurrentMediaType((DWORD)MF_SOURCE_READER_FIRST_VIDEO_STREAM, NULL, chosen);
+          chosen->Release();
+        }
+      mediatypeok = try_rgb_at(best_w, best_h, best_fps_num, best_fps_den);
+      if(!mediatypeok)
+        {
+          for(int i=0; i<(int)(sizeof(subtypes)/sizeof(subtypes[0])) && !mediatypeok; i++)
+            {
+              IMFMediaType* type = NULL;
+              hr = MFCreateMediaType(&type);
+              if(FAILED(hr) || !type) continue;
+              type->SetGUID(MF_MT_MAJOR_TYPE, MFMediaType_Video);
+              type->SetGUID(MF_MT_SUBTYPE, subtypes[i]);
+              hr = sourcereader->SetCurrentMediaType((DWORD)MF_SOURCE_READER_FIRST_VIDEO_STREAM, NULL, type);
+              type->Release();
+              if(SUCCEEDED(hr)) mediatypeok = true;
+            }
+        }
     }
 
   if(!mediatypeok)
@@ -297,9 +470,91 @@ bool DIOWINDOWSCAMERAMF::OpenDevice()
 
       // Remember output layout for CaptureOneFrame conversion.
       outputisrgb32 = (subtype == MFVideoFormat_RGB32);
+
+      // Keep config in sync with the negotiated native/output size.
+      if(config)
+        {
+          config->SetWidth(width);
+          config->SetHeight(height);
+        }
     }
 
   return true;
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
+*
+* @fn         bool DIOWINDOWSCAMERAMF::GetNativeResolutions(XVECTOR<DIOCAMERARESOLUTION*>& resolutions)
+* @brief      Enumerate unique native WxH from IMFSourceReader media types.
+* @ingroup    PLATFORM_WINDOWS
+*
+* --------------------------------------------------------------------------------------------------------------------*/
+bool DIOWINDOWSCAMERAMF::GetNativeResolutions(XVECTOR<DIOCAMERARESOLUTION*>& resolutions)
+{
+  resolutions.DeleteContents();
+  resolutions.DeleteAll();
+
+  if(!sourcereader) return false;
+
+  for(DWORD index = 0; ; index++)
+    {
+      IMFMediaType* native = NULL;
+      HRESULT hr = sourcereader->GetNativeMediaType((DWORD)MF_SOURCE_READER_FIRST_VIDEO_STREAM, index, &native);
+      if(FAILED(hr) || !native) break;
+
+      UINT32 w = 0;
+      UINT32 h = 0;
+      if(SUCCEEDED(MFGetAttributeSize(native, MF_MT_FRAME_SIZE, &w, &h)) && w && h)
+        {
+          bool exists = false;
+          for(XDWORD i = 0; i < resolutions.GetSize(); i++)
+            {
+              DIOCAMERARESOLUTION* r = resolutions.Get(i);
+              if(r && r->GetWidth() == (XDWORD)w && r->GetHeight() == (XDWORD)h)
+                {
+                  exists = true;
+                  break;
+                }
+            }
+
+          if(!exists)
+            {
+              UINT32 num = 0;
+              UINT32 den = 1;
+              XDWORD maxfps = 0;
+              if(SUCCEEDED(MFGetAttributeRatio(native, MF_MT_FRAME_RATE, &num, &den)) && den)
+                {
+                  maxfps = (XDWORD)((num + den / 2) / den);
+                }
+
+              DIOCAMERARESOLUTION* entry = new DIOCAMERARESOLUTION((XDWORD)w, (XDWORD)h, maxfps);
+              if(entry) resolutions.Add(entry);
+            }
+        }
+
+      native->Release();
+    }
+
+  // Ascending by pixel count (stable UI cycle order).
+  for(XDWORD i = 0; i + 1 < resolutions.GetSize(); i++)
+    {
+      for(XDWORD j = i + 1; j < resolutions.GetSize(); j++)
+        {
+          DIOCAMERARESOLUTION* a = resolutions.Get(i);
+          DIOCAMERARESOLUTION* b = resolutions.Get(j);
+          if(!a || !b) continue;
+          const XQWORD pa = (XQWORD)a->GetWidth() * (XQWORD)a->GetHeight();
+          const XQWORD pb = (XQWORD)b->GetWidth() * (XQWORD)b->GetHeight();
+          if(pb < pa)
+            {
+              resolutions.Set(i, b);
+              resolutions.Set(j, a);
+            }
+        }
+    }
+
+  return resolutions.GetSize() > 0;
 }
 
 

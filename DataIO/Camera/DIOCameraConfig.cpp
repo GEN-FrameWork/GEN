@@ -53,6 +53,65 @@
 
 
 /**-------------------------------------------------------------------------------------------------------------------
+*
+* @fn         DIOCAMERARESOLUTION::DIOCAMERARESOLUTION()
+* @brief      Constructor of class
+* @ingroup    DATAIO
+*
+* --------------------------------------------------------------------------------------------------------------------*/
+DIOCAMERARESOLUTION::DIOCAMERARESOLUTION()
+{
+  Clean();
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
+*
+* @fn         DIOCAMERARESOLUTION::DIOCAMERARESOLUTION(XDWORD width, XDWORD height, XDWORD maxfps)
+* @brief      Constructor of class
+* @ingroup    DATAIO
+*
+* --------------------------------------------------------------------------------------------------------------------*/
+DIOCAMERARESOLUTION::DIOCAMERARESOLUTION(XDWORD width, XDWORD height, XDWORD maxfps)
+{
+  Clean();
+  this->width  = width;
+  this->height = height;
+  this->maxfps = maxfps;
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
+*
+* @fn         DIOCAMERARESOLUTION::~DIOCAMERARESOLUTION()
+* @brief      Destructor of class
+* @note       VIRTUAL
+* @ingroup    DATAIO
+*
+* --------------------------------------------------------------------------------------------------------------------*/
+DIOCAMERARESOLUTION::~DIOCAMERARESOLUTION()
+{
+  Clean();
+}
+
+
+XDWORD DIOCAMERARESOLUTION::GetWidth()  const { return width;  }
+XDWORD DIOCAMERARESOLUTION::GetHeight() const { return height; }
+XDWORD DIOCAMERARESOLUTION::GetMaxFPS() const { return maxfps; }
+
+void DIOCAMERARESOLUTION::SetWidth(XDWORD width)   { this->width  = width;  }
+void DIOCAMERARESOLUTION::SetHeight(XDWORD height) { this->height = height; }
+void DIOCAMERARESOLUTION::SetMaxFPS(XDWORD maxfps) { this->maxfps = maxfps; }
+
+void DIOCAMERARESOLUTION::Clean()
+{
+  width  = 0;
+  height = 0;
+  maxfps = 0;
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         DIOCAMERACONFIG::DIOCAMERACONFIG()
 * @brief      Constructor of class

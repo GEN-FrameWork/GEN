@@ -52,6 +52,36 @@ enum DIOCAMERA_TYPE
 
 /*---- CLASS ---------------------------------------------------------------------------------------------------------*/
 
+/**
+* @brief      One native capture size reported by a camera device (unique WxH).
+*             maxfps is optional (0 = unknown / not provided by the backend).
+*/
+class DIOCAMERARESOLUTION
+{
+  public:
+                            DIOCAMERARESOLUTION           ();
+                            DIOCAMERARESOLUTION           (XDWORD width, XDWORD height, XDWORD maxfps = 0);
+    virtual                ~DIOCAMERARESOLUTION           ();
+
+    XDWORD                  GetWidth                      () const;
+    void                    SetWidth                      (XDWORD width);
+
+    XDWORD                  GetHeight                     () const;
+    void                    SetHeight                     (XDWORD height);
+
+    XDWORD                  GetMaxFPS                     () const;
+    void                    SetMaxFPS                     (XDWORD maxfps);
+
+  private:
+
+    void                    Clean                         ();
+
+    XDWORD                  width;
+    XDWORD                  height;
+    XDWORD                  maxfps;
+};
+
+
 class DIOCAMERACONFIG
 {
   public:

@@ -3819,6 +3819,45 @@ bool UI_MANAGER::SetPreselectElement(UI_ELEMENT* element)
 
 /**-------------------------------------------------------------------------------------------------------------------
 *
+* @fn         UI_ELEMENT* UI_MANAGER::GetPreselectElement()
+* @brief      Current hover/preselect target (may be a combo menu option).
+* @ingroup    USERINTERFACE
+*
+*---------------------------------------------------------------------------------------------------------------------*/
+UI_ELEMENT* UI_MANAGER::GetPreselectElement()
+{
+  return preselect_element;
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
+*
+* @fn         bool UI_MANAGER::ForgetPreselectIfUnder(UI_ELEMENT* root)
+* @brief      Nulls preselect_element if it is root or a descendant — without SetPreSelect/ReapplyStyleVisual.
+* @note       Use before GEN_DELETE of a subtree (combo ClearItems/RebuildMenu). Calling ResetPreselect()
+*             after the option is gone crashes in ReapplyStyleVisual (UI_Video resolution change).
+* @ingroup    USERINTERFACE
+*
+*---------------------------------------------------------------------------------------------------------------------*/
+bool UI_MANAGER::ForgetPreselectIfUnder(UI_ELEMENT* root)
+{
+  if(!preselect_element || !root) return false;
+
+  for(UI_ELEMENT* walk = preselect_element; walk; walk = walk->GetFather())
+    {
+      if(walk == root)
+        {
+          preselect_element = NULL;
+          return true;
+        }
+    }
+
+  return false;
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
+*
 * @fn         bool UI_Element_HoverNeedsRedraw
 * @brief      True when entering/leaving preselect must invalidate the element.
 * @note       INTERNAL / FILE LOCAL. Classic Essential Desktop dock buttons (switch-off, chrome-btn, …)
@@ -10365,10 +10404,15 @@ bool UI_MANAGER::EditText_UpdateHardwareInput()
   INPBUTTON* ctrl_r  = keyboard->GetButton(INPBUTTON_ID_CONTROL_RIGHT);
   INPBUTTON* shift_l = keyboard->GetButton(INPBUTTON_ID_SHIFT_LEFT);
   INPBUTTON* shift_r = keyboard->GetButton(INPBUTTON_ID_SHIFT_RIGHT);
+  INPBUTTON* alt_l   = keyboard->GetButton(INPBUTTON_ID_ALT_LEFT);
+  INPBUTTON* alt_r   = keyboard->GetButton(INPBUTTON_ID_ALT_RIGHT);
   const bool ctrl    = (ctrl_l && ctrl_l->IsPressed()) || (ctrl_r && ctrl_r->IsPressed());
   const bool shift   = (shift_l && shift_l->IsPressed()) || (shift_r && shift_r->IsPressed());
+  const bool alt     = (alt_l && alt_l->IsPressed()) || (alt_r && alt_r->IsPressed());
+  // Windows AltGr = Ctrl+Alt. Must not treat it as a Ctrl shortcut (blocks @#$…).
+  const bool ctrl_only = ctrl && !alt;
 
-  if(ctrl)
+  if(ctrl_only)
     {
       INPBUTTON* btn_a = keyboard->GetButton(INPBUTTON_ID_A);
       INPBUTTON* btn_c = keyboard->GetButton(INPBUTTON_ID_C);
@@ -10553,8 +10597,8 @@ bool UI_MANAGER::EditText_UpdateHardwareInput()
     }
 
   // Character keys: fire on key-down + auto-repeat while held (Shift still down on PRESSED).
-  // While Ctrl is held, do not insert characters (Ctrl+A/C/V/X are handled above).
-  if(ctrl) return false;
+  // Ctrl alone → shortcuts only. AltGr (Ctrl+Alt) must still insert punctuation (@#$…).
+  if(ctrl_only) return false;
 
   for(int id = (int)INPBUTTON_ID_NOBUTTON + 1; id < (int)INPBUTTON_ID_LAST; id++)
     {
@@ -10599,7 +10643,7 @@ bool UI_MANAGER::EditText_UpdateHardwareInput()
         }
        else
         {
-          // Fallback when ToUnicode is unavailable: honour Shift for letters and '_'.
+          // Fallback when ToUnicode is unavailable: Shift letters + common punctuation.
           XCHAR ch = button->GetSymbol();
           if(!ch)
             {
@@ -10609,17 +10653,37 @@ bool UI_MANAGER::EditText_UpdateHardwareInput()
                 }
             }
 
-          INPBUTTON* shift_l = keyboard->GetButton(INPBUTTON_ID_SHIFT_LEFT);
-          INPBUTTON* shift_r = keyboard->GetButton(INPBUTTON_ID_SHIFT_RIGHT);
-          const bool shift   = (shift_l && shift_l->IsPressed()) || (shift_r && shift_r->IsPressed());
-
           if((ch >= _C('A')) && (ch <= _C('Z')))
             {
               if(!shift) ch = (XCHAR)(ch - _C('A') + _C('a'));
             }
-           else if((id == (int)INPBUTTON_ID_MINUS) && shift)
+           else if(shift)
             {
-              ch = _C('_');
+              switch(id)
+                {
+                  case INPBUTTON_ID_1             : ch = _C('!');  break;
+                  case INPBUTTON_ID_2             : ch = _C('@');  break;
+                  case INPBUTTON_ID_3             : ch = _C('#');  break;
+                  case INPBUTTON_ID_4             : ch = _C('$');  break;
+                  case INPBUTTON_ID_5             : ch = _C('%');  break;
+                  case INPBUTTON_ID_6             : ch = _C('^');  break;
+                  case INPBUTTON_ID_7             : ch = _C('&');  break;
+                  case INPBUTTON_ID_8             : ch = _C('*');  break;
+                  case INPBUTTON_ID_9             : ch = _C('(');  break;
+                  case INPBUTTON_ID_0             : ch = _C(')');  break;
+                  case INPBUTTON_ID_MINUS         : ch = _C('_');  break;
+                  case INPBUTTON_ID_CLOSE_BRANCH  : ch = _C('+');  break; // OEM_PLUS '='
+                  case INPBUTTON_ID_OPEN_BRACKET  : ch = _C('{');  break;
+                  case INPBUTTON_ID_CLOSE_BRACKET : ch = _C('}');  break;
+                  case INPBUTTON_ID_ARROWS        : ch = _C('|');  break; // OEM_5 '\\'
+                  case INPBUTTON_ID_OPEN_BRANCH   : ch = _C(':');  break; // OEM_1 ';'
+                  case INPBUTTON_ID_QUOTE         : ch = _C('"');  break;
+                  case INPBUTTON_ID_COMMA         : ch = _C('<');  break;
+                  case INPBUTTON_ID_POINT         : ch = _C('>');  break;
+                  case INPBUTTON_ID_SLASH         : ch = _C('?');  break;
+                  case INPBUTTON_ID_BACK_QUOTE    : ch = _C('~');  break;
+                  default                        : break;
+                }
             }
 
           if(ch >= 32)

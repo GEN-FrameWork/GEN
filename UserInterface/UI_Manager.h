@@ -199,7 +199,9 @@ class UI_MANAGER : public XOBSERVER, public XSUBJECT
     bool                            SetLevelAuto                              (UI_ELEMENT* element, UI_ELEMENT* father, XDWORD addlevel = 0);
 
     bool                            SetPreselectElement                       (UI_ELEMENT* element = NULL);
+    UI_ELEMENT*                     GetPreselectElement                       ();
     bool                            ResetPreselect                            ();
+    bool                            ForgetPreselectIfUnder                    (UI_ELEMENT* root);
       
     bool                            SendEvent                                 (int event, ...);
     bool                            ChangeAutomaticTextElementValue           (UI_ELEMENT* element, XSTRING* maskvalue, XSTRING* maskresolved);

@@ -52,6 +52,8 @@ class DIOWINDOWSCAMERAMF : public DIOCAMERAUSB
                             DIOWINDOWSCAMERAMF            ();
     virtual                ~DIOWINDOWSCAMERAMF            ();
 
+    virtual bool            GetNativeResolutions          (XVECTOR<DIOCAMERARESOLUTION*>& resolutions);
+
   protected:
 
     virtual bool            OpenDevice                    ();

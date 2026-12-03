@@ -331,7 +331,8 @@ bool GRPVIDEOFILEMP4::SetupEncoder()
   AVDictionary* opts = NULL;
   if(encoder->id == AV_CODEC_ID_H264)
     {
-      av_dict_set(&opts, "preset", "medium", 0);
+      // ultrafast: interactive capture must not stall the UI thread on 1080p.
+      av_dict_set(&opts, "preset", "ultrafast", 0);
       av_dict_set(&opts, "tune", "zerolatency", 0);
     }
 

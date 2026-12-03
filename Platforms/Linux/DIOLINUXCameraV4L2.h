@@ -49,6 +49,8 @@ class DIOLINUXCAMERAV4L2 : public DIOCAMERAUSB
                             DIOLINUXCAMERAV4L2            ();
     virtual                ~DIOLINUXCAMERAV4L2            ();
 
+    virtual bool            GetNativeResolutions          (XVECTOR<DIOCAMERARESOLUTION*>& resolutions);
+
   protected:
 
     virtual bool            OpenDevice                    ();

@@ -190,6 +190,8 @@ UI_ELEMENT_COMBO::~UI_ELEMENT_COMBO()
 *---------------------------------------------------------------------------------------------------------------------*/
 double UI_ELEMENT_COMBO::GetDropWidth()
 {
+  // Hide the chevron strip when there is nothing to choose (0–1 items).
+  if(!CanOpenMenu()) return 0.0;
   return UI_ELEMENT_COMBO_DROP_WIDTH;
 }
 
@@ -332,6 +334,9 @@ void UI_ELEMENT_COMBO::ClearItems()
 
   if(UImenu)
     {
+      // Hover may still be the clicked option row; deleting it leaves a dangling
+      // preselect_element → ResetPreselect → SetPreSelect → ReapplyStyleVisual AV.
+      GEN_USERINTERFACE.ForgetPreselectIfUnder(UImenu);
       UImenu->GetComposeElements()->DeleteContents();
       UImenu->GetComposeElements()->DeleteAll();
       UImenu->SetVisible(false);
@@ -658,6 +663,7 @@ bool UI_ELEMENT_COMBO::RebuildMenu()
 {
   if(!UImenu) return false;
 
+  GEN_USERINTERFACE.ForgetPreselectIfUnder(UImenu);
   UImenu->GetComposeElements()->DeleteContents();
   UImenu->GetComposeElements()->DeleteAll();
 
@@ -954,12 +960,34 @@ bool UI_ELEMENT_COMBO::LayoutMenuUnderCombo()
   double abs_x = GetXPosition();
   double abs_y = GetYPosition() - combo_h;
 
+  // Clamp tall menus so EdgeTop does not shoot above the host (looks "detached" at the
+  // window top). Prefer opening upward; if height exceeds host, pin to host top.
+  UI_ELEMENT* host = UImenu->GetFather();
+  if(host && host->GetBoundaryLine())
+    {
+      const double host_bottom = host->GetYPosition();
+      const double host_top    = host_bottom - host->GetBoundaryLine()->height;
+      const double menu_top    = abs_y - menu_h;
+      if(menu_top < host_top)
+        {
+          // Keep bottom flush on the combo top when possible; otherwise pin under host top.
+          abs_y = host_top + menu_h;
+          if(abs_y > GetYPosition() - combo_h) abs_y = GetYPosition() - combo_h;
+          if(abs_y - menu_h < host_top)
+            {
+              // Still too tall: shrink to fit the host and sit on the combo.
+              menu_h = (GetYPosition() - combo_h) - host_top;
+              if(menu_h < UI_ELEMENT_COMBO_OPTION_HEIGHT) menu_h = UI_ELEMENT_COMBO_OPTION_HEIGHT;
+              abs_y = GetYPosition() - combo_h;
+            }
+        }
+    }
+
   // Local to host father (form): abs_x = father_x + local_x ; abs_y = father_y + local_y
   // when both use EdgeBottom (same space). Keep the historical father_y - abs transform
   // used by Compose layout for children.
   double local_x = abs_x;
   double local_y = abs_y;
-  UI_ELEMENT* host = UImenu->GetFather();
   if(host)
     {
       local_x = abs_x - host->GetXPosition();

@@ -150,6 +150,11 @@ bool DIOLINUXCAMERAV4L2::OpenDevice()
   width       = fmt.fmt.pix.width;
   height      = fmt.fmt.pix.height;
   pixelformat = fmt.fmt.pix.pixelformat;
+  if(config)
+    {
+      config->SetWidth(width);
+      config->SetHeight(height);
+    }
 
   if(!InitBuffers())
     {
@@ -166,6 +171,103 @@ bool DIOLINUXCAMERAV4L2::OpenDevice()
     }
 
   return true;
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
+*
+* @fn         bool DIOLINUXCAMERAV4L2::GetNativeResolutions(XVECTOR<DIOCAMERARESOLUTION*>& resolutions)
+* @brief      Enumerate unique native WxH via VIDIOC_ENUM_FMT / FRAMESIZES.
+* @ingroup    PLATFORM_LINUX
+*
+* --------------------------------------------------------------------------------------------------------------------*/
+bool DIOLINUXCAMERAV4L2::GetNativeResolutions(XVECTOR<DIOCAMERARESOLUTION*>& resolutions)
+{
+  resolutions.DeleteContents();
+  resolutions.DeleteAll();
+
+  if(fd < 0) return false;
+
+  for(XDWORD fidx = 0; ; fidx++)
+    {
+      struct v4l2_fmtdesc fmtdesc;
+      memset(&fmtdesc, 0, sizeof(fmtdesc));
+      fmtdesc.type  = V4L2_BUF_TYPE_VIDEO_CAPTURE;
+      fmtdesc.index = fidx;
+      if(ioctl(fd, VIDIOC_ENUM_FMT, &fmtdesc) < 0) break;
+
+      for(XDWORD sidx = 0; ; sidx++)
+        {
+          struct v4l2_frmsizeenum frmsize;
+          memset(&frmsize, 0, sizeof(frmsize));
+          frmsize.index        = sidx;
+          frmsize.pixel_format = fmtdesc.pixelformat;
+          if(ioctl(fd, VIDIOC_ENUM_FRAMESIZES, &frmsize) < 0) break;
+
+          XDWORD candidates[8][2];
+          XDWORD ncand = 0;
+
+          if(frmsize.type == V4L2_FRMSIZE_TYPE_DISCRETE)
+            {
+              candidates[0][0] = (XDWORD)frmsize.discrete.width;
+              candidates[0][1] = (XDWORD)frmsize.discrete.height;
+              ncand = 1;
+            }
+          else if(frmsize.type == V4L2_FRMSIZE_TYPE_STEPWISE || frmsize.type == V4L2_FRMSIZE_TYPE_CONTINUOUS)
+            {
+              const XDWORD presets[][2] = {
+                { (XDWORD)frmsize.stepwise.min_width , (XDWORD)frmsize.stepwise.min_height },
+                { (XDWORD)frmsize.stepwise.max_width , (XDWORD)frmsize.stepwise.max_height },
+                { 640, 480 }, { 800, 600 }, { 1280, 720 }, { 1920, 1080 }
+              };
+              for(XDWORD p = 0; p < (XDWORD)(sizeof(presets)/sizeof(presets[0])) && ncand < 8; p++)
+                {
+                  if(presets[p][0] < frmsize.stepwise.min_width  || presets[p][0] > frmsize.stepwise.max_width)  continue;
+                  if(presets[p][1] < frmsize.stepwise.min_height || presets[p][1] > frmsize.stepwise.max_height) continue;
+                  candidates[ncand][0] = presets[p][0];
+                  candidates[ncand][1] = presets[p][1];
+                  ncand++;
+                }
+            }
+
+          for(XDWORD c = 0; c < ncand; c++)
+            {
+              const XDWORD w = candidates[c][0];
+              const XDWORD h = candidates[c][1];
+              if(!w || !h) continue;
+
+              bool exists = false;
+              for(XDWORD i = 0; i < resolutions.GetSize(); i++)
+                {
+                  DIOCAMERARESOLUTION* r = resolutions.Get(i);
+                  if(r && r->GetWidth() == w && r->GetHeight() == h) { exists = true; break; }
+                }
+              if(exists) continue;
+
+              DIOCAMERARESOLUTION* entry = new DIOCAMERARESOLUTION(w, h, 0);
+              if(entry) resolutions.Add(entry);
+            }
+        }
+    }
+
+  for(XDWORD i = 0; i + 1 < resolutions.GetSize(); i++)
+    {
+      for(XDWORD j = i + 1; j < resolutions.GetSize(); j++)
+        {
+          DIOCAMERARESOLUTION* a = resolutions.Get(i);
+          DIOCAMERARESOLUTION* b = resolutions.Get(j);
+          if(!a || !b) continue;
+          const XQWORD pa = (XQWORD)a->GetWidth() * (XQWORD)a->GetHeight();
+          const XQWORD pb = (XQWORD)b->GetWidth() * (XQWORD)b->GetHeight();
+          if(pb < pa)
+            {
+              resolutions.Set(i, b);
+              resolutions.Set(j, a);
+            }
+        }
+    }
+
+  return resolutions.GetSize() > 0;
 }
 
 

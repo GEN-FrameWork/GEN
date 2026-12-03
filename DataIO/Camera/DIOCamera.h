@@ -37,6 +37,7 @@
 
 #include "XSubject.h"
 #include "XString.h"
+#include "XVector.h"
 
 #include "DIOCameraConfig.h"
 #include "DIOCameraFrame.h"
@@ -82,6 +83,14 @@ class DIOCAMERA : public XSUBJECT
     virtual bool            IsCapturing                   ();
 
     virtual bool            GetLastFrame                  (DIOCAMERAFRAME& frame);
+
+    /**
+    * @brief      Fills @p resolutions with unique native WxH modes for this camera.
+    *             Clears/deletes any previous entries in @p resolutions first.
+    *             Requires an open device for backends that probe via the active handle.
+    *             Returns false when the backend cannot enumerate (caller may use presets).
+    */
+    virtual bool            GetNativeResolutions          (XVECTOR<DIOCAMERARESOLUTION*>& resolutions);
 
     XSTRING*                GetLastError                  ();
     XDWORD                  GetLastErrorCode              ();

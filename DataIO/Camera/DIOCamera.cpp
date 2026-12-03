@@ -426,6 +426,21 @@ bool DIOCAMERA::GetLastFrame(DIOCAMERAFRAME& frame)
 
 
 /**-------------------------------------------------------------------------------------------------------------------
+*
+* @fn         bool DIOCAMERA::GetNativeResolutions(XVECTOR<DIOCAMERARESOLUTION*>& resolutions)
+* @brief      Default: no enumeration (platform backends override).
+* @ingroup    DATAIO
+*
+* --------------------------------------------------------------------------------------------------------------------*/
+bool DIOCAMERA::GetNativeResolutions(XVECTOR<DIOCAMERARESOLUTION*>& resolutions)
+{
+  resolutions.DeleteContents();
+  resolutions.DeleteAll();
+  return false;
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         XSTRING* DIOCAMERA::GetLastError()
 * @brief      Get last error

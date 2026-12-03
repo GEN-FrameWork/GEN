@@ -8613,7 +8613,13 @@ bool UI_SKINCANVAS::Draw_Option(UI_ELEMENT* element)
           for(XDWORD c=0; c<element_option->GetComposeElements()->GetSize(); c++)
             {
               UI_ELEMENT* optionchild = (UI_ELEMENT*)element_option->GetComposeElements()->Get(c);
-              if(optionchild && (optionchild->GetType() == UI_ELEMENT_TYPE_TEXT) && (optionchild != (UI_ELEMENT*)element_text))
+              if(!optionchild) continue;
+              // Compose-only icons (UI_Video btn_record ic_record / ic_stoprec, transport SVGs)
+              // are not Get_UIAnimation() — must dirty them too or DiscardAnimBackdrop leaves a
+              // blank face on opaque buttons (color_rec) after every chrome redraw.
+              if((optionchild->GetType() == UI_ELEMENT_TYPE_TEXT) && (optionchild != (UI_ELEMENT*)element_text))
+                optionchild->SetMustReDraw(true);
+              if((optionchild->GetType() == UI_ELEMENT_TYPE_ANIMATION) && (optionchild != (UI_ELEMENT*)element_animation))
                 optionchild->SetMustReDraw(true);
             }
         }
@@ -8659,12 +8665,24 @@ bool UI_SKINCANVAS::Draw_Option(UI_ELEMENT* element)
 
       // Extra compose TEXT siblings (e.g. UI_Options gallery row dates nested in the button) — not
       // returned by Get_UIText(), which only tracks the primary label.
+      // Extra compose ANIMATION siblings likewise: XML option parsing Set_UIAnimation()'s the LAST
+      // animation child, so an idle icon (UI_Video ic_record) before a hidden twin (ic_stoprec) was
+      // never painted by Draw_Option — only the hidden last child was Get_UIAnimation().
       for(XDWORD c=0; c<element_option->GetComposeElements()->GetSize(); c++)
         {
           UI_ELEMENT* sub = element_option->GetComposeElements()->Get(c);
-          if(!sub || (sub->GetType() != UI_ELEMENT_TYPE_TEXT)) continue;
-          if(sub == (UI_ELEMENT*)element_text) continue;
-          draw_text_clipped(sub);
+          if(!sub) continue;
+          if(sub->GetType() == UI_ELEMENT_TYPE_TEXT)
+            {
+              if(sub == (UI_ELEMENT*)element_text) continue;
+              draw_text_clipped(sub);
+            }
+           else if(sub->GetType() == UI_ELEMENT_TYPE_ANIMATION)
+            {
+              if(sub == (UI_ELEMENT*)element_animation) continue;
+              if(!sub->IsVisible()) continue;
+              Draw(sub);
+            }
         }
 
       // MULTIOPTION under-icon legend band: after the bubble face is on screen, opaque-fill the
