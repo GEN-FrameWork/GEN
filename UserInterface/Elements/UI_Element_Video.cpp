@@ -406,7 +406,12 @@ UI_ELEMENT_VIDEO_FIT UI_ELEMENT_VIDEO::GetFitMode()
 * --------------------------------------------------------------------------------------------------------------------*/
 void UI_ELEMENT_VIDEO::SetFitMode(UI_ELEMENT_VIDEO_FIT fit)
 {
+  if(fitmode == fit) return;
   fitmode = fit;
+  // Force RebuildScaledBitmap on next draw (contain ↔ cover cache must not reuse).
+  scaled_box_w     = -1;
+  scaled_box_h     = -1;
+  scaled_src_frame = (XDWORD)-1;
 }
 
 
@@ -587,21 +592,37 @@ bool UI_ELEMENT_VIDEO::RebuildScaledBitmap(int box_w, int box_h)
       return true;
     }
 
-  float sx = (float)box_w / (float)framebmp->GetWidth();
-  float sy = (float)box_h / (float)framebmp->GetHeight();
-  float s  = (sx < sy) ? sx : sy;
+  const int src_w = (int)framebmp->GetWidth();
+  const int src_h = (int)framebmp->GetHeight();
+  if(src_w < 1 || src_h < 1) return false;
+
+  float sx = (float)box_w / (float)src_w;
+  float sy = (float)box_h / (float)src_h;
+  const bool cover = (fitmode == UI_ELEMENT_VIDEO_FIT_COVER);
+  float s  = cover ? ((sx > sy) ? sx : sy) : ((sx < sy) ? sx : sy);
+
   // Round (not truncate): truncating both axes after the same s often yields dh = box_h-1
   // and a 1px color_preview hairline under the frame.
-  int   dw = (int)((float)framebmp->GetWidth()  * s + 0.5f);
-  int   dh = (int)((float)framebmp->GetHeight() * s + 0.5f);
+  int dw = (int)((float)src_w * s + 0.5f);
+  int dh = (int)((float)src_h * s + 0.5f);
   if(dw < 1) dw = 1;
   if(dh < 1) dh = 1;
-  if(dw > box_w) dw = box_w;
-  if(dh > box_h) dh = box_h;
-  // Fitted plates (Preview_Fit) are already contain-sized; residual float error still leaves
-  // a 1–2px underfill. Snap near-full axes so Scale() matches the AABB exactly.
-  if(dw >= box_w - 2) dw = box_w;
-  if(dh >= box_h - 2) dh = box_h;
+
+  if(!cover)
+    {
+      if(dw > box_w) dw = box_w;
+      if(dh > box_h) dh = box_h;
+      // Fitted plates (Preview_Fit) are already contain-sized; residual float error still leaves
+      // a 1–2px underfill. Snap near-full axes so Scale() matches the AABB exactly.
+      if(dw >= box_w - 2) dw = box_w;
+      if(dh >= box_h - 2) dh = box_h;
+    }
+   else
+    {
+      // Cover must meet or exceed the box on both axes before the center-crop.
+      if(dw < box_w) dw = box_w;
+      if(dh < box_h) dh = box_h;
+    }
 
   if(scaledbmp)
     {
@@ -609,12 +630,28 @@ bool UI_ELEMENT_VIDEO::RebuildScaledBitmap(int box_w, int box_h)
       scaledbmp = NULL;
     }
 
-  scaledbmp = GRPFACTORY::GetInstance().CreateBitmap(framebmp->GetWidth(), framebmp->GetHeight(), framebmp->GetMode());
-  if(!scaledbmp) return false;
+  GRPBITMAP* scaled = GRPFACTORY::GetInstance().CreateBitmap(src_w, src_h, framebmp->GetMode());
+  if(!scaled) return false;
 
-  if(!scaledbmp->CopyFrom(framebmp)) return false;
-  if(!scaledbmp->Scale(dw, dh)) return false;
+  if(!scaled->CopyFrom(framebmp) || !scaled->Scale(dw, dh))
+    {
+      GRPFACTORY::GetInstance().DeleteBitmap(scaled);
+      return false;
+    }
 
+  if(cover && (dw != box_w || dh != box_h))
+    {
+      const int crop_x = (dw - box_w) / 2;
+      const int crop_y = (dh - box_h) / 2;
+      GRPRECTINT crop(crop_x, crop_y, crop_x + box_w, crop_y + box_h);
+      if(!scaled->Crop(crop))
+        {
+          GRPFACTORY::GetInstance().DeleteBitmap(scaled);
+          return false;
+        }
+    }
+
+  scaledbmp        = scaled;
   scaled_box_w     = box_w;
   scaled_box_h     = box_h;
   scaled_src_frame = frame;

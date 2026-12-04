@@ -944,41 +944,155 @@ bool UI_ELEMENT_COMBO::ApplyOptionColumns()
 }
 
 
+/**-------------------------------------------------------------------------------------------------------------------
+*
+* @fn         UI_ELEMENT_COMBO_MENUDIRECTION UI_ELEMENT_COMBO::GetMenuDirection()
+* @brief      Popup open direction (auto / down / up).
+* @ingroup    USERINTERFACE
+*
+*---------------------------------------------------------------------------------------------------------------------*/
+UI_ELEMENT_COMBO_MENUDIRECTION UI_ELEMENT_COMBO::GetMenuDirection()
+{
+  return menu_direction;
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
+*
+* @fn         void UI_ELEMENT_COMBO::SetMenuDirection(UI_ELEMENT_COMBO_MENUDIRECTION direction)
+* @brief      Set popup open direction.
+* @ingroup    USERINTERFACE
+*
+*---------------------------------------------------------------------------------------------------------------------*/
+void UI_ELEMENT_COMBO::SetMenuDirection(UI_ELEMENT_COMBO_MENUDIRECTION direction)
+{
+  menu_direction = direction;
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
+*
+* @fn         bool UI_ELEMENT_COMBO::SetMenuDirectionFromString(XCHAR* direction)
+* @brief      Parse menudirection XML: auto | down | up.
+* @ingroup    USERINTERFACE
+*
+*---------------------------------------------------------------------------------------------------------------------*/
+bool UI_ELEMENT_COMBO::SetMenuDirectionFromString(XCHAR* direction)
+{
+  if(!direction) return false;
+
+  XSTRING dir;
+  dir = direction;
+  if(!dir.Compare(NL("up"), true) || !dir.Compare(NL("above"), true))
+    {
+      menu_direction = UI_ELEMENT_COMBO_MENUDIRECTION_UP;
+      return true;
+    }
+  if(!dir.Compare(NL("down"), true) || !dir.Compare(NL("below"), true))
+    {
+      menu_direction = UI_ELEMENT_COMBO_MENUDIRECTION_DOWN;
+      return true;
+    }
+  if(!dir.Compare(NL("auto"), true) || !dir.Compare(NL("default"), true))
+    {
+      menu_direction = UI_ELEMENT_COMBO_MENUDIRECTION_AUTO;
+      return true;
+    }
+  return false;
+}
+
+
 bool UI_ELEMENT_COMBO::LayoutMenuUnderCombo()
 {
   if(!UImenu || !GetBoundaryLine()) return false;
 
-  double menu_h = UImenu->GetBoundaryLine()->height;
-  double menu_w = UImenu->GetBoundaryLine()->width;
+  double menu_h  = UImenu->GetBoundaryLine()->height;
+  double menu_w  = UImenu->GetBoundaryLine()->width;
   double combo_h = GetBoundaryLine()->height;
 
   // GEN stores ypos as EdgeBottom with EdgeTop = y - height (Y grows downward on screen).
-  // Open UPWARD into the field above the combo (preview) — hanging below painted into
-  // sibling panels / gaps and left uncleared "ghost" rows after CloseMenu.
-  // Sit flush on the combo top (no overlap): overlapping the edit AABB made both the
+  // Sit flush on the combo edge (no overlap): overlapping the edit AABB made both the
   // combo and a menu option IsPreSelect, and SelectElement toggled the combo first.
+  const double combo_bottom = GetYPosition();
+  const double combo_top    = combo_bottom - combo_h;
   double abs_x = GetXPosition();
-  double abs_y = GetYPosition() - combo_h;
+  double abs_y = combo_bottom + menu_h;   // default: open DOWN (menu EdgeBottom below combo)
 
-  // Clamp tall menus so EdgeTop does not shoot above the host (looks "detached" at the
-  // window top). Prefer opening upward; if height exceeds host, pin to host top.
   UI_ELEMENT* host = UImenu->GetFather();
+  double host_bottom = combo_bottom + menu_h;
+  double host_top    = combo_top - menu_h;
   if(host && host->GetBoundaryLine())
     {
-      const double host_bottom = host->GetYPosition();
-      const double host_top    = host_bottom - host->GetBoundaryLine()->height;
-      const double menu_top    = abs_y - menu_h;
-      if(menu_top < host_top)
+      host_bottom = host->GetYPosition();
+      host_top    = host_bottom - host->GetBoundaryLine()->height;
+    }
+
+  const double space_below = host_bottom - combo_bottom;
+  const double space_above = combo_top - host_top;
+
+  bool open_up = false;
+  switch(menu_direction)
+    {
+      case UI_ELEMENT_COMBO_MENUDIRECTION_UP   : open_up = true;  break;
+      case UI_ELEMENT_COMBO_MENUDIRECTION_DOWN : open_up = false; break;
+      case UI_ELEMENT_COMBO_MENUDIRECTION_AUTO :
+      default:
+        // Prefer down; open up only when the full menu does not fit below the host.
+        open_up = (space_below + 0.5 < menu_h) && (space_above > space_below);
+        break;
+    }
+
+  if(open_up)
+    {
+      // Menu EdgeBottom flush on combo top.
+      abs_y = combo_top;
+      if(host && host->GetBoundaryLine())
         {
-          // Keep bottom flush on the combo top when possible; otherwise pin under host top.
-          abs_y = host_top + menu_h;
-          if(abs_y > GetYPosition() - combo_h) abs_y = GetYPosition() - combo_h;
-          if(abs_y - menu_h < host_top)
+          const double menu_top = abs_y - menu_h;
+          if(menu_top < host_top)
             {
-              // Still too tall: shrink to fit the host and sit on the combo.
-              menu_h = (GetYPosition() - combo_h) - host_top;
-              if(menu_h < UI_ELEMENT_COMBO_OPTION_HEIGHT) menu_h = UI_ELEMENT_COMBO_OPTION_HEIGHT;
-              abs_y = GetYPosition() - combo_h;
+              abs_y = host_top + menu_h;
+              if(abs_y > combo_top) abs_y = combo_top;
+              if(abs_y - menu_h < host_top)
+                {
+                  menu_h = combo_top - host_top;
+                  if(menu_h < UI_ELEMENT_COMBO_OPTION_HEIGHT) menu_h = UI_ELEMENT_COMBO_OPTION_HEIGHT;
+                  abs_y = combo_top;
+                }
+            }
+        }
+    }
+   else
+    {
+      // Menu EdgeTop flush on combo bottom → EdgeBottom = combo_bottom + menu_h.
+      abs_y = combo_bottom + menu_h;
+      if(host && host->GetBoundaryLine())
+        {
+          if(abs_y > host_bottom)
+            {
+              // Not enough room below: fall back to upward when AUTO, else clamp/shrink.
+              if(menu_direction == UI_ELEMENT_COMBO_MENUDIRECTION_AUTO && space_above >= UI_ELEMENT_COMBO_OPTION_HEIGHT)
+                {
+                  open_up = true;
+                  abs_y = combo_top;
+                  if(abs_y - menu_h < host_top)
+                    {
+                      menu_h = combo_top - host_top;
+                      if(menu_h < UI_ELEMENT_COMBO_OPTION_HEIGHT) menu_h = UI_ELEMENT_COMBO_OPTION_HEIGHT;
+                      abs_y = combo_top;
+                    }
+                }
+               else
+                {
+                  abs_y = host_bottom;
+                  if(abs_y - menu_h < combo_bottom)
+                    {
+                      menu_h = host_bottom - combo_bottom;
+                      if(menu_h < UI_ELEMENT_COMBO_OPTION_HEIGHT) menu_h = UI_ELEMENT_COMBO_OPTION_HEIGHT;
+                      abs_y = combo_bottom + menu_h;
+                      if(abs_y > host_bottom) abs_y = host_bottom;
+                    }
+                }
             }
         }
     }
@@ -1295,10 +1409,23 @@ bool UI_ELEMENT_COMBO::ApplyMenuOption(UI_ELEMENT* option_element)
 
   // Keep full value (device id / symlink) out of the edit buffer — maxsizetext would truncate it
   // and break later ID matching (UI_Video cameras). Field shows display; apps read GetLastAppliedValue().
+  // Numeric combos (XTraceMonitor UDP port): must write value only. Putting multi-column display
+  // into the field then SanitizeTextToMode concatenates every digit ("IMT 2 … 10701" → 210701 → 65535).
   last_applied_index = index;
   last_applied_value = item->value;
-  if(!item->display.IsEmpty()) GetText()->Set(item->display.Get());
-   else                        GetText()->Set(item->value.Get());
+  if(GetInputMode() == UI_ELEMENT_EDITTEXT_INPUTMODE_NUMERIC)
+    {
+      if(!item->value.IsEmpty()) GetText()->Set(item->value.Get());
+       else if(!item->display.IsEmpty()) GetText()->Set(item->display.Get());
+    }
+   else if(!item->display.IsEmpty())
+    {
+      GetText()->Set(item->display.Get());
+    }
+   else
+    {
+      GetText()->Set(item->value.Get());
+    }
   SanitizeTextToMode();
   SetMustReDraw(true);
 
@@ -1566,6 +1693,7 @@ void UI_ELEMENT_COMBO::Clean()
   UImenu             = NULL;
   menu_owned         = false;
   text_editable      = true;
+  menu_direction     = UI_ELEMENT_COMBO_MENUDIRECTION_AUTO;
   last_applied_value.Empty();
   last_applied_index = -1;
   menu_idle_ink_r    = 200;

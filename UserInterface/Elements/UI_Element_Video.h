@@ -28,7 +28,8 @@
 *   path="videos/clip.mp4"   relative or absolute file path (also Open() at runtime)
 *   autoplay="true|false"    start in PLAY after a successful Open from XML (default false)
 *   loop="true|false"        restart at frame 0 when the clip ends (default false → STOP at 0)
-*   fit="contain"            letterbox into the authored AABB (only contain in v1)
+*   fit="contain"            letterbox into the authored AABB
+*   fit="cover"              fill AABB and crop overflow
 *   alpha="0..100"           optional fade of the blitted frame
 * 
 * --------------------------------------------------------------------------------------------------------------------*/
@@ -55,6 +56,7 @@ enum UI_ELEMENT_VIDEO_STATE
 enum UI_ELEMENT_VIDEO_FIT
 {
   UI_ELEMENT_VIDEO_FIT_CONTAIN          = 0 ,
+  UI_ELEMENT_VIDEO_FIT_COVER            = 1 , // fill AABB; crop overflow (enlarge / fullscreen)
 };
 
 

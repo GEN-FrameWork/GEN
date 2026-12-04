@@ -43,6 +43,13 @@
 #define UI_ELEMENT_COMBO_OPTION_MARGIN_H        1.0   // 1px gap so row separators stay visible
 #define UI_ELEMENT_COMBO_OPTION_SEP_H           1.0
 
+enum UI_ELEMENT_COMBO_MENUDIRECTION
+{
+  UI_ELEMENT_COMBO_MENUDIRECTION_AUTO = 0 ,  // prefer down; open up if not enough space below host
+  UI_ELEMENT_COMBO_MENUDIRECTION_DOWN     ,
+  UI_ELEMENT_COMBO_MENUDIRECTION_UP
+};
+
 /*---- CLASS ---------------------------------------------------------------------------------------------------------*/
 
 class UI_ELEMENT_MENU;
@@ -108,11 +115,15 @@ class UI_ELEMENT_COMBO : public UI_ELEMENT_EDITTEXT
     bool                            IsMenuVisible                   ();
     bool                            IsPointInMenu                   (int design_x, int design_y);
 
-    // Apply menu option selection: writes item display into the edit text (value kept separately).
+    // Apply menu option selection: numeric → value; else display (value kept for GetLastAppliedValue).
     bool                            ApplyMenuOption                 (UI_ELEMENT* option_element);
     // Last applied item value (stable id); empty until a menu pick. Prefer this over GetText() for ids.
     XSTRING*                        GetLastAppliedValue             ();
     int                             GetLastAppliedIndex             ();
+
+    UI_ELEMENT_COMBO_MENUDIRECTION  GetMenuDirection                ();
+    void                            SetMenuDirection                (UI_ELEMENT_COMBO_MENUDIRECTION direction);
+    bool                            SetMenuDirectionFromString      (XCHAR* direction);
 
     // Mini-modal helpers: close every open combo popup under root (except optional keep).
     static bool                     CloseAllVisibleMenus            (UI_ELEMENT* root, UI_ELEMENT_COMBO* keep_open = NULL);
@@ -137,6 +148,7 @@ class UI_ELEMENT_COMBO : public UI_ELEMENT_EDITTEXT
     UI_ELEMENT_MENU*                UImenu;
     bool                            menu_owned;
     bool                            text_editable;
+    UI_ELEMENT_COMBO_MENUDIRECTION  menu_direction;
     XVECTOR<UI_ELEMENT_COMBO_ITEM*> items;
     XSTRING                         last_applied_value;
     int                             last_applied_index;

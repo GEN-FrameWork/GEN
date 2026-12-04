@@ -7260,7 +7260,8 @@ UI_ELEMENT* UI_MANAGER::GetLayoutElement_Video(XFILEXMLELEMENT* node, UI_LAYOUT*
   XSTRING fitstr;
   if(outstyle.Get(NL("fit"), fitstr))
     {
-      if(!fitstr.Compare(NL("contain"), true)) element_video->SetFitMode(UI_ELEMENT_VIDEO_FIT_CONTAIN);
+      if(!fitstr.Compare(NL("contain"), true))      element_video->SetFitMode(UI_ELEMENT_VIDEO_FIT_CONTAIN);
+       else if(!fitstr.Compare(NL("cover"), true))  element_video->SetFitMode(UI_ELEMENT_VIDEO_FIT_COVER);
     }
 
   XSTRING loopstr;
@@ -7747,6 +7748,12 @@ UI_ELEMENT* UI_MANAGER::GetLayoutElement_Combo(XFILEXMLELEMENT* node, UI_LAYOUT*
           editable = true;
         }
       element_combo->SetTextEditable(editable);
+    }
+
+  XSTRING menudir;
+  if(GetLayoutElementValue(node, NL("menudirection"), menudir) && !menudir.IsEmpty())
+    {
+      element_combo->SetMenuDirectionFromString(menudir.Get());
     }
 
   if(element_combo->GetInputMode() == UI_ELEMENT_EDITTEXT_INPUTMODE_NUMERIC)
