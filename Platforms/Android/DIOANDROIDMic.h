@@ -39,7 +39,8 @@
 
 /*---- DEFINES & ENUMS  ----------------------------------------------------------------------------------------------*/
 
-struct AAudioStream;
+// Opaque handle: NDK typedefs AAudioStream as `struct AAudioStreamStruct` — do not forward-declare
+// `struct AAudioStream` (conflicts with the typedef when AAudio.h is included in the .cpp).
 
 
 
@@ -61,7 +62,7 @@ class DIOANDROIDMIC : public DIOMIC
 
     void                    Clean                         ();
 
-    AAudioStream*           stream;
+    void*                   stream;   // AAudioStream* (opaque; AAudio requires API 26+)
     XDWORD                  rate;
     XDWORD                  channels;
 };

@@ -96,6 +96,11 @@ bool DIOANDROIDMIC::OpenDevice()
 {
   CloseDevice();
 
+  #if !defined(__ANDROID_API__) || (__ANDROID_API__ < 26)
+  SetLastError(29, _L("AAudio: requires Android API 26+ (minSdk too low)."));
+  return false;
+  #else
+
   rate     = (config && config->GetSampleRate()) ? config->GetSampleRate() : 48000;
   channels = (config && config->GetChannels())   ? config->GetChannels()   : 1;
 
@@ -114,20 +119,22 @@ bool DIOANDROIDMIC::OpenDevice()
   AAudioStreamBuilder_setPerformanceMode(builder, AAUDIO_PERFORMANCE_MODE_LOW_LATENCY);
   AAudioStreamBuilder_setSharingMode(builder, AAUDIO_SHARING_MODE_SHARED);
 
-  result = AAudioStreamBuilder_openStream(builder, &stream);
+  AAudioStream* astream = NULL;
+  result = AAudioStreamBuilder_openStream(builder, &astream);
   AAudioStreamBuilder_delete(builder);
 
-  if(result != AAUDIO_OK || !stream)
+  if(result != AAUDIO_OK || !astream)
     {
       SetLastError(31, _L("AAudio: openStream failed."));
       stream = NULL;
       return false;
     }
 
-  rate     = (XDWORD)AAudioStream_getSampleRate(stream);
-  channels = (XDWORD)AAudioStream_getChannelCount(stream);
+  stream   = astream;
+  rate     = (XDWORD)AAudioStream_getSampleRate(astream);
+  channels = (XDWORD)AAudioStream_getChannelCount(astream);
 
-  result = AAudioStream_requestStart(stream);
+  result = AAudioStream_requestStart(astream);
   if(result != AAUDIO_OK)
     {
       SetLastError(32, _L("AAudio: requestStart failed."));
@@ -136,6 +143,8 @@ bool DIOANDROIDMIC::OpenDevice()
     }
 
   return true;
+
+  #endif
 }
 
 
@@ -148,12 +157,17 @@ bool DIOANDROIDMIC::OpenDevice()
 * --------------------------------------------------------------------------------------------------------------------*/
 bool DIOANDROIDMIC::CloseDevice()
 {
+  #if defined(__ANDROID_API__) && (__ANDROID_API__ >= 26)
   if(stream)
     {
-      AAudioStream_requestStop(stream);
-      AAudioStream_close(stream);
+      AAudioStream* astream = (AAudioStream*)stream;
+      AAudioStream_requestStop(astream);
+      AAudioStream_close(astream);
       stream = NULL;
     }
+  #else
+  stream = NULL;
+  #endif
 
   return true;
 }
@@ -168,7 +182,14 @@ bool DIOANDROIDMIC::CloseDevice()
 * --------------------------------------------------------------------------------------------------------------------*/
 bool DIOANDROIDMIC::CaptureOneSample(DIOMICSAMPLE& sample)
 {
+  #if !defined(__ANDROID_API__) || (__ANDROID_API__ < 26)
+  (void)sample;
+  return false;
+  #else
+
   if(!stream) return false;
+
+  AAudioStream* astream = (AAudioStream*)stream;
 
   const int32_t frames = 960;
   const XDWORD  nbytes = (XDWORD)(frames * channels * 2);
@@ -176,7 +197,7 @@ bool DIOANDROIDMIC::CaptureOneSample(DIOMICSAMPLE& sample)
   sample.GetBuffer()->Delete();
   sample.GetBuffer()->Resize(nbytes);
 
-  aaudio_result_t got = AAudioStream_read(stream, sample.GetBuffer()->Get(), frames, 0);
+  aaudio_result_t got = AAudioStream_read(astream, sample.GetBuffer()->Get(), frames, 0);
   if(got <= 0) return false;
 
   sample.SetSampleRate(rate);
@@ -189,6 +210,8 @@ bool DIOANDROIDMIC::CaptureOneSample(DIOMICSAMPLE& sample)
   if(used < nbytes) sample.GetBuffer()->Resize(used);
 
   return true;
+
+  #endif
 }
 
 
