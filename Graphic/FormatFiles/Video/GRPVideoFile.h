@@ -38,9 +38,12 @@
 
 /*---- DEFINES & ENUMS  ----------------------------------------------------------------------------------------------*/
 
-#define GRPVIDEOFILE_DEFAULTFRAMERATE   25
-#define GRPVIDEOFILE_DEFAULTQUALITY     75
-#define GRPVIDEOFILE_DEFAULTBITRATE     2000000
+#define GRPVIDEOFILE_DEFAULTFRAMERATE         25
+#define GRPVIDEOFILE_DEFAULTQUALITY           75
+#define GRPVIDEOFILE_DEFAULTBITRATE           2000000
+#define GRPVIDEOFILE_DEFAULTAUDIOSAMPLERATE   48000
+#define GRPVIDEOFILE_DEFAULTAUDIOCHANNELS     1
+#define GRPVIDEOFILE_DEFAULTAUDIOBITRATE      128000
 
 
 /*---- CLASS ---------------------------------------------------------------------------------------------------------*/
@@ -67,6 +70,12 @@ class GRPVIDEOFILE_PROPERTYS
     GRPPROPERTYMODE             pixelformat;
     bool                        framesareencoded;
 
+    bool                        hasaudio;
+    XDWORD                      audiosamplerate;
+    XDWORD                      audiochannels;
+    XDWORD                      audiobitrate;
+    XSTRING                     audiocodecstr;
+
   private:
 
     void                        Clean                       ();
@@ -81,6 +90,8 @@ class GRPVIDEOFILE
 
     static GRPVIDEOFILE*        CreateByExtension           (XCHAR* xpath);
     static bool                 DeleteInstance              (GRPVIDEOFILE* videofile);
+    // Open headers only (no decode). Fills width/height/nframes/framerate when available.
+    static bool                 ProbePropertys              (XCHAR* xpath, GRPVIDEOFILE_PROPERTYS& out);
 
     virtual bool                Open                        (XCHAR* xpath);  
     virtual bool                Create                      (XCHAR* xpath, GRPVIDEOFILE_PROPERTYS& propertys);
@@ -92,6 +103,11 @@ class GRPVIDEOFILE
 
     virtual GRPBITMAP*          GetBitmapFrame              (XDWORD index_frame);
     virtual bool                AddBitmapFrame              (GRPBITMAP* bitmap);
+
+    virtual bool                AddAudioSamples             (XBYTE* pcm, XDWORD nbytes, XDWORD nsamples, XDWORD samplerate, XDWORD channels);
+
+    // Decode whole audio track to interleaved S16LE PCM (playback). Base stub returns false.
+    virtual bool                DecodeAudioPCM              (XBUFFER& pcm, XDWORD& samplerate, XDWORD& channels);
   
     virtual bool                Close                       ();  
 

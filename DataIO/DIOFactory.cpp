@@ -45,6 +45,10 @@
 #include "DIOCamera.h"
 #include "DIOCameraEnumDevices.h"
 #endif
+#ifdef DIO_MIC_ACTIVE
+#include "DIOMic.h"
+#include "DIOMicEnumDevices.h"
+#endif
 
 
 
@@ -402,6 +406,67 @@ bool DIOFACTORY::DeleteCamera(DIOCAMERA* camera)
   if(!camera) return false;
   camera->End();
   GEN_DELETE camera;
+  return true;
+}
+
+#endif
+
+
+#ifdef DIO_MIC_ACTIVE
+
+/**-------------------------------------------------------------------------------------------------------------------
+*
+* @fn         DIOMICENUMDEVICES* DIOFACTORY::CreateMicEnumDevices()
+* @brief      Create mic enum devices
+* @ingroup    DATAIO
+*
+* --------------------------------------------------------------------------------------------------------------------*/
+DIOMICENUMDEVICES* DIOFACTORY::CreateMicEnumDevices()
+{
+  return NULL;
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
+*
+* @fn         bool DIOFACTORY::DeleteMicEnumDevices(DIOMICENUMDEVICES* enumdevices)
+* @brief      Delete mic enum devices
+* @ingroup    DATAIO
+*
+* --------------------------------------------------------------------------------------------------------------------*/
+bool DIOFACTORY::DeleteMicEnumDevices(DIOMICENUMDEVICES* enumdevices)
+{
+  if(!enumdevices) return false;
+  GEN_DELETE enumdevices;
+  return true;
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
+*
+* @fn         DIOMIC* DIOFACTORY::CreateMic(DIOMICCONFIG* config)
+* @brief      Create mic
+* @ingroup    DATAIO
+*
+* --------------------------------------------------------------------------------------------------------------------*/
+DIOMIC* DIOFACTORY::CreateMic(DIOMICCONFIG* config)
+{
+  return NULL;
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
+*
+* @fn         bool DIOFACTORY::DeleteMic(DIOMIC* mic)
+* @brief      Delete mic
+* @ingroup    DATAIO
+*
+* --------------------------------------------------------------------------------------------------------------------*/
+bool DIOFACTORY::DeleteMic(DIOMIC* mic)
+{
+  if(!mic) return false;
+  mic->End();
+  GEN_DELETE mic;
   return true;
 }
 

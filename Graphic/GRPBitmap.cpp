@@ -283,6 +283,20 @@ bool GRPBITMAP::Scale(int nwidth, int nheight)
 
 
 /**-------------------------------------------------------------------------------------------------------------------
+*
+* @fn         bool GRPBITMAP::ScaleCopyFrom(GRPBITMAP* source)
+* @brief      Base stub — pixel-format buffers override with a fast nearest-neighbor path.
+* @ingroup    GRAPHIC
+*
+*---------------------------------------------------------------------------------------------------------------------*/
+bool GRPBITMAP::ScaleCopyFrom(GRPBITMAP* source)
+{
+  (void)source;
+  return false;
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         bool GRPBITMAP::Crop(GRPRECTINT& rect)
 * @brief      Crop

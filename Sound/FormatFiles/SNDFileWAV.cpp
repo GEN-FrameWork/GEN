@@ -178,8 +178,14 @@ bool SNDFILEWAV::Open(XCHAR* path)
 
   datasizeread      = 0;
 
-  duration          =  ((XDWORD)(datasizeinfile/channels)/format.byte_rate)*1000;
-  nsamples          =  (XDWORD)((datasizeinfile*8)/format.bits_per_sample);
+  // Duration in ms. Old formula divided by channels again and truncated to 0 for short clips.
+  if(format.byte_rate)
+        duration = (XDWORD)(((XQWORD)datasizeinfile * 1000ull) / (XQWORD)format.byte_rate);
+   else duration = 0;
+
+  if(format.bits_per_sample)
+        nsamples = (XDWORD)(((XQWORD)datasizeinfile * 8ull) / (XQWORD)format.bits_per_sample);
+   else nsamples = 0;
 
   if(!fileRIFF->GetFileBase()->SetPosition(dataoffsetinfile))
     {

@@ -72,6 +72,7 @@ enum XEVENT_TYPE : XDWORD
   XEVENT_TYPE_BLUETOOTH                             = 0x00024000 ,
   XEVENT_TYPE_INPUT_CAPTURE                         = 0x00025000 , 
   XEVENT_TYPE_CAMERA                                = 0x00026000 ,  
+  XEVENT_TYPE_MIC                                   = 0x00026100 ,
   XEVENT_TYPE_LINUX_DBUS                            = 0x00027000 ,
   XEVENT_TYPE_XBER                                  = 0x00028000 ,
   XEVENT_TYPE_VECTORFILE                            = 0x00029000 ,

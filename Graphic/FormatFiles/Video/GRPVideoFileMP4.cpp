@@ -43,8 +43,11 @@ extern "C"
   #include "libavcodec/avcodec.h"
   #include "libavformat/avformat.h"
   #include "libavutil/avutil.h"
+  #include "libavutil/channel_layout.h"
   #include "libavutil/imgutils.h"
   #include "libavutil/opt.h"
+  #include "libavutil/samplefmt.h"
+  #include "libswresample/swresample.h"
   #include "libswscale/swscale.h"
 }
 
@@ -206,11 +209,57 @@ bool GRPVIDEOFILEMP4::Open(XCHAR* path)
   if(stream->nb_frames > 0) propertys.nframes = (XDWORD)stream->nb_frames;
                        else propertys.nframes = 0;
 
+  // Container/stream duration → frame count when nb_frames is missing (common for MP4).
+  // Avoids a full packet index just to show list duration / timeline totals.
+  if(!propertys.nframes && propertys.framerate)
+    {
+      double secs = 0.0;
+      if(stream->duration != AV_NOPTS_VALUE && stream->duration > 0 &&
+         stream->time_base.den > 0)
+        {
+          secs = (double)stream->duration * av_q2d(stream->time_base);
+        }
+       else if(formatctx->duration != AV_NOPTS_VALUE && formatctx->duration > 0)
+        {
+          secs = (double)formatctx->duration / (double)AV_TIME_BASE;
+        }
+      if(secs > 0.0)
+        {
+          propertys.nframes = (XDWORD)(secs * (double)propertys.framerate + 0.5);
+        }
+    }
+
+  {
+    int astreamindex = av_find_best_stream(formatctx, AVMEDIA_TYPE_AUDIO, -1, -1, NULL, 0);
+    if(astreamindex >= 0)
+      {
+        AVStream* astream = formatctx->streams[astreamindex];
+        propertys.hasaudio = true;
+        if(astream && astream->codecpar)
+          {
+            propertys.audiosamplerate = (XDWORD)astream->codecpar->sample_rate;
+            #if LIBAVUTIL_VERSION_MAJOR >= 57
+            propertys.audiochannels   = (XDWORD)astream->codecpar->ch_layout.nb_channels;
+            #else
+            propertys.audiochannels   = (XDWORD)astream->codecpar->channels;
+            #endif
+            if(!propertys.audiochannels) propertys.audiochannels = GRPVIDEOFILE_DEFAULTAUDIOCHANNELS;
+            if(astream->codecpar->bit_rate > 0) propertys.audiobitrate = (XDWORD)astream->codecpar->bit_rate;
+          }
+        if(propertys.audiocodecstr.IsEmpty()) propertys.audiocodecstr = GRPVIDEOFILEMP4_DEFAULT_AUDIOCODEC;
+      }
+     else
+      {
+        propertys.hasaudio = false;
+      }
+  }
+
   isopen             = true;
   iscreate           = false;
   packetindexready   = false;
 
-  EnsurePacketIndex();
+  // Packet index is built lazily on first frame decode (EnsurePacketIndex).
+  // Open stays cheap so UI list probes can read nframes/fps without demuxing the whole file.
 
   return true;
 }
@@ -242,6 +291,14 @@ bool GRPVIDEOFILEMP4::Create(XCHAR* path, GRPVIDEOFILE_PROPERTYS& propertys)
   if(!this->propertys.bitrate)   this->propertys.bitrate   = GRPVIDEOFILE_DEFAULTBITRATE;
   if(!this->propertys.quality)   this->propertys.quality   = GRPVIDEOFILE_DEFAULTQUALITY;
   if(this->propertys.codecstr.IsEmpty()) this->propertys.codecstr = GRPVIDEOFILEMP4_DEFAULT_CODEC;
+
+  if(this->propertys.hasaudio)
+    {
+      if(!this->propertys.audiosamplerate) this->propertys.audiosamplerate = GRPVIDEOFILE_DEFAULTAUDIOSAMPLERATE;
+      if(!this->propertys.audiochannels)   this->propertys.audiochannels   = GRPVIDEOFILE_DEFAULTAUDIOCHANNELS;
+      if(!this->propertys.audiobitrate)    this->propertys.audiobitrate    = GRPVIDEOFILE_DEFAULTAUDIOBITRATE;
+      if(this->propertys.audiocodecstr.IsEmpty()) this->propertys.audiocodecstr = GRPVIDEOFILEMP4_DEFAULT_AUDIOCODEC;
+    }
 
   this->propertys.nframes = 0;
 
@@ -283,6 +340,7 @@ bool GRPVIDEOFILEMP4::Create(XCHAR* path, GRPVIDEOFILE_PROPERTYS& propertys)
   iscreate      = true;
   isopen        = false;
   framepts      = 0;
+  audiopts      = 0;
 
   return true;
 }
@@ -369,6 +427,90 @@ bool GRPVIDEOFILEMP4::SetupEncoder()
                           codecctx->width, codecctx->height, AV_PIX_FMT_YUV420P,
                           SWS_BILINEAR, NULL, NULL, NULL);
   if(!swsctx) return false;
+
+  if(propertys.hasaudio)
+    {
+      if(!SetupAudioEncoder()) return false;
+    }
+
+  return true;
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
+*
+* @fn         bool GRPVIDEOFILEMP4::SetupAudioEncoder()
+* @brief      Setup AAC audio encoder + S16LE→FLTP resampler
+* @ingroup    GRAPHIC
+*
+* @return     bool : true if the operation is successful; otherwise false.
+*
+* --------------------------------------------------------------------------------------------------------------------*/
+bool GRPVIDEOFILEMP4::SetupAudioEncoder()
+{
+  const AVCodec* encoder = avcodec_find_encoder(AV_CODEC_ID_AAC);
+  if(!encoder) encoder = avcodec_find_encoder_by_name("aac");
+  if(!encoder) return false;
+
+  audiostream = avformat_new_stream(formatctx, NULL);
+  if(!audiostream) return false;
+
+  audiocodecctx = avcodec_alloc_context3(encoder);
+  if(!audiocodecctx) return false;
+
+  audiocodecctx->codec_id   = encoder->id;
+  audiocodecctx->codec_type = AVMEDIA_TYPE_AUDIO;
+  audiocodecctx->sample_fmt = AV_SAMPLE_FMT_FLTP;
+  audiocodecctx->sample_rate = (int)propertys.audiosamplerate;
+  audiocodecctx->bit_rate    = (int64_t)propertys.audiobitrate;
+  audiocodecctx->time_base.num = 1;
+  audiocodecctx->time_base.den = audiocodecctx->sample_rate;
+
+  av_channel_layout_default(&audiocodecctx->ch_layout, (int)propertys.audiochannels);
+
+  if(formatctx->oformat->flags & AVFMT_GLOBALHEADER)
+    {
+      audiocodecctx->flags |= AV_CODEC_FLAG_GLOBAL_HEADER;
+    }
+
+  if(avcodec_open2(audiocodecctx, encoder, NULL) < 0) return false;
+
+  if(avcodec_parameters_from_context(audiostream->codecpar, audiocodecctx) < 0) return false;
+  audiostream->time_base = audiocodecctx->time_base;
+
+  propertys.audiocodecstr = GRPVIDEOFILEMP4_DEFAULT_AUDIOCODEC;
+
+  audioframe = av_frame_alloc();
+  if(!audioframe) return false;
+
+  audioframe->format      = audiocodecctx->sample_fmt;
+  audioframe->sample_rate = audiocodecctx->sample_rate;
+  audioframe->nb_samples  = audiocodecctx->frame_size > 0 ? audiocodecctx->frame_size : 1024;
+  if(av_channel_layout_copy(&audioframe->ch_layout, &audiocodecctx->ch_layout) < 0) return false;
+  if(av_frame_get_buffer(audioframe, 0) < 0) return false;
+
+  AVChannelLayout inch  = {};
+  AVChannelLayout outch = {};
+  av_channel_layout_default(&inch, (int)propertys.audiochannels);
+  av_channel_layout_default(&outch, (int)propertys.audiochannels);
+
+  if(swr_alloc_set_opts2(&swrctx,
+                         &outch, AV_SAMPLE_FMT_FLTP, (int)propertys.audiosamplerate,
+                         &inch,  AV_SAMPLE_FMT_S16,  (int)propertys.audiosamplerate,
+                         0, NULL) < 0)
+    {
+      av_channel_layout_uninit(&inch);
+      av_channel_layout_uninit(&outch);
+      return false;
+    }
+
+  av_channel_layout_uninit(&inch);
+  av_channel_layout_uninit(&outch);
+
+  if(swr_init(swrctx) < 0) return false;
+
+  audiopending.Delete();
+  audiopts = 0;
 
   return true;
 }
@@ -590,6 +732,431 @@ bool GRPVIDEOFILEMP4::AddBitmapFrame(GRPBITMAP* bitmap)
 
 
 /**-------------------------------------------------------------------------------------------------------------------
+*
+* @fn         bool GRPVIDEOFILEMP4::DecodeAudioPCM(XBUFFER& pcm, XDWORD& samplerate, XDWORD& channels)
+* @brief      Decode the file's audio track to interleaved S16LE (independent demux; safe during video decode).
+* @ingroup    GRAPHIC
+*
+*---------------------------------------------------------------------------------------------------------------------*/
+bool GRPVIDEOFILEMP4::DecodeAudioPCM(XBUFFER& pcm, XDWORD& samplerate, XDWORD& channels)
+{
+  pcm.Delete();
+  samplerate = 0;
+  channels   = 0;
+
+  if(filepath.IsEmpty()) return false;
+
+  XSTRING xpath = filepath;
+  XBUFFER ascii;
+  xpath.ConvertToASCII(ascii);
+
+  AVFormatContext*  fmt   = NULL;
+  AVCodecContext*   adec  = NULL;
+  SwrContext*       swr   = NULL;
+  AVPacket*         pkt   = NULL;
+  AVFrame*          afr   = NULL;
+  AVFrame*          s16fr = NULL;
+
+  if(avformat_open_input(&fmt, ascii.GetPtrChar(), NULL, NULL) < 0) return false;
+  if(avformat_find_stream_info(fmt, NULL) < 0)
+    {
+      avformat_close_input(&fmt);
+      return false;
+    }
+
+  int aidx = av_find_best_stream(fmt, AVMEDIA_TYPE_AUDIO, -1, -1, NULL, 0);
+  if(aidx < 0)
+    {
+      avformat_close_input(&fmt);
+      return false;
+    }
+
+  AVStream* ast = fmt->streams[aidx];
+  const AVCodec* decoder = avcodec_find_decoder(ast->codecpar->codec_id);
+  if(!decoder)
+    {
+      avformat_close_input(&fmt);
+      return false;
+    }
+
+  adec = avcodec_alloc_context3(decoder);
+  if(!adec || avcodec_parameters_to_context(adec, ast->codecpar) < 0 || avcodec_open2(adec, decoder, NULL) < 0)
+    {
+      if(adec) avcodec_free_context(&adec);
+      avformat_close_input(&fmt);
+      return false;
+    }
+
+  samplerate = (XDWORD)(adec->sample_rate > 0 ? adec->sample_rate : 48000);
+  #if LIBAVUTIL_VERSION_MAJOR >= 57
+  channels = (XDWORD)adec->ch_layout.nb_channels;
+  #else
+  channels = (XDWORD)adec->channels;
+  #endif
+  if(!channels) channels = 2;
+
+  AVChannelLayout outch = {};
+  av_channel_layout_default(&outch, (int)channels);
+
+  if(swr_alloc_set_opts2(&swr,
+                         &outch, AV_SAMPLE_FMT_S16, (int)samplerate,
+                         &adec->ch_layout, adec->sample_fmt, adec->sample_rate,
+                         0, NULL) < 0 || swr_init(swr) < 0)
+    {
+      av_channel_layout_uninit(&outch);
+      avcodec_free_context(&adec);
+      avformat_close_input(&fmt);
+      return false;
+    }
+  av_channel_layout_uninit(&outch);
+
+  pkt   = av_packet_alloc();
+  afr   = av_frame_alloc();
+  s16fr = av_frame_alloc();
+  if(!pkt || !afr || !s16fr)
+    {
+      if(pkt) av_packet_free(&pkt);
+      if(afr) av_frame_free(&afr);
+      if(s16fr) av_frame_free(&s16fr);
+      swr_free(&swr);
+      avcodec_free_context(&adec);
+      avformat_close_input(&fmt);
+      return false;
+    }
+
+  auto append_frame = [&](AVFrame* decoded) -> bool
+    {
+      if(!decoded || !decoded->nb_samples) return true;
+
+      int out_samples = swr_get_out_samples(swr, decoded->nb_samples);
+      if(out_samples <= 0) out_samples = decoded->nb_samples;
+
+      s16fr->format      = AV_SAMPLE_FMT_S16;
+      s16fr->sample_rate = (int)samplerate;
+      s16fr->nb_samples  = out_samples;
+      #if LIBAVUTIL_VERSION_MAJOR >= 57
+      av_channel_layout_default(&s16fr->ch_layout, (int)channels);
+      #else
+      s16fr->channel_layout = av_get_default_channel_layout((int)channels);
+      s16fr->channels = (int)channels;
+      #endif
+
+      if(av_frame_get_buffer(s16fr, 0) < 0) return false;
+
+      int got = swr_convert(swr, s16fr->data, out_samples,
+                            (const uint8_t**)decoded->extended_data, decoded->nb_samples);
+      if(got < 0) return false;
+      if(got > 0)
+        {
+          const int nbytes = got * (int)channels * (int)sizeof(XWORD);
+          pcm.Add(s16fr->data[0], (XDWORD)nbytes);
+        }
+
+      av_frame_unref(s16fr);
+      return true;
+    };
+
+  while(av_read_frame(fmt, pkt) >= 0)
+    {
+      if(pkt->stream_index != aidx)
+        {
+          av_packet_unref(pkt);
+          continue;
+        }
+
+      if(avcodec_send_packet(adec, pkt) < 0)
+        {
+          av_packet_unref(pkt);
+          continue;
+        }
+      av_packet_unref(pkt);
+
+      while(true)
+        {
+          int ret = avcodec_receive_frame(adec, afr);
+          if(ret == AVERROR(EAGAIN) || ret == AVERROR_EOF) break;
+          if(ret < 0) break;
+          if(!append_frame(afr)) break;
+          av_frame_unref(afr);
+        }
+    }
+
+  // Drain decoder + swr.
+  avcodec_send_packet(adec, NULL);
+  while(true)
+    {
+      int ret = avcodec_receive_frame(adec, afr);
+      if(ret == AVERROR_EOF || ret == AVERROR(EAGAIN)) break;
+      if(ret < 0) break;
+      append_frame(afr);
+      av_frame_unref(afr);
+    }
+
+  {
+    int delay = swr_get_delay(swr, samplerate);
+    if(delay > 0)
+      {
+        s16fr->format      = AV_SAMPLE_FMT_S16;
+        s16fr->sample_rate = (int)samplerate;
+        s16fr->nb_samples  = delay;
+        #if LIBAVUTIL_VERSION_MAJOR >= 57
+        av_channel_layout_default(&s16fr->ch_layout, (int)channels);
+        #else
+        s16fr->channel_layout = av_get_default_channel_layout((int)channels);
+        s16fr->channels = (int)channels;
+        #endif
+        if(av_frame_get_buffer(s16fr, 0) >= 0)
+          {
+            int got = swr_convert(swr, s16fr->data, delay, NULL, 0);
+            if(got > 0)
+              {
+                const int nbytes = got * (int)channels * (int)sizeof(XWORD);
+                pcm.Add(s16fr->data[0], (XDWORD)nbytes);
+              }
+          }
+        av_frame_unref(s16fr);
+      }
+  }
+
+  av_frame_free(&s16fr);
+  av_frame_free(&afr);
+  av_packet_free(&pkt);
+  swr_free(&swr);
+  avcodec_free_context(&adec);
+  avformat_close_input(&fmt);
+
+  return pcm.GetSize() > 0;
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
+*
+* @fn         bool GRPVIDEOFILEMP4::AddAudioSamples(XBYTE* pcm, XDWORD nbytes, XDWORD nsamples, XDWORD samplerate, XDWORD channels)
+* @brief      Add interleaved S16LE PCM samples (buffered to AAC frame_size)
+* @ingroup    GRAPHIC
+*
+* @param[in]  pcm : Interleaved S16LE PCM pointer.
+* @param[in]  nbytes : Byte size of pcm.
+* @param[in]  nsamples : Sample frames (per channel).
+* @param[in]  samplerate : Sample rate in Hz.
+* @param[in]  channels : Channel count.
+*
+* @return     bool : true if the operation is successful; otherwise false.
+*
+* --------------------------------------------------------------------------------------------------------------------*/
+bool GRPVIDEOFILEMP4::AddAudioSamples(XBYTE* pcm, XDWORD nbytes, XDWORD nsamples, XDWORD samplerate, XDWORD channels)
+{
+  if(!iscreate) return false;
+  if(!propertys.hasaudio || !audiocodecctx || !audioframe || !swrctx || !audiostream) return false;
+  if(!pcm || !nbytes || !nsamples || !samplerate || !channels) return false;
+
+  if(samplerate != propertys.audiosamplerate) return false;
+
+  XDWORD expected = nsamples * channels * sizeof(XWORD);
+  if(nbytes < expected) return false;
+
+  // Accept mono↔stereo by up/down-mix into the encoder layout (common WASAPI vs config mismatch).
+  if(channels == propertys.audiochannels)
+    {
+      audiopending.Add(pcm, expected);
+    }
+  else if(channels == 1 && propertys.audiochannels == 2)
+    {
+      const XWORD* src = (const XWORD*)pcm;
+      for(XDWORD i=0; i<nsamples; i++)
+        {
+          XWORD s = src[i];
+          audiopending.Add((XBYTE*)&s, sizeof(XWORD));
+          audiopending.Add((XBYTE*)&s, sizeof(XWORD));
+        }
+    }
+  else if(channels == 2 && propertys.audiochannels == 1)
+    {
+      const XWORD* src = (const XWORD*)pcm;
+      for(XDWORD i=0; i<nsamples; i++)
+        {
+          XWORD s = src[i * 2]; // left
+          audiopending.Add((XBYTE*)&s, sizeof(XWORD));
+        }
+    }
+  else
+    {
+      return false;
+    }
+
+  XDWORD framesize = (XDWORD)(audiocodecctx->frame_size > 0 ? audiocodecctx->frame_size : 1024);
+  XDWORD bytesperframe = framesize * propertys.audiochannels * (XDWORD)sizeof(XWORD);
+
+  while(audiopending.GetSize() >= bytesperframe)
+    {
+      if(!EncodeAudioFrame(audiopending.Get(), framesize)) return false;
+
+      // Drop the consumed PCM prefix.
+      XDWORD remain = audiopending.GetSize() - bytesperframe;
+      if(remain)
+        {
+          XBUFFER rest;
+          rest.Add(audiopending.Get() + bytesperframe, remain);
+          audiopending.Delete();
+          audiopending.Add(rest.Get(), rest.GetSize());
+        }
+       else
+        {
+          audiopending.Delete();
+        }
+    }
+
+  return true;
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
+*
+* @fn         bool GRPVIDEOFILEMP4::EncodeAudioFrame(XBYTE* pcm, XDWORD nsamples)
+* @brief      Convert one PCM block to FLTP and encode/mux
+* @ingroup    GRAPHIC
+*
+* @param[in]  pcm : Interleaved S16LE PCM for nsamples frames.
+* @param[in]  nsamples : Sample frames to encode (≤ encoder frame_size).
+*
+* @return     bool : true if the operation is successful; otherwise false.
+*
+* --------------------------------------------------------------------------------------------------------------------*/
+bool GRPVIDEOFILEMP4::EncodeAudioFrame(XBYTE* pcm, XDWORD nsamples)
+{
+  if(!pcm || !nsamples) return false;
+  if(!audiocodecctx || !audioframe || !swrctx || !packet || !formatctx || !audiostream) return false;
+
+  if(av_frame_make_writable(audioframe) < 0) return false;
+
+  audioframe->nb_samples = (int)nsamples;
+  audioframe->pts        = (int64_t)audiopts;
+
+  const uint8_t* inplanes[1] = { (const uint8_t*)pcm };
+  int converted = swr_convert(swrctx, audioframe->data, (int)nsamples, inplanes, (int)nsamples);
+  if(converted < 0) return false;
+  if(!converted) return true;
+
+  audioframe->nb_samples = converted;
+
+  if(avcodec_send_frame(audiocodecctx, audioframe) < 0) return false;
+
+  while(true)
+    {
+      av_packet_unref(packet);
+      int ret = avcodec_receive_packet(audiocodecctx, packet);
+      if(ret == AVERROR(EAGAIN) || ret == AVERROR_EOF) break;
+      if(ret < 0) return false;
+
+      packet->stream_index = audiostream->index;
+      av_packet_rescale_ts(packet, audiocodecctx->time_base, audiostream->time_base);
+
+      if(av_interleaved_write_frame(formatctx, packet) < 0)
+        {
+          av_packet_unref(packet);
+          return false;
+        }
+    }
+
+  audiopts += (XQWORD)converted;
+  return true;
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
+*
+* @fn         bool GRPVIDEOFILEMP4::FlushAudioEncoder()
+* @brief      Drain pending PCM (pad last AAC frame) and encoder delay
+* @ingroup    GRAPHIC
+*
+* @return     bool : true if the operation is successful; otherwise false.
+*
+* --------------------------------------------------------------------------------------------------------------------*/
+bool GRPVIDEOFILEMP4::FlushAudioEncoder()
+{
+  if(!audiocodecctx || !audioframe || !swrctx || !audiostream) return true;
+
+  XDWORD framesize = (XDWORD)(audiocodecctx->frame_size > 0 ? audiocodecctx->frame_size : 1024);
+  XDWORD bytesperframe = framesize * propertys.audiochannels * (XDWORD)sizeof(XWORD);
+
+  if(audiopending.GetSize())
+    {
+      XDWORD havesamples = audiopending.GetSize() / (propertys.audiochannels * (XDWORD)sizeof(XWORD));
+      if(havesamples)
+        {
+          // Pad to a full frame with silence so AAC gets a complete block.
+          if(audiopending.GetSize() < bytesperframe)
+            {
+              XDWORD pad = bytesperframe - audiopending.GetSize();
+              XBYTE  zero = 0;
+              for(XDWORD i=0; i<pad; i++) audiopending.Add(&zero, 1);
+            }
+
+          if(!EncodeAudioFrame(audiopending.Get(), framesize)) return false;
+        }
+
+      audiopending.Delete();
+    }
+
+  // Drain any samples still held inside SwrContext (ignored return count used to drop tails).
+  while(true)
+    {
+      if(av_frame_make_writable(audioframe) < 0) return false;
+
+      int got = swr_convert(swrctx, audioframe->data, (int)framesize, NULL, 0);
+      if(got < 0) return false;
+      if(!got) break;
+
+      if(got < (int)framesize)
+        {
+          av_samples_set_silence(audioframe->data, got, (int)framesize - got,
+                                 audioframe->ch_layout.nb_channels, (AVSampleFormat)audioframe->format);
+          got = (int)framesize;
+        }
+
+      audioframe->nb_samples = got;
+      audioframe->pts        = (int64_t)audiopts;
+
+      if(avcodec_send_frame(audiocodecctx, audioframe) < 0) return false;
+
+      while(true)
+        {
+          av_packet_unref(packet);
+          int ret = avcodec_receive_packet(audiocodecctx, packet);
+          if(ret == AVERROR(EAGAIN) || ret == AVERROR_EOF) break;
+          if(ret < 0) return false;
+
+          packet->stream_index = audiostream->index;
+          av_packet_rescale_ts(packet, audiocodecctx->time_base, audiostream->time_base);
+          if(av_interleaved_write_frame(formatctx, packet) < 0)
+            {
+              av_packet_unref(packet);
+              return false;
+            }
+        }
+
+      audiopts += (XQWORD)got;
+    }
+
+  if(avcodec_send_frame(audiocodecctx, NULL) < 0) return false;
+
+  while(true)
+    {
+      av_packet_unref(packet);
+      int ret = avcodec_receive_packet(audiocodecctx, packet);
+      if(ret == AVERROR_EOF || ret == AVERROR(EAGAIN)) break;
+      if(ret < 0) break;
+
+      packet->stream_index = audiostream->index;
+      av_packet_rescale_ts(packet, audiocodecctx->time_base, audiostream->time_base);
+      av_interleaved_write_frame(formatctx, packet);
+    }
+
+  return true;
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         bool GRPVIDEOFILEMP4::WriteEncodedPacket()
 * @brief      Write encoded packet
@@ -620,6 +1187,7 @@ bool GRPVIDEOFILEMP4::EnsurePacketIndex()
 
   packetindex.DeleteContents();
   packetindex.DeleteAll();
+  ResetDecodeState(); // index rebuild flushes the codec — incremental cursor is invalid
 
   if(av_seek_frame(formatctx, stream->index, 0, AVSEEK_FLAG_BACKWARD) < 0)
     {
@@ -651,9 +1219,120 @@ bool GRPVIDEOFILEMP4::EnsurePacketIndex()
 
 
 /**-------------------------------------------------------------------------------------------------------------------
+*
+* @fn         void GRPVIDEOFILEMP4::ResetDecodeState()
+* @brief      Clears incremental decoder cursor (flush is caller's responsibility when needed).
+* @ingroup    GRAPHIC
+*
+*---------------------------------------------------------------------------------------------------------------------*/
+void GRPVIDEOFILEMP4::ResetDecodeState()
+{
+  decodestatevalid = false;
+  lastdecodeindex  = 0;
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
+*
+* @fn         bool GRPVIDEOFILEMP4::SendIndexedPacket(XDWORD index_packet)
+* @brief      Feeds packetindex[index] into the decoder (no demux re-read).
+* @ingroup    GRAPHIC
+*
+*---------------------------------------------------------------------------------------------------------------------*/
+bool GRPVIDEOFILEMP4::SendIndexedPacket(XDWORD index_packet)
+{
+  if(!codecctx || !packet) return false;
+  if(index_packet >= packetindex.GetSize()) return false;
+
+  XBUFFER* src = packetindex.Get(index_packet);
+  if(!src || !src->GetSize() || !src->Get()) return false;
+
+  av_packet_unref(packet);
+  if(av_new_packet(packet, (int)src->GetSize()) < 0) return false;
+
+  memcpy(packet->data, src->Get(), src->GetSize());
+  packet->stream_index = stream ? stream->index : 0;
+
+  if(avcodec_send_packet(codecctx, packet) < 0)
+    {
+      av_packet_unref(packet);
+      return false;
+    }
+
+  av_packet_unref(packet);
+  return true;
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
+*
+* @fn         bool GRPVIDEOFILEMP4::EnsureDecodeSws(int width, int height, int pix_fmt)
+* @brief      Lazily creates/reuses decode SwsContext. Never touches encode swsctx.
+* @ingroup    GRAPHIC
+*
+*---------------------------------------------------------------------------------------------------------------------*/
+bool GRPVIDEOFILEMP4::EnsureDecodeSws(int width, int height, int pix_fmt)
+{
+  if(width < 1 || height < 1) return false;
+
+  if(decodeswsctx && decodesws_w == width && decodesws_h == height && decodesws_fmt == pix_fmt)
+    {
+      return true;
+    }
+
+  if(decodeswsctx)
+    {
+      sws_freeContext(decodeswsctx);
+      decodeswsctx = NULL;
+    }
+
+  decodeswsctx = sws_getContext(width, height, (AVPixelFormat)pix_fmt,
+                                width, height, AV_PIX_FMT_RGB24,
+                                SWS_BILINEAR, NULL, NULL, NULL);
+  if(!decodeswsctx) return false;
+
+  decodesws_w   = width;
+  decodesws_h   = height;
+  decodesws_fmt = pix_fmt;
+  return true;
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
+*
+* @fn         bool GRPVIDEOFILEMP4::ConvertDecodedFrameToRGB(XBUFFER& rgb, XDWORD& width, XDWORD& height)
+* @brief      sws_scale current AVFrame → RGB24 using cached decode context.
+* @ingroup    GRAPHIC
+*
+*---------------------------------------------------------------------------------------------------------------------*/
+bool GRPVIDEOFILEMP4::ConvertDecodedFrameToRGB(XBUFFER& rgb, XDWORD& width, XDWORD& height)
+{
+  width  = 0;
+  height = 0;
+  rgb.Empty();
+
+  if(!frame || frame->width < 1 || frame->height < 1) return false;
+  if(!EnsureDecodeSws(frame->width, frame->height, frame->format)) return false;
+
+  XDWORD rgbsz = (XDWORD)(frame->width * frame->height * 3);
+  rgb.Resize(rgbsz);
+  if(!rgb.Get()) return false;
+
+  uint8_t* dstslice[4]  = { rgb.Get(), NULL, NULL, NULL };
+  int      dststride[4] = { frame->width * 3, 0, 0, 0 };
+
+  sws_scale(decodeswsctx, frame->data, frame->linesize, 0, frame->height, dstslice, dststride);
+
+  width  = (XDWORD)frame->width;
+  height = (XDWORD)frame->height;
+  return true;
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         bool GRPVIDEOFILEMP4::DecodePacketToRGB(XDWORD index_frame, XBUFFER& rgb, XDWORD& width, XDWORD& height)
-* @brief      Decode packet to RGB
+* @brief      Decode packet to RGB (incremental when playing forward; seek-back restarts from 0).
 * @ingroup    GRAPHIC
 * 
 * @param[in]  index_frame : Index frame value.
@@ -674,75 +1353,88 @@ bool GRPVIDEOFILEMP4::DecodePacketToRGB(XDWORD index_frame, XBUFFER& rgb, XDWORD
   if(!EnsurePacketIndex()) return false;
   if(index_frame >= packetindex.GetSize()) return false;
 
-  if(av_seek_frame(formatctx, stream->index, 0, AVSEEK_FLAG_BACKWARD) < 0)
+  // Same frame again (pause / UI dirty): reuse last decoded AVFrame — no demux/decode.
+  if(decodestatevalid && index_frame == lastdecodeindex && frame->width > 0 && frame->height > 0)
     {
+      return ConvertDecodedFrameToRGB(rgb, width, height);
     }
 
-  avcodec_flush_buffers(codecctx);
+  XDWORD start = 0;
 
-  XDWORD current = 0;
-  bool   gotframe = false;
-
-  while(av_read_frame(formatctx, packet) >= 0)
+  if(decodestatevalid && index_frame == lastdecodeindex + 1)
     {
-      if(packet->stream_index != stream->index)
-        {
-          av_packet_unref(packet);
-          continue;
-        }
+      // Sequential play: feed only the next packet.
+      start = index_frame;
+    }
+   else if(decodestatevalid && index_frame > lastdecodeindex + 1)
+    {
+      // Jump forward: keep decoder state, feed intermediate packets and discard frames.
+      start = lastdecodeindex + 1;
+    }
+   else
+    {
+      // Seek backward / first decode: flush and walk from packet 0 (same semantics as before).
+      avcodec_flush_buffers(codecctx);
+      ResetDecodeState();
+      start = 0;
+    }
 
-      if(current < index_frame)
-        {
-          // Still feed decoder to keep state, but skip output until target.
-          avcodec_send_packet(codecctx, packet);
-          while(avcodec_receive_frame(codecctx, frame) == 0)
-            {
-              // discard
-            }
-          av_packet_unref(packet);
-          current++;
-          continue;
-        }
+  bool gotframe = false;
 
-      if(avcodec_send_packet(codecctx, packet) < 0)
+  for(XDWORD i = start; i <= index_frame; i++)
+    {
+      if(!SendIndexedPacket(i))
         {
-          av_packet_unref(packet);
+          ResetDecodeState();
           return false;
         }
 
-      int ret = avcodec_receive_frame(codecctx, frame);
-      av_packet_unref(packet);
-
-      if(ret == AVERROR(EAGAIN))
+      for(;;)
         {
-          current++;
-          continue;
-        }
-      if(ret < 0) return false;
+          int ret = avcodec_receive_frame(codecctx, frame);
+          if(ret == AVERROR(EAGAIN) || ret == AVERROR_EOF)
+            {
+              break;
+            }
+          if(ret < 0)
+            {
+              ResetDecodeState();
+              return false;
+            }
 
-      gotframe = true;
-      break;
+          if(i < index_frame)
+            {
+              // Keep decoder warm; discard output until the target index.
+              continue;
+            }
+
+          gotframe = true;
+          break;
+        }
+
+      if(gotframe) break;
     }
 
-  if(!gotframe) return false;
+  if(!gotframe)
+    {
+      // Some codecs need a drain after the last send; try once more without a new packet.
+      int ret = avcodec_receive_frame(codecctx, frame);
+      if(ret < 0)
+        {
+          ResetDecodeState();
+          return false;
+        }
+      gotframe = true;
+    }
 
-  SwsContext* local_sws = sws_getContext(frame->width, frame->height, (AVPixelFormat)frame->format,
-                                         frame->width, frame->height, AV_PIX_FMT_RGB24,
-                                         SWS_BILINEAR, NULL, NULL, NULL);
-  if(!local_sws) return false;
+  if(!ConvertDecodedFrameToRGB(rgb, width, height))
+    {
+      ResetDecodeState();
+      return false;
+    }
 
-  XDWORD rgbsz = (XDWORD)(frame->width * frame->height * 3);
-  rgb.Resize(rgbsz);
-
-  uint8_t* dstslice[4]  = { rgb.Get(), NULL, NULL, NULL };
-  int      dststride[4] = { frame->width * 3, 0, 0, 0 };
-
-  sws_scale(local_sws, frame->data, frame->linesize, 0, frame->height, dstslice, dststride);
-  sws_freeContext(local_sws);
-
-  width  = (XDWORD)frame->width;
-  height = (XDWORD)frame->height;
-
+  lastdecodeindex  = index_frame;
+  decodestatevalid = true;
   return true;
 }
 
@@ -776,6 +1468,11 @@ bool GRPVIDEOFILEMP4::Close()
             }
         }
 
+      if(propertys.hasaudio)
+        {
+          FlushAudioEncoder();
+        }
+
       av_write_trailer(formatctx);
     }
 
@@ -802,6 +1499,18 @@ void GRPVIDEOFILEMP4::ReleaseAll()
   packetindex.DeleteContents();
   packetindex.DeleteAll();
   packetindexready = false;
+  ResetDecodeState();
+
+  audiopending.Delete();
+
+  if(decodeswsctx)
+    {
+      sws_freeContext(decodeswsctx);
+      decodeswsctx   = NULL;
+      decodesws_w    = 0;
+      decodesws_h    = 0;
+      decodesws_fmt  = 0;
+    }
 
   if(swsctx)
     {
@@ -809,10 +1518,22 @@ void GRPVIDEOFILEMP4::ReleaseAll()
       swsctx = NULL;
     }
 
+  if(swrctx)
+    {
+      swr_free(&swrctx);
+      swrctx = NULL;
+    }
+
   if(framebgr)
     {
       av_frame_free(&framebgr);
       framebgr = NULL;
+    }
+
+  if(audioframe)
+    {
+      av_frame_free(&audioframe);
+      audioframe = NULL;
     }
 
   if(frame)
@@ -825,6 +1546,12 @@ void GRPVIDEOFILEMP4::ReleaseAll()
     {
       av_packet_free(&packet);
       packet = NULL;
+    }
+
+  if(audiocodecctx)
+    {
+      avcodec_free_context(&audiocodecctx);
+      audiocodecctx = NULL;
     }
 
   if(codecctx)
@@ -852,7 +1579,8 @@ void GRPVIDEOFILEMP4::ReleaseAll()
       formatctx = NULL;
     }
 
-  stream = NULL;
+  stream      = NULL;
+  audiostream = NULL;
 }
 
 
@@ -866,16 +1594,27 @@ void GRPVIDEOFILEMP4::ReleaseAll()
 * --------------------------------------------------------------------------------------------------------------------*/
 void GRPVIDEOFILEMP4::Clean()
 {
-  iscreate         = false;
-  isopen           = false;
-  headerwritten    = false;
-  framepts         = 0;
-  formatctx        = NULL;
-  codecctx         = NULL;
-  stream           = NULL;
-  frame            = NULL;
-  framebgr         = NULL;
-  packet           = NULL;
-  swsctx           = NULL;
-  packetindexready = false;
+  iscreate           = false;
+  isopen             = false;
+  headerwritten      = false;
+  framepts           = 0;
+  audiopts           = 0;
+  formatctx          = NULL;
+  codecctx           = NULL;
+  stream             = NULL;
+  frame              = NULL;
+  framebgr           = NULL;
+  packet             = NULL;
+  swsctx             = NULL;
+  decodeswsctx       = NULL;
+  audiocodecctx      = NULL;
+  audiostream        = NULL;
+  audioframe         = NULL;
+  swrctx             = NULL;
+  decodesws_w        = 0;
+  decodesws_h        = 0;
+  decodesws_fmt      = 0;
+  packetindexready   = false;
+  decodestatevalid   = false;
+  lastdecodeindex    = 0;
 }

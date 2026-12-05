@@ -30,6 +30,8 @@
 
 /*---- INCLUDES ------------------------------------------------------------------------------------------------------*/
 
+#include <string.h>
+
 #include "agg_basics.h"
 #include "agg_renderer_primitives.h"
 
@@ -75,6 +77,8 @@ class GRPBITMAP : public GRPPROPERTIES
     virtual bool                                          FlipVertical                    ();
     virtual bool                                          Rotate                          (float degrees);
     virtual bool                                          Scale                           (int nwidth, int nheight);
+    // Nearest-neighbor into this bitmap (already sized). Same bpp required; false = unsupported.
+    virtual bool                                          ScaleCopyFrom                   (GRPBITMAP* source);
     virtual bool                                          Crop                            (GRPRECTINT& rect);
 
     bool                                                  Compare                         (GRPBITMAP* bitmap);
@@ -303,36 +307,79 @@ class GRPBITMAPPIXELFORMATBUFFER : public GRPBITMAP
                                                             return true;
                                                           }
 
-  bool                                                    Scale                           (int nwidth, int nheight)
+    bool                                                  ScaleCopyFrom                   (GRPBITMAP* source)
                                                           {
-                                                            float  xstep;
-                                                            float  ystep;
-                                                            float  xratio;
-                                                            float  yratio;
-                                                            XWORD  xcount;
-                                                            XWORD  ycount;
+                                                            if(!source || !buffer) return false;
+                                                            if((int)width < 1 || (int)height < 1) return false;
 
-                                                            xratio = (float)width  / nwidth;
-                                                            yratio = (float)height / nheight;
+                                                            const int bpp = (int)GetBytesperPixel();
+                                                            if(bpp < 1) return false;
+                                                            if((int)source->GetBytesperPixel() != bpp) return false;
 
-                                                            GRPBITMAPPIXELFORMATBUFFER<PIXELFORMATBUFFER, COLORTYPE>* bitmap = GEN_NEW GRPBITMAPPIXELFORMATBUFFER<PIXELFORMATBUFFER, COLORTYPE>(nwidth, nheight, mode);
-                                                            if(!bitmap) return false; 
+                                                            const int src_w = (int)source->GetWidth();
+                                                            const int src_h = (int)source->GetHeight();
+                                                            XBYTE*    srcbuf = source->GetBuffer();
+                                                            if(src_w < 1 || src_h < 1 || !srcbuf) return false;
 
-                                                            COLORTYPE* color;
+                                                            // Match AGG attach layout: inverse → top-down; else DIB bottom-up.
+                                                            const bool src_inv = source->IsBufferInverse();
+                                                            const bool dst_inv = IsBufferInverse();
 
-                                                            for(ystep=0,ycount=0; ycount<nheight; ystep+=yratio,ycount++)
+                                                            auto row_ptr = [](XBYTE* base, int w, int h, int bytespp, bool inv, int y) -> XBYTE*
                                                               {
-                                                                for(xstep=0,xcount=0;xcount<nwidth; xstep+=xratio,xcount++)
+                                                                const int stride = w * bytespp;
+                                                                if(inv) return base + y * stride;
+                                                                return base + (h - 1 - y) * stride;
+                                                              };
+
+                                                            const float xratio = (float)src_w / (float)width;
+                                                            const float yratio = (float)src_h / (float)height;
+
+                                                            for(int y = 0; y < (int)height; y++)
+                                                              {
+                                                                int sy = (int)((float)y * yratio);
+                                                                if(sy >= src_h) sy = src_h - 1;
+                                                                if(sy < 0) sy = 0;
+
+                                                                XBYTE* drow = row_ptr(buffer, (int)width, (int)height, bpp, dst_inv, y);
+                                                                XBYTE* srow = row_ptr(srcbuf, src_w, src_h, bpp, src_inv, sy);
+                                                                if(!drow || !srow) return false;
+
+                                                                for(int x = 0; x < (int)width; x++)
                                                                   {
-                                                                    color = (COLORTYPE*)GetPixel((int)xstep, (int)ystep);
-                                                                    bitmap->PutPixel(xcount, ycount, color);
+                                                                    int sx = (int)((float)x * xratio);
+                                                                    if(sx >= src_w) sx = src_w - 1;
+                                                                    if(sx < 0) sx = 0;
+                                                                    memcpy(drow + x * bpp, srow + sx * bpp, (size_t)bpp);
                                                                   }
                                                               }
 
-                                                            if(!CopyFrom(bitmap)) return false;
+                                                            return true;
+                                                          }
+
+  bool                                                    Scale                           (int nwidth, int nheight)
+                                                          {
+                                                            if(nwidth < 1 || nheight < 1) return false;
+                                                            if(nwidth == (int)width && nheight == (int)height) return true;
+
+                                                            // Keep buffer orientation; old path defaulted inverse=false and could flip camera RGB.
+                                                            GRPBITMAPPIXELFORMATBUFFER<PIXELFORMATBUFFER, COLORTYPE>* bitmap =
+                                                                GEN_NEW GRPBITMAPPIXELFORMATBUFFER<PIXELFORMATBUFFER, COLORTYPE>(nwidth, nheight, mode, IsBufferInverse());
+                                                            if(!bitmap) return false;
+
+                                                            if(!bitmap->ScaleCopyFrom(this))
+                                                              {
+                                                                GEN_DELETE bitmap;
+                                                                return false;
+                                                              }
+
+                                                            if(!CopyFrom(bitmap))
+                                                              {
+                                                                GEN_DELETE bitmap;
+                                                                return false;
+                                                              }
 
                                                             GEN_DELETE bitmap;
-
                                                             return true;
                                                           }
 

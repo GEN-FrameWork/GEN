@@ -8192,6 +8192,7 @@ bool UI_SKINCANVAS::Draw_Video(UI_ELEMENT* element)
 
   if(element->MustReDraw() || redraw)
     {
+      element_video->SetDrewThisFrame(false);
       DrawElementBoxShadow(canvas, element, x_position, y_position);
 
       UI_BOUNDARYLINE* box = element->GetBoundaryLine();
@@ -8246,6 +8247,7 @@ bool UI_SKINCANVAS::Draw_Video(UI_ELEMENT* element)
         {
           canvas->PutBitmapNoAlpha((double)ix, (double)iy, scaled);
           element_video->SetBlitRect((double)ix, (double)iy, (double)dw, (double)dh);
+          element_video->SetDrewThisFrame(true);
 
           // Belt-and-suspenders: if exclusive blit still ends above y_position, stamp the last
           // source row onto that scanline so no preview/panel gap can show.
@@ -8267,6 +8269,8 @@ bool UI_SKINCANVAS::Draw_Video(UI_ELEMENT* element)
 
   PostDrawFunction(element, canvas, clip_rect, x_position, y_position);
 
+  // H4: only keep dirty while PLAY (or this tick advanced). STOP/PAUSE stay clean so
+  // rebuild/overlap work is not repeated every idle frame. Overlays gate on DrewThisFrame.
   if(element_video->GetState() == UI_ELEMENT_VIDEO_STATE_PLAY || redraw)
     {
       Elements_SetToRedraw(element_video);

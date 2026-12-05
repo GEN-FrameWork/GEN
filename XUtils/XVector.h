@@ -430,12 +430,6 @@ class XVECTOR
                                           narray = newsize;
                                           array  = newarray;
 
-                                          if((newsize * sizeof (T)) == 400)
-                                            {                                                                                                             
-                                              int a=0;
-                                              a++;                                                      
-                                            }
-
                                         }
 
                                       return true;

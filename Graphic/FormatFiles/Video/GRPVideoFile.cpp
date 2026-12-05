@@ -116,7 +116,13 @@ void GRPVIDEOFILE_PROPERTYS::Clean()
   pixelformat       = GRPPROPERTYMODE_24_RGB_888;
   framesareencoded  = true;
 
+  hasaudio          = false;
+  audiosamplerate   = GRPVIDEOFILE_DEFAULTAUDIOSAMPLERATE;
+  audiochannels     = GRPVIDEOFILE_DEFAULTAUDIOCHANNELS;
+  audiobitrate      = GRPVIDEOFILE_DEFAULTAUDIOBITRATE;
+
   codecstr.Empty();
+  audiocodecstr.Empty();
 }
 
 
@@ -204,6 +210,38 @@ bool GRPVIDEOFILE::DeleteInstance(GRPVIDEOFILE* videofile)
 
   GEN_DELETE videofile;
   return true;
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
+*
+* @fn         bool GRPVIDEOFILE::ProbePropertys(XCHAR* xpath, GRPVIDEOFILE_PROPERTYS& out)
+* @brief      Reads container metadata (nframes/fps/size) without keeping the file open.
+* @ingroup    GRAPHIC
+*
+*---------------------------------------------------------------------------------------------------------------------*/
+bool GRPVIDEOFILE::ProbePropertys(XCHAR* xpath, GRPVIDEOFILE_PROPERTYS& out)
+{
+  out = GRPVIDEOFILE_PROPERTYS();
+  if(!xpath || !(*xpath)) return false;
+
+  GRPVIDEOFILE* vf = CreateByExtension(xpath);
+  if(!vf) return false;
+
+  bool ok = vf->Open(xpath);
+  if(ok && vf->GetPropertys())
+    {
+      out = *(vf->GetPropertys());
+      ok  = (out.nframes > 0 && out.framerate > 0);
+    }
+   else
+    {
+      ok = false;
+    }
+
+  vf->Close();
+  DeleteInstance(vf);
+  return ok;
 }
 
 
@@ -323,6 +361,43 @@ GRPBITMAP* GRPVIDEOFILE::GetBitmapFrame(XDWORD index_frame)
 * --------------------------------------------------------------------------------------------------------------------*/
 bool GRPVIDEOFILE::AddBitmapFrame(GRPBITMAP* bitmap)
 {
+  return false;
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
+*
+* @fn         bool GRPVIDEOFILE::AddAudioSamples(XBYTE* pcm, XDWORD nbytes, XDWORD nsamples, XDWORD samplerate, XDWORD channels)
+* @brief      Add PCM S16LE audio samples (base stub)
+* @ingroup    GRAPHIC
+*
+* @param[in]  pcm : Interleaved S16LE PCM pointer.
+* @param[in]  nbytes : Byte size of pcm.
+* @param[in]  nsamples : Sample frames (per channel).
+* @param[in]  samplerate : Sample rate in Hz.
+* @param[in]  channels : Channel count.
+*
+* @return     bool : true if the operation is successful; otherwise false.
+*
+* --------------------------------------------------------------------------------------------------------------------*/
+bool GRPVIDEOFILE::AddAudioSamples(XBYTE* pcm, XDWORD nbytes, XDWORD nsamples, XDWORD samplerate, XDWORD channels)
+{
+  return false;
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
+*
+* @fn         bool GRPVIDEOFILE::DecodeAudioPCM(XBUFFER& pcm, XDWORD& samplerate, XDWORD& channels)
+* @brief      Decode whole audio track to interleaved S16LE (base stub).
+* @ingroup    GRAPHIC
+*
+*---------------------------------------------------------------------------------------------------------------------*/
+bool GRPVIDEOFILE::DecodeAudioPCM(XBUFFER& pcm, XDWORD& samplerate, XDWORD& channels)
+{
+  pcm.Delete();
+  samplerate = 0;
+  channels   = 0;
   return false;
 }
 

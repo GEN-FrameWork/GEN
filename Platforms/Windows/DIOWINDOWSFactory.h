@@ -76,6 +76,11 @@ class DIOWINDOWSFACTORY : public DIOFACTORY
     virtual DIOCAMERAENUMDEVICES* CreateCameraEnumDevices   ();
     virtual DIOCAMERA*            CreateCamera              (DIOCAMERACONFIG* config);
     #endif
+
+    #ifdef DIO_MIC_ACTIVE
+    virtual DIOMICENUMDEVICES*    CreateMicEnumDevices      ();
+    virtual DIOMIC*               CreateMic                 (DIOMICCONFIG* config);
+    #endif
 };
 
 

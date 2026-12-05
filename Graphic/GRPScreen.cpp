@@ -142,8 +142,9 @@ GRPSCREEN::~GRPSCREEN()
   // Also done in Delete(), but a backend whose Delete() bails out early (GRPLINUXSCREENX11::Delete() returns
   // before reaching the base when its display/window are already gone) must not leave a dangling pointer in
   // the registry UpdateAllCFGChromesDrag() walks. XVECTOR::Delete() on an element that is not there is a
-  // no-op.
+  // no-op. DeleteAll when empty frees the capacity buffer before MAINPROC's leak report (static dtor is later).
   allscreens.Delete(this);
+  if(allscreens.IsEmpty()) allscreens.DeleteAll();
   #endif
 
   if(framerate)
@@ -597,6 +598,7 @@ bool GRPSCREEN::Delete()
 {
   #ifdef GRP_SCREEN_CUSTOMCHROMES_ACTIVE
   allscreens.Delete(this);
+  if(allscreens.IsEmpty()) allscreens.DeleteAll();
   #endif
 
   if(screencanvas)

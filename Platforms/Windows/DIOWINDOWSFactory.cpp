@@ -149,6 +149,12 @@
   #endif
 #endif
 
+#ifdef DIO_MIC_ACTIVE
+#include "DIOMicConfig.h"
+#include "DIOWINDOWSMicEnumDevices.h"
+#include "DIOWINDOWSMic.h"
+#endif
+
 
 
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
@@ -451,6 +457,46 @@ DIOCAMERA* DIOWINDOWSFACTORY::CreateCamera(DIOCAMERACONFIG* config)
 
   if(camera) camera->SetConfig(config);
   return camera;
+}
+
+#endif
+
+
+#ifdef DIO_MIC_ACTIVE
+
+/**-------------------------------------------------------------------------------------------------------------------
+*
+* @fn         DIOMICENUMDEVICES* DIOWINDOWSFACTORY::CreateMicEnumDevices()
+* @brief      Create mic enum devices
+* @ingroup    PLATFORM_WINDOWS
+*
+* --------------------------------------------------------------------------------------------------------------------*/
+DIOMICENUMDEVICES* DIOWINDOWSFACTORY::CreateMicEnumDevices()
+{
+  return GEN_NEW DIOWINDOWSMICENUMDEVICES();
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
+*
+* @fn         DIOMIC* DIOWINDOWSFACTORY::CreateMic(DIOMICCONFIG* config)
+* @brief      Create mic
+* @ingroup    PLATFORM_WINDOWS
+*
+* --------------------------------------------------------------------------------------------------------------------*/
+DIOMIC* DIOWINDOWSFACTORY::CreateMic(DIOMICCONFIG* config)
+{
+  DIOMIC* mic = GEN_NEW DIOWINDOWSMIC();
+  if(mic)
+    {
+      if(config)
+        {
+          if(config->GetType() == DIOMIC_TYPE_UNKNOWN) config->SetType(DIOMIC_TYPE_WINDOWS);
+          mic->SetConfig(config);
+        }
+    }
+
+  return mic;
 }
 
 #endif

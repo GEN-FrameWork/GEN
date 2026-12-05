@@ -113,7 +113,12 @@ bool DIOLINUXCAMERAENUMDEVICES::Search()
       close(fd);
 
       if(!ok) continue;
-      if(!(cap.capabilities & V4L2_CAP_VIDEO_CAPTURE) && !(cap.device_caps & V4L2_CAP_VIDEO_CAPTURE)) continue;
+
+      // Prefer device_caps when present: metadata nodes often still set VIDEO_CAPTURE on
+      // the legacy capabilities bitmask and would duplicate/hang if opened as a camera.
+      const __u32 usable = (cap.capabilities & V4L2_CAP_DEVICE_CAPS) ? cap.device_caps : cap.capabilities;
+      if(!(usable & V4L2_CAP_VIDEO_CAPTURE)) continue;
+      if((usable & V4L2_CAP_META_CAPTURE) && !(usable & V4L2_CAP_VIDEO_CAPTURE)) continue;
 
       DIOCAMERADEVICE* device = GEN_NEW DIOCAMERADEVICE();
       if(!device) continue;

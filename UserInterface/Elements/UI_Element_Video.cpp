@@ -230,6 +230,8 @@ bool UI_ELEMENT_VIDEO::Open(XCHAR* path)
   state = UI_ELEMENT_VIDEO_STATE_STOP;
 
   LoadFrameBitmap(0);
+  // MP4 may refine nframes when the packet index is built on first decode.
+  if(videofile->GetPropertys()->nframes) nframes = videofile->GetPropertys()->nframes;
   if(xtimerplay) xtimerplay->Reset();
 
   if(autoplay) Play();
@@ -630,13 +632,21 @@ bool UI_ELEMENT_VIDEO::RebuildScaledBitmap(int box_w, int box_h)
       scaledbmp = NULL;
     }
 
-  GRPBITMAP* scaled = GRPFACTORY::GetInstance().CreateBitmap(src_w, src_h, framebmp->GetMode());
+  // Create at the scaled size and NN-fill from the frame (avoids full-size CopyFrom + Scale realloc).
+  GRPBITMAP* scaled = GRPFACTORY::GetInstance().CreateBitmap(dw, dh, framebmp->GetMode(), framebmp->IsBufferInverse());
   if(!scaled) return false;
 
-  if(!scaled->CopyFrom(framebmp) || !scaled->Scale(dw, dh))
+  if(!scaled->ScaleCopyFrom(framebmp))
     {
+      // Fallback: legacy CopyFrom+Scale path (modes without ScaleCopyFrom override).
       GRPFACTORY::GetInstance().DeleteBitmap(scaled);
-      return false;
+      scaled = GRPFACTORY::GetInstance().CreateBitmap(src_w, src_h, framebmp->GetMode(), framebmp->IsBufferInverse());
+      if(!scaled) return false;
+      if(!scaled->CopyFrom(framebmp) || !scaled->Scale(dw, dh))
+        {
+          GRPFACTORY::GetInstance().DeleteBitmap(scaled);
+          return false;
+        }
     }
 
   if(cover && (dw != box_w || dh != box_h))
@@ -699,6 +709,45 @@ void UI_ELEMENT_VIDEO::SetBlitRect(double x, double y, double w, double h)
   blit_y = y;
   blit_w = w;
   blit_h = h;
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
+*
+* @fn         void UI_ELEMENT_VIDEO::ClearDrewThisFrame()
+* @brief      Clears the per-frame blit flag (call at the start of each app DrawFrame).
+* @ingroup    USERINTERFACE
+*
+*---------------------------------------------------------------------------------------------------------------------*/
+void UI_ELEMENT_VIDEO::ClearDrewThisFrame()
+{
+  drew_this_frame = false;
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
+*
+* @fn         void UI_ELEMENT_VIDEO::SetDrewThisFrame(bool drew)
+* @brief      Marks whether Draw_Video blitted the plate this frame.
+* @ingroup    USERINTERFACE
+*
+*---------------------------------------------------------------------------------------------------------------------*/
+void UI_ELEMENT_VIDEO::SetDrewThisFrame(bool drew)
+{
+  drew_this_frame = drew;
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
+*
+* @fn         bool UI_ELEMENT_VIDEO::DrewThisFrame()
+* @brief      True when Draw_Video blitted the plate this frame.
+* @ingroup    USERINTERFACE
+*
+*---------------------------------------------------------------------------------------------------------------------*/
+bool UI_ELEMENT_VIDEO::DrewThisFrame()
+{
+  return drew_this_frame;
 }
 
 
@@ -818,6 +867,7 @@ void UI_ELEMENT_VIDEO::Clean()
   loop             = false;
   autoplay         = false;
   alpha            = 100;
+  drew_this_frame  = false;
   scaled_box_w     = 0;
   scaled_box_h     = 0;
   scaled_src_frame = (XDWORD)-1;

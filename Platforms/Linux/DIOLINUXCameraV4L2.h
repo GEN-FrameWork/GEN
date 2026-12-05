@@ -61,7 +61,18 @@ class DIOLINUXCAMERAV4L2 : public DIOCAMERAUSB
 
     bool                    InitBuffers                   ();
     bool                    FreeBuffers                   ();
-    bool                    YUY2ToRGB24                   (XBYTE* src, XDWORD width, XDWORD height, XBUFFER& dst);
+    bool                    FormatHasSize                 (XDWORD fourcc, XDWORD w, XDWORD h);
+    bool                    FormatIsAvailable             (XDWORD fourcc);
+    bool                    ApplyFormat                   (XDWORD fourcc, XDWORD w, XDWORD h);
+    bool                    NegotiateFormat               ();
+    bool                    StartStreaming                ();
+    bool                    StopStreaming                 ();
+    bool                    ReleaseCaptureQueue           ();
+    bool                    ProbeFirstFrame               (int timeout_ms);
+    bool                    EnsureStreamingFrames         ();
+    bool                    SetCaptureFPS                 (XDWORD fps);
+    bool                    YUY2ToRGB24                   (XBYTE* src, XDWORD width, XDWORD height, XDWORD bytesperline, XBUFFER& dst);
+    bool                    MJPEGToRGB24                  (XBYTE* src, XDWORD size, DIOCAMERAFRAME& frame);
 
     void                    Clean                         ();
 
@@ -72,6 +83,7 @@ class DIOLINUXCAMERAV4L2 : public DIOCAMERAUSB
     XDWORD                  width;
     XDWORD                  height;
     XDWORD                  pixelformat;
+    XDWORD                  bytesperline;
 };
 
 

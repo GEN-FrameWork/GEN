@@ -112,6 +112,11 @@ class UI_ELEMENT_VIDEO : public UI_ELEMENT
     void                                  GetBlitRect                     (double& x, double& y, double& w, double& h);
     void                                  SetBlitRect                     (double x, double y, double w, double h);
 
+    // H4: Draw_Video sets this when the plate was actually blitted this frame (overlay gate).
+    void                                  ClearDrewThisFrame              ();
+    void                                  SetDrewThisFrame                (bool drew);
+    bool                                  DrewThisFrame                   ();
+
     XTIMER*                               GetXTimerPlay                   ();
 
   private:
@@ -134,6 +139,7 @@ class UI_ELEMENT_VIDEO : public UI_ELEMENT
     bool                                  loop;
     bool                                  autoplay;
     XBYTE                                 alpha;
+    bool                                  drew_this_frame;
 
     int                                   scaled_box_w;
     int                                   scaled_box_h;
