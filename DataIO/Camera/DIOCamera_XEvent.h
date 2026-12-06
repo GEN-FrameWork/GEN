@@ -48,6 +48,9 @@ enum DIOCAMERA_XEVENT_TYPE
   DIOCAMERA_XEVENT_TYPE_DEACTIVATED                                   ,
   DIOCAMERA_XEVENT_TYPE_FRAME                                         ,
   DIOCAMERA_XEVENT_TYPE_ERROR                                         ,
+  #ifdef DIO_CAMERA_MOTIONDETECT_ACTIVE
+  DIOCAMERA_XEVENT_TYPE_MOTION                                        ,
+  #endif
 };
 
 
@@ -74,6 +77,11 @@ class DIOCAMERA_XEVENT : public XEVENT
 
     XSTRING*            GetErrorMessage               ();
 
+    #ifdef DIO_CAMERA_MOTIONDETECT_ACTIVE
+    float               GetMotionScore                ();
+    void                SetMotionScore                (float score);
+    #endif
+
   private:
 
     void                Clean                         ();
@@ -82,6 +90,9 @@ class DIOCAMERA_XEVENT : public XEVENT
     DIOCAMERAFRAME*     frame;
     XDWORD              errorcode;
     XSTRING             errormessage;
+    #ifdef DIO_CAMERA_MOTIONDETECT_ACTIVE
+    float               motionscore;
+    #endif
 };
 
 

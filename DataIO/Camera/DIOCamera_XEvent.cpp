@@ -172,6 +172,36 @@ XSTRING* DIOCAMERA_XEVENT::GetErrorMessage()
 }
 
 
+#ifdef DIO_CAMERA_MOTIONDETECT_ACTIVE
+
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @fn         float DIOCAMERA_XEVENT::GetMotionScore()
+* @brief      Get motion score (0..1) for MOTION events
+* @ingroup    DATAIO
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
+float DIOCAMERA_XEVENT::GetMotionScore()
+{
+  return motionscore;
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @fn         void DIOCAMERA_XEVENT::SetMotionScore(float score)
+* @brief      Set motion score (0..1) for MOTION events
+* @ingroup    DATAIO
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
+void DIOCAMERA_XEVENT::SetMotionScore(float score)
+{
+  motionscore = score;
+}
+
+#endif
+
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         void DIOCAMERA_XEVENT::Clean()
@@ -182,9 +212,12 @@ XSTRING* DIOCAMERA_XEVENT::GetErrorMessage()
 * --------------------------------------------------------------------------------------------------------------------*/
 void DIOCAMERA_XEVENT::Clean()
 {
-  camera    = NULL;
-  frame     = NULL;
-  errorcode = 0;
+  camera      = NULL;
+  frame       = NULL;
+  errorcode   = 0;
+  #ifdef DIO_CAMERA_MOTIONDETECT_ACTIVE
+  motionscore = 0.0f;
+  #endif
 }
 
 
