@@ -238,11 +238,13 @@ bool XWINDOWSPROCESSMANAGER::Application_Execute(XCHAR* applicationpath, XCHAR* 
   HANDLE              stdhandle_out_write = NULL;
   HANDLE              stdhandle_in_read   = NULL;
   HANDLE              stdhandle_in_write  = NULL;
+  XPATH               execpath(applicationpath);
   XSTRING             command;
   bool                status              = false;
   bool                capturermode        = (out != NULL) || ((in != NULL) && in->GetSize());
 
-  command.Format(NL("\"%s\""), applicationpath);
+  execpath.Slash_Normalize(true);
+  command.Format(NL("\"%s\""), execpath.Get());
       
   if(params)
     {

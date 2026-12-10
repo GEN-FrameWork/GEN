@@ -42,6 +42,7 @@
 #include "XPath.h"
 #include "XFactory.h"
 #include "XFileTXT.h"
+#include "XSleep.h"
 #include "XTrace.h"
 
 #ifdef SCRIPT_G_ACTIVE
@@ -301,25 +302,6 @@ SCRIPT* SCRIPT::Create(SCRIPT_TYPE type)
 * --------------------------------------------------------------------------------------------------------------------*/
 bool SCRIPT::Load(XPATH& xpath)
 {
-  #ifdef SCRIPT_CACHE_ACTIVE
-
-  xpath.Slash_Normalize(false);
-
-  XDWORD ID = GEN_SCRIPT_CACHE.GenerateID(xpath);
-
-  XSTRING* _script = GEN_SCRIPT_CACHE.Cache_Get(ID);
-  if(_script)
-    {
-      script.Empty();
-      script += _script->Get();  
-
-      GetNameScript()->Format(NL("ID%08X"), ID);
-
-      return true;
-    }
-
-  #endif
-
   if(!xfiletxt) return false;
 
   bool status = false;
@@ -328,31 +310,82 @@ bool SCRIPT::Load(XPATH& xpath)
 
   xpath.GetNamefileExt(namescript);
 
-  if(xfiletxt->Open(xpath))
+  #ifdef SCRIPT_CACHE_ACTIVE
+  // Normalize before GenerateID so cache keys match writers that Slash_Normalize.
+  xpath.Slash_Normalize(false);
+  XDWORD ID = GEN_SCRIPT_CACHE.GenerateID(xpath);
+  #endif
+
+  // If the file exists on disk it is the source of truth. Never fall back to SCRIPT_CACHE
+  // for an existing path: ActionScriptQA rewrites Tests_Recorded.js in-process; a brief
+  // lock after F1/F4 would otherwise resurrect a stale/truncated cached blob until restart.
+  bool fileexists = false;
+  {
+    XFILE* probe = GEN_XFACTORY.Create_File();
+    if(probe)
+      {
+        fileexists = probe->Exist(xpath);
+        GEN_XFACTORY.Delete_File(probe);
+      }
+  }
+
+  for(int attempt = 0; attempt < 8; attempt++)
     {
-      if(xfiletxt->ReadAllFile()) status = true;
+      // A prior Open that failed after CreateFile (e.g. IsBinaryFile) can leave the handle up.
+      if(xfiletxt->IsOpen()) xfiletxt->Close();
 
-      script.Empty();
-
-      for(int c=0; c<xfiletxt->GetNLines(); c++)
+      if(xfiletxt->Open(xpath))
         {
-          script += xfiletxt->GetLine(c)->Get();
-      
-          AddReturnByType();
+          if(xfiletxt->ReadAllFile()) status = true;
+
+          script.Empty();
+
+          for(int c=0; c<xfiletxt->GetNLines(); c++)
+            {
+              script += xfiletxt->GetLine(c)->Get();
+
+              AddReturnByType();
+            }
+
+          xfiletxt->Close();
+
+          #ifdef SCRIPT_CACHE_ACTIVE
+          if(status)
+            {
+              GEN_SCRIPT_CACHE.Cache_Add(ID, &script);
+            }
+          #endif
+
+          return status;
         }
 
-      xfiletxt->Close();
+      if(!fileexists) break;
+
+      // Exists but open failed (share/lock right after atomic rename). Retry; never use cache.
+      #ifdef SCRIPT_CACHE_ACTIVE
+      GEN_SCRIPT_CACHE.Cache_Del(ID);
+      #endif
+      GEN_XSLEEP.MilliSeconds(50);
     }
 
   #ifdef SCRIPT_CACHE_ACTIVE
-  if(status)
+  // Missing on disk only: warm cache / preload is allowed.
+  if(!fileexists)
     {
-      ID = GEN_SCRIPT_CACHE.GenerateID(xpath);      
-      GEN_SCRIPT_CACHE.Cache_Add(ID, &script);      
+      XSTRING* _script = GEN_SCRIPT_CACHE.Cache_Get(ID);
+      if(_script)
+        {
+          script.Empty();
+          script += _script->Get();
+
+          GetNameScript()->Format(NL("ID%08X"), ID);
+
+          return true;
+        }
     }
   #endif
 
-  return status;
+  return false;
 }
 
 

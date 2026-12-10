@@ -115,23 +115,8 @@ bool INPWINDOWSDEVICEKEYBOARD::Update()
         }
     }
 
-  for(int c=0;c<(int)buttons.GetSize();c++)
-    {
-      INPBUTTON* button = (INPBUTTON*)buttons.Get(c);
-
-      if(button)
-        {
-          if(GetKeyState(button->GetKeyCode()) & 0x80)
-            {
-              button->SetPressed(true);
-            }
-           else
-            {
-              button->SetPressed(false);
-            }
-        }
-    }
-
+  // GetAsyncKeyState (not GetKeyState): ASQ records into another focused app; the
+  // thread message-queue GetKeyState stays stale and truncates F2 hold durations.
   int n=buttons.GetSize();
   for(int c=0;c<n;c++)
     {
@@ -141,6 +126,7 @@ bool INPWINDOWSDEVICEKEYBOARD::Update()
           SHORT state = GetAsyncKeyState(button->GetKeyCode());
           if(state & 0x8000) //key down
             {
+              button->SetPressed(true);
               if(state & 0x01) //changed
                 {
                   if (button->GetState() != INPBUTTON_STATE_HOLD) button->SetState(INPBUTTON_STATE_PRESSED);
@@ -149,6 +135,7 @@ bool INPWINDOWSDEVICEKEYBOARD::Update()
             }
            else
             {
+              button->SetPressed(false);
               if(button->GetState() == INPBUTTON_STATE_HOLD || button->GetState() == INPBUTTON_STATE_PRESSED)
                 {
                   button->SetState(INPBUTTON_STATE_RELEASED);

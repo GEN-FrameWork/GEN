@@ -185,6 +185,26 @@ bool XWINDOWSREGISTRYKEY::ReadValue(XCHAR* name, XVARIANT& data)
                                               break;
 
       case REG_EXPAND_SZ                    : // Unicode nul terminated string (with environment variable references)
+                                              { XCHAR* raw = (XCHAR*)databuffer.Get();
+                                                if(raw)
+                                                  {
+                                                    DWORD needed = ExpandEnvironmentStringsW(raw, NULL, 0);
+                                                    if(needed > 0)
+                                                      {
+                                                        XSTRING expanded;
+
+                                                        expanded.AdjustSize(needed);
+                                                        ExpandEnvironmentStringsW(raw, expanded.Get(), needed);
+                                                        expanded.AdjustSize();
+
+                                                        data = expanded;
+                                                      }
+                                                     else
+                                                      {
+                                                        data = raw;
+                                                      }
+                                                  }
+                                              }
                                               break;
 
       case REG_BINARY                       : // Free form binary
@@ -625,14 +645,20 @@ bool XWINDOWSREGISTRYMANAGER::CreateKey(HKEY handlekey, XSTRING& subkeystring, X
 * @return     bool : true if the operation is successful; otherwise false.
 * 
 * --------------------------------------------------------------------------------------------------------------------*/
-bool XWINDOWSREGISTRYMANAGER::OpenKey(HKEY handlekey, XCHAR* subkeystring, XWINDOWSREGISTRYKEY& registrykey)
+bool XWINDOWSREGISTRYMANAGER::OpenKey(HKEY handlekey, XCHAR* subkeystring, XWINDOWSREGISTRYKEY& registrykey, bool readonly)
 {
   if(registrykey.GetHandle() != NULL) return false;
 
   HKEY    oper_handlekey;
   LSTATUS status;
+  REGSAM  access = (readonly ? KEY_READ : KEY_ALL_ACCESS) | KEY_WOW64_64KEY;
 
-  status = RegOpenKeyEx(handlekey, subkeystring, 0, KEY_ALL_ACCESS | KEY_WOW64_64KEY, &oper_handlekey);
+  status = RegOpenKeyEx(handlekey, subkeystring, 0, access, &oper_handlekey);
+  if((status == ERROR_ACCESS_DENIED) && !readonly)
+    {
+      status = RegOpenKeyEx(handlekey, subkeystring, 0, KEY_READ | KEY_WOW64_64KEY, &oper_handlekey);
+    }
+
   if(status != ERROR_SUCCESS)  return false;
 
   registrykey.SetHandle(oper_handlekey);
@@ -643,20 +669,21 @@ bool XWINDOWSREGISTRYMANAGER::OpenKey(HKEY handlekey, XCHAR* subkeystring, XWIND
 
 /**-------------------------------------------------------------------------------------------------------------------
 * 
-* @fn         bool XWINDOWSREGISTRYMANAGER::OpenKey(HKEY handlekey, XSTRING& subkeystring, XWINDOWSREGISTRYKEY& registrykey)
+* @fn         bool XWINDOWSREGISTRYMANAGER::OpenKey(HKEY handlekey, XSTRING& subkeystring, XWINDOWSREGISTRYKEY& registrykey, bool readonly)
 * @brief      Open key
 * @ingroup    PLATFORM_WINDOWS
 * 
 * @param[in]  handlekey : Handlekey value.
 * @param[in]  subkeystring : Subkeystring value.
 * @param[in]  registrykey : Registrykey value.
+* @param[in]  readonly : Open key with read-only access when true.
 * 
 * @return     bool : true if the operation is successful; otherwise false.
 * 
 * --------------------------------------------------------------------------------------------------------------------*/
-bool XWINDOWSREGISTRYMANAGER::OpenKey(HKEY handlekey, XSTRING& subkeystring, XWINDOWSREGISTRYKEY& registrykey)
+bool XWINDOWSREGISTRYMANAGER::OpenKey(HKEY handlekey, XSTRING& subkeystring, XWINDOWSREGISTRYKEY& registrykey, bool readonly)
 {
-  return OpenKey(handlekey, subkeystring.Get(), registrykey);
+  return OpenKey(handlekey, subkeystring.Get(), registrykey, readonly);
 }
 
 

@@ -163,6 +163,7 @@ class GRPSCREEN : public GRPPROPERTIES, public XSUBJECT
 
     virtual bool                          Get_Position                  (int &x, int &y);
     virtual bool                          Set_Position                  (int x, int y);
+    virtual bool                          Set_Geometry                  (int x, int y, int clientwidth, int clientheight);
 
     virtual bool                          GetClientSize                 (int& width, int& height);
     virtual bool                          IsClientSizeAtMaximum         ();
@@ -194,6 +195,9 @@ class GRPSCREEN : public GRPPROPERTIES, public XSUBJECT
     void                                  SetCanClose                   (bool canclose);    
 
     XSTRING*                              GetTitle                      ();
+
+    bool                                  IsWindowFocused               ();
+    void                                  SetWindowFocused              (bool focused);
 
     GRPSCREENCFGCHROMES*                  GetCFGChromes                 ();
     bool                                  SetCFGChromes                 (GRPSCREENCFGCHROMES& cfgchromes);
@@ -259,7 +263,9 @@ class GRPSCREEN : public GRPPROPERTIES, public XSUBJECT
 
     bool                                  isshow;
 
-    bool                                  canclose;  
+    bool                                  canclose;
+
+    bool                                  windowfocused;
 
     XSTRING                               title; 
 

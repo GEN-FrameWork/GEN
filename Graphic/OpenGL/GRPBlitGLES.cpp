@@ -39,10 +39,15 @@
 
 #include <string.h>
 #include <stdlib.h>
+#include <stdio.h>
 #include <math.h>
 
 #if defined(__ANDROID__)
 #include <android/log.h>
+#endif
+
+#if defined(WINDOWS)
+#include <windows.h>
 #endif
 
 #include "XTrace.h"
@@ -50,6 +55,10 @@
 #include "GRPEGLContext.h"
 #include "GRPScreen.h"
 #include "GRP2DCanvas.h"
+
+#if defined(GRP_SCREEN_CUSTOMCHROMES_ACTIVE)
+#include "UI_Manager.h"
+#endif
 
 
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
@@ -479,6 +488,50 @@ bool GRPBLITGLES::Update(GRP2DCANVAS* canvas)
         XTRACE_PRINTCOLOR(XTRACE_COLOR_BLUE, NL("[BlitGLES] SIZES canvas=%dx%d screen=%dx%d surface=%dx%d texture=%dx%d"), w, h, scrw, scrh, (int)sfw, (int)sfh, texw, texh);
       }
   }
+
+  #ifdef GRP_SCREEN_CUSTOMCHROMES_ACTIVE
+  // Last draw before upload/present. Windows 1:1 top-left policy crops bottom-right when the
+  // canvas is larger than the EGL surface — stroke the visible top-left rect only.
+  if(UI_MANAGER::GetIsInstanced() && screen)
+    {
+      EGLint sfw = 0;
+      EGLint sfh = 0;
+      if(eglctx && eglctx->GetEGLDisplay() != EGL_NO_DISPLAY && eglctx->GetEGLSurface() != EGL_NO_SURFACE)
+        {
+          eglQuerySurface(eglctx->GetEGLDisplay(), eglctx->GetEGLSurface(), EGL_WIDTH,  &sfw);
+          eglQuerySurface(eglctx->GetEGLDisplay(), eglctx->GetEGLSurface(), EGL_HEIGHT, &sfh);
+        }
+
+      XDWORD vis_w = (XDWORD)w;
+      XDWORD vis_h = (XDWORD)h;
+      if(sfw > 0 && sfw < (EGLint)vis_w) vis_w = (XDWORD)sfw;
+      if(sfh > 0 && sfh < (EGLint)vis_h) vis_h = (XDWORD)sfh;
+
+      // Screen/client may be the true visible size when the EGL surface lags a resize.
+      if(screen->GetWidth()  > 0 && screen->GetWidth()  < vis_w) vis_w = screen->GetWidth();
+      if(screen->GetHeight() > 0 && screen->GetHeight() < vis_h) vis_h = screen->GetHeight();
+
+      #ifdef WINDOWS
+      {
+        void* handle = screen->GetHandle();
+        if(handle)
+          {
+            RECT clientrect;
+            if(GetClientRect((HWND)handle, &clientrect))
+              {
+                const XDWORD client_w = (XDWORD)(clientrect.right  - clientrect.left);
+                const XDWORD client_h = (XDWORD)(clientrect.bottom - clientrect.top);
+                if(client_w > 0 && client_w < vis_w) vis_w = client_w;
+                if(client_h > 0 && client_h < vis_h) vis_h = client_h;
+              }
+          }
+      }
+      #endif
+
+      const XDWORD origin_y = (h > (int)vis_h) ? (XDWORD)(h - (int)vis_h) : 0;
+      GEN_USERINTERFACE.PaintCFGChromesFocusFrame(screen, vis_w, vis_h, 0, origin_y);
+    }
+  #endif
 
   // Canvas is BGRA in memory. We upload the raw bytes into an RGBA texture (no format
   // reinterpretation) and the shader swizzles .bgra at sample time. Using GL_BGRA_EXT

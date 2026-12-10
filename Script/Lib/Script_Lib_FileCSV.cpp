@@ -197,6 +197,7 @@ bool SCRIPT_LIB_FILECSV::AddLibraryFunctions(SCRIPT* script)
   script->AddLibraryFunction(this, NL("FileCSV_Save")              , Call_FileCSV_Save);
   script->AddLibraryFunction(this, NL("FileCSV_SetSeparator")      , Call_FileCSV_SetSeparator);
   script->AddLibraryFunction(this, NL("FileCSV_SetHeader")         , Call_FileCSV_SetHeader);
+  script->AddLibraryFunction(this, NL("FileCSV_SetAutoFlush")      , Call_FileCSV_SetAutoFlush);
   script->AddLibraryFunction(this, NL("FileCSV_AddRecord")         , Call_FileCSV_AddRecord);
   script->AddLibraryFunction(this, NL("FileCSV_GetNRecords")       , Call_FileCSV_GetNRecords);
   script->AddLibraryFunction(this, NL("FileCSV_GetNHeaderElements"), Call_FileCSV_GetNHeaderElements);
@@ -332,6 +333,11 @@ bool SCRIPT_LIB_FILECSV::Close()
 
   if(filecsv)
     {
+      if(!autoflush && !filepath.IsEmpty())
+        {
+          FlushToDisk();
+        }
+
       if(filecsv->IsOpen())
         {
           status = filecsv->Close();
@@ -343,6 +349,7 @@ bool SCRIPT_LIB_FILECSV::Close()
 
   filepath.Empty();
   haveheaderdeclared = false;
+  autoflush          = true;
 
   return status;
 }
@@ -406,8 +413,27 @@ bool SCRIPT_LIB_FILECSV::SetHeader(XVECTOR<XSTRING*>* elements)
 
 /**-------------------------------------------------------------------------------------------------------------------
 * 
+* @fn         bool SCRIPT_LIB_FILECSV::SetAutoFlush(bool active)
+* @brief      Enable or disable per-record FlushToDisk in AddRecord
+* @ingroup    SCRIPT
+* 
+* @param[in]  active : True to flush every record; false to defer until Save/Close.
+* 
+* @return     bool : true if the operation is successful; otherwise false.
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
+bool SCRIPT_LIB_FILECSV::SetAutoFlush(bool active)
+{
+  autoflush = active;
+
+  return true;
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
+* 
 * @fn         bool SCRIPT_LIB_FILECSV::AddRecord(XVECTOR<XSTRING*>* elements)
-* @brief      Append one CSV record and save
+* @brief      Append one CSV record and optionally save
 * @ingroup    SCRIPT
 * 
 * @param[in]  elements : Field values.
@@ -442,6 +468,8 @@ bool SCRIPT_LIB_FILECSV::AddRecord(XVECTOR<XSTRING*>* elements)
       GEN_DELETE record;
       return false;
     }
+
+  if(!autoflush) return true;
 
   return FlushToDisk();
 }
@@ -688,6 +716,7 @@ void SCRIPT_LIB_FILECSV::Clean()
 {
   filecsv              = NULL;
   haveheaderdeclared   = false;
+  autoflush            = true;
   filepath.Empty();
 }
 
@@ -879,6 +908,42 @@ void Call_FileCSV_SetHeader(SCRIPT_LIB* library, SCRIPT* script, XVECTOR<XVARIAN
   ScriptLibFileCSV_DeleteElements(&elements);
 
   (*returnvalue) = status;
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @fn         void Call_FileCSV_SetAutoFlush(SCRIPT_LIB* library, SCRIPT* script, XVECTOR<XVARIANT*>* params, XVARIANT* returnvalue)
+* @brief      FileCSV_SetAutoFlush(active) → bool
+* @ingroup    SCRIPT
+* 
+* @param[in]  library : Library pointer to use.
+* @param[in]  script : Script pointer to use.
+* @param[in]  params : Params pointer to use.
+* @param[in]  returnvalue : Returnvalue pointer to use.
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
+void Call_FileCSV_SetAutoFlush(SCRIPT_LIB* library, SCRIPT* script, XVECTOR<XVARIANT*>* params, XVARIANT* returnvalue)
+{
+  if(!library)      return;
+  if(!script)       return;
+  if(!params)       return;
+  if(!returnvalue)  return;
+
+  returnvalue->Set();
+
+  if(params->GetSize() < 1)
+    {
+      script->HaveError(SCRIPT_ERRORCODE_INSUF_PARAMS);
+      return;
+    }
+
+  SCRIPT_LIB_FILECSV* lib    = (SCRIPT_LIB_FILECSV*)library;
+  bool                active = true;
+
+  library->GetParamConverted(params->Get(0), active);
+
+  (*returnvalue) = lib->SetAutoFlush(active);
 }
 
 

@@ -485,7 +485,7 @@ bool UI_ELEMENT_COMBO::EnsureMenu(UI_LAYOUT* layout)
 
   // Parent under the combo's father (form), NOT under the combo: Draw_EditText does not
   // paint compose children, while Draw_Form does. Hosts that clip (overflow:hidden) must
-  // use overflow:visible if the dropdown needs to hang past the form AABB (see UI_Video
+  // use overflow:visible if the dropdown needs to hang past the form AABB (see UI_CameraMonitor
   // panel_live) — reparenting to the layout root races XML EnsureMenu and is unsafe here.
   UI_ELEMENT* host = GetFather();
   if(host)
@@ -1201,7 +1201,7 @@ bool UI_ELEMENT_COMBO::OpenMenu()
   SnapshotRestoreHostFormSize(true);    // form AABB must stay fixed
 
   // Sticky popup AABB + seed live underlay BEFORE the menu becomes visible/drawn.
-  // Works without Element_GetModal (root combos e.g. UI_Video camera list).
+  // Works without Element_GetModal (root combos e.g. UI_CameraMonitor camera list).
   if(UImenu->GetBoundaryLine())
     {
       const double mw = UImenu->GetBoundaryLine()->width;
@@ -1408,7 +1408,7 @@ bool UI_ELEMENT_COMBO::ApplyMenuOption(UI_ELEMENT* option_element)
   if(!item) return false;
 
   // Keep full value (device id / symlink) out of the edit buffer — maxsizetext would truncate it
-  // and break later ID matching (UI_Video cameras). Field shows display; apps read GetLastAppliedValue().
+  // and break later ID matching (UI_CameraMonitor cameras). Field shows display; apps read GetLastAppliedValue().
   // Numeric combos (XTraceMonitor UDP port): must write value only. Putting multi-column display
   // into the field then SanitizeTextToMode concatenates every digit ("IMT 2 … 10701" → 210701 → 65535).
   last_applied_index = index;

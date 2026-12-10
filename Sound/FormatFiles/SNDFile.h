@@ -38,7 +38,8 @@
 enum SNDFILE_TYPE
 {
   SNDFILE_TYPE_UNKNOWN     = 0  ,
-  SNDFILE_TYPE_OGG              ,  
+  SNDFILE_TYPE_OGG              ,
+  SNDFILE_TYPE_PCM              ,
 };
 
 /*---- CLASS ---------------------------------------------------------------------------------------------------------*/
@@ -52,6 +53,7 @@ class SNDFILE
 
     static SNDFILE*                 Create                                (XCHAR* path);
     static SNDFILE*                 Create                                (XPATH& xpath);
+    static SNDFILE*                 CreateFromPCM                         (XBYTE* pcm, XDWORD nbytes, XDWORD samplerate, XWORD channels);
 
     SNDFILE_TYPE                    GetType                               (); 
 

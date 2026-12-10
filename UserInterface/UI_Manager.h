@@ -129,7 +129,14 @@ class UI_MANAGER : public XOBSERVER, public XSUBJECT
     bool                            Layout_PutBackgroundSeamlessPattern       ();
 
     void                            InvalidateCompositionCachesForScreen     (GRPSCREEN* screen);
-    void                            Elements_SetToRedrawForScreen             (GRPSCREEN* screen, bool exclude_chrome = false);    
+    void                            Elements_SetToRedrawForScreen             (GRPSCREEN* screen, bool exclude_chrome = false);
+
+    #ifdef GRP_SCREEN_CUSTOMCHROMES_ACTIVE
+    // Present-path focus frame. visible_w/h = pixels actually shown (0 = derive).
+    // origin_x/y = AGG bottom-left of that visible rect inside the (possibly larger) canvas —
+    // required when Windows 1:1 top-left present crops the bottom-right of a larger buffer.
+    bool                            PaintCFGChromesFocusFrame                 (GRPSCREEN* screen, XDWORD visible_w = 0, XDWORD visible_h = 0, XDWORD origin_x = 0, XDWORD origin_y = 0);
+    #endif
 
     bool                            Update                                    (UI_LAYOUT* layout);
     bool                            Update                                    (XCHAR* layoutname);
@@ -166,7 +173,7 @@ class UI_MANAGER : public XOBSERVER, public XSUBJECT
     // Live underlay: content repaints under the overhang each frame; DrawModalOnTop re-captures
     // that rect before painting the menu; dismiss PutBitmap's the last fresh capture once.
     // Works with or without Element_GetModal(): pass live canvas from the combo's layout when
-    // there is no modal (UI_Video root combos). Optional live=NULL falls back to the modal skin.
+    // there is no modal (UI_CameraMonitor root combos). Optional live=NULL falls back to the modal skin.
     void                            ModalLayer_SetComboMenuRect               (double rx, double ry, double rw, double rh, GRP2DCANVAS* live = NULL);
     void                            ModalLayer_ClearComboMenuRect             ();
     // True after CloseMenu until DrawModalOnTop / ComboMenu_FlushClearPending consumes the clear.

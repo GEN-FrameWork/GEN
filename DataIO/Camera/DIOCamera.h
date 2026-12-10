@@ -95,6 +95,25 @@ class DIOCAMERA : public XSUBJECT
     XSTRING*                GetLastError                  ();
     XDWORD                  GetLastErrorCode              ();
 
+    /**
+    * @brief      Enables/disables capture clipping (ROI). When enabled, `GetLastFrame()` returns only
+    *             that cropped rectangle (RGB24 path).
+    *
+    *             Coordinates are expressed in *raw camera frame pixels* (before UI rotation).
+    */
+    void                    SetCaptureClippingEnabled    (bool enabled);
+    bool                    GetCaptureClippingEnabled    () const;
+
+    /**
+    * @brief      Sets clipping rectangle in raw camera frame coordinates.
+    * @param[in]  x         Left pixel (0..frame_w-1)
+    * @param[in]  y         Top pixel  (0..frame_h-1)
+    * @param[in]  width     ROI width  (>0)
+    * @param[in]  height    ROI height (>0)
+    */
+    void                    SetCaptureClippingRect       (XDWORD x, XDWORD y, XDWORD width, XDWORD height);
+    void                    GetCaptureClippingRect       (XDWORD* x, XDWORD* y, XDWORD* width, XDWORD* height) const;
+
   protected:
 
     virtual bool            OpenDevice                    () = 0;
@@ -125,6 +144,12 @@ class DIOCAMERA : public XSUBJECT
   private:
 
     void                    Clean                         ();
+
+    bool                    capture_clipping_enabled;
+    XDWORD                  capture_clipping_x;
+    XDWORD                  capture_clipping_y;
+    XDWORD                  capture_clipping_w;
+    XDWORD                  capture_clipping_h;
 };
 
 

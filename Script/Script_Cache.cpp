@@ -298,10 +298,21 @@ bool SCRIPT_CACHE::Cache_Del(XDWORD ID)
     {
       return false;
     }
-  
-  if(!SCRIPT_CACHE::Cache_Get(ID))
+
+  int index = -1;
+  XSTRING* script = SCRIPT_CACHE::Cache_Get(ID, &index);
+  if(!script)
     {
       return false;
+    }
+
+  // XMAP::Delete only unlinks the pointer — free the blob or DelAll/next Add leave ghosts.
+  GEN_DELETE script;
+  if(index >= 0)
+    {
+      cache.keys.DeleteIndex((XDWORD)index);
+      cache.elements.DeleteIndex((XDWORD)index);
+      return true;
     }
 
   return cache.Delete(ID);

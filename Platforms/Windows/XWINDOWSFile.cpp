@@ -583,29 +583,35 @@ bool XWINDOWSFILE::ExtendedOpen(XCHAR* xpath, XWINDOWSFILEMODE mode)
 {
   if(isopen) Close();
 
-  this->mode          = mode;
+  this->mode     = mode;
+  cachesize      = 0;
+  filehandle     = INVALID_HANDLE_VALUE;
 
   xpathnamefile.Empty();
-  //this->xpathnamefile.Add("\"");
   xpathnamefile.Add(xpath);
-  //this->xpathnamefile.Add("\"");
 
   switch(mode)
     {
-      case XWINDOWSFILEMODE_READONLY  : filehandle = CreateFile(xpathnamefile.Get(), GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);  break;
-      case XWINDOWSFILEMODE_READWRITE : filehandle = CreateFile(xpathnamefile.Get(), GENERIC_READ | GENERIC_WRITE, FILE_SHARE_READ | FILE_SHARE_WRITE, NULL, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);  break;
-      case XWINDOWSFILEMODE_CREATE    : filehandle = CreateFile(xpathnamefile.Get(), GENERIC_READ | GENERIC_WRITE, FILE_SHARE_READ | FILE_SHARE_WRITE, NULL, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, NULL);  break;
+      // FILE_SHARE_WRITE|DELETE on readonly: ActionScriptQA rewrites Tests_Recorded.js
+      // in-process (atomic .tmp→rename). SHARE_READ-only leftover handles blocked Erase/
+      // rename and left Load unable to open until process exit.
+      case XWINDOWSFILEMODE_READONLY  : filehandle = CreateFile(xpathnamefile.Get(), GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, NULL, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);  break;
+      case XWINDOWSFILEMODE_READWRITE : filehandle = CreateFile(xpathnamefile.Get(), GENERIC_READ | GENERIC_WRITE, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, NULL, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);  break;
+      case XWINDOWSFILEMODE_CREATE    : filehandle = CreateFile(xpathnamefile.Get(), GENERIC_READ | GENERIC_WRITE, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, NULL, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, NULL);  break;
     }
 
   if(filehandle == INVALID_HANDLE_VALUE)
     {
-      //XDWORD err = GetLastError();
       return false;
     }
 
   isopen = true;
 
-  ActualizeSize();
+  if(!ActualizeSize())
+    {
+      Close();
+      return false;
+    }
 
   #ifdef XTRACE_ACTIVE
   XFileOpenList.Add(this);

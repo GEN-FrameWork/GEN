@@ -120,7 +120,8 @@ bool UI_ELEMENT_VIDEO::Play()
       SetFrame(0);
     }
 
-  state = UI_ELEMENT_VIDEO_STATE_PLAY;
+  state            = UI_ELEMENT_VIDEO_STATE_PLAY;
+  play_start_frame = frame;
   if(xtimerplay) xtimerplay->Reset();
   SetMustReDraw(true);
 
@@ -145,7 +146,8 @@ bool UI_ELEMENT_VIDEO::Pause()
     }
    else if(state == UI_ELEMENT_VIDEO_STATE_PAUSE)
     {
-      state = UI_ELEMENT_VIDEO_STATE_PLAY;
+      state            = UI_ELEMENT_VIDEO_STATE_PLAY;
+      play_start_frame = frame;
       if(xtimerplay) xtimerplay->Reset();
       SetMustReDraw(true);
     }
@@ -549,27 +551,68 @@ GRPBITMAP* UI_ELEMENT_VIDEO::GetScaledBitmap()
 bool UI_ELEMENT_VIDEO::AdvancePlayback()
 {
   if(!IsOpen() || state != UI_ELEMENT_VIDEO_STATE_PLAY || !nframes || !xtimerplay) return false;
+  if(externalclock) return false;
 
-  XDWORD msperframe = (framerate > 0) ? (1000 / framerate) : 40;
-  if(!msperframe) msperframe = 40;
+  #ifdef GRP_VIDEO_FILE_ACTIVE
+  XDWORD fps = (framerate > 0) ? framerate : GRPVIDEOFILE_DEFAULTFRAMERATE;
+  #else
+  XDWORD fps = (framerate > 0) ? framerate : 25;
+  #endif
+  XQWORD elapsed_ms = xtimerplay->GetMeasureMilliSeconds();
+  XDWORD target     = play_start_frame + (XDWORD)((elapsed_ms * (XQWORD)fps) / 1000ULL);
 
-  if(xtimerplay->GetMeasureMilliSeconds() < msperframe) return false;
+  if(target == frame) return false;
 
-  xtimerplay->Reset();
-
-  XDWORD next = frame + 1;
-  if(next >= nframes)
+  if(target >= nframes)
     {
       if(loop)
         {
-          return SetFrame(0);
+          target           = target % nframes;
+          play_start_frame = target;
+          xtimerplay->Reset();
+          return SetFrame(target);
         }
 
       state = UI_ELEMENT_VIDEO_STATE_STOP;
       return SetFrame(0);
     }
 
-  return SetFrame(next);
+  return SetFrame(target);
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @fn         bool UI_ELEMENT_VIDEO::GetExternalClock()
+* @brief      Returns whether playback frame timing is driven by an external master clock (e.g. audio).
+* @ingroup    USERINTERFACE
+* 
+* @return     bool : true if external clock drives SetFrame().
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
+bool UI_ELEMENT_VIDEO::GetExternalClock()
+{
+  return externalclock;
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @fn         void UI_ELEMENT_VIDEO::SetExternalClock(bool on)
+* @brief      Enables or disables external master clock synchronization for playback.
+* @ingroup    USERINTERFACE
+* 
+* @param[in]  on : true to suppress internal timer stepping in AdvancePlayback().
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
+void UI_ELEMENT_VIDEO::SetExternalClock(bool on)
+{
+  externalclock = on;
+  if(!on)
+    {
+      play_start_frame = frame;
+      if(xtimerplay) xtimerplay->Reset();
+    }
 }
 
 
@@ -862,10 +905,12 @@ void UI_ELEMENT_VIDEO::Clean()
   state            = UI_ELEMENT_VIDEO_STATE_UNKNOWN;    
   fitmode          = UI_ELEMENT_VIDEO_FIT_CONTAIN;
   frame            = 0;
+  play_start_frame = 0;
   nframes          = 0;
   framerate        = 0;
   loop             = false;
   autoplay         = false;
+  externalclock    = false;
   alpha            = 100;
   drew_this_frame  = false;
   scaled_box_w     = 0;

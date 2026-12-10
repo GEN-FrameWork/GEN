@@ -103,7 +103,28 @@ bool INPWINDOWSSIMULATE::Key_Press(XBYTE code)
   input.type       = INPUT_KEYBOARD;
   input.ki.wVk     = code;
   input.ki.wScan   = (WORD)MapVirtualKey((UINT)code, MAPVK_VK_TO_VSC);
-  input.ki.dwFlags = 0;
+  // Arrow / nav / numpad keys need KEYEVENTF_EXTENDEDKEY or many apps ignore SendInput.
+  switch(code)
+    {
+      case VK_UP       :
+      case VK_DOWN     :
+      case VK_LEFT     :
+      case VK_RIGHT    :
+      case VK_INSERT   :
+      case VK_DELETE   :
+      case VK_HOME     :
+      case VK_END      :
+      case VK_PRIOR    :
+      case VK_NEXT     :
+      case VK_RCONTROL :
+      case VK_RMENU    :
+      case VK_LWIN     :
+      case VK_RWIN     :
+      case VK_APPS     :
+      case VK_DIVIDE   :
+      case VK_NUMLOCK  : input.ki.dwFlags = KEYEVENTF_EXTENDEDKEY; break;
+      default          : input.ki.dwFlags = 0; break;
+    }
 
   return (SendInput(1, &input, sizeof(INPUT)) == 1);
 }
@@ -129,6 +150,27 @@ bool INPWINDOWSSIMULATE::Key_UnPress(XBYTE code)
   input.ki.wVk     = code;
   input.ki.wScan   = (WORD)MapVirtualKey((UINT)code, MAPVK_VK_TO_VSC);
   input.ki.dwFlags = KEYEVENTF_KEYUP;
+  switch(code)
+    {
+      case VK_UP       :
+      case VK_DOWN     :
+      case VK_LEFT     :
+      case VK_RIGHT    :
+      case VK_INSERT   :
+      case VK_DELETE   :
+      case VK_HOME     :
+      case VK_END      :
+      case VK_PRIOR    :
+      case VK_NEXT     :
+      case VK_RCONTROL :
+      case VK_RMENU    :
+      case VK_LWIN     :
+      case VK_RWIN     :
+      case VK_APPS     :
+      case VK_DIVIDE   :
+      case VK_NUMLOCK  : input.ki.dwFlags |= KEYEVENTF_EXTENDEDKEY; break;
+      default          : break;
+    }
 
   return (SendInput(1, &input, sizeof(INPUT)) == 1);
 }

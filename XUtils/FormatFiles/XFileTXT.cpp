@@ -86,7 +86,11 @@ XFILETXT::XFILETXT(): XFILECONTAINER()
 * --------------------------------------------------------------------------------------------------------------------*/
 XFILETXT::~XFILETXT()
 {
-  if(!DeletePrimaryFile()) return;
+  // Always release the OS handle first. Early-return on DeletePrimaryFile used to skip
+  // Close and leave Tests_Recorded.js locked until ActionScriptQA exited.
+  if(IsOpen()) Close();
+
+  DeletePrimaryFile();
 
   DeleteFormatFile();
 
@@ -157,6 +161,8 @@ bool XFILETXT::Open(XPATH& xpath, bool readonly)
     {
       if(IsBinaryFile()) 
         {
+          // file->Open already succeeded — must Close or the handle leaks until process exit.
+          file->Close();
           return false;
         }
     }
@@ -646,24 +652,34 @@ bool XFILETXT::IsBinaryFile()
   XBUFFER buffer;
   XDWORD  size          = MAX_BUFFER_TEST;
   XDWORD  controlchars  = 0;
+  XQWORD  position      = 0;
+
+  file->GetPosition(position);
 
   buffer.Resize(MAX_BUFFER_TEST);
   file->Read(buffer.Get(), &size);
 
-  if(size)
+  // Empty / size-unknown must NOT count as binary: GetSize()==0 used to make Open() fail
+  // (IsBinaryFile true → Close → false) and SCRIPT::Load reported "cannot load".
+  if(!size)
     {
-      for(XDWORD c=0; c<size; c++)
-        {
-          if((((int)buffer.Get()[c] >= 0x00) && ((int)buffer.Get()[c] < 0x09)) ||
-             (((int)buffer.Get()[c] >  0x0D) && ((int)buffer.Get()[c] < 0x20)))
-            {
-              controlchars++;
-            }
-        }
+      file->SetPosition(position);
+      return false;
+    }
 
-      int percent = (controlchars*100/size);
-      if(percent < 10) istextfile = true;
-    }     
+  for(XDWORD c=0; c<size; c++)
+    {
+      if((((int)buffer.Get()[c] >= 0x00) && ((int)buffer.Get()[c] < 0x09)) ||
+         (((int)buffer.Get()[c] >  0x0D) && ((int)buffer.Get()[c] < 0x20)))
+        {
+          controlchars++;
+        }
+    }
+
+  int percent = (controlchars*100/size);
+  if(percent < 10) istextfile = true;
+
+  file->SetPosition(position);
   
   return !istextfile;
 }

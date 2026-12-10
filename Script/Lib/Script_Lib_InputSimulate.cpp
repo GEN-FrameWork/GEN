@@ -112,6 +112,8 @@ bool SCRIPT_LIB_INPUTSIMULATE::AddLibraryFunctions(SCRIPT* script)
   script->AddLibraryFunction(this, NL("InpSim_Key_UnPress"), Call_Key_UnPress);
   script->AddLibraryFunction(this, NL("InpSim_Key_Click"), Call_Key_Click);
   script->AddLibraryFunction(this, NL("InpSim_Key_ClickByLiteral"), Call_Key_ClickByLiteral);
+  script->AddLibraryFunction(this, NL("InpSim_Key_PressByLiteral"), Call_Key_PressByLiteral);
+  script->AddLibraryFunction(this, NL("InpSim_Key_UnPressByLiteral"), Call_Key_UnPressByLiteral);
   script->AddLibraryFunction(this, NL("InpSim_Key_ClickByText"), Call_Key_ClickByText);
   script->AddLibraryFunction(this, NL("InpSim_Mouse_SetPos"), Call_Mouse_SetPos);
   script->AddLibraryFunction(this, NL("InpSim_Mouse_Click"), Call_Mouse_Click);
@@ -331,6 +333,82 @@ void Call_Key_ClickByLiteral(SCRIPT_LIB* library, SCRIPT* script, XVECTOR<XVARIA
 
   GEN_INPFACTORY.DeleteSimulator(inpsimulate);
 
+  (*returnvalue) = status;
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
+*
+* @fn         void Call_Key_PressByLiteral(...)
+* @brief      Hold a key down by literal name (no auto-release)
+* @ingroup    SCRIPT
+*
+* --------------------------------------------------------------------------------------------------------------------*/
+void Call_Key_PressByLiteral(SCRIPT_LIB* library, SCRIPT* script, XVECTOR<XVARIANT*>* params, XVARIANT* returnvalue)
+{
+  if((!library) || (!script) || (!params)  || (!returnvalue))
+    {
+      return;
+    }
+
+  returnvalue->Set();
+  bool status = false;
+
+  if(params->GetSize() < 1)
+    {
+      script->HaveError(SCRIPT_ERRORCODE_INSUF_PARAMS);
+      return;
+    }
+
+  XSTRING literal = (*params->Get(0));
+
+  INPSIMULATE* inpsimulate = GEN_INPFACTORY.CreateSimulator();
+  if(!inpsimulate)
+    {
+      (*returnvalue) = status;
+      return;
+    }
+
+  status = inpsimulate->Key_PressByLiteral(literal.Get());
+  GEN_INPFACTORY.DeleteSimulator(inpsimulate);
+  (*returnvalue) = status;
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
+*
+* @fn         void Call_Key_UnPressByLiteral(...)
+* @brief      Release a key held with PressByLiteral
+* @ingroup    SCRIPT
+*
+* --------------------------------------------------------------------------------------------------------------------*/
+void Call_Key_UnPressByLiteral(SCRIPT_LIB* library, SCRIPT* script, XVECTOR<XVARIANT*>* params, XVARIANT* returnvalue)
+{
+  if((!library) || (!script) || (!params)  || (!returnvalue))
+    {
+      return;
+    }
+
+  returnvalue->Set();
+  bool status = false;
+
+  if(params->GetSize() < 1)
+    {
+      script->HaveError(SCRIPT_ERRORCODE_INSUF_PARAMS);
+      return;
+    }
+
+  XSTRING literal = (*params->Get(0));
+
+  INPSIMULATE* inpsimulate = GEN_INPFACTORY.CreateSimulator();
+  if(!inpsimulate)
+    {
+      (*returnvalue) = status;
+      return;
+    }
+
+  status = inpsimulate->Key_UnPressByLiteral(literal.Get());
+  GEN_INPFACTORY.DeleteSimulator(inpsimulate);
   (*returnvalue) = status;
 }
 

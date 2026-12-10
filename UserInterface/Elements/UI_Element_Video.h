@@ -106,6 +106,9 @@ class UI_ELEMENT_VIDEO : public UI_ELEMENT
     // Advance PLAY timeline; returns true when the cached frame changed (caller should redraw).
     bool                                  AdvancePlayback                 ();
 
+    bool                                  GetExternalClock                ();
+    void                                  SetExternalClock                (bool on);
+
     // Letterbox scale into (box_w, box_h); caches result. Updates blit rect.
     bool                                  RebuildScaledBitmap             (int box_w, int box_h);
 
@@ -134,10 +137,12 @@ class UI_ELEMENT_VIDEO : public UI_ELEMENT
     UI_ELEMENT_VIDEO_STATE                state;
     UI_ELEMENT_VIDEO_FIT                  fitmode;
     XDWORD                                frame;
+    XDWORD                                play_start_frame;
     XDWORD                                nframes;
     XDWORD                                framerate;
     bool                                  loop;
     bool                                  autoplay;
+    bool                                  externalclock;
     XBYTE                                 alpha;
     bool                                  drew_this_frame;
 

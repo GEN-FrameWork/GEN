@@ -651,6 +651,20 @@ bool GRPSCREEN::Set_Position(int x, int y)
 
 /**-------------------------------------------------------------------------------------------------------------------
 *
+* @fn         bool GRPSCREEN::Set_Geometry(int x, int y, int clientwidth, int clientheight)
+* @brief      Set position + client size (platform override; base is a no-op)
+* @ingroup    GRAPHIC
+*
+* --------------------------------------------------------------------------------------------------------------------*/
+bool GRPSCREEN::Set_Geometry(int x, int y, int clientwidth, int clientheight)
+{
+  (void)x; (void)y; (void)clientwidth; (void)clientheight;
+  return false;
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
+*
 * @fn         bool GRPSCREEN::GetClientSize(int& width, int& height)
 * @brief      Get client size: the LIVE size of the native window's client area, as opposed to
 *             GetWidth()/GetHeight() which are the fixed CONTENT (canvas design) size. Each platform overrides
@@ -946,6 +960,47 @@ bool GRPSCREEN::CanClose()
 void GRPSCREEN::SetCanClose(bool canclose)
 {
   this->canclose = canclose;
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
+*
+* @fn         bool GRPSCREEN::IsWindowFocused()
+* @brief      True when this screen's window currently has mouse/keyboard focus
+* @ingroup    GRAPHIC
+*
+*---------------------------------------------------------------------------------------------------------------------*/
+bool GRPSCREEN::IsWindowFocused()
+{
+  return windowfocused;
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
+*
+* @fn         void GRPSCREEN::SetWindowFocused(bool focused)
+* @brief      Set window focused
+* @note       On focus loss with an active custom-chrome focus frame, dirties UI so the 1px border is cleared.
+* @ingroup    GRAPHIC
+*
+* @param[in]  focused : Focused value.
+*
+*---------------------------------------------------------------------------------------------------------------------*/
+void GRPSCREEN::SetWindowFocused(bool focused)
+{
+  if(windowfocused == focused) return;
+
+  windowfocused = focused;
+
+  #ifdef GRP_SCREEN_CUSTOMCHROMES_ACTIVE
+  if(!focused && IsCFGChromesActive() && GetCFGChromes() && GetCFGChromes()->GetFocusFrameActive())
+    {
+      if(UI_MANAGER::GetIsInstanced())
+        {
+          GEN_USERINTERFACE.Elements_SetToRedrawForScreen(this);
+        }
+    }
+  #endif
 }
 
 
@@ -2256,7 +2311,10 @@ bool GRPSCREEN::UpdateViewports()
   for(XDWORD c=0; c<viewports.GetSize(); c++)
     {      
       screencanvas->CopyBufferRenderFromViewport(viewports.Get(c));                               
-    } 
+    }
+
+  // Focus frame is painted in the present path (PresentCanvasGDI / BlitGLES) with the exact
+  // visible blit size — UpdateViewports must not stroke canvas edges that get cropped bottom-right.
        
   if(Style_Is(GRPSCREENSTYLE_TRANSPARENT))
     {
@@ -2458,6 +2516,8 @@ void GRPSCREEN::Clean()
   isshow                  = false;
 
   canclose                = true;
+
+  windowfocused           = false;
 
   cfgchromesactive        = false;
 

@@ -134,6 +134,7 @@ bool SCRIPT_LIB_SCREEN::AddLibraryFunctions(SCRIPT* script)
   script->AddLibraryFunction(this, NL("Screen_SetBmpFindCFG"), Call_Screen_SetBmpFindCFG);
   script->AddLibraryFunction(this, NL("Screen_SetFocus"), Call_Screen_SetFocus);
   script->AddLibraryFunction(this, NL("Screen_SetPosition"), Call_Screen_SetPosition);
+  script->AddLibraryFunction(this, NL("Screen_SetGeometry"), Call_Screen_SetGeometry);
   script->AddLibraryFunction(this, NL("Screen_Resize"), Call_Screen_Resize);
   script->AddLibraryFunction(this, NL("Screen_Minimize"), Call_Screen_Minimize);
   script->AddLibraryFunction(this, NL("Screen_Maximize"), Call_Screen_Maximize);
@@ -832,11 +833,9 @@ void Call_Screen_SetPosition(SCRIPT_LIB* library, SCRIPT* script, XVECTOR<XVARIA
                       if(screen)
                         {
                           screen->SetHandle(handle_windows);
-                          screen->Set_Position(positionx, positiony);
+                          status = screen->Set_Position(positionx, positiony);
                         
                           GEN_GRPFACTORY.DeleteScreen(screen);  
-
-                          status = true;   
                         }
                     } 
                     
@@ -849,6 +848,76 @@ void Call_Screen_SetPosition(SCRIPT_LIB* library, SCRIPT* script, XVECTOR<XVARIA
   applist.DeleteContents();
   applist.DeleteAll();
    
+  (*returnvalue) = status;
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
+*
+* @fn         void Call_Screen_SetGeometry(...)
+* @brief      Set outer position + client size + (caller still does SetFocus) for external apps
+* @ingroup    SCRIPT
+*
+* @param[in]  params : appname, windowtitle, x, y, clientw, clienth
+*
+* --------------------------------------------------------------------------------------------------------------------*/
+void Call_Screen_SetGeometry(SCRIPT_LIB* library, SCRIPT* script, XVECTOR<XVARIANT*>* params, XVARIANT* returnvalue)
+{
+  if(!library)      return;
+  if(!script)       return;
+  if(!params)       return;
+  if(!returnvalue)  return;
+
+  returnvalue->Set();
+
+  if(params->GetSize()<6)
+    {
+      script->HaveError(SCRIPT_ERRORCODE_INSUF_PARAMS);
+      return;
+    }
+
+  XVECTOR<XPROCESS*>  applist;
+  XSTRING             appname       = (*params->Get(0));
+  XSTRING             windowstitle  = (*params->Get(1));
+  int                 positionx     = 0;
+  int                 positiony     = 0;
+  int                 clientw       = 0;
+  int                 clienth       = 0;
+  bool                status        = false;
+
+  library->GetParamConverted(params->Get(2), positionx);
+  library->GetParamConverted(params->Get(3), positiony);
+  library->GetParamConverted(params->Get(4), clientw);
+  library->GetParamConverted(params->Get(5), clienth);
+
+  if(GEN_XPROCESSMANAGER.Application_GetRunningList(applist, true))
+    {
+      for(XDWORD c=0; c<applist.GetSize(); c++)
+        {
+          if(applist.Get(c)->GetName()->Find(appname, true)!= XSTRING_NOTFOUND)
+            {
+              if(applist.Get(c)->GetWindowTitle()->Find(windowstitle, true) != XSTRING_NOTFOUND)
+                {
+                  void* handle_windows = applist.Get(c)->GetWindowHandle();
+                  if(handle_windows)
+                    {
+                      GRPSCREEN* screen = GEN_GRPFACTORY.CreateScreen();
+                      if(screen)
+                        {
+                          screen->SetHandle(handle_windows);
+                          status = screen->Set_Geometry(positionx, positiony, clientw, clienth);
+                          GEN_GRPFACTORY.DeleteScreen(screen);
+                        }
+                    }
+                  break;
+                }
+            }
+        }
+    }
+
+  applist.DeleteContents();
+  applist.DeleteAll();
+
   (*returnvalue) = status;
 }
 
@@ -906,11 +975,9 @@ void Call_Screen_Resize(SCRIPT_LIB* library, SCRIPT* script, XVECTOR<XVARIANT*>*
                       if(screen)
                         {
                           screen->SetHandle(handle_windows);
-                          screen->Resize(sizex, sizey);
+                          status = screen->Resize(sizex, sizey);
                         
                           GEN_GRPFACTORY.DeleteScreen(screen);  
-
-                          status = true;   
                         }
                     } 
                     

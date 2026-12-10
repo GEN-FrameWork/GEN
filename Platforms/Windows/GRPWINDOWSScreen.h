@@ -61,6 +61,8 @@ class GRPWINDOWSSCREEN : public GRPSCREEN
 
     bool                                  Get_Position                        (int &x, int &y);
     bool                                  Set_Position                        (int x, int y);
+    // External-app QA: one SetWindowPos for outer top-left + client WxH (preferred over Set+Resize).
+    bool                                  Set_Geometry                        (int x, int y, int clientwidth, int clientheight);
 
     bool                                  GetClientSize                       (int& width, int& height);
 

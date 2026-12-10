@@ -58,7 +58,10 @@ enum XFILETXTTYPELF
   XFILETXTTYPELF_0D0A                        ,
 };
 
-#define XFILETXT_MAXBUFFER      (5000*1024)
+// Streaming read/write chunk. Was 5MB — GEN_NEW of that often failed after ScriptRecord
+// (heap pressure in Debug / 32-bit), so SCRIPT::Load returned false → "No se puede cargar"
+// even though Tests_Recorded.js existed and was valid. 256KB is enough per chunk.
+#define XFILETXT_MAXBUFFER      (256*1024)
 
 #define XFILETXT_TOLASTLINE     0x80000000
 

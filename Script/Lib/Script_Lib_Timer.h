@@ -30,6 +30,8 @@
 
 /*---- INCLUDES ------------------------------------------------------------------------------------------------------*/
 
+#include "XBase.h"
+
 #include "Script_Lib.h"
 
 
@@ -43,6 +45,7 @@
 /*---- CLASS ---------------------------------------------------------------------------------------------------------*/
 
 class XVARIANT;
+class XTIMER;
 class STRING;
 
 class SCRIPT_LIB_TIMER : public SCRIPT_LIB
@@ -54,9 +57,17 @@ class SCRIPT_LIB_TIMER : public SCRIPT_LIB
 
     bool                  AddLibraryFunctions     (SCRIPT* script);
 
+    bool                  Reset                   ();
+    XQWORD                GetMilliSeconds         ();
+    bool                  WaitUntil               (XQWORD targetms);
+
   private:
 
+    bool                  EnsureTimer             ();
+
     void                  Clean                   ();
+
+    XTIMER*               xtimer;
 };
 
 
@@ -64,6 +75,9 @@ class SCRIPT_LIB_TIMER : public SCRIPT_LIB
 /*---- INLINE FUNCTIONS + PROTOTYPES ---------------------------------------------------------------------------------*/
 
 void    Call_Sleep                    (SCRIPT_LIB* library, SCRIPT* script, XVECTOR<XVARIANT*>* params, XVARIANT* returnvalue);
+void    Call_Timer_Reset              (SCRIPT_LIB* library, SCRIPT* script, XVECTOR<XVARIANT*>* params, XVARIANT* returnvalue);
+void    Call_Timer_GetMilliSeconds    (SCRIPT_LIB* library, SCRIPT* script, XVECTOR<XVARIANT*>* params, XVARIANT* returnvalue);
+void    Call_Timer_WaitUntil          (SCRIPT_LIB* library, SCRIPT* script, XVECTOR<XVARIANT*>* params, XVARIANT* returnvalue);
 
 
 

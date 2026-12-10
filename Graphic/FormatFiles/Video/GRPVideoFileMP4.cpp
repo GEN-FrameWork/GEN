@@ -36,6 +36,7 @@
 
 #include "GRPVideoFileMP4.h"
 
+#include <stdlib.h>
 #include <string.h>
 
 extern "C"
@@ -793,7 +794,9 @@ bool GRPVIDEOFILEMP4::DecodeAudioPCM(XBUFFER& pcm, XDWORD& samplerate, XDWORD& c
   #else
   channels = (XDWORD)adec->channels;
   #endif
-  if(!channels) channels = 2;
+  if(!channels)   channels = 2;
+  // OpenAL / standard PCM playback supports mono (1) and stereo (2); downmix 5.1/multichannel cleanly via libswresample.
+  if(channels > 2) channels = 2;
 
   AVChannelLayout outch = {};
   av_channel_layout_default(&outch, (int)channels);
@@ -824,6 +827,48 @@ bool GRPVIDEOFILEMP4::DecodeAudioPCM(XBUFFER& pcm, XDWORD& samplerate, XDWORD& c
       return false;
     }
 
+  // Accumulate PCM in a geometrically grown buffer to avoid O(N^2) XBUFFER::Add reallocations on long clips.
+  size_t raw_cap  = 256 * 1024;
+  if(fmt->duration > 0)
+    {
+      XQWORD est_samples = (((XQWORD)fmt->duration * (XQWORD)samplerate) / (XQWORD)AV_TIME_BASE) + (XQWORD)samplerate;
+      XQWORD est_bytes   = est_samples * (XQWORD)channels * (XQWORD)sizeof(XWORD);
+      if(est_bytes > raw_cap && est_bytes < (XQWORD)0x7FFFFFFFU)
+        {
+          raw_cap = (size_t)est_bytes;
+        }
+    }
+
+  size_t raw_used = 0;
+  XBYTE* raw_buf  = (XBYTE*)malloc(raw_cap);
+  if(!raw_buf)
+    {
+      av_frame_free(&s16fr);
+      av_frame_free(&afr);
+      av_packet_free(&pkt);
+      swr_free(&swr);
+      avcodec_free_context(&adec);
+      avformat_close_input(&fmt);
+      return false;
+    }
+
+  auto append_bytes = [&](const XBYTE* data, size_t nbytes) -> bool
+    {
+      if(!data || !nbytes) return true;
+      if(raw_used + nbytes > raw_cap)
+        {
+          size_t new_cap = raw_cap * 2;
+          while(new_cap < raw_used + nbytes) new_cap *= 2;
+          XBYTE* nb = (XBYTE*)realloc(raw_buf, new_cap);
+          if(!nb) return false;
+          raw_buf = nb;
+          raw_cap = new_cap;
+        }
+      memcpy(raw_buf + raw_used, data, nbytes);
+      raw_used += nbytes;
+      return true;
+    };
+
   auto append_frame = [&](AVFrame* decoded) -> bool
     {
       if(!decoded || !decoded->nb_samples) return true;
@@ -846,14 +891,15 @@ bool GRPVIDEOFILEMP4::DecodeAudioPCM(XBUFFER& pcm, XDWORD& samplerate, XDWORD& c
       int got = swr_convert(swr, s16fr->data, out_samples,
                             (const uint8_t**)decoded->extended_data, decoded->nb_samples);
       if(got < 0) return false;
+      bool ok = true;
       if(got > 0)
         {
-          const int nbytes = got * (int)channels * (int)sizeof(XWORD);
-          pcm.Add(s16fr->data[0], (XDWORD)nbytes);
+          const size_t nbytes = (size_t)got * (size_t)channels * sizeof(XWORD);
+          ok = append_bytes(s16fr->data[0], nbytes);
         }
 
       av_frame_unref(s16fr);
-      return true;
+      return ok;
     };
 
   while(av_read_frame(fmt, pkt) >= 0)
@@ -910,13 +956,19 @@ bool GRPVIDEOFILEMP4::DecodeAudioPCM(XBUFFER& pcm, XDWORD& samplerate, XDWORD& c
             int got = swr_convert(swr, s16fr->data, delay, NULL, 0);
             if(got > 0)
               {
-                const int nbytes = got * (int)channels * (int)sizeof(XWORD);
-                pcm.Add(s16fr->data[0], (XDWORD)nbytes);
+                const size_t nbytes = (size_t)got * (size_t)channels * sizeof(XWORD);
+                append_bytes(s16fr->data[0], nbytes);
               }
           }
         av_frame_unref(s16fr);
       }
   }
+
+  if(raw_used > 0 && raw_used <= (size_t)0x7FFFFFFFU)
+    {
+      pcm.Add(raw_buf, (XDWORD)raw_used);
+    }
+  free(raw_buf);
 
   av_frame_free(&s16fr);
   av_frame_free(&afr);

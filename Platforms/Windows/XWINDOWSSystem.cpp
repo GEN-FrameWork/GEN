@@ -1398,35 +1398,73 @@ bool XWINDOWSSYSTEM::GetPathExecApplication(XCHAR* appname, XPATH& apppath)
 {
   apppath.Empty();
 
+  if(!appname || !appname[0]) return false;
+
   XWINDOWSREGISTRYMANAGER registrymanager;
   XWINDOWSREGISTRYKEY     registrykey;
+  XSTRING                 appexename;
   XSTRING                 keyname;
   HKEY                    handlekey[2] = { HKEY_CURRENT_USER, HKEY_LOCAL_MACHINE };
   XVARIANT                pathvalue;
-  bool                    status    = false;
-  
+  bool                    status       = false;
+
+  appexename = appname;
+  if(appexename.Find(NL(".exe"), true) == XSTRING_NOTFOUND)
+    {
+      appexename += NL(".exe");
+    }
+
   for(XDWORD c=0; c<2; c++)
     {
-      keyname.Format(NL("SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\App Paths\\%s.exe"), appname);
+      keyname.Format(NL("SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\App Paths\\%s"), appexename.Get());
 
-      if(registrymanager.OpenKey(handlekey[c], keyname, registrykey))
+      if(registrymanager.OpenKey(handlekey[c], keyname, registrykey, true))
         {
-          if(registrykey.ReadValue(NL("Path"), pathvalue))
+          if(registrykey.ReadValue(NL(""), pathvalue))
             {
+              XCHAR*  rawpath = (XCHAR*)pathvalue;
               XSTRING apppath_tempo;
 
-              apppath_tempo = (XSTRING&)pathvalue;
+              if(rawpath) apppath_tempo = rawpath;
 
-              apppath = apppath_tempo;
-              apppath.Slash_Add();
-              apppath.AddFormat(NL("%s.exe"), appname);  
+              apppath_tempo.DeleteCharacter(_C('"'));
+              apppath_tempo.DeleteCharacter(_C(' '), XSTRINGCONTEXT_FROM_FIRST);
+              apppath_tempo.DeleteCharacter(_C(' '), XSTRINGCONTEXT_TO_END);
 
-              status = true; 
+              if(!apppath_tempo.IsEmpty())
+                {
+                  apppath = apppath_tempo;
+                  apppath.Slash_Normalize(true);
 
-              break;                                  
+                  status = true;
+                }
             }
 
-          registrymanager.CloseKey(registrykey);    
+          if(!status && registrykey.ReadValue(NL("Path"), pathvalue))
+            {
+              XCHAR*  rawpath = (XCHAR*)pathvalue;
+              XSTRING apppath_tempo;
+
+              if(rawpath) apppath_tempo = rawpath;
+
+              apppath_tempo.DeleteCharacter(_C('"'));
+              apppath_tempo.DeleteCharacter(_C(' '), XSTRINGCONTEXT_FROM_FIRST);
+              apppath_tempo.DeleteCharacter(_C(' '), XSTRINGCONTEXT_TO_END);
+
+              if(!apppath_tempo.IsEmpty())
+                {
+                  apppath = apppath_tempo;
+                  apppath.Slash_Add();
+                  apppath += appexename;
+                  apppath.Slash_Normalize(true);
+
+                  status = true;
+                }
+            }
+
+          registrymanager.CloseKey(registrykey);
+
+          if(status) break;
         }
     }
 

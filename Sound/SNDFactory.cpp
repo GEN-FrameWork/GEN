@@ -443,6 +443,24 @@ bool SNDFACTORY::Sound_SetPitch(SNDITEM* item, float pitch)
 
 /**-------------------------------------------------------------------------------------------------------------------
 * 
+* @fn         float SNDFACTORY::Sound_GetSecondsOffset(SNDITEM* item)
+* @brief      Returns the current playback position in seconds for an active sound item.
+* @ingroup    SOUND
+* 
+* @param[in]  item : Item pointer to query.
+* 
+* @return     float : Playback offset in seconds, or -1.0f if not playing.
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
+float SNDFACTORY::Sound_GetSecondsOffset(SNDITEM* item)
+{
+  (void)item;
+  return -1.0f;
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
+* 
 * @fn         bool SNDFACTORY::DeleteAllItems()
 * @brief      Delete all items
 * @ingroup    SOUND
@@ -554,6 +572,47 @@ SNDITEM* SNDFACTORY::CreateItem(XCHAR* path)
 
   sounditems.Add(item);
   
+  return item;
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @fn         SNDITEM* SNDFACTORY::CreateItemFromPCM(XCHAR* id, XBYTE* pcm, XDWORD nbytes, XDWORD samplerate, XWORD channels)
+* @brief      Creates a playable SNDITEM directly from interleaved 16-bit signed PCM data in memory.
+* @ingroup    SOUND
+* 
+* @param[in]  id         : Logical identifier for the sound item.
+* @param[in]  pcm        : Interleaved S16LE PCM buffer.
+* @param[in]  nbytes     : Size in bytes of pcm.
+* @param[in]  samplerate : Sample rate in Hz.
+* @param[in]  channels   : Channel count (1 = mono, 2 = stereo).
+* 
+* @return     SNDITEM* : Pointer to the requested object; NULL if not available.
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
+SNDITEM* SNDFACTORY::CreateItemFromPCM(XCHAR* id, XBYTE* pcm, XDWORD nbytes, XDWORD samplerate, XWORD channels)
+{
+  if(!soundactive) return NULL;
+  if(!id || !pcm || !nbytes || !samplerate || !channels) return NULL;
+
+  SNDFILE* soundfile = SNDFILE::CreateFromPCM(pcm, nbytes, samplerate, channels);
+  if(!soundfile) return NULL;
+
+  SNDITEM* item = GEN_NEW SNDITEM();
+  if(!item)
+    {
+      GEN_DELETE soundfile;
+      return NULL;
+    }
+
+  item->SetType(SNDITEM_TYPE_FILE);
+  item->GetID()->Set(id);
+  item->SetStatus(SNDITEM_STATUS_NONE);
+  item->SetSoundFile(soundfile);
+
+  sounditems.Add(item);
+
   return item;
 }
 

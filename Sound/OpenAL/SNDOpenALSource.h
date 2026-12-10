@@ -69,6 +69,7 @@ class SNDOPENALSOURCE
     void                        ResetPlay                           ();
 
     void                        SetSecondsOffset                    (float seconds);
+    float                       GetSecondsOffset                    ();
     void                        SetSamplesOffset                    (int samples);
 
     void                        SetAquired                          (bool aquired);

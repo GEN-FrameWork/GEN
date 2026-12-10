@@ -247,6 +247,10 @@ bool GRPWINDOWSSCREEN::Create(bool show)
 
   GRPSCREEN::GetListScreens()->Add((void*)hwnd, this);
 
+  // WM_ACTIVATE often fires synchronously inside CreateWindowEx before the screen is registered
+  // above, so the first focus transition is missed. Sync from the OS once the map entry exists.
+  SetWindowFocused(hwnd && (GetForegroundWindow() == hwnd));
+
   return GRPSCREEN::Create(show);
 }
 
@@ -393,6 +397,17 @@ bool GRPWINDOWSSCREEN::PresentCanvasGDI(GRP2DCANVAS* canvas)
   const int blit_w = (cw < client_w) ? cw : client_w;
   const int blit_h = (ch < client_h) ? ch : client_h;
   const int src_y  = (ch > blit_h) ? (ch - blit_h) : 0;
+
+  #ifdef GRP_SCREEN_CUSTOMCHROMES_ACTIVE
+  // Last draw before the GDI dump: frame in the VISIBLE top-left blit rect (AGG y-up).
+  // When ch > blit_h the present keeps the top band — origin_y = ch - blit_h.
+  if(UI_MANAGER::GetIsInstanced())
+    {
+      const XDWORD origin_y = (ch > blit_h) ? (XDWORD)(ch - blit_h) : 0;
+      GEN_USERINTERFACE.PaintCFGChromesFocusFrame(this, (XDWORD)blit_w, (XDWORD)blit_h, 0, origin_y);
+      bits = canvas->Buffer_Get();
+    }
+  #endif
 
   SetDIBitsToDevice(presentdc, 0, 0, blit_w, blit_h, 0, src_y, 0, ch, bits, &hinfo, DIB_RGB_COLORS);
 
@@ -577,11 +592,18 @@ bool GRPWINDOWSSCREEN::Delete()
 * --------------------------------------------------------------------------------------------------------------------*/
 bool GRPWINDOWSSCREEN::Get_Position(int& x, int& y)
 {
-  RECT    rect;
+  if(!hwnd)
+    {
+      return false;
+    }
 
-  GetWindowRect(hwnd, &rect);
+  RECT rect;
+  if(!GetWindowRect(hwnd, &rect))
+    {
+      return false;
+    }
 
-  x = rect.left;  
+  x = rect.left;
   y = rect.top;
 
   return true;
@@ -602,6 +624,11 @@ bool GRPWINDOWSSCREEN::Get_Position(int& x, int& y)
 * --------------------------------------------------------------------------------------------------------------------*/
 bool GRPWINDOWSSCREEN::Set_Position(int x, int y)
 {
+  if(!hwnd)
+    {
+      return false;
+    }
+
   SetPosition(x, y);
 
   // NOTE: SWP_NOSIZE, so the size arguments are ignored by Windows -- they are passed as 0. What used to be
@@ -609,9 +636,46 @@ bool GRPWINDOWSSCREEN::Set_Position(int x, int y)
   // arguments and nowhere else (and which, incidentally, filled the RECT with left/right swapped:
   // "rect.right = x; rect.left = x + width;"). Removing it changes no behaviour whatsoever and takes two
   // pointless round trips per call out of the caption-drag path, which now runs on every input tick.
-  SetWindowPos(hwnd, NULL, positionx, positiony, 0, 0, SWP_NOSIZE | SWP_NOZORDER);
+  // SWP_SHOWWINDOW: restore visibility when moving an external app that launched minimized/hidden.
+  ShowWindow(hwnd, SW_RESTORE);
+  BOOL ok = SetWindowPos(hwnd, HWND_TOP, positionx, positiony, 0, 0, SWP_NOSIZE | SWP_SHOWWINDOW);
 
-  return true;
+  return ok ? true : false;
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
+*
+* @fn         bool GRPWINDOWSSCREEN::Set_Geometry(int x, int y, int clientwidth, int clientheight)
+* @brief      Set outer desktop position and client size in one SetWindowPos (ASQ external-app playback).
+* @ingroup    PLATFORM_WINDOWS
+*
+* --------------------------------------------------------------------------------------------------------------------*/
+bool GRPWINDOWSSCREEN::Set_Geometry(int x, int y, int clientwidth, int clientheight)
+{
+  if(!hwnd)
+    {
+      return false;
+    }
+
+  if(clientwidth < 1)  clientwidth  = 1;
+  if(clientheight < 1) clientheight = 1;
+
+  SetPosition(x, y);
+
+  DWORD style = (DWORD)GetWindowLong(hwnd, GWL_STYLE);
+  int   windowwidth  = 0;
+  int   windowheight = 0;
+
+  ClientSizeToWindowSize(clientwidth, clientheight, style, windowwidth, windowheight);
+
+  ShowWindow(hwnd, SW_RESTORE);
+  BOOL ok = SetWindowPos(hwnd, HWND_TOP, positionx, positiony, windowwidth, windowheight, SWP_SHOWWINDOW);
+
+  // Best-effort member sync only — do not fail the call if this screen has no canvas (foreign HWND).
+  UpdateSize(clientwidth, clientheight);
+
+  return ok ? true : false;
 }
 
 
@@ -748,6 +812,11 @@ bool GRPWINDOWSSCREEN::GetClientSize(int& width, int& height)
 * --------------------------------------------------------------------------------------------------------------------*/
 bool GRPWINDOWSSCREEN::Resize(int width, int height)
 {
+  if(!hwnd)
+    {
+      return false;
+    }
+
   DWORD style = (DWORD)GetWindowLong(hwnd, GWL_STYLE);
   int   windowwidth  = 0;
   int   windowheight = 0;
@@ -758,9 +827,13 @@ bool GRPWINDOWSSCREEN::Resize(int width, int height)
   // instead of being inflated by a non-client border that style never really has.
   ClientSizeToWindowSize(width, height, style, windowwidth, windowheight);
 
-  SetWindowPos(hwnd, NULL, positionx, positiony, windowwidth, windowheight, SWP_NOMOVE | SWP_NOZORDER);
+  ShowWindow(hwnd, SW_RESTORE);
+  BOOL ok = SetWindowPos(hwnd, HWND_TOP, positionx, positiony, windowwidth, windowheight, SWP_NOMOVE | SWP_SHOWWINDOW);
 
-  return UpdateSize(width, height);
+  // Foreign HWNDs (ASQ Screen_* on external apps) have no canvas — UpdateSize is best-effort only.
+  UpdateSize(width, height);
+
+  return ok ? true : false;
 }
 
 
@@ -1007,6 +1080,15 @@ bool GRPWINDOWSSCREEN::Show(bool active)
 
   isshow  = active;
 
+  if(active)
+    {
+      SetWindowFocused(GetForegroundWindow() == hwnd);
+    }
+   else
+    {
+      SetWindowFocused(false);
+    }
+
   return true;
 }
 
@@ -1143,10 +1225,14 @@ bool GRPWINDOWSSCREEN::Set_Focus()
     }
 
   ShowWindow(hwndtarget, SW_RESTORE);
+  // TOPMOST pulse: Win10/11 often ignores SetForegroundWindow from a console host
+  // (ActionScriptQA) unless the target briefly goes topmost.
+  SetWindowPos(hwndtarget, HWND_TOPMOST, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_SHOWWINDOW);
   BringWindowToTop(hwndtarget);
   SetForegroundWindow(hwndtarget);
   SetActiveWindow(hwndtarget);
   SetFocus(hwnd);
+  SetWindowPos(hwndtarget, HWND_NOTOPMOST, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_SHOWWINDOW);
 
   if(attachedtarget)
     {
@@ -2538,6 +2624,15 @@ LRESULT CALLBACK GRPWINDOWSSCREEN::BaseWndProc(HWND hwnd, UINT msg, WPARAM wpara
                                               {
                                                 screen->UpdateViewports();
                                               }
+                                          }
+                                      }
+                                      break;
+
+      case WM_ACTIVATE              : { GRPWINDOWSSCREEN* screen = (GRPWINDOWSSCREEN*)GRPSCREEN::GetListScreens()->Get((void*)hwnd);
+                                        if(screen)
+                                          {
+                                            // WA_ACTIVE / WA_CLICKACTIVE = has mouse/keyboard focus; WA_INACTIVE = lost.
+                                            screen->SetWindowFocused(LOWORD(wparam) != WA_INACTIVE);
                                           }
                                       }
                                       break;

@@ -147,10 +147,12 @@ void Call_GetPathScript(SCRIPT_LIB* library, SCRIPT* script, XVECTOR<XVARIANT*>*
 
   returnvalue->Set();
 
-  XSTRING path;
+  XPATH path;
 
   script->GetPath()->GetDriveAndPath(path);
-  
+  // Evidence/ListTest paths append "evidences" / filenames — always end with a slash.
+  if(!path.IsEmpty()) path.Slash_Add();
+
   (*returnvalue)  = path.Get();
 }
 

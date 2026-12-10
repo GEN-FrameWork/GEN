@@ -179,6 +179,50 @@ SNDFILE* SNDFILE::Create(XPATH& xpath)
 
 /**-------------------------------------------------------------------------------------------------------------------
 * 
+* @fn         SNDFILE* SNDFILE::CreateFromPCM(XBYTE* pcm, XDWORD nbytes, XDWORD samplerate, XWORD channels)
+* @brief      Creates an in-memory SNDFILE from interleaved 16-bit signed PCM samples.
+* @ingroup    SOUND
+* 
+* @param[in]  pcm        : Interleaved S16LE PCM buffer.
+* @param[in]  nbytes     : Size in bytes of pcm.
+* @param[in]  samplerate : Sample rate in Hz.
+* @param[in]  channels   : Channel count (1 = mono, 2 = stereo).
+* 
+* @return     SNDFILE* : Pointer to the requested object; NULL if invalid.
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
+SNDFILE* SNDFILE::CreateFromPCM(XBYTE* pcm, XDWORD nbytes, XDWORD samplerate, XWORD channels)
+{
+  if(!pcm || !nbytes || !samplerate || !channels) return NULL;
+
+  SNDFILE* sndfile = GEN_NEW SNDFILE();
+  if(!sndfile) return NULL;
+
+  sndfile->xbufferdecodeddata = GEN_NEW XBUFFER(false);
+  if(!sndfile->xbufferdecodeddata)
+    {
+      GEN_DELETE sndfile;
+      return NULL;
+    }
+
+  if(!sndfile->xbufferdecodeddata->Add(pcm, nbytes))
+    {
+      GEN_DELETE sndfile;
+      return NULL;
+    }
+
+  sndfile->type       = SNDFILE_TYPE_PCM;
+  sndfile->channels   = channels;
+  sndfile->samplerate = samplerate;
+  sndfile->nsamples   = nbytes / (XDWORD)(channels * sizeof(XWORD));
+  sndfile->duration   = (XDWORD)(((XQWORD)sndfile->nsamples * 1000ULL) / (XQWORD)samplerate);
+
+  return sndfile;
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
+* 
 * @fn         SNDFILE_TYPE SNDFILE::GetType()
 * @brief      Get type
 * @ingroup    SOUND

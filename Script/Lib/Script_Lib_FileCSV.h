@@ -59,6 +59,7 @@ class SCRIPT_LIB_FILECSV : public SCRIPT_LIB
 
     bool                  SetSeparator            (XSTRING& separator);
     bool                  SetHeader               (XVECTOR<XSTRING*>* elements);
+    bool                  SetAutoFlush            (bool active);
     bool                  AddRecord               (XVECTOR<XSTRING*>* elements);
 
     int                   GetNRecords             ();
@@ -82,6 +83,7 @@ class SCRIPT_LIB_FILECSV : public SCRIPT_LIB
     XFILECSV*             filecsv;
     XPATH                 filepath;
     bool                  haveheaderdeclared;
+    bool                  autoflush;
 };
 
 
@@ -94,6 +96,7 @@ void    Call_FileCSV_Close                (SCRIPT_LIB* library, SCRIPT* script, 
 void    Call_FileCSV_Save                 (SCRIPT_LIB* library, SCRIPT* script, XVECTOR<XVARIANT*>* params, XVARIANT* returnvalue);
 void    Call_FileCSV_SetSeparator         (SCRIPT_LIB* library, SCRIPT* script, XVECTOR<XVARIANT*>* params, XVARIANT* returnvalue);
 void    Call_FileCSV_SetHeader            (SCRIPT_LIB* library, SCRIPT* script, XVECTOR<XVARIANT*>* params, XVARIANT* returnvalue);
+void    Call_FileCSV_SetAutoFlush         (SCRIPT_LIB* library, SCRIPT* script, XVECTOR<XVARIANT*>* params, XVARIANT* returnvalue);
 void    Call_FileCSV_AddRecord            (SCRIPT_LIB* library, SCRIPT* script, XVECTOR<XVARIANT*>* params, XVARIANT* returnvalue);
 void    Call_FileCSV_GetNRecords          (SCRIPT_LIB* library, SCRIPT* script, XVECTOR<XVARIANT*>* params, XVARIANT* returnvalue);
 void    Call_FileCSV_GetNHeaderElements   (SCRIPT_LIB* library, SCRIPT* script, XVECTOR<XVARIANT*>* params, XVARIANT* returnvalue);

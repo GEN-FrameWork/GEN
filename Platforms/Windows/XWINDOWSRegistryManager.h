@@ -87,8 +87,8 @@ class XWINDOWSREGISTRYMANAGER
     bool                        CreateKey                 (HKEY handlekey, XCHAR* subkeystring, XWINDOWSREGISTRYKEY& registrykey);
     bool                        CreateKey                 (HKEY handlekey, XSTRING& subkeystring, XWINDOWSREGISTRYKEY& registrykey);
 
-    bool                        OpenKey                   (HKEY handlekey, XCHAR* subkeystring, XWINDOWSREGISTRYKEY& registrykey);
-    bool                        OpenKey                   (HKEY handlekey, XSTRING& subkeystring, XWINDOWSREGISTRYKEY& registrykey);
+    bool                        OpenKey                   (HKEY handlekey, XCHAR* subkeystring, XWINDOWSREGISTRYKEY& registrykey, bool readonly = false);
+    bool                        OpenKey                   (HKEY handlekey, XSTRING& subkeystring, XWINDOWSREGISTRYKEY& registrykey, bool readonly = false);
 
     bool                        EnumKeys                  (XWINDOWSREGISTRYKEY& registrykey, XVECTOR<XSTRING*>* keylist);
 

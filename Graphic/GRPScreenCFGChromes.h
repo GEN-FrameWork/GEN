@@ -80,6 +80,22 @@ class GRPSCREENCFGCHROMES
     XDWORD                                GetCustomAutoHide             ();
     void                                  SetCustomAutoHide             (XDWORD timehidden);
 
+    // 1px client focus frame (drawn by GEN when the window has mouse/keyboard focus).
+    // Default active color is white. Light/Dark stores are selected by the app via ApplyFocusFrameTheme.
+    bool                                  GetFocusFrameActive           ();
+    void                                  SetFocusFrameActive           (bool active);
+
+    void                                  SetFocusFrameColor            (XBYTE r, XBYTE g, XBYTE b, XBYTE a = 255);
+    void                                  GetFocusFrameColor            (XBYTE& r, XBYTE& g, XBYTE& b, XBYTE& a);
+
+    void                                  SetFocusFrameColorLight       (XBYTE r, XBYTE g, XBYTE b, XBYTE a = 255);
+    void                                  GetFocusFrameColorLight       (XBYTE& r, XBYTE& g, XBYTE& b, XBYTE& a);
+
+    void                                  SetFocusFrameColorDark        (XBYTE r, XBYTE g, XBYTE b, XBYTE a = 255);
+    void                                  GetFocusFrameColorDark        (XBYTE& r, XBYTE& g, XBYTE& b, XBYTE& a);
+
+    void                                  ApplyFocusFrameTheme          (bool light);
+
     #endif
 
     bool                                  CopyTo                        (GRPSCREENCFGCHROMES& cfgchromes);
@@ -107,6 +123,20 @@ class GRPSCREENCFGCHROMES
     XSTRING                               customlayoutfile;
     XSTRING                               customlayoutname;
     XDWORD                                customautohide;
+
+    bool                                  focusframeactive;
+    XBYTE                                 focusframer;
+    XBYTE                                 focusframeg;
+    XBYTE                                 focusframeb;
+    XBYTE                                 focusframea;
+    XBYTE                                 focusframer_light;
+    XBYTE                                 focusframeg_light;
+    XBYTE                                 focusframeb_light;
+    XBYTE                                 focusframea_light;
+    XBYTE                                 focusframer_dark;
+    XBYTE                                 focusframeg_dark;
+    XBYTE                                 focusframeb_dark;
+    XBYTE                                 focusframea_dark;
     #endif
 };
 

@@ -459,6 +459,19 @@ bool XWINDOWSCONSOLE::Set_Focus()
   #ifndef APPFLOW_GRAPHICS_NOTCONSOLE_ACTIVE
   HWND hwindow = GetConsoleWindow();
   if(!hwindow) return false;
+
+  // Re-assert no Quick Edit: a click on the console can still enter mark mode on some hosts.
+  {
+    HANDLE hinput = GetStdHandle(STD_INPUT_HANDLE);
+    DWORD  mode   = 0;
+    if(hinput && hinput != INVALID_HANDLE_VALUE && GetConsoleMode(hinput, &mode))
+      {
+        mode |= ENABLE_EXTENDED_FLAGS;
+        mode &= ~(ENABLE_QUICK_EDIT_MODE | ENABLE_INSERT_MODE);
+        SetConsoleMode(hinput, mode);
+      }
+  }
+
   return Set_InputFocus((void*)hwindow);
   #else
   return false;
@@ -733,6 +746,19 @@ bool XWINDOWSCONSOLE::Generate()
   freopen("CON", "w", stdout);
   freopen("CON", "w", stderr);
   freopen("CON", "r", stdin);
+
+  // Quick Edit / "Seleccionar" pauses the console and swallows F1/F4/Space until Escape.
+  // ActionScriptQA needs those keys after clicking the console to finish a recording.
+  {
+    HANDLE hinput = GetStdHandle(STD_INPUT_HANDLE);
+    DWORD  mode   = 0;
+    if(hinput && hinput != INVALID_HANDLE_VALUE && GetConsoleMode(hinput, &mode))
+      {
+        mode |= ENABLE_EXTENDED_FLAGS;
+        mode &= ~(ENABLE_QUICK_EDIT_MODE | ENABLE_INSERT_MODE);
+        SetConsoleMode(hinput, mode);
+      }
+  }
 
   /*
   HANDLE  consoleoutput = GetStdHandle(STD_OUTPUT_HANDLE);

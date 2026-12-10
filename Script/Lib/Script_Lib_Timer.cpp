@@ -36,6 +36,7 @@
 
 #include "Script_Lib_Timer.h"
 
+#include "XFactory.h"
 #include "XSleep.h"
 #include "XTimer.h"
 
@@ -82,6 +83,12 @@ SCRIPT_LIB_TIMER::SCRIPT_LIB_TIMER() : SCRIPT_LIB(SCRIPT_LIB_NAME_TIMER)
 * --------------------------------------------------------------------------------------------------------------------*/
 SCRIPT_LIB_TIMER::~SCRIPT_LIB_TIMER()
 {
+  if(xtimer)
+    {
+      GEN_XFACTORY.DeleteTimer(xtimer);
+      xtimer = NULL;
+    }
+
   Clean();
 }
 
@@ -103,7 +110,104 @@ bool SCRIPT_LIB_TIMER::AddLibraryFunctions(SCRIPT* script)
 
   this->script = script;
 
-  script->AddLibraryFunction(this, NL("Sleep"), Call_Sleep);
+  script->AddLibraryFunction(this, NL("Sleep")                , Call_Sleep);
+  script->AddLibraryFunction(this, NL("Timer_Reset")          , Call_Timer_Reset);
+  script->AddLibraryFunction(this, NL("Timer_GetMilliSeconds"), Call_Timer_GetMilliSeconds);
+  script->AddLibraryFunction(this, NL("Timer_WaitUntil")      , Call_Timer_WaitUntil);
+
+  return true;
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @fn         bool SCRIPT_LIB_TIMER::Reset()
+* @brief      Reset monotonic timer origin
+* @ingroup    SCRIPT
+* 
+* @return     bool : true if the operation is successful; otherwise false.
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
+bool SCRIPT_LIB_TIMER::Reset()
+{
+  if(!EnsureTimer()) return false;
+
+  xtimer->Reset();
+
+  return true;
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @fn         XQWORD SCRIPT_LIB_TIMER::GetMilliSeconds()
+* @brief      Get elapsed milliseconds since last reset
+* @ingroup    SCRIPT
+* 
+* @return     XQWORD : Elapsed milliseconds.
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
+XQWORD SCRIPT_LIB_TIMER::GetMilliSeconds()
+{
+  if(!EnsureTimer()) return 0;
+
+  return xtimer->GetMeasureMilliSeconds();
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @fn         bool SCRIPT_LIB_TIMER::WaitUntil(XQWORD targetms)
+* @brief      Wait until elapsed milliseconds reach targetms on the monotonic timer
+* @ingroup    SCRIPT
+* 
+* @param[in]  targetms : Target timestamp in milliseconds since last reset.
+* 
+* @return     bool : true if the operation is successful; otherwise false.
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
+bool SCRIPT_LIB_TIMER::WaitUntil(XQWORD targetms)
+{
+  if(!EnsureTimer()) return false;
+
+  while(true)
+    {
+      XQWORD now = xtimer->GetMeasureMilliSeconds();
+      if(now >= targetms) break;
+
+      XQWORD remaining = targetms - now;
+      if(remaining > 20)
+        {
+          GEN_XSLEEP.MilliSeconds((int)(remaining - 16));
+        }
+       else
+        {
+          GEN_XSLEEP.MicroSeconds(500);
+        }
+    }
+
+  return true;
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @fn         bool SCRIPT_LIB_TIMER::EnsureTimer()
+* @brief      Create XTIMER instance if needed
+* @note       INTERNAL
+* @ingroup    SCRIPT
+* 
+* @return     bool : true if the operation is successful; otherwise false.
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
+bool SCRIPT_LIB_TIMER::EnsureTimer()
+{
+  if(xtimer) return true;
+
+  xtimer = GEN_XFACTORY.CreateTimer();
+  if(!xtimer) return false;
+
+  xtimer->Reset();
 
   return true;
 }
@@ -119,7 +223,7 @@ bool SCRIPT_LIB_TIMER::AddLibraryFunctions(SCRIPT* script)
 * --------------------------------------------------------------------------------------------------------------------*/
 void SCRIPT_LIB_TIMER::Clean()
 {
-
+  xtimer = NULL;
 }
 
 
@@ -159,6 +263,100 @@ void Call_Sleep(SCRIPT_LIB* library, SCRIPT* script, XVECTOR<XVARIANT*>* params,
   library->GetParamConverted(params->Get(0), milliseconds);
 
   GEN_XSLEEP.MilliSeconds(milliseconds);
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @fn         void Call_Timer_Reset(SCRIPT_LIB* library, SCRIPT* script, XVECTOR<XVARIANT*>* params, XVARIANT* returnvalue)
+* @brief      Call_Timer_Reset
+* @ingroup    SCRIPT
+* 
+* @param[in]  library : Library pointer to use.
+* @param[in]  script : Script pointer to use.
+* @param[in]  params : Params pointer to use.
+* @param[in]  returnvalue : Returnvalue pointer to use.
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
+void Call_Timer_Reset(SCRIPT_LIB* library, SCRIPT* script, XVECTOR<XVARIANT*>* params, XVARIANT* returnvalue)
+{
+  if(!library)      return;
+  if(!script)       return;
+  if(!params)       return;
+  if(!returnvalue)  return;
+
+  returnvalue->Set();
+
+  SCRIPT_LIB_TIMER* lib    = (SCRIPT_LIB_TIMER*)library;
+  bool              status = lib->Reset();
+
+  (*returnvalue) = status;
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @fn         void Call_Timer_GetMilliSeconds(SCRIPT_LIB* library, SCRIPT* script, XVECTOR<XVARIANT*>* params, XVARIANT* returnvalue)
+* @brief      Call_Timer_GetMilliSeconds
+* @ingroup    SCRIPT
+* 
+* @param[in]  library : Library pointer to use.
+* @param[in]  script : Script pointer to use.
+* @param[in]  params : Params pointer to use.
+* @param[in]  returnvalue : Returnvalue pointer to use.
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
+void Call_Timer_GetMilliSeconds(SCRIPT_LIB* library, SCRIPT* script, XVECTOR<XVARIANT*>* params, XVARIANT* returnvalue)
+{
+  if(!library)      return;
+  if(!script)       return;
+  if(!params)       return;
+  if(!returnvalue)  return;
+
+  returnvalue->Set();
+
+  SCRIPT_LIB_TIMER* lib = (SCRIPT_LIB_TIMER*)library;
+  XQWORD            ms  = lib->GetMilliSeconds();
+
+  (*returnvalue) = ms;
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @fn         void Call_Timer_WaitUntil(SCRIPT_LIB* library, SCRIPT* script, XVECTOR<XVARIANT*>* params, XVARIANT* returnvalue)
+* @brief      Call_Timer_WaitUntil
+* @ingroup    SCRIPT
+* 
+* @param[in]  library : Library pointer to use.
+* @param[in]  script : Script pointer to use.
+* @param[in]  params : Params pointer to use.
+* @param[in]  returnvalue : Returnvalue pointer to use.
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
+void Call_Timer_WaitUntil(SCRIPT_LIB* library, SCRIPT* script, XVECTOR<XVARIANT*>* params, XVARIANT* returnvalue)
+{
+  if(!library)      return;
+  if(!script)       return;
+  if(!params)       return;
+  if(!returnvalue)  return;
+
+  returnvalue->Set();
+
+  if(!params->GetSize())
+    {
+      script->HaveError(SCRIPT_ERRORCODE_INSUF_PARAMS);
+      return;
+    }
+
+  double targetms = 0.0;
+  library->GetParamConverted(params->Get(0), targetms);
+  if(targetms < 0.0) targetms = 0.0;
+
+  SCRIPT_LIB_TIMER* lib    = (SCRIPT_LIB_TIMER*)library;
+  bool              status = lib->WaitUntil((XQWORD)targetms);
+
+  (*returnvalue) = status;
 }
 
 

@@ -50,6 +50,8 @@
 
 #include "GEN_Control.h"
 
+#include <string.h>
+
 
 
 
@@ -465,6 +467,63 @@ XDWORD DIOCAMERA::GetLastErrorCode()
   return lasterrorcode;
 }
 
+/**-------------------------------------------------------------------------------------------------------------------
+*
+* @fn         void DIOCAMERA::SetCaptureClippingEnabled(bool enabled)
+* @brief      Enables/disables capture clipping (ROI).
+* @ingroup    DATAIO
+*
+* --------------------------------------------------------------------------------------------------------------------*/
+void DIOCAMERA::SetCaptureClippingEnabled(bool enabled)
+{
+  capture_clipping_enabled = enabled;
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
+*
+* @fn         bool DIOCAMERA::GetCaptureClippingEnabled() const
+* @brief      Returns capture clipping enabled.
+* @ingroup    DATAIO
+*
+* --------------------------------------------------------------------------------------------------------------------*/
+bool DIOCAMERA::GetCaptureClippingEnabled() const
+{
+  return capture_clipping_enabled;
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
+*
+* @fn         void DIOCAMERA::SetCaptureClippingRect(XDWORD x, XDWORD y, XDWORD width, XDWORD height)
+* @brief      Sets clipping rectangle in raw camera frame coordinates.
+* @ingroup    DATAIO
+*
+* --------------------------------------------------------------------------------------------------------------------*/
+void DIOCAMERA::SetCaptureClippingRect(XDWORD x, XDWORD y, XDWORD width, XDWORD height)
+{
+  capture_clipping_x = x;
+  capture_clipping_y = y;
+  capture_clipping_w = width;
+  capture_clipping_h = height;
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
+*
+* @fn         void DIOCAMERA::GetCaptureClippingRect(XDWORD* x, XDWORD* y, XDWORD* width, XDWORD* height) const
+* @brief      Gets clipping rectangle in raw camera frame coordinates.
+* @ingroup    DATAIO
+*
+* --------------------------------------------------------------------------------------------------------------------*/
+void DIOCAMERA::GetCaptureClippingRect(XDWORD* x, XDWORD* y, XDWORD* width, XDWORD* height) const
+{
+  if(x) *x = capture_clipping_x;
+  if(y) *y = capture_clipping_y;
+  if(width) *width = capture_clipping_w;
+  if(height) *height = capture_clipping_h;
+}
+
 
 /**-------------------------------------------------------------------------------------------------------------------
 * 
@@ -477,10 +536,70 @@ bool DIOCAMERA::SetLastFrame(DIOCAMERAFRAME& frame)
 {
   if(!framemutex) return false;
 
+  DIOCAMERAFRAME* pframe = &frame;
+  DIOCAMERAFRAME  clipped;
+
+  // ROI/clipping path: keep UI's logic untouched by returning a cropped frame.
+  if(capture_clipping_enabled &&
+     capture_clipping_w && capture_clipping_h &&
+     frame.GetPixelFormat() == DIOCAMERA_PIXELFORMAT_RGB24 &&
+     frame.GetWidth() && frame.GetHeight() &&
+     frame.GetBuffer() && frame.GetBuffer()->Get())
+    {
+      const XDWORD sw = frame.GetWidth();
+      const XDWORD sh = frame.GetHeight();
+
+      XDWORD x  = capture_clipping_x;
+      XDWORD y  = capture_clipping_y;
+      XDWORD rw = capture_clipping_w;
+      XDWORD rh = capture_clipping_h;
+
+      if(x >= sw) x = 0;
+      if(y >= sh) y = 0;
+      if(rw == 0 || rh == 0) { rw = sw; rh = sh; }
+
+      if((x + rw) > sw) rw = sw - x;
+      if((y + rh) > sh) rh = sh - y;
+
+      if(rw > 0 && rh > 0)
+        {
+          const XBYTE* src = frame.GetBuffer()->Get();
+          const XDWORD  srcstride = frame.GetStride() ? frame.GetStride() : (sw * 3);
+          const XDWORD  dststride = rw * 3;
+
+          XBUFFER* dstbuf = clipped.GetBuffer();
+          if(dstbuf)
+            {
+              clipped.SetWidth(rw);
+              clipped.SetHeight(rh);
+              clipped.SetStride(dststride);
+              clipped.SetPixelFormat(DIOCAMERA_PIXELFORMAT_RGB24);
+              clipped.SetTimestamp(frame.GetTimestamp());
+
+              dstbuf->Empty();
+              const XDWORD dstsize = dststride * rh;
+              if(dstbuf->Resize(dstsize))
+                {
+                  XBYTE* dst = dstbuf->Get();
+                  if(dst)
+                    {
+                      for(XDWORD row = 0; row < rh; row++)
+                        {
+                          const XBYTE* srow = src + (y + row) * srcstride + x * 3;
+                          XBYTE*       drow = dst + row * dststride;
+                          memcpy(drow, srow, dststride);
+                        }
+                      pframe = &clipped;
+                    }
+                }
+            }
+        }
+    }
+
   framemutex->Lock();
   framesequence++;
-  frame.SetSequence(framesequence);
-  lastframe.CopyFrom(frame);
+  pframe->SetSequence(framesequence);
+  lastframe.CopyFrom(*pframe);
   framemutex->UnLock();
 
   PostCameraEvent(DIOCAMERA_XEVENT_TYPE_FRAME);
@@ -574,6 +693,12 @@ void DIOCAMERA::Clean()
   framesequence     = 0;
   xthreadcapture    = NULL;
   lasterrorcode     = 0;
+
+  capture_clipping_enabled = false;
+  capture_clipping_x       = 0;
+  capture_clipping_y       = 0;
+  capture_clipping_w       = 0;
+  capture_clipping_h       = 0;
 }
 
 

@@ -4355,6 +4355,33 @@ bool UI_SKINCANVAS::CalculateBoundaryLine_EditText(UI_ELEMENT* element, bool adj
 }
 
 
+static void UI_SkinCanvas_ShiftSubElementsPosition(UI_ELEMENT* element, double dx, double dy)
+{
+  if(!element) return;
+
+  for(XDWORD d = 0; d < element->GetComposeElements()->GetSize(); d++)
+    {
+      UI_ELEMENT* subelement = element->GetComposeElements()->Get(d);
+      if(!subelement) continue;
+
+      subelement->SetXPosition(subelement->GetXPosition() + dx);
+      subelement->SetYPosition(subelement->GetYPosition() + dy);
+
+      if(dynamic_cast<UI_ELEMENT_FORM*>(subelement))
+        {
+          UI_ELEMENT_FORM* subform = (UI_ELEMENT_FORM*)subelement;
+          if((subform->GetVisibleRect()->width > 0.0) || (subform->GetVisibleRect()->height > 0.0))
+            {
+              subform->GetVisibleRect()->x += dx;
+              subform->GetVisibleRect()->y += dy;
+            }
+        }
+
+      UI_SkinCanvas_ShiftSubElementsPosition(subelement, dx, dy);
+    }
+}
+
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         bool UI_SKINCANVAS::CalculateBoundaryLine_Form(UI_ELEMENT* element, bool adjustsizemargin)
@@ -4383,7 +4410,7 @@ bool UI_SKINCANVAS::CalculateBoundaryLine_Form(UI_ELEMENT* element, bool adjusts
   // CFG Chromes). Its width is not a design decision of the layout: it IS the width of the window the chrome
   // is applied to. Resolving it here -- instead of making every chrome .xml hardcode a number -- is what lets
   // the very same chrome bundle (defaultwindowschromes.zip) be reused by applications of different sizes
-  // (WindowChromes 1024, UI_System 1440, …).
+  // (GraphicsFormats 1024, UI_System 1440, …).
   //
   // Without this, a caption authored with no "width" attribute falls into the generic AUTO/0 case below, which
   // shrink-wraps the form around its own children. The bar then collapses to roughly the width of the title
@@ -4455,9 +4482,18 @@ bool UI_SKINCANVAS::CalculateBoundaryLine_Form(UI_ELEMENT* element, bool adjusts
                                           break;	    
     }
 
+  double old_x = element_form->GetXPosition();
+  double old_y = element_form->GetYPosition();
+
   CalculePosition(element_form, fatherwidth, fatherheight, adjustsizemargin);
-  
-  AddPositionSubElements(element_form);
+
+  double dx = element_form->GetXPosition() - old_x;
+  double dy = element_form->GetYPosition() - old_y;
+
+  if((dx != 0.0) || (dy != 0.0))
+    {
+      UI_SkinCanvas_ShiftSubElementsPosition(element_form, dx, dy);
+    }
 
   return true;
 }
@@ -5867,9 +5903,15 @@ bool UI_SKINCANVAS::PrepareTextContentChange(UI_ELEMENT* element)
               XBYTE pr = 13, pg = 17, pb = 23;
               UI_LAYOUT* prefer = father->GetLayout();
               if(!prefer) prefer = element->GetLayout();
-              UI_SkinCanvas_ResolvePageRGB(prefer, pr, pg, pb);
-              UI_SkinCanvas_FillRectOpaque(canvas, left, top, right - left, bottom - top, pr, pg, pb);
-              erased = true;
+              if(UI_SkinCanvas_ResolvePageRGB(prefer, pr, pg, pb))
+                {
+                  UI_SkinCanvas_FillRectOpaque(canvas, left, top, right - left, bottom - top, pr, pg, pb);
+                  erased = true;
+                }
+               else if(!form_restored)
+                {
+                  erased = EraseElementWithLayoutBackground(element) || erased;
+                }
             }
         }
 
@@ -8618,7 +8660,7 @@ bool UI_SKINCANVAS::Draw_Option(UI_ELEMENT* element)
             {
               UI_ELEMENT* optionchild = (UI_ELEMENT*)element_option->GetComposeElements()->Get(c);
               if(!optionchild) continue;
-              // Compose-only icons (UI_Video btn_record ic_record / ic_stoprec, transport SVGs)
+              // Compose-only icons (UI_CameraMonitor btn_record ic_record / ic_stoprec, transport SVGs)
               // are not Get_UIAnimation() — must dirty them too or DiscardAnimBackdrop leaves a
               // blank face on opaque buttons (color_rec) after every chrome redraw.
               if((optionchild->GetType() == UI_ELEMENT_TYPE_TEXT) && (optionchild != (UI_ELEMENT*)element_text))
@@ -8670,7 +8712,7 @@ bool UI_SKINCANVAS::Draw_Option(UI_ELEMENT* element)
       // Extra compose TEXT siblings (e.g. UI_Options gallery row dates nested in the button) — not
       // returned by Get_UIText(), which only tracks the primary label.
       // Extra compose ANIMATION siblings likewise: XML option parsing Set_UIAnimation()'s the LAST
-      // animation child, so an idle icon (UI_Video ic_record) before a hidden twin (ic_stoprec) was
+      // animation child, so an idle icon (UI_CameraMonitor ic_record) before a hidden twin (ic_stoprec) was
       // never painted by Draw_Option — only the hidden last child was Get_UIAnimation().
       for(XDWORD c=0; c<element_option->GetComposeElements()->GetSize(); c++)
         {
@@ -14305,7 +14347,27 @@ bool UI_SKINCANVAS::TextBackdrop_InvalidateOverlapping(double x, double y, doubl
               break; // stop at first form even if taller / wider
             }
 
-          if(!legend_caption)
+          // Descendant of the repainting container (e.g. chrome role="title" inside translucent
+          // caption color="black,25"): its TextBackdrop was captured ON TOP OF the parent's fill,
+          // NOT the under-form background. Draw_Form just restored FormBackdrop (true background)
+          // and is about to repaint its translucent fill; PutBitmapNoAlpha-ing this child cache
+          // would overwrite FormBackdrop with the already-tinted fill and compound alpha on every
+          // redraw until the title box turns solid black (124 -> 68 -> 37 -> 20 -> 11 -> 6 -> 0).
+          // Discard without restoring so Draw_Text re-captures fresh pixels after the parent paints.
+          bool is_descendant_of_source = false;
+          if(source && text_owner)
+            {
+              for(UI_ELEMENT* walk = text_owner->GetFather(); walk; walk = walk->GetFather())
+                {
+                  if(walk == source)
+                    {
+                      is_descendant_of_source = true;
+                      break;
+                    }
+                }
+            }
+
+          if(!legend_caption && !is_descendant_of_source)
             {
               // FULL restore (not intersection-only). Section titles that sit just above a frame
               // (UI_Options lbl_nav / ic_nav above frame_nav) only graze the form's padded ownarea.
@@ -14314,7 +14376,7 @@ bool UI_SKINCANVAS::TextBackdrop_InvalidateOverlapping(double x, double y, doubl
               // blackening on every hover of the menu below. Full PutBitmapNoAlpha clears all glyph
               // ink before the owner redraws. (Intersection remains elsewhere for OptionBackdrop
               // peels that must not repaint a whole bubble into a legend strip.)
-          PutBitmapNoAlpha(entry->GetXPos(), entry->GetYPos(), entry->GetBitmap());
+              PutBitmapNoAlpha(entry->GetXPos(), entry->GetYPos(), entry->GetBitmap());
             }
 
           if(text_owner) text_owner->SetMustReDraw(true);
@@ -14469,13 +14531,32 @@ bool UI_SKINCANVAS::AnimBackdrop_InvalidateOverlapping(double x, double y, doubl
       bool overlaps = (left1 < right2) && (right1 > left2) && (top1 < bottom2) && (bottom1 > top2);
       if(overlaps)
         {
-          // FULL restore — same rationale as TextBackdrop_InvalidateOverlapping: edge-overlap from a
-          // neighbour form's padded rebuild area (UI_Options ic_nav just above frame_nav) must erase
-          // the whole soft-alpha icon before discard. Intersection-only left the bulk of the PNG on
-          // screen; the next Draw_Animation re-captured it and PutBitmapAlpha stacked → progressive
-          // blackening while hovering the nav/gal menu. Chrome role=icon no longer keeps an
-          // AnimBackdrop (Draw_Animation deletes it), so the old intersection carve-out is obsolete.
-          PutBitmapNoAlpha(entry->GetXPos(), entry->GetYPos(), entry->GetBitmap());
+          // Descendant of the repainting container: its AnimBackdrop holds the parent's prior fill,
+          // not the true under-form backdrop; restoring it over a freshly restored FormBackdrop
+          // compounds translucent fills just like TextBackdrop_InvalidateOverlapping. Discard only.
+          bool is_descendant_of_source = false;
+          if(source && anim_owner)
+            {
+              for(UI_ELEMENT* walk = anim_owner->GetFather(); walk; walk = walk->GetFather())
+                {
+                  if(walk == source)
+                    {
+                      is_descendant_of_source = true;
+                      break;
+                    }
+                }
+            }
+
+          if(!is_descendant_of_source)
+            {
+              // FULL restore — same rationale as TextBackdrop_InvalidateOverlapping: edge-overlap from a
+              // neighbour form's padded rebuild area (UI_Options ic_nav just above frame_nav) must erase
+              // the whole soft-alpha icon before discard. Intersection-only left the bulk of the PNG on
+              // screen; the next Draw_Animation re-captured it and PutBitmapAlpha stacked → progressive
+              // blackening while hovering the nav/gal menu. Chrome role=icon no longer keeps an
+              // AnimBackdrop (Draw_Animation deletes it), so the old intersection carve-out is obsolete.
+              PutBitmapNoAlpha(entry->GetXPos(), entry->GetYPos(), entry->GetBitmap());
+            }
 
           if(anim_owner) anim_owner->SetMustReDraw(true);
 

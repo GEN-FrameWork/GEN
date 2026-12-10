@@ -485,7 +485,7 @@ bool DIOLINUXCAMERAV4L2::EnsureStreamingFrames()
       return false;
     }
 
-  // Keep timeouts tight: UI_Video Activate()/hotplug runs on the main thread.
+  // Keep timeouts tight: UI_CameraMonitor Activate()/hotplug runs on the main thread.
   if(ProbeFirstFrame(800)) return true;
 
   #ifdef THIRDPARTYLIBRARIES_JPEGLIB_ACTIVE

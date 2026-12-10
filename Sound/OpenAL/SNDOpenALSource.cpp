@@ -326,7 +326,12 @@ void SNDOPENALSOURCE::Play()
 {
   if(!IsPLaying())
     {     
-      alSourcei(source, AL_BUFFER, albuffer.GetHandle());
+      ALint state = AL_INITIAL;
+      alGetSourcei(source, AL_SOURCE_STATE, &state);
+      if(state != AL_PAUSED)
+        {
+          alSourcei(source, AL_BUFFER, albuffer.GetHandle());
+        }
       alSourcePlay(source);
 
       isplaying = true;      
@@ -358,15 +363,24 @@ void SNDOPENALSOURCE::ResetPlay()
 * --------------------------------------------------------------------------------------------------------------------*/
 void SNDOPENALSOURCE::SetSecondsOffset(float seconds)
 {
-  /*
-  if(element)
-    {
-      if(seconds <= element->GetDuration())
-        {
-          alSourcef(source, AL_SEC_OFFSET, seconds);
-        }
-    }
-  */
+  alSourcef(source, AL_SEC_OFFSET, seconds);
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @fn         float SNDOPENALSOURCE::GetSecondsOffset()
+* @brief      Returns the current playback position of the OpenAL source in seconds.
+* @ingroup    SOUND
+* 
+* @return     float : Current offset in seconds, or -1.0f if unavailable.
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
+float SNDOPENALSOURCE::GetSecondsOffset()
+{
+  ALfloat seconds = -1.0f;
+  alGetSourcef(source, AL_SEC_OFFSET, &seconds);
+  return (float)seconds;
 }
 
 

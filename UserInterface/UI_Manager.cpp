@@ -1368,6 +1368,9 @@ bool UI_MANAGER::Update()
       Element_DrawModalOnTop();
     }
 
+  // Focus frame is painted in GRPSCREEN::UpdateViewports() on the viewport canvas, immediately before
+  // CopyBufferRenderFromViewport — after DrawFrame post-Update repairs and before present.
+
   #else
 
   for(XDWORD c=0; c<layouts.GetSize(); c++)
@@ -1424,6 +1427,130 @@ bool UI_MANAGER::IsCFGChromesLayout(UI_LAYOUT* layout)
   if(screen->GetCFGChromes()->GetUseNativeChromes()) return false;
 
   return (screen->GetCFGChromesLayout() == layout);
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
+*
+* @fn         bool UI_MANAGER::PaintCFGChromesFocusFrame(GRPSCREEN* screen)
+* @brief      Paint a 1px client border when custom chrome focus-frame is enabled and the window has focus
+* @ingroup    USERINTERFACE
+*
+* @param[in]  screen : Screen pointer to use.
+*
+* @return     bool : true if the frame was painted; otherwise false.
+*
+*---------------------------------------------------------------------------------------------------------------------*/
+bool UI_MANAGER::PaintCFGChromesFocusFrame(GRPSCREEN* screen, XDWORD visible_w, XDWORD visible_h, XDWORD origin_x, XDWORD origin_y)
+{
+  if(!screen)                         return false;
+  if(!screen->IsCFGChromesActive())   return false;
+
+  GRPSCREENCFGCHROMES* cfg = screen->GetCFGChromes();
+  if(!cfg)                            return false;
+  if(cfg->GetUseNativeChromes())      return false;
+  if(!cfg->GetFocusFrameActive())     return false;
+
+  // Keep the focus flag in sync with the OS. WM_ACTIVATE can be missed during CreateWindowEx
+  // (screen not registered yet) or when focus changes without a delivered activate to BaseWndProc.
+  #ifdef WINDOWS
+  {
+    void* handle = screen->GetHandle();
+    if(handle)
+      {
+        const bool os_focused = (GetForegroundWindow() == (HWND)handle);
+        if(os_focused != screen->IsWindowFocused())
+          {
+            screen->SetWindowFocused(os_focused);
+          }
+      }
+  }
+  #endif
+
+  // Only paint while the window has input focus (mouse/keyboard).
+  if(!screen->IsWindowFocused())      return false;
+
+  // Final composed buffer — call from the present path with the exact visible blit rect.
+  GRP2DCANVAS* canvas = screen->GetScreenCanvas();
+  if(!canvas)                         return false;
+
+  XDWORD canvas_w = canvas->GetWidth();
+  XDWORD canvas_h = canvas->GetHeight();
+  if((canvas_w < 2) || (canvas_h < 2)) return false;
+
+  XDWORD width  = (visible_w > 0) ? visible_w : canvas_w;
+  XDWORD height = (visible_h > 0) ? visible_h : canvas_h;
+  if(width  > canvas_w) width  = canvas_w;
+  if(height > canvas_h) height = canvas_h;
+  if((width < 2) || (height < 2)) return false;
+
+  if(origin_x >= canvas_w) return false;
+  if(origin_y >= canvas_h) return false;
+  if((origin_x + width)  > canvas_w) width  = canvas_w - origin_x;
+  if((origin_y + height) > canvas_h) height = canvas_h - origin_y;
+  if((width < 2) || (height < 2)) return false;
+
+  XBYTE r = 255;
+  XBYTE g = 255;
+  XBYTE b = 255;
+  XBYTE a = 255;
+  cfg->GetFocusFrameColor(r, g, b, a);
+
+  GRP2DCOLOR_RGBA8 color(r, g, b, a);
+
+  canvas->SetClipBox(0.0, 0.0, (double)(canvas_w - 1), (double)(canvas_h - 1));
+
+  // Direct buffer write (BGRA/RGBA) — bypass AGG clip/AA so left and right are identical.
+  XBYTE* buffer = canvas->Buffer_Get();
+  if(!buffer) return false;
+
+  const int bpp    = (int)canvas->GetBytesperPixel();
+  const int stride = (int)canvas_w * bpp;
+  if(bpp < 3) return false;
+
+  const int x1 = (int)origin_x;
+  const int y1 = (int)origin_y;
+  const int x2 = (int)(origin_x + width  - 1);
+  const int y2 = (int)(origin_y + height - 1);
+
+  // AGG rendering_buffer with negative stride (IsBufferInverse=false): y=0 is the last
+  // memory row. Mirror that mapping so we hit the same pixels PutPixel would.
+  const bool inv = canvas->IsBufferInverse();
+
+  auto put = [&](int x, int y) -> void
+    {
+      if(x < 0 || y < 0 || x >= (int)canvas_w || y >= (int)canvas_h) return;
+      const int row = inv ? y : ((int)canvas_h - 1 - y);
+      XBYTE* p = buffer + row * stride + x * bpp;
+      if(bpp >= 4)
+        {
+          // Windows canvas is typically BGRA8888.
+          p[0] = b;
+          p[1] = g;
+          p[2] = r;
+          p[3] = a;
+        }
+       else
+        {
+          p[0] = r;
+          p[1] = g;
+          p[2] = b;
+        }
+    };
+
+  for(int x = x1; x <= x2; x++)
+    {
+      put(x, y1);
+      put(x, y2);
+    }
+
+  for(int y = y1; y <= y2; y++)
+    {
+      put(x1, y);
+      put(x2, y);
+    }
+
+  return true;
 }
 
 #endif
@@ -3835,7 +3962,7 @@ UI_ELEMENT* UI_MANAGER::GetPreselectElement()
 * @fn         bool UI_MANAGER::ForgetPreselectIfUnder(UI_ELEMENT* root)
 * @brief      Nulls preselect_element if it is root or a descendant — without SetPreSelect/ReapplyStyleVisual.
 * @note       Use before GEN_DELETE of a subtree (combo ClearItems/RebuildMenu). Calling ResetPreselect()
-*             after the option is gone crashes in ReapplyStyleVisual (UI_Video resolution change).
+*             after the option is gone crashes in ReapplyStyleVisual (UI_CameraMonitor resolution change).
 * @ingroup    USERINTERFACE
 *
 *---------------------------------------------------------------------------------------------------------------------*/
@@ -9582,7 +9709,16 @@ UI_ELEMENT* UI_MANAGER::PreSelectElement(UI_ELEMENT* element, int x, int y)
               // clickable — never treat a selected radio as "already consumed" for PreSelect.
               // EditText also stays re-preselectable: numeric spin (+/-) and re-edit must work after
               // the first click (which may SetSelected when no virtual keyboard is wired).
-              if(element->IsSelected() && !allow_selected_hover &&
+              //
+              // Momentary controls (TimeSelected > 0, default 100 ms — Essential Desktop chrome-btn,
+              // switch-off, logout/reboot/shutdown, …) must stay re-clickable while the brief
+              // IsSelected flash is still latched. Otherwise a second click on the same dock icon
+              // never rebuilds IsPreSelect and OUTPUT_SELECTED / extra scripts never re-fire.
+              // Latched nav (TimeSelected == 0) keeps the historical "selected = consumed" rule.
+              UI_PROPERTY_SELECTABLE* selectable = dynamic_cast<UI_PROPERTY_SELECTABLE*>(element);
+              bool momentary = (selectable && selectable->GetTimeSelected() > 0);
+
+              if(element->IsSelected() && !allow_selected_hover && !momentary &&
                  (element->GetType() != UI_ELEMENT_TYPE_RADIOBUTTON) &&
                  (element->GetType() != UI_ELEMENT_TYPE_EDITTEXT) &&
                  (element->GetType() != UI_ELEMENT_TYPE_COMBO))
@@ -9972,11 +10108,22 @@ bool UI_MANAGER::SelectedElement(UI_ELEMENT* element)
       element->SetPreSelect(false);     
       element->SetSelected(true);
 
-      element_selectable->GetXTimerSelected()->Reset();
+      if(element_selectable->GetXTimerSelected())
+        {
+          element_selectable->GetXTimerSelected()->Reset();
+        }
                       
       SendEvent(UI_XEVENT_TYPE_OUTPUT_SELECTED, element); 
 
-      //element->SetSelected(false);
+      // Momentary click (TimeSelected > 0): release the latch immediately after notifying the app.
+      // UnSelectedElement() only runs from rebuild/motion paths; if nothing dirties the canvas the
+      // timer never gets a chance to expire and the control stays un-clickable (dock app icons).
+      // Latched CSS nav keeps TimeSelected == 0 and must remain IsSelected.
+      if(element_selectable->GetTimeSelected() > 0)
+        {
+          element->SetSelected(false);
+        }
+
       Elements_SetToRedraw(element);                   
     }
 
@@ -12647,7 +12794,7 @@ void UI_MANAGER::HandleEvent_UI(UI_XEVENT* event)
                                                                   int design_y = screen_y;
                                                                   MapScreenToDesign(layout, screen_x, screen_y, design_x, design_y);
                                                                   // Same contract as modal: drop/spin hit-tests + SelectedElement
-                                                                  // use design px (root combos e.g. UI_Video camera list).
+                                                                  // use design px (root combos e.g. UI_CameraMonitor camera list).
                                                                   last_xposition = design_x;
                                                                   last_yposition = design_y;
 
@@ -12672,7 +12819,7 @@ void UI_MANAGER::HandleEvent_UI(UI_XEVENT* event)
                                                         // Combo mini-modal: click outside an open dropdown closes it and
                                                         // rebuilds the overlay zone. Selection inside the menu keeps it
                                                         // for ApplyMenuOption; the owning combo drop button toggles itself.
-                                                        // Also for root / non-modal combos (UI_Video) — otherwise dismiss
+                                                        // Also for root / non-modal combos (UI_CameraMonitor) — otherwise dismiss
                                                         // never runs and the popup plate stays as "rastros".
                                                         {
                                                           int design_x = last_xposition;

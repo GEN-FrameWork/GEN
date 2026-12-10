@@ -444,6 +444,28 @@ bool SNDOPENALFACTORY::Sound_Play(SNDITEM* item, SNDPLAYCFG* playCFG, int ntimes
       return false;
     }
 
+  if(item && (item->GetStatus() == SNDITEM_STATUS_PAUSE))
+    {
+      bool resumed = false;
+
+      if(playmutex) playmutex->Lock();
+
+      for(XDWORD c=0; c<soundplayitems.GetSize(); c++)
+        {
+          SNDOPENALPLAYITEM* playitem = soundplayitems.Get(c);
+          if(playitem && (playitem->GetItem() == item))
+            {
+              playitem->SetEvent(SNDOPENALPLAYITEM_XFSMEVENT_PLAY);
+              resumed = true;
+              break;
+            }
+        }
+
+      if(playmutex) playmutex->UnLock();
+
+      if(resumed) return true;
+    }
+
   if(!SNDFACTORY::Sound_Play(item, playCFG, ntimestoplay))
     {
       return false;
@@ -542,7 +564,7 @@ bool SNDOPENALFACTORY::Sound_Pause(SNDITEM* item)
           SNDITEM* pitem = playitem->GetItem();          
           if(item == pitem)
             {  
-              playitem->SetEvent(SNDOPENALPLAYITEM_XFSMSTATE_PAUSE);              
+              playitem->SetEvent(SNDOPENALPLAYITEM_XFSMEVENT_PAUSE);              
             }
         }
     }
@@ -906,6 +928,44 @@ bool SNDOPENALFACTORY::Sound_SetPitch(SNDITEM* item, float pitch)
     }
 
   return false;
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @fn         float SNDOPENALFACTORY::Sound_GetSecondsOffset(SNDITEM* item)
+* @brief      Returns the real OpenAL playback position (AL_SEC_OFFSET) in seconds for an active item.
+* @ingroup    SOUND
+* 
+* @param[in]  item : Item pointer to query.
+* 
+* @return     float : Playback offset in seconds, or -1.0f if the item is not playing/paused.
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
+float SNDOPENALFACTORY::Sound_GetSecondsOffset(SNDITEM* item)
+{
+  if(!soundactive || !item) return -1.0f;
+
+  SNDITEM_STATUS st = item->GetStatus();
+  if((st != SNDITEM_STATUS_PLAY) && (st != SNDITEM_STATUS_PAUSE)) return -1.0f;
+
+  float offset = -1.0f;
+
+  if(playmutex) playmutex->Lock();
+
+  for(XDWORD c=0; c<soundplayitems.GetSize(); c++)
+    {
+      SNDOPENALPLAYITEM* playitem = soundplayitems.Get(c);
+      if(playitem && (playitem->GetItem() == item) && playitem->GetSource())
+        {
+          offset = playitem->GetSource()->GetSecondsOffset();
+          break;
+        }
+    }
+
+  if(playmutex) playmutex->UnLock();
+
+  return offset;
 }
 
 

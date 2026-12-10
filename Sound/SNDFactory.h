@@ -74,6 +74,7 @@ class SNDFACTORY : public XSUBJECT
     virtual bool                      Sound_SetVolume             (SNDITEM* item, int volume);   
     virtual float                     Sound_GetPitch              (SNDITEM* item);
     virtual bool                      Sound_SetPitch              (SNDITEM* item, float pitch);   
+    virtual float                     Sound_GetSecondsOffset      (SNDITEM* item);
 
     virtual bool                      DeleteAllItems              (); 
         
@@ -82,7 +83,8 @@ class SNDFACTORY : public XSUBJECT
 
     SNDITEM*                          CreateItem                  (XCHAR* path);  
     SNDITEM*                          CreateItem                  (XPATH& xpath);     
-    SNDITEM*                          CreateItem                  (XDWORD frecuency, XDWORD duration);  
+    SNDITEM*                          CreateItem                  (XDWORD frecuency, XDWORD duration);
+    SNDITEM*                          CreateItemFromPCM           (XCHAR* id, XBYTE* pcm, XDWORD nbytes, XDWORD samplerate, XWORD channels);  
 
     XVECTOR<SNDITEM*>*                GetItems                    ();
         

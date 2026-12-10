@@ -116,6 +116,7 @@ class SNDOPENALFACTORY : public SNDFACTORY
     bool                                      Sound_SetVolume           (SNDITEM* item, int volume);   
     float                                     Sound_GetPitch            (SNDITEM* item);
     bool                                      Sound_SetPitch            (SNDITEM* item, float pitch);   
+    float                                     Sound_GetSecondsOffset    (SNDITEM* item);
 
     bool                                      DeleteAllItems            ();
 
