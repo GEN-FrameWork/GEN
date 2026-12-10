@@ -261,24 +261,46 @@ bool MAINPROC::CreateParams(XCHAR* commandline)
 
   if(_commandline.IsEmpty()) return false;
 
-  int    start  = 0;
-  XDWORD c      = 0;
+  // WinMain receives the raw command line. Split like CommandLineToArgvW:
+  // spaces separate tokens, but quoted segments keep spaces and strip quotes.
+  // An explicit "" still produces an empty parameter.
+  XSTRING current;
+  bool    in_quotes     = false;
+  bool    token_started = false;
 
-  do{ if((_commandline.Get()[c] == _C(' ')) || (_commandline.GetSize() == c))
+  for(XDWORD c=0; c<=_commandline.GetSize(); c++)
+    {
+      const bool at_end = (c == _commandline.GetSize());
+      XCHAR      ch     = at_end ? _C('\0') : _commandline.Get()[c];
+
+      if(!at_end && (ch == _C('\"')))
         {
-          XSTRING* param = GEN_NEW XSTRING();
-          if(param)
-            {
-              _commandline.Copy(start, c, (*param));
-
-              GetExecParams()->Add(param);
-              start = c+1;
-            }
+          in_quotes     = !in_quotes;
+          token_started = true;
+          continue;
         }
 
-      c++;
+      if(at_end || ((ch == _C(' ')) && (!in_quotes)))
+        {
+          if(token_started)
+            {
+              XSTRING* param = GEN_NEW XSTRING();
+              if(param)
+                {
+                  (*param) = current;
+                  GetExecParams()->Add(param);
+                }
 
-    } while(c <= _commandline.GetSize());
+              current.Empty();
+              token_started = false;
+            }
+
+          continue;
+        }
+
+      current      += ch;
+      token_started = true;
+    }
 
   return true;
 }

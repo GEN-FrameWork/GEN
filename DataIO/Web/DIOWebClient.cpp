@@ -2396,6 +2396,11 @@ bool DIOWEBCLIENT::MakeOperation(DIOWEBHEADER_METHOD method, DIOURL& url, XBUFFE
   // default identification unless the caller already supplied their own via addhead.
   if(sendheader.Find(NL("User-Agent:"), true) == XSTRING_NOTFOUND) sendheader += DIOWEBCLIENT_DEFAULTUSERAGENT;
 
+  // Same WAF class of problem for a missing Accept: many CDNs/proxies expect a browser-like Accept and
+  // otherwise stall, reset, or return a non-HTTP challenge body that Header_Read then classifies as
+  // HTTPRESPONSE with http=0. Default to */* unless the caller already authored Accept via addhead.
+  if(sendheader.Find(NL("Accept:"), true) == XSTRING_NOTFOUND) sendheader += NL("Accept: */*\r\n");
+
   #ifdef COMPRESS_ACTIVE
 
   if(contentencodingactive)

@@ -140,7 +140,11 @@ bool DIOWEBHEADER::Read(DIOSTREAMTCPIP* diostream, int timeout, XDWORD maximumsi
             }
         }
 
-      if(diostream->GetInXBuffer()->GetSize() > maximumsize)
+      // Cap unread input only before any header line is parsed. Once lines exist, a large
+      // InXBuffer is usually the response body already queued behind a short header (e.g. a
+      // 500KB file) — aborting there caused HTTPRESPONSE/http=0 on valid downloads. Header
+      // size itself remains bounded by totalsize / DIOWEBHEADER_MAXLINE above.
+      if(lines.IsEmpty() && (diostream->GetInXBuffer()->GetSize() > maximumsize))
         {
           completed = false;
           break;

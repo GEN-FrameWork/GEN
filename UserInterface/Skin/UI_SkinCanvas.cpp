@@ -3259,19 +3259,23 @@ bool UI_SKINCANVAS::CalculateBoundaryLine_TextBox(UI_ELEMENT* element, bool adju
   
   GetFatherSize(element, fatherwidth, fatherheight);
 
+  // AUTO/0 still require an authored pixel size. MAX fills the father (e.g. message
+  // form sized to the user-controlled ShowMessage window) so textboxes can reflow.
   switch((int)element->GetBoundaryLine()->width)
     {
       case UI_ELEMENT_TYPE_ALIGN_AUTO   :		 		
-      case                            0 : 
-      case UI_ELEMENT_TYPE_ALIGN_MAX    : return false; 
+      case                            0 : return false; 
+                                          break;
+      case UI_ELEMENT_TYPE_ALIGN_MAX    : element->GetBoundaryLine()->width = UI_SKINCANVAS_ResolveMaxSize(element, fatherwidth);
                                           break;
     }
    
   switch((int)element->GetBoundaryLine()->height)
     {
       case UI_ELEMENT_TYPE_ALIGN_AUTO	  :		 		
-      case                            0 : 
-      case UI_ELEMENT_TYPE_ALIGN_MAX    : return false; 
+      case                            0 : return false; 
+                                          break;
+      case UI_ELEMENT_TYPE_ALIGN_MAX    : element->GetBoundaryLine()->height = UI_SKINCANVAS_ResolveMaxSize(element, fatherheight);
                                           break;
     }
 
