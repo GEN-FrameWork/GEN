@@ -664,7 +664,7 @@ bool XSERIALIZATIONMETHOD::ExtractArray(XDWORD nelements, XCHAR* name)
 * @fn         bool XSERIALIZATIONMETHOD::ExtractArrayElement(XDWORD index, XCHAR* name, bool open)
 * @brief      Positions the extraction context on the index-th element of the named array (open = true) or restores
 *             the previous context (open = false). Default implementation is a no-op that returns true, so
-*             sequential methods (binary) are not affected.
+*             backends that do not need per-element positioning are not affected.
 * @ingroup    XUTILS
 *
 * @param[in]  index : Index of the element inside the array.

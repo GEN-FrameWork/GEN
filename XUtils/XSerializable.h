@@ -57,10 +57,6 @@ class XSERIALIZABLE
     static XSERIALIZATIONMETHOD*   CreateInstance       (XBUFFER& databinary); 
     #endif
 
-    #ifdef XSERIALIZABLE_BER_ACTIVE
-    static XSERIALIZATIONMETHOD*   CreateInstanceBER      (XBUFFER& databer);
-    #endif
-
     #ifdef XSERIALIZABLE_JSON_ACTIVE
     static XSERIALIZATIONMETHOD*   CreateInstance       (XFILEJSON& fileJSON);    
     #endif
