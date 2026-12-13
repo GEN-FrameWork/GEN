@@ -40,6 +40,10 @@
 #include "XSerializationMethodBinary.h"
 #endif
 
+#ifdef XSERIALIZABLE_BER_ACTIVE
+#include "XSerializationMethodBER.h"
+#endif
+
 #ifdef XSERIALIZABLE_JSON_ACTIVE
 #include "XSerializationMethodJSON.h"
 #endif
@@ -105,6 +109,31 @@ XSERIALIZATIONMETHOD* XSERIALIZABLE::CreateInstance(XBUFFER& databinary)
   if(serializable)
     {
       serializable->SetBufferData(&databinary);
+    }
+
+  return (XSERIALIZATIONMETHOD*)serializable;
+}
+#endif
+
+
+#ifdef XSERIALIZABLE_BER_ACTIVE
+/**-------------------------------------------------------------------------------------------------------------------
+*
+* @fn         XSERIALIZATIONMETHOD* XSERIALIZABLE::CreateInstanceBER(XBUFFER& databer)
+* @brief      Create BER/DER serialization method instance
+* @ingroup    XUTILS
+*
+* @param[in]  databer : Buffer that receives or supplies BER content.
+*
+* @return     XSERIALIZATIONMETHOD* : Pointer to the requested object; NULL if it is not available.
+*
+* --------------------------------------------------------------------------------------------------------------------*/
+XSERIALIZATIONMETHOD* XSERIALIZABLE::CreateInstanceBER(XBUFFER& databer)
+{
+  XSERIALIZATIONMETHODBER* serializable = GEN_NEW XSERIALIZATIONMETHODBER();
+  if(serializable)
+    {
+      serializable->SetBufferData(&databer);
     }
 
   return (XSERIALIZATIONMETHOD*)serializable;
