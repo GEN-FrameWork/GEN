@@ -57,10 +57,14 @@
 /*---- GENERAL VARIABLE ----------------------------------------------------------------------------------------------*/
 
 // rsaEncryption (1.2.840.113549.1.1.1) and id-ecPublicKey (1.2.840.10045.2.1), DER-encoded OBJECT IDENTIFIER
-// content (i.e. without the leading 0x06 tag / length bytes) -- the only two PKCS#8 algorithms recognised.
+// content (i.e. without the leading 0x06 tag / length bytes).
 static const XBYTE CIPHERPEMCODEC_OID_RSAENCRYPTION[] = { 0x2A, 0x86, 0x48, 0x86, 0xF7, 0x0D, 0x01, 0x01, 0x01 };
 static const XBYTE CIPHERPEMCODEC_OID_ECPUBLICKEY[]   = { 0x2A, 0x86, 0x48, 0xCE, 0x3D, 0x02, 0x01 };
 static const XBYTE CIPHERPEMCODEC_OID_ED25519[]       = { 0x2B, 0x65, 0x70 };
+// FIPS 204 / RFC 9881: id-ml-dsa-44/65/87 (2.16.840.1.101.3.4.3.17/18/19)
+static const XBYTE CIPHERPEMCODEC_OID_MLDSA44[]       = { 0x60, 0x86, 0x48, 0x01, 0x65, 0x03, 0x04, 0x03, 0x11 };
+static const XBYTE CIPHERPEMCODEC_OID_MLDSA65[]       = { 0x60, 0x86, 0x48, 0x01, 0x65, 0x03, 0x04, 0x03, 0x12 };
+static const XBYTE CIPHERPEMCODEC_OID_MLDSA87[]       = { 0x60, 0x86, 0x48, 0x01, 0x65, 0x03, 0x04, 0x03, 0x13 };
 
 
 
@@ -402,21 +406,22 @@ bool CIPHERPEMCODEC::Ed25519PrivateKey_Decode(XBUFFER& der, XBUFFER& privatekey)
 /**-------------------------------------------------------------------------------------------------------------------
 *
 * @fn         bool CIPHERPEMCODEC::PKCS8PrivateKey_Decode(XBUFFER& der, bool& isrsa, bool& isec,
-*                                                         bool& ised25519, XBUFFER& innerkey)
+*                                                         bool& ised25519, CIPHERKEYTYPE& privatekeytype, XBUFFER& innerkey)
 * @brief      Decode an unencrypted PKCS#8 PrivateKeyInfo DER blob: identify its algorithm and return the nested
-*             RSAPrivateKey / ECPrivateKey DER blob.
+*             RSAPrivateKey / ECPrivateKey / raw PQC private-key bytes.
 * @ingroup    CIPHER
 * 
 * @param[in]  der : Der value.
 * @param[in]  isrsa : Isrsa value.
 * @param[in]  isec : Isec value.
 * @param[in]  ised25519 : Ised25519 value.
+* @param[out] privatekeytype : Concrete private-key type when known (Ed25519 / ML-DSA); UNKNOWN for EC until curve resolved.
 * @param[in]  innerkey : Innerkey value.
 *
 * @return     bool : true if the operation is successful; otherwise false.
 *
 * --------------------------------------------------------------------------------------------------------------------*/
-bool CIPHERPEMCODEC::PKCS8PrivateKey_Decode(XBUFFER& der, bool& isrsa, bool& isec, bool& ised25519, XBUFFER& innerkey)
+bool CIPHERPEMCODEC::PKCS8PrivateKey_Decode(XBUFFER& der, bool& isrsa, bool& isec, bool& ised25519, CIPHERKEYTYPE& privatekeytype, XBUFFER& innerkey)
 {
   XBYTE* data = der.Get();
   XDWORD size = der.GetSize();
@@ -429,6 +434,7 @@ bool CIPHERPEMCODEC::PKCS8PrivateKey_Decode(XBUFFER& der, bool& isrsa, bool& ise
   isrsa = false;
   isec  = false;
   ised25519 = false;
+  privatekeytype = CIPHERKEYTYPE_UNKNOWN;
   innerkey.Delete();
 
   if(!data || !size) return false;
@@ -460,6 +466,7 @@ bool CIPHERPEMCODEC::PKCS8PrivateKey_Decode(XBUFFER& der, bool& isrsa, bool& ise
   if((oidlength == sizeof(CIPHERPEMCODEC_OID_RSAENCRYPTION)) && !memcmp(&data[oidoffset], CIPHERPEMCODEC_OID_RSAENCRYPTION, oidlength))
     {
       isrsa = true;
+      privatekeytype = CIPHERKEYTYPE_RSA_PRIVATE;
     }
    else if((oidlength == sizeof(CIPHERPEMCODEC_OID_ECPUBLICKEY)) && !memcmp(&data[oidoffset], CIPHERPEMCODEC_OID_ECPUBLICKEY, oidlength))
     {
@@ -470,13 +477,29 @@ bool CIPHERPEMCODEC::PKCS8PrivateKey_Decode(XBUFFER& der, bool& isrsa, bool& ise
       // RFC 8410 requires AlgorithmIdentifier parameters to be absent for Ed25519.
       if(algindex != algseqend) return false;
       ised25519 = true;
+      privatekeytype = CIPHERKEYTYPE_ED25519_PRIVATE;
+    }
+   else if((oidlength == sizeof(CIPHERPEMCODEC_OID_MLDSA44)) && !memcmp(&data[oidoffset], CIPHERPEMCODEC_OID_MLDSA44, oidlength))
+    {
+      if(algindex != algseqend) return false;
+      privatekeytype = CIPHERKEYTYPE_MLDSA44_PRIVATE;
+    }
+   else if((oidlength == sizeof(CIPHERPEMCODEC_OID_MLDSA65)) && !memcmp(&data[oidoffset], CIPHERPEMCODEC_OID_MLDSA65, oidlength))
+    {
+      if(algindex != algseqend) return false;
+      privatekeytype = CIPHERKEYTYPE_MLDSA65_PRIVATE;
+    }
+   else if((oidlength == sizeof(CIPHERPEMCODEC_OID_MLDSA87)) && !memcmp(&data[oidoffset], CIPHERPEMCODEC_OID_MLDSA87, oidlength))
+    {
+      if(algindex != algseqend) return false;
+      privatekeytype = CIPHERKEYTYPE_MLDSA87_PRIVATE;
     }
    else
     {
       return false; // Unrecognised/unsupported algorithm OID.
     }
 
-  // privateKey OCTET STRING -- contains the nested RSAPrivateKey / ECPrivateKey DER blob.
+  // privateKey OCTET STRING -- nested classical DER or raw ML-DSA private key (RFC 9881).
   if(!DER_ReadTagLength(data, seqend, childindex, tag, childoffset, childlength) || (tag != 0x04) || !childlength) return false;
 
   return innerkey.Add(&data[childoffset], childlength);

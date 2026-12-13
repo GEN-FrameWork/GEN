@@ -42,6 +42,19 @@
 #ifdef CIPHER_ASYMMETRIC_ED25519_ACTIVE
 #include "CipherEd25519.h"
 #endif
+
+#ifdef CIPHER_ASYMMETRIC_MLDSA44_ACTIVE
+#include "CipherMLDSA44.h"
+#endif
+
+#ifdef CIPHER_ASYMMETRIC_MLDSA65_ACTIVE
+#include "CipherMLDSA65.h"
+#endif
+
+#ifdef CIPHER_ASYMMETRIC_MLDSA87_ACTIVE
+#include "CipherMLDSA87.h"
+#endif
+
 #include <string.h>
 #include <stdio.h>
 #include "GEN_Control.h"
@@ -388,8 +401,9 @@ bool CIPHERCREDENTIALSLOADER::PrivateKeyDER_Decode(XBUFFER& DER, CIPHERKEYTYPE e
   PrivateKey_Delete(privatekey);
   XBUFFER inner;
   bool isrsa=false,isec=false,ised25519=false;
+  CIPHERKEYTYPE pkcs8type=CIPHERKEYTYPE_UNKNOWN;
   XBUFFER* actual=&DER;
-  bool ispkcs8=CIPHERPEMCODEC::PKCS8PrivateKey_Decode(DER, isrsa, isec, ised25519, inner);
+  bool ispkcs8=CIPHERPEMCODEC::PKCS8PrivateKey_Decode(DER, isrsa, isec, ised25519, pkcs8type, inner);
   if(ispkcs8) actual=&inner;
 
   #ifdef CIPHER_ASYMMETRIC_RSA_ACTIVE
@@ -429,7 +443,80 @@ bool CIPHERCREDENTIALSLOADER::PrivateKeyDER_Decode(XBUFFER& DER, CIPHERKEYTYPE e
 
   #endif
 
-  else if(!ispkcs8 || isec)
+  #if defined(CIPHER_ASYMMETRIC_MLDSA44_ACTIVE) || defined(CIPHER_ASYMMETRIC_MLDSA65_ACTIVE) || defined(CIPHER_ASYMMETRIC_MLDSA87_ACTIVE)
+  if(ispkcs8 && actual && actual->GetSize())
+    {
+      CIPHERKEYTYPE privatetype = CIPHERKEYTYPE_UNKNOWN;
+      XDWORD        expectedsize = 0;
+
+      #ifdef CIPHER_ASYMMETRIC_MLDSA44_ACTIVE
+      if((expectedpublickeytype==CIPHERKEYTYPE_MLDSA44_PUBLIC) && (pkcs8type==CIPHERKEYTYPE_MLDSA44_PRIVATE))
+        {
+          privatetype  = CIPHERKEYTYPE_MLDSA44_PRIVATE;
+          expectedsize = CIPHERMLDSA44_PRIVATEKEYSIZE;
+        }
+      #endif
+
+      #ifdef CIPHER_ASYMMETRIC_MLDSA65_ACTIVE
+      if((expectedpublickeytype==CIPHERKEYTYPE_MLDSA65_PUBLIC) && (pkcs8type==CIPHERKEYTYPE_MLDSA65_PRIVATE))
+        {
+          privatetype  = CIPHERKEYTYPE_MLDSA65_PRIVATE;
+          expectedsize = CIPHERMLDSA65_PRIVATEKEYSIZE;
+        }
+      #endif
+
+      #ifdef CIPHER_ASYMMETRIC_MLDSA87_ACTIVE
+      if((expectedpublickeytype==CIPHERKEYTYPE_MLDSA87_PUBLIC) && (pkcs8type==CIPHERKEYTYPE_MLDSA87_PRIVATE))
+        {
+          privatetype  = CIPHERKEYTYPE_MLDSA87_PRIVATE;
+          expectedsize = CIPHERMLDSA87_PRIVATEKEYSIZE;
+        }
+      #endif
+
+      if(privatetype != CIPHERKEYTYPE_UNKNOWN)
+        {
+          XBUFFER keybytes;
+
+          // RFC 9881: privateKey OCTET STRING holds the raw key; tolerate a nested OCTET STRING wrapper.
+          if(actual->GetSize() == expectedsize)
+            {
+              if(!keybytes.Add((*actual))) { inner.SecureDelete(); return false; }
+            }
+           else
+            {
+              XBYTE* data=actual->Get();
+              XDWORD size=actual->GetSize();
+              XDWORD index=0;
+              XBYTE  tag;
+              XDWORD offset;
+              XDWORD length;
+
+              if(!data || !CIPHERPEMCODEC::DER_ReadTagLength(data, size, index, tag, offset, length) ||
+                 (tag != 0x04) || (length != expectedsize) || (index != size))
+                {
+                  inner.SecureDelete();
+                  return false;
+                }
+
+              if(!keybytes.Add(&data[offset], length)) { inner.SecureDelete(); return false; }
+            }
+
+          CIPHERKEYSYMMETRICAL* key=GEN_NEW CIPHERKEYSYMMETRICAL();
+          if(key)
+            {
+              key->SetType(privatetype);
+              if(key->Set(keybytes)) privatekey=key;
+              else GEN_DELETE key;
+            }
+
+          keybytes.SecureDelete();
+          inner.SecureDelete();
+          return privatekey?true:false;
+        }
+    }
+  #endif
+
+  if(!ispkcs8 || isec)
     {
       CIPHERKEYTYPE privatetype=CIPHERKEYTYPE_UNKNOWN; XDWORD coordinatesize=0;
       switch(expectedpublickeytype)
@@ -522,6 +609,54 @@ static bool CIPHERCREDENTIALSLOADER_PrivateKeyMatchesPublic(CIPHERKEY* privateke
       return status;
     }
 
+  #endif
+
+  #if defined(CIPHER_ASYMMETRIC_MLDSA44_ACTIVE) || defined(CIPHER_ASYMMETRIC_MLDSA65_ACTIVE) || defined(CIPHER_ASYMMETRIC_MLDSA87_ACTIVE)
+  {
+    CIPHERKEYSYMMETRICAL* privatepq=(CIPHERKEYSYMMETRICAL*)privatekey;
+    CIPHERKEYSYMMETRICAL* publicpq =(CIPHERKEYSYMMETRICAL*)publickey;
+    XBUFFER content;
+    XBUFFER signature;
+    static const XBYTE probe[] = { 'G', 'E', 'N', '-', 'M', 'L', 'D', 'S', 'A' };
+
+    if(!privatepq->Get() || !publicpq->Get() || !content.Add((XBYTE*)probe, sizeof(probe))) return false;
+
+    #ifdef CIPHER_ASYMMETRIC_MLDSA44_ACTIVE
+    if((publickey->GetType()==CIPHERKEYTYPE_MLDSA44_PUBLIC) &&
+       (privatekey->GetType()==CIPHERKEYTYPE_MLDSA44_PRIVATE) &&
+       (privatepq->Get()->GetSize()==CIPHERMLDSA44_PRIVATEKEYSIZE) &&
+       (publicpq->Get()->GetSize()==CIPHERMLDSA44_PUBLICKEYSIZE))
+      {
+        CIPHERMLDSA44 mldsa;
+        return mldsa.Sign((*privatepq->Get()), content, signature) &&
+               mldsa.Verify((*publicpq->Get()), content, signature);
+      }
+    #endif
+
+    #ifdef CIPHER_ASYMMETRIC_MLDSA65_ACTIVE
+    if((publickey->GetType()==CIPHERKEYTYPE_MLDSA65_PUBLIC) &&
+       (privatekey->GetType()==CIPHERKEYTYPE_MLDSA65_PRIVATE) &&
+       (privatepq->Get()->GetSize()==CIPHERMLDSA65_PRIVATEKEYSIZE) &&
+       (publicpq->Get()->GetSize()==CIPHERMLDSA65_PUBLICKEYSIZE))
+      {
+        CIPHERMLDSA65 mldsa;
+        return mldsa.Sign((*privatepq->Get()), content, signature) &&
+               mldsa.Verify((*publicpq->Get()), content, signature);
+      }
+    #endif
+
+    #ifdef CIPHER_ASYMMETRIC_MLDSA87_ACTIVE
+    if((publickey->GetType()==CIPHERKEYTYPE_MLDSA87_PUBLIC) &&
+       (privatekey->GetType()==CIPHERKEYTYPE_MLDSA87_PRIVATE) &&
+       (privatepq->Get()->GetSize()==CIPHERMLDSA87_PRIVATEKEYSIZE) &&
+       (publicpq->Get()->GetSize()==CIPHERMLDSA87_PUBLICKEYSIZE))
+      {
+        CIPHERMLDSA87 mldsa;
+        return mldsa.Sign((*privatepq->Get()), content, signature) &&
+               mldsa.Verify((*publicpq->Get()), content, signature);
+      }
+    #endif
+  }
   #endif
 
   return false;

@@ -636,8 +636,16 @@ bool GRPWINDOWSSCREEN::Set_Position(int x, int y)
   // arguments and nowhere else (and which, incidentally, filled the RECT with left/right swapped:
   // "rect.right = x; rect.left = x + width;"). Removing it changes no behaviour whatsoever and takes two
   // pointless round trips per call out of the caption-drag path, which now runs on every input tick.
-  // SWP_SHOWWINDOW: restore visibility when moving an external app that launched minimized/hidden.
-  ShowWindow(hwnd, SW_RESTORE);
+  // Only SW_RESTORE when iconic: a blanket SW_RESTORE re-applies WINDOWPLACEMENT.rcNormalPosition and
+  // undoes a just-applied SetWindowPos (ASQ external-app playback saw 100,69 snap back to 88,180).
+  if(IsIconic(hwnd))
+    {
+      ShowWindow(hwnd, SW_RESTORE);
+    }
+   else if(!IsWindowVisible(hwnd))
+    {
+      ShowWindow(hwnd, SW_SHOW);
+    }
   BOOL ok = SetWindowPos(hwnd, HWND_TOP, positionx, positiony, 0, 0, SWP_NOSIZE | SWP_SHOWWINDOW);
 
   return ok ? true : false;
@@ -669,8 +677,34 @@ bool GRPWINDOWSSCREEN::Set_Geometry(int x, int y, int clientwidth, int clienthei
 
   ClientSizeToWindowSize(clientwidth, clientheight, style, windowwidth, windowheight);
 
-  ShowWindow(hwnd, SW_RESTORE);
-  BOOL ok = SetWindowPos(hwnd, HWND_TOP, positionx, positiony, windowwidth, windowheight, SWP_SHOWWINDOW);
+  // Only SW_RESTORE when iconic — see Set_Position. Blind restore snaps back to old placement.
+  if(IsIconic(hwnd))
+    {
+      ShowWindow(hwnd, SW_RESTORE);
+    }
+   else if(!IsWindowVisible(hwnd))
+    {
+      ShowWindow(hwnd, SW_SHOW);
+    }
+  // Use the caller's x,y directly (not members) — foreign HWND wrappers can have stale position*.
+  // Do NOT SetWindowPlacement here: that API uses workspace coords, not screen coords, and on
+  // multi-monitor layouts it shifts the window away from the SetWindowPos result (ASQ saw
+  // want 100,69 end up at 88,180).
+  BOOL ok = SetWindowPos(hwnd, HWND_TOP, x, y, windowwidth, windowheight, SWP_SHOWWINDOW);
+  if(ok)
+    {
+      SetPosition(x, y);
+      RECT check;
+      if(GetWindowRect(hwnd, &check))
+        {
+          int dx = check.left - x; if(dx < 0) dx = -dx;
+          int dy = check.top  - y; if(dy < 0) dy = -dy;
+          if((dx > 2) || (dy > 2))
+            {
+              ok = SetWindowPos(hwnd, HWND_TOP, x, y, 0, 0, SWP_NOSIZE | SWP_SHOWWINDOW) ? true : false;
+            }
+        }
+    }
 
   // Best-effort member sync only — do not fail the call if this screen has no canvas (foreign HWND).
   UpdateSize(clientwidth, clientheight);
@@ -827,7 +861,16 @@ bool GRPWINDOWSSCREEN::Resize(int width, int height)
   // instead of being inflated by a non-client border that style never really has.
   ClientSizeToWindowSize(width, height, style, windowwidth, windowheight);
 
-  ShowWindow(hwnd, SW_RESTORE);
+  // Only restore when iconic — blanket SW_RESTORE can move the window to an old
+  // WINDOWPLACEMENT before SWP_NOMOVE freezes that wrong position.
+  if(IsIconic(hwnd))
+    {
+      ShowWindow(hwnd, SW_RESTORE);
+    }
+   else if(!IsWindowVisible(hwnd))
+    {
+      ShowWindow(hwnd, SW_SHOW);
+    }
   BOOL ok = SetWindowPos(hwnd, HWND_TOP, positionx, positiony, windowwidth, windowheight, SWP_NOMOVE | SWP_SHOWWINDOW);
 
   // Foreign HWNDs (ASQ Screen_* on external apps) have no canvas — UpdateSize is best-effort only.
@@ -1224,7 +1267,16 @@ bool GRPWINDOWSSCREEN::Set_Focus()
       attachedtarget = AttachThreadInput(tidcurrent, tidtarget, TRUE)?true:false;
     }
 
-  ShowWindow(hwndtarget, SW_RESTORE);
+  // Do not SW_RESTORE here when already visible: it reapplies WINDOWPLACEMENT and can undo
+  // a prior Set_Geometry/Set_Position (external-app ASQ playback).
+  if(IsIconic(hwndtarget))
+    {
+      ShowWindow(hwndtarget, SW_RESTORE);
+    }
+   else if(!IsWindowVisible(hwndtarget))
+    {
+      ShowWindow(hwndtarget, SW_SHOW);
+    }
   // TOPMOST pulse: Win10/11 often ignores SetForegroundWindow from a console host
   // (ActionScriptQA) unless the target briefly goes topmost.
   SetWindowPos(hwndtarget, HWND_TOPMOST, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_SHOWWINDOW);
@@ -1232,6 +1284,19 @@ bool GRPWINDOWSSCREEN::Set_Focus()
   SetForegroundWindow(hwndtarget);
   SetActiveWindow(hwndtarget);
   SetFocus(hwnd);
+
+  HWND hwndnow = GetForegroundWindow();
+  if(!hwndnow || ((hwndnow != hwndtarget) && (hwndnow != hwnd) && (GetAncestor(hwndnow, GA_ROOT) != hwndtarget)))
+    {
+      // Alt tap unlocks SetForegroundWindow when the console already lost foreground (F8 Minimize).
+      keybd_event(VK_MENU, 0, 0, 0);
+      keybd_event(VK_MENU, 0, KEYEVENTF_KEYUP, 0);
+      SetForegroundWindow(hwndtarget);
+      SetActiveWindow(hwndtarget);
+      SetFocus(hwnd);
+      hwndnow = GetForegroundWindow();
+    }
+
   SetWindowPos(hwndtarget, HWND_NOTOPMOST, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_SHOWWINDOW);
 
   if(attachedtarget)
@@ -1244,7 +1309,7 @@ bool GRPWINDOWSSCREEN::Set_Focus()
       AttachThreadInput(tidcurrent, tidforeground, FALSE);
     }
 
-  HWND hwndnow = GetForegroundWindow();
+  hwndnow = GetForegroundWindow();
   if(!hwndnow)
     {
       return false;

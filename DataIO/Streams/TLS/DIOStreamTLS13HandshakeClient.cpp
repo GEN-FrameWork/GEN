@@ -105,6 +105,9 @@ static XWORD DIOSTREAMTLS13_HANDSHAKECLIENT_CertificateSignatureScheme(CIPHERCER
       case CIPHERCERTIFICATEX509_ALGORITHM_TYPE_ECDSAWITHSHA384         : return DIOSTREAMTLS_MSG_SIGNATURESCHEME_ECDSA_SECP384R1_SHA384;
       case CIPHERCERTIFICATEX509_ALGORITHM_TYPE_ECDSAWITHSHA512         : return DIOSTREAMTLS_MSG_SIGNATURESCHEME_ECDSA_SECP521R1_SHA512;
       case CIPHERCERTIFICATEX509_ALGORITHM_TYPE_ED25519                 : return DIOSTREAMTLS_MSG_SIGNATURESCHEME_ED25519;
+      case CIPHERCERTIFICATEX509_ALGORITHM_TYPE_MLDSA44                 : return DIOSTREAMTLS_MSG_SIGNATURESCHEME_MLDSA44;
+      case CIPHERCERTIFICATEX509_ALGORITHM_TYPE_MLDSA65                 : return DIOSTREAMTLS_MSG_SIGNATURESCHEME_MLDSA65;
+      case CIPHERCERTIFICATEX509_ALGORITHM_TYPE_MLDSA87                 : return DIOSTREAMTLS_MSG_SIGNATURESCHEME_MLDSA87;
       case CIPHERCERTIFICATEX509_ALGORITHM_TYPE_RSASSAPSS               :
         {
           switch(certificate.GetRSASSAPSSHashType())
@@ -335,6 +338,7 @@ void DIOSTREAMTLS13HANDSHAKECLIENT::End()
   maximumearlydatasize          = 0;
   preparedearlydatasize          = 0;
   currentkeysharegroup          = 0;
+  negotiatedsignaturescheme     = 0;
   helloretryrequestprocessed    = false;
   aiafetchactive                = true;
   aiafetchtimeout                = DIOSTREAMTLSAIAFETCHER_TIMEOUT;
@@ -434,6 +438,62 @@ bool DIOSTREAMTLS13HANDSHAKECLIENT::IsServerAuthenticated()
 
 /**-------------------------------------------------------------------------------------------------------------------
 *
+* @fn         XWORD DIOSTREAMTLS13HANDSHAKECLIENT::GetNegotiatedGroup()
+* @brief      Named group selected for the TLS 1.3 key share (0 if not yet negotiated)
+* @ingroup    DATAIO
+*
+* @return     XWORD : Group ID (including RFC 10024 hybrids when selected).
+*
+* --------------------------------------------------------------------------------------------------------------------*/
+XWORD DIOSTREAMTLS13HANDSHAKECLIENT::GetNegotiatedGroup()
+{
+  return currentkeysharegroup;
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
+*
+* @fn         XWORD DIOSTREAMTLS13HANDSHAKECLIENT::GetNegotiatedCipherSuite()
+* @brief      Cipher suite active on the session key schedule (0 if unavailable)
+* @ingroup    DATAIO
+*
+* --------------------------------------------------------------------------------------------------------------------*/
+XWORD DIOSTREAMTLS13HANDSHAKECLIENT::GetNegotiatedCipherSuite()
+{
+  if(!session || !session->GetKeySchedule()) return 0;
+  return session->GetKeySchedule()->GetCipherSuite();
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
+*
+* @fn         XWORD DIOSTREAMTLS13HANDSHAKECLIENT::GetNegotiatedSignatureScheme()
+* @brief      Signature scheme used in the server CertificateVerify (0 if none)
+* @ingroup    DATAIO
+*
+* --------------------------------------------------------------------------------------------------------------------*/
+XWORD DIOSTREAMTLS13HANDSHAKECLIENT::GetNegotiatedSignatureScheme()
+{
+  return negotiatedsignaturescheme;
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
+*
+* @fn         XWORD DIOSTREAMTLS13HANDSHAKECLIENT::GetNegotiatedVersion()
+* @brief      Negotiated TLS version for this handshake path (always TLS 1.3 when completed)
+* @ingroup    DATAIO
+*
+* --------------------------------------------------------------------------------------------------------------------*/
+XWORD DIOSTREAMTLS13HANDSHAKECLIENT::GetNegotiatedVersion()
+{
+  if(!IsHandshakeCompleted()) return 0;
+  return DIOSTREAMTLS_MSG_VERSION_TLS_1_3;
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
+*
 * @fn         bool DIOSTREAMTLS13HANDSHAKECLIENT::Capabilities_Set(DIOSTREAMTLSCONFIG* config)
 * @brief      Copy the ordered TLS client capabilities from a stream configuration
 * @ingroup    DATAIO
@@ -501,8 +561,19 @@ bool DIOSTREAMTLS13HANDSHAKECLIENT::Capabilities_Set(DIOSTREAMTLSCONFIG* config)
       supported = supported || (supportedgroup == DIOSTREAMTLS_MSG_CURVEID_X25519MLKEM768);
       #endif
 
-      if(!supported || !supportedgroups.Add(supportedgroup)) return false;
+      // REQUIRE_HYBRID_PQC advertises only hybrid groups so classical-only peers cannot be selected.
+      if(supported &&
+         (config->GetKeyExchangePolicy() == DIOSTREAMTLS_KEYEXCHANGEPOLICY_REQUIRE_HYBRID_PQC) &&
+         !config->IsHybridPQCGroup(supportedgroup))
+        {
+          supported = false;
+        }
+
+      if(!supported) continue;
+      if(!supportedgroups.Add(supportedgroup)) return false;
     }
+
+  if(supportedgroups.IsEmpty()) return false;
 
   // A signature scheme this build cannot actually verify is SKIPPED, not treated as a fatal configuration error.
   // Advertising only what can be verified is the correct behaviour anyway, and it keeps a configuration that
@@ -518,6 +589,15 @@ bool DIOSTREAMTLS13HANDSHAKECLIENT::Capabilities_Set(DIOSTREAMTLSCONFIG* config)
         {
           #ifdef CIPHER_ASYMMETRIC_ED25519_ACTIVE
           case DIOSTREAMTLS_MSG_SIGNATURESCHEME_ED25519                  :
+          #endif
+          #ifdef CIPHER_ASYMMETRIC_MLDSA44_ACTIVE
+          case DIOSTREAMTLS_MSG_SIGNATURESCHEME_MLDSA44                  :
+          #endif
+          #ifdef CIPHER_ASYMMETRIC_MLDSA65_ACTIVE
+          case DIOSTREAMTLS_MSG_SIGNATURESCHEME_MLDSA65                  :
+          #endif
+          #ifdef CIPHER_ASYMMETRIC_MLDSA87_ACTIVE
+          case DIOSTREAMTLS_MSG_SIGNATURESCHEME_MLDSA87                  :
           #endif
           case DIOSTREAMTLS_MSG_SIGNATURESCHEME_ECDSA_SECP256R1_SHA256 :
           case DIOSTREAMTLS_MSG_SIGNATURESCHEME_ECDSA_SECP384R1_SHA384 :
@@ -544,6 +624,15 @@ bool DIOSTREAMTLS13HANDSHAKECLIENT::Capabilities_Set(DIOSTREAMTLSCONFIG* config)
         {
           #ifdef CIPHER_ASYMMETRIC_ED25519_ACTIVE
           case DIOSTREAMTLS_MSG_SIGNATURESCHEME_ED25519                  :
+          #endif
+          #ifdef CIPHER_ASYMMETRIC_MLDSA44_ACTIVE
+          case DIOSTREAMTLS_MSG_SIGNATURESCHEME_MLDSA44                  :
+          #endif
+          #ifdef CIPHER_ASYMMETRIC_MLDSA65_ACTIVE
+          case DIOSTREAMTLS_MSG_SIGNATURESCHEME_MLDSA65                  :
+          #endif
+          #ifdef CIPHER_ASYMMETRIC_MLDSA87_ACTIVE
+          case DIOSTREAMTLS_MSG_SIGNATURESCHEME_MLDSA87                  :
           #endif
           case DIOSTREAMTLS_MSG_SIGNATURESCHEME_ECDSA_SECP256R1_SHA256 :
           case DIOSTREAMTLS_MSG_SIGNATURESCHEME_ECDSA_SECP384R1_SHA384 :
@@ -1517,6 +1606,12 @@ bool DIOSTREAMTLS13HANDSHAKECLIENT::HelloRetryRequest_Process(XBUFFER& helloretr
                                                                         return SetError();
                                                                       }
 
+                                                                    if((config->GetKeyExchangePolicy() == DIOSTREAMTLS_KEYEXCHANGEPOLICY_REQUIRE_HYBRID_PQC) &&
+                                                                       !config->IsHybridPQCGroup(selectedgroup))
+                                                                      {
+                                                                        return SetError();
+                                                                      }
+
                                                                     keysharerequested = true;
                                                                   }
                                                                   break;
@@ -1871,7 +1966,15 @@ bool DIOSTREAMTLS13HANDSHAKECLIENT::ServerHello_Process(XBUFFER& serverhello, XB
                                                                         ((currentkeysharegroup == DIOSTREAMTLS_MSG_CURVEID_SECP521R1) &&
                                                                          (key->GetKeyData()->GetSize() == CIPHERECDSA_P521_PUBLICKEY_SIZE))))
                                                                       {
-                                                                        keysharevalid = true;
+                                                                        if((config->GetKeyExchangePolicy() == DIOSTREAMTLS_KEYEXCHANGEPOLICY_REQUIRE_HYBRID_PQC) &&
+                                                                           !config->IsHybridPQCGroup(currentkeysharegroup))
+                                                                          {
+                                                                            keysharevalid = false;
+                                                                          }
+                                                                        else
+                                                                          {
+                                                                            keysharevalid = true;
+                                                                          }
                                                                       }
                                                                   }
                                                                   break;
@@ -2855,6 +2958,7 @@ bool DIOSTREAMTLS13HANDSHAKECLIENT::CertificateVerify_Process(XBUFFER& message)
 
   if(servercertificateverify) GEN_DELETE servercertificateverify;
   servercertificateverify = decodedcertificateverify;
+  negotiatedsignaturescheme = certificateverify.GetBody()->GetAlgorithm();
 
   serverauthenticated = true;
   authenticationerror = DIOSTREAMTLS13HANDSHAKECLIENT_AUTHENTICATIONERROR_NONE;
@@ -3131,6 +3235,7 @@ void DIOSTREAMTLS13HANDSHAKECLIENT::Clean()
   maximumearlydatasize          = 0;
   preparedearlydatasize          = 0;
   currentkeysharegroup          = 0;
+  negotiatedsignaturescheme     = 0;
   helloretryrequestprocessed    = false;
   servercertificate          = NULL;
   servercertificateverify    = NULL;

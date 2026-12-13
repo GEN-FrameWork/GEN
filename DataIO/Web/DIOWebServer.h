@@ -188,7 +188,7 @@ class DIOWEBSERVER_HEADER : public DIOWEBHEADER
 
     bool                                        CreateContentType                       (XSTRING* resource, XSTRING& contenttype);
 
-    bool                                        Create                                  (XSTRING* resource, int version, int subversion, DIOWEBHEADER_RESULT result, int size, XSTRING* entitytag = NULL, bool isplayed = true, bool password = false);
+    bool                                        Create                                  (XSTRING* resource, int version, int subversion, DIOWEBHEADER_RESULT result, int size, XSTRING* entitytag = NULL, bool isplayed = true, bool password = false, bool connectionkeepalive = true);
 
     bool                                        AddWebSocketKey                         (XSTRING& websocketaccept, XSTRING& websocketprotocol);
 

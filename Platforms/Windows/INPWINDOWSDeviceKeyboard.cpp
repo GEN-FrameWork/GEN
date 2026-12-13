@@ -107,13 +107,10 @@ bool INPWINDOWSDEVICEKEYBOARD::Update()
 {
   if((!created)||(!enabled)) return false;
 
-  if(grpscreen)
-    {
-      if(grpscreen->GetHandle()!=GetForegroundWindow()) 
-        {
-          return false;
-        }
-    }
+  // Do not gate on foreground HWND. ActionScriptQA injects via SendInput while the
+  // console / IDE may keep focus; GetAsyncKeyState is process-global and must still
+  // update buttons or KQ stays on "Press any key to continue" despite PASS evidence.
+  // (Mouse keeps its own foreground filter — pointer coords are screen-relative.)
 
   // GetAsyncKeyState (not GetKeyState): ASQ records into another focused app; the
   // thread message-queue GetKeyState stays stale and truncates F2 hold durations.

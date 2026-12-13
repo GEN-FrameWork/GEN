@@ -739,63 +739,96 @@ bool XWINDOWSPROCESSMANAGER::Application_GetRunningList(XVECTOR<XPROCESS*>& appl
   MAPWINPROCESS mapofwinprocess;
   GetMapOfWinProcess(mapofwinprocess);
 
-  
-  XDWORD c = 0;   
+  // Bind HWNDs: prefer a visible, owned-less, large top-level window as the PRIMARY
+  // handle. First-match EnumWindows order often picks splash/tool windows; ASQ then
+  // SetGeometry/SetFocus on the wrong HWND while the real game stays put.
+  XDWORD c = 0;
 
   do{ XPROCESS* xprocess = applist.Get(c);
       if(xprocess)
         {
-          if(!xprocess->GetWindowHandle())      
-            {              
+          if(!xprocess->GetWindowHandle())
+            {
+              HWND           besthwnd  = NULL;
+              XSTRING        besttitle;
+              GRPRECTINT     bestrect;
+              XQWORD         bestscore = 0;
+              XVECTOR<HWND>  extras;
+
               for(XDWORD d=0; d<mapofwinprocess.GetSize(); d++)
                 {
                   HWND    hwnd      = mapofwinprocess.GetKey(d);
                   XDWORD  processID = mapofwinprocess.GetElement(d);
-                  
+                  bool    pidmatch  = false;
+
                   for(XDWORD e=0; e<xprocess->GetProcessIDs()->GetSize(); e++)
-                    {                   
+                    {
                       if(processID == xprocess->GetProcessIDs()->Get(e))
-                        {                       
-                          XSTRING     title;
-                          GRPRECTINT  rect;                          
-         
-                          GetWindowPropertys(hwnd, title, rect);                          
+                        {
+                          pidmatch = true;
+                          break;
+                        }
+                    }
 
-                          if(!xprocess->GetWindowHandle())                                  
-                            {                                                           
-                              xprocess->SetWindowHandle((void*)hwnd);         
-                              xprocess->GetWindowTitle()->Set(title.Get());
-                              xprocess->GetWindowRect()->CopyFrom(&rect);
-                              xprocess->SetWindowTitleHeight(GetWindowTitleHeight(hwnd));
-                              xprocess->SetWindowBorderWidth(GetWindowBorderWidth(hwnd));                              
-                            }
-                           else
-                            {                                                                    
-                              XPROCESS* newxprocess = GEN_NEW XPROCESS();
-                              if(newxprocess)
-                                {
-                                  newxprocess->CopyFrom((*xprocess));  
-                                                              
-                                  newxprocess->SetWindowHandle((void*)hwnd);         
-                                  newxprocess->GetWindowTitle()->Set(title.Get());
-                                  newxprocess->GetWindowRect()->CopyFrom(&rect);
-                                  newxprocess->SetWindowTitleHeight(GetWindowTitleHeight(hwnd));
-                                  newxprocess->SetWindowBorderWidth(GetWindowBorderWidth(hwnd));
+                  if(!pidmatch) continue;
+                  if(!IsCandidateAppWindow(hwnd)) continue;
 
-                                  applist.Add(newxprocess);                                  
-                                }                                                                                                                                                  
-                            } 
+                  XSTRING    title;
+                  GRPRECTINT rect;
+                  if(!GetWindowPropertys(hwnd, title, rect)) continue;
+                  if(title.IsEmpty() || rect.IsEmpty()) continue;
 
-                          break; 
-                        } 
-                    }                  
+                  XQWORD score = ScoreAppWindow(hwnd, rect);
+                  if(!besthwnd || (score > bestscore))
+                    {
+                      if(besthwnd) extras.Add(besthwnd);
+                      besthwnd  = hwnd;
+                      bestscore = score;
+                      besttitle = title;
+                      bestrect.CopyFrom(&rect);
+                    }
+                   else
+                    {
+                      extras.Add(hwnd);
+                    }
                 }
+
+              if(besthwnd)
+                {
+                  xprocess->SetWindowHandle((void*)besthwnd);
+                  xprocess->GetWindowTitle()->Set(besttitle.Get());
+                  xprocess->GetWindowRect()->CopyFrom(&bestrect);
+                  xprocess->SetWindowTitleHeight(GetWindowTitleHeight(besthwnd));
+                  xprocess->SetWindowBorderWidth(GetWindowBorderWidth(besthwnd));
+
+                  for(XDWORD e=0; e<extras.GetSize(); e++)
+                    {
+                      HWND hwnd = extras.Get(e);
+                      XSTRING title;
+                      GRPRECTINT rect;
+                      if(!GetWindowPropertys(hwnd, title, rect)) continue;
+
+                      XPROCESS* newxprocess = GEN_NEW XPROCESS();
+                      if(newxprocess)
+                        {
+                          newxprocess->CopyFrom((*xprocess));
+                          newxprocess->SetWindowHandle((void*)hwnd);
+                          newxprocess->GetWindowTitle()->Set(title.Get());
+                          newxprocess->GetWindowRect()->CopyFrom(&rect);
+                          newxprocess->SetWindowTitleHeight(GetWindowTitleHeight(hwnd));
+                          newxprocess->SetWindowBorderWidth(GetWindowBorderWidth(hwnd));
+                          applist.Add(newxprocess);
+                        }
+                    }
+                }
+
+              extras.DeleteAll();
             }
         }
-      
+
       c++;
 
-    } while(c<applist.GetSize());          
+    } while(c<applist.GetSize());
 
   mapofwinprocess.DeleteAll();
 
@@ -1247,6 +1280,57 @@ BOOL XWINDOWSPROCESSMANAGER::CreateInteractiveProcess_AttemptElevated(LPCWSTR ex
   CloseHandle(pi.hProcess);
 
   return TRUE;
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
+*
+* @fn         bool XWINDOWSPROCESSMANAGER::IsCandidateAppWindow(HWND hwnd)
+* @brief      True for a top-level window ASQ can move/focus (visible, not tool/owned).
+* @ingroup    PLATFORM_WINDOWS
+*
+* --------------------------------------------------------------------------------------------------------------------*/
+bool XWINDOWSPROCESSMANAGER::IsCandidateAppWindow(HWND hwnd)
+{
+  if(!hwnd || !IsWindow(hwnd)) return false;
+  if(!IsWindowVisible(hwnd) || IsIconic(hwnd)) return false;
+  if(GetWindow(hwnd, GW_OWNER) != NULL) return false;
+  if(GetAncestor(hwnd, GA_ROOT) != hwnd) return false;
+
+  LONG_PTR exstyle = GetWindowLongPtr(hwnd, GWL_EXSTYLE);
+  if(exstyle & WS_EX_TOOLWINDOW) return false;
+
+  return true;
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
+*
+* @fn         XQWORD XWINDOWSPROCESSMANAGER::ScoreAppWindow(HWND hwnd, const GRPRECTINT& rect)
+* @brief      Prefer large visible interactive windows over splash/helper HWNDs.
+* @ingroup    PLATFORM_WINDOWS
+*
+* --------------------------------------------------------------------------------------------------------------------*/
+XQWORD XWINDOWSPROCESSMANAGER::ScoreAppWindow(HWND hwnd, const GRPRECTINT& rect)
+{
+  XQWORD score = 1;
+  int    width  = rect.x2 - rect.x1;
+  int    height = rect.y2 - rect.y1;
+
+  if(width  < 0) width  = 0;
+  if(height < 0) height = 0;
+
+  score += (XQWORD)width * (XQWORD)height;
+
+  if(IsWindowVisible(hwnd) && !IsIconic(hwnd)) score += 1000000ULL;
+
+  LONG_PTR exstyle = GetWindowLongPtr(hwnd, GWL_EXSTYLE);
+  if(exstyle & WS_EX_APPWINDOW) score += 50000ULL;
+  if(exstyle & WS_EX_TOOLWINDOW) score = (score > 500000ULL) ? (score - 500000ULL) : 0;
+
+  if(GetForegroundWindow() == hwnd) score += 25000ULL;
+
+  return score;
 }
 
 

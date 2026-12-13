@@ -159,6 +159,14 @@ XCHAR* CIPHERKEY::GetTypeStr()
       case CIPHERKEYTYPE_ECDSA_BRAINPOOLP512R1_PRIVATE  : nametype = NL("ECDSA brainpoolp512r1 private");   break;                                                        
       case CIPHERKEYTYPE_ED25519_PUBLIC                 : nametype = NL("Ed25519 public");                  break;
       case CIPHERKEYTYPE_ED25519_PRIVATE                : nametype = NL("Ed25519 private");                 break;
+      case CIPHERKEYTYPE_MLDSA44_PUBLIC                 : nametype = NL("ML-DSA-44 public");                break;
+      case CIPHERKEYTYPE_MLDSA44_PRIVATE                : nametype = NL("ML-DSA-44 private");               break;
+      case CIPHERKEYTYPE_MLDSA65_PUBLIC                 : nametype = NL("ML-DSA-65 public");                break;
+      case CIPHERKEYTYPE_MLDSA65_PRIVATE                : nametype = NL("ML-DSA-65 private");               break;
+      case CIPHERKEYTYPE_MLDSA87_PUBLIC                 : nametype = NL("ML-DSA-87 public");                break;
+      case CIPHERKEYTYPE_MLDSA87_PRIVATE                : nametype = NL("ML-DSA-87 private");               break;
+      case CIPHERKEYTYPE_SLHDSA_SHA2_128S_PUBLIC        : nametype = NL("SLH-DSA-SHA2-128s public");        break;
+      case CIPHERKEYTYPE_SLHDSA_SHA2_128S_PRIVATE       : nametype = NL("SLH-DSA-SHA2-128s private");       break;
     }
 
   return nametype;

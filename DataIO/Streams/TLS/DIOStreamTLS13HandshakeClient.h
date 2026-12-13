@@ -81,6 +81,11 @@ class DIOSTREAMTLS13HANDSHAKECLIENT
     bool                                    IsCertificateRequested                           ();
     bool                                    IsServerAuthenticated                            ();
 
+    XWORD                                   GetNegotiatedGroup                               ();
+    XWORD                                   GetNegotiatedCipherSuite                         ();
+    XWORD                                   GetNegotiatedSignatureScheme                     ();
+    XWORD                                   GetNegotiatedVersion                             ();
+
     bool                                    Capabilities_Set                                 (DIOSTREAMTLSCONFIG* config);
 
     bool                                    SignatureSchemes_WidenECDSA                      ();
@@ -192,6 +197,7 @@ class DIOSTREAMTLS13HANDSHAKECLIENT
 
     XBUFFER                                 firstclienthello;
     XWORD                                   currentkeysharegroup;
+    XWORD                                   negotiatedsignaturescheme;
     bool                                    helloretryrequestprocessed;
 
     DIOSTREAMTLS_MSG_HANDSHAKE_CERTIFICATE* servercertificate;

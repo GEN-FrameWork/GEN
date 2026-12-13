@@ -227,7 +227,7 @@ bool DIOWEBSERVER_HEADER::CreateContentType(XSTRING* resource, XSTRING& contentt
 
 /**-------------------------------------------------------------------------------------------------------------------
 * 
-* @fn         bool DIOWEBSERVER_HEADER::Create(XSTRING* resource, int version, int subversion, DIOWEBHEADER_RESULT result, int size, XSTRING* entitytag, bool isplayable, bool password)
+* @fn         bool DIOWEBSERVER_HEADER::Create(XSTRING* resource, int version, int subversion, DIOWEBHEADER_RESULT result, int size, XSTRING* entitytag, bool isplayable, bool password, bool connectionkeepalive)
 * @brief      Create resource
 * @ingroup    DATAIO
 * 
@@ -243,7 +243,7 @@ bool DIOWEBSERVER_HEADER::CreateContentType(XSTRING* resource, XSTRING& contentt
 * @return     bool : true if the operation is successful; otherwise false.
 * 
 * --------------------------------------------------------------------------------------------------------------------*/
-bool DIOWEBSERVER_HEADER::Create(XSTRING* resource, int version, int subversion, DIOWEBHEADER_RESULT result, int size, XSTRING* entitytag, bool isplayable, bool password)
+bool DIOWEBSERVER_HEADER::Create(XSTRING* resource, int version, int subversion, DIOWEBHEADER_RESULT result, int size, XSTRING* entitytag, bool isplayable, bool password, bool connectionkeepalive)
 {
   /*
       Accept - Ranges:bytes
@@ -355,9 +355,16 @@ bool DIOWEBSERVER_HEADER::Create(XSTRING* resource, int version, int subversion,
 
   //---------------------------------------------------------------
 
-  AddLine(NL("Connection: Keep-Alive"));
-  line.Format(NL("Keep-Alive: timeout=%d,max=%d"), DIOWEBSERVER_KEEPALIVE, DIOWEBSERVER_KEEPALIVE_MAXRESOURCES);
-  AddLine(line);
+  if(connectionkeepalive)
+    {
+      AddLine(NL("Connection: Keep-Alive"));
+      line.Format(NL("Keep-Alive: timeout=%d,max=%d"), DIOWEBSERVER_KEEPALIVE, DIOWEBSERVER_KEEPALIVE_MAXRESOURCES);
+      AddLine(line);
+    }
+   else
+    {
+      AddLine(NL("Connection: close"));
+    }
 
   //---------------------------------------------------------------
 
@@ -1531,8 +1538,8 @@ bool DIOWEBSERVER_CONNECTION::Deactivate()
   if(!GetDIOStream())   return false;
   if(!threadconnection) return false;
 
- // End Server connection page
-  GetDIOStream()->WaitToFlushOutXBuffer(5);
+  // Short flush: response Write already flushed TLS records; long waits delay listen reuse under Connection: close.
+  GetDIOStream()->WaitToFlushOutXBuffer(1);
   GetDIOStream()->Disconnect();
 
   threadconnection->Run(false);
@@ -2811,7 +2818,11 @@ void DIOWEBSERVER_CONNECTION::ThreadRunFunction(void* param)
                                                                 case DIOWEBSERVER_CONNECTION_MODE_UNKNOWN      :
                                                                 case DIOWEBSERVER_CONNECTION_MODE_NORMAL       :
                                                                 case DIOWEBSERVER_CONNECTION_MODE_KEEPALIVE    : sendrequest = wsconn->SendRequest();
-                                                                                                                 if(sendrequest) wsconn->GetTimerDisconnection()->Reset();
+                                                                                                                 // Keep-alive only: refresh idle timer while waiting for the next request.
+                                                                                                                 if(sendrequest && (wsconn->GetMode() == DIOWEBSERVER_CONNECTION_MODE_KEEPALIVE))
+                                                                                                                   {
+                                                                                                                     wsconn->GetTimerDisconnection()->Reset();
+                                                                                                                   }
                                                                                                                  wsconn->isrequestinprogress = false;
                                                                                                                  break;
 
@@ -2820,7 +2831,11 @@ void DIOWEBSERVER_CONNECTION::ThreadRunFunction(void* param)
                                                               }                                                          
                                                           }
 
-                                                        wsconn->GetTimerDisconnection()->Reset();
+                                                        // Do not reset disconnection timer on MODE_NORMAL: that prevented Deactivate after Connection: close.
+                                                        if(wsconn->GetMode() == DIOWEBSERVER_CONNECTION_MODE_KEEPALIVE)
+                                                          {
+                                                            wsconn->GetTimerDisconnection()->Reset();
+                                                          }
                                                         break;
 
       case DIOWEBSERVER_CONNECTION_MODE_WEBSOCKET     : { XBUFFER data;
@@ -2854,9 +2869,14 @@ void DIOWEBSERVER_CONNECTION::ThreadRunFunction(void* param)
   switch(wsconn->GetMode())
     {
       case DIOWEBSERVER_CONNECTION_MODE_UNKNOWN       :
-      case DIOWEBSERVER_CONNECTION_MODE_NORMAL        : if((wsconn->xtimerconnection->GetMeasureSeconds() >= (XDWORD)wsconn->operativetimeouts.keepalive) || (sendrequest))
+      case DIOWEBSERVER_CONNECTION_MODE_NORMAL        : if(sendrequest)
                                                           {
-                                                            if(wsconn->GetTimerDisconnection()->GetMeasureSeconds() > 5) wsconn->Deactivate();
+                                                            // Client asked for Connection: close (or default NORMAL): tear down immediately after the response.
+                                                            wsconn->Deactivate();
+                                                          }
+                                                         else if(wsconn->xtimerconnection->GetMeasureSeconds() >= (XDWORD)wsconn->operativetimeouts.keepalive)
+                                                          {
+                                                            wsconn->Deactivate();
                                                           }
                                                         break;
 

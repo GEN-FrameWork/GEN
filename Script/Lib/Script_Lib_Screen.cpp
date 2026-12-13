@@ -59,6 +59,12 @@
 
 #include "Script.h"
 
+#include <stdio.h>
+
+#if defined(_WIN32)
+#include <windows.h>
+#endif
+
 
 
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
@@ -74,6 +80,59 @@
 APPFLOWGRAPHICS*   SCRIPT_LIB_SCREEN::appgraphics = NULL;
 #endif
 			
+
+
+/*---- LOCAL HELPERS -------------------------------------------------------------------------------------------------*/
+
+/** Prefer the interactive app window when several HWNDs share exe+title substring. */
+static XPROCESS* Script_Lib_Screen_FindBestAppWindow(XVECTOR<XPROCESS*>& applist, XSTRING& appname, XSTRING& windowstitle)
+{
+  XPROCESS* best      = NULL;
+  XQWORD    bestscore = 0;
+
+  for(XDWORD c=0; c<applist.GetSize(); c++)
+    {
+      XPROCESS* proc = applist.Get(c);
+      if(!proc || !proc->GetName() || !proc->GetWindowTitle() || !proc->GetWindowHandle()) continue;
+      if(proc->GetName()->Find(appname, true) == XSTRING_NOTFOUND) continue;
+      if(proc->GetWindowTitle()->Find(windowstitle, true) == XSTRING_NOTFOUND) continue;
+
+      XQWORD score = 1;
+      if(proc->GetWindowRect() && !proc->GetWindowRect()->IsEmpty())
+        {
+          int w = proc->GetWindowRect()->GetWidth();
+          int h = proc->GetWindowRect()->GetHeight();
+          if(w < 0) w = 0;
+          if(h < 0) h = 0;
+          score += (XQWORD)w * (XQWORD)h;
+        }
+
+      if(proc->GetWindowTitle()->Compare(windowstitle, true) == 0) score += 50000ULL;
+
+      #if defined(_WIN32)
+      HWND hwnd = (HWND)proc->GetWindowHandle();
+      if(hwnd && IsWindow(hwnd))
+        {
+          if(IsWindowVisible(hwnd) && !IsIconic(hwnd)) score += 1000000ULL;
+          if(GetWindow(hwnd, GW_OWNER) != NULL) score = (score > 200000ULL) ? (score - 200000ULL) : 0;
+          LONG_PTR exstyle = GetWindowLongPtr(hwnd, GWL_EXSTYLE);
+          if(exstyle & WS_EX_TOOLWINDOW) score = (score > 500000ULL) ? (score - 500000ULL) : 0;
+        }
+       else
+        {
+          continue;
+        }
+      #endif
+
+      if(!best || (score > bestscore))
+        {
+          best      = proc;
+          bestscore = score;
+        }
+    }
+
+  return best;
+}
 
 
 /*---- CLASS MEMBERS -------------------------------------------------------------------------------------------------*/
@@ -297,124 +356,101 @@ bool Script_Lib_Screen_ResolvePos(SCRIPT_LIB* library, SCRIPT* script, XVECTOR<X
     
   if(GEN_XPROCESSMANAGER.Application_GetRunningList(applist, true))
     {
-      for(XDWORD c=0; c<applist.GetSize(); c++)
-        {                              
-          if(applist.Get(c)->GetName()->Find(appname, true)!= XSTRING_NOTFOUND) 
-            {  
-              if(applist.Get(c)->GetWindowTitle()->Find(windowstitle, true) != XSTRING_NOTFOUND)
+      XPROCESS* matched = Script_Lib_Screen_FindBestAppWindow(applist, appname, windowstitle);
+      if(matched)
+        {
+          pos.status = SCRIPT_LIB_SCREEN_POSSTATUS_OK;
+          pos.x      = matched->GetWindowRect()->x1;
+          pos.y      = matched->GetWindowRect()->y1;
+
+          if(nresolve >= 3)
+            {
+              void* handle_windows = matched->GetWindowHandle();
+              if(handle_windows)
                 {
-                  pos.status = SCRIPT_LIB_SCREEN_POSSTATUS_OK;
-                  pos.x      = applist.Get(c)->GetWindowRect()->x1; 
-                  pos.y      = applist.Get(c)->GetWindowRect()->y1; 
-                  
-                  if(nresolve >= 3)
-                    {                     
-                      void* handle_windows = applist.Get(c)->GetWindowHandle();                  
-                      if(handle_windows)
-                        {  
-                          GRPSCREEN* screen = GEN_GRPFACTORY.CreateScreen();
-                          if(screen)
-                            {                          
-                              screen->SetHandle(handle_windows);
-                              // CaptureContent = client area: GRPSCREEN::GetClientSize, else XPROCESS outer rect.
-                              int captw = applist.Get(c)->GetWindowRect()->x2 - applist.Get(c)->GetWindowRect()->x1;
-                              int capth = applist.Get(c)->GetWindowRect()->y2 - applist.Get(c)->GetWindowRect()->y1;
-                              int cw = 0;
-                              int ch = 0;
-                              if(screen->GetClientSize(cw, ch) && (cw > 0) && (ch > 0))
+                  GRPSCREEN* screen = GEN_GRPFACTORY.CreateScreen();
+                  if(screen)
+                    {
+                      screen->SetHandle(handle_windows);
+                      // CaptureContent = client area: GRPSCREEN::GetClientSize, else XPROCESS outer rect.
+                      int captw = matched->GetWindowRect()->x2 - matched->GetWindowRect()->x1;
+                      int capth = matched->GetWindowRect()->y2 - matched->GetWindowRect()->y1;
+                      int cw = 0;
+                      int ch = 0;
+                      if(screen->GetClientSize(cw, ch) && (cw > 0) && (ch > 0))
+                        {
+                          captw = cw;
+                          capth = ch;
+                        }
+                      screen->SetWidth(captw);
+                      screen->SetHeight(capth);
+
+                      GRPBITMAP* bitmapscreen = screen->CaptureContent();
+                      if(bitmapscreen)
+                        {
+                          #ifdef SCRIPT_LIB_SCREEN_DEBUG
+                          PutBitmap(0, 0, bitmapscreen);
+                          #endif
+
+                          bool found = false;
+
+                          for(XDWORD d=2; d<nresolve; d++)
+                            {
+                              XSTRING bitmaprefname  = (*params->Get(d));
+                              if(bitmaprefname.IsEmpty()) break;
+
+                              XPATH  xpathbitmapref;
+                              GEN_XPATHSMANAGER.GetPathOfSection(XPATHSMANAGERSECTIONTYPE_GRAPHICS, xpathbitmapref);
+                              xpathbitmapref.Slash_Add();
+                              xpathbitmapref.Add(bitmaprefname);
+
+                              GRPBITMAPFILE* bitmapfileref = GEN_NEW GRPBITMAPFILE(xpathbitmapref);
+                              if(bitmapfileref)
                                 {
-                                  captw = cw;
-                                  capth = ch;
-                                }
-                              screen->SetWidth(captw);
-                              screen->SetHeight(capth);
-                              
-                              GRPBITMAP* bitmapscreen = screen->CaptureContent();
-                              if(bitmapscreen)
-                                {                                     
-                                  // ----------------------------------------------------------------------------------
-
                                   #ifdef SCRIPT_LIB_SCREEN_DEBUG
-                                  PutBitmap(0, 0, bitmapscreen);
-                                  #endif                             
+                                  XPATH  xpathbitmaptest;
+                                  GEN_XPATHSMANAGER.GetPathOfSection(XPATHSMANAGERSECTIONTYPE_GRAPHICS, xpathbitmaptest);
+                                  xpathbitmaptest.Slash_Add();
+                                  xpathbitmaptest.Add(NL("back.png"));
+                                  bitmapfileref->Save(xpathbitmaptest, bitmapscreen);
+                                  #endif
 
-                                  // ----------------------------------------------------------------------------------
-
-                                  bool found = false;
-
-                                  for(XDWORD d=2; d<nresolve; d++)
-                                    { 
-                                      XSTRING bitmaprefname  = (*params->Get(d));
-                                      if(!bitmaprefname.IsEmpty())
-                                        {                                         
-                                          XPATH  xpathbitmapref;  
-                                      
-                                          GEN_XPATHSMANAGER.GetPathOfSection(XPATHSMANAGERSECTIONTYPE_GRAPHICS, xpathbitmapref);
-                                          xpathbitmapref.Slash_Add();
-                                          xpathbitmapref.Add(bitmaprefname);
-
-                                          GRPBITMAPFILE* bitmapfileref = GEN_NEW GRPBITMAPFILE(xpathbitmapref);
-                                          if(bitmapfileref)
-                                            {                   
-                                              #ifdef SCRIPT_LIB_SCREEN_DEBUG                              
-                                              XPATH  xpathbitmaptest;
-
-                                              GEN_XPATHSMANAGER.GetPathOfSection(XPATHSMANAGERSECTIONTYPE_GRAPHICS, xpathbitmaptest);
-                                              xpathbitmaptest.Slash_Add();
-                                              xpathbitmaptest.Add(NL("back.png"));
-
-                                              bitmapfileref->Save(xpathbitmaptest, bitmapscreen);
-                                              #endif
-                            
-                                              GRPBITMAP* bitmapref = bitmapfileref->Load();         
-                                              if(bitmapref)
-                                                {
-                                                  int x = 0;
-                                                  int y = 0;   
-
-                                                  #ifdef SCRIPT_LIB_SCREEN_DEBUG
-                                                  if(FindSubBitmap(bitmapscreen, bitmapref, x, y, screen_library->BmpFindCFG_GetDiffLimitPercent(), screen_library->BmpFindCFG_GetPixelMargin()))    
-                                                  #else                                                
-                                                  if(bitmapscreen->FindSubBitmap(bitmapref, x, y, screen_library->BmpFindCFG_GetDiffLimitPercent(), screen_library->BmpFindCFG_GetPixelMargin()))
-                                                  #endif    
-                                                    {
-                                                      pos.x += (x + (bitmapref->GetWidth() /2) + applist.Get(c)->GetWindowBorderWidth()); 
-                                                      pos.y += (y + (bitmapref->GetHeight()/2) + applist.Get(c)->GetWindowTitleHeight()); 
-                                                      found = true;
-                                                    }      
-                                                }                                                 
-
-                                              GEN_DELETE bitmapref;
-                                              GEN_DELETE bitmapfileref;    
-                                            }                                            
-                                        }
-                                       else  
-                                        {
-                                          break;
-                                        } 
-                                        
-                                      if(found)
-                                        {
-                                          break;    
-                                        }     
-                                     } 
-
-                                  if(!found)
+                                  GRPBITMAP* bitmapref = bitmapfileref->Load();
+                                  if(bitmapref)
                                     {
-                                      pos.status = SCRIPT_LIB_SCREEN_POSSTATUS_BMPNOTFOUND;
-                                      pos.x      = 0;
-                                      pos.y      = 0;
+                                      int x = 0;
+                                      int y = 0;
+
+                                      #ifdef SCRIPT_LIB_SCREEN_DEBUG
+                                      if(FindSubBitmap(bitmapscreen, bitmapref, x, y, screen_library->BmpFindCFG_GetDiffLimitPercent(), screen_library->BmpFindCFG_GetPixelMargin()))
+                                      #else
+                                      if(bitmapscreen->FindSubBitmap(bitmapref, x, y, screen_library->BmpFindCFG_GetDiffLimitPercent(), screen_library->BmpFindCFG_GetPixelMargin()))
+                                      #endif
+                                        {
+                                          pos.x += (x + (bitmapref->GetWidth() /2) + matched->GetWindowBorderWidth());
+                                          pos.y += (y + (bitmapref->GetHeight()/2) + matched->GetWindowTitleHeight());
+                                          found = true;
+                                        }
                                     }
 
-                                  GEN_DELETE bitmapscreen;
-
-                                  GEN_GRPFACTORY.DeleteScreen(screen);                                
+                                  GEN_DELETE bitmapref;
+                                  GEN_DELETE bitmapfileref;
                                 }
-                            } 
-                        }      
+
+                              if(found) break;
+                            }
+
+                          if(!found)
+                            {
+                              pos.status = SCRIPT_LIB_SCREEN_POSSTATUS_BMPNOTFOUND;
+                              pos.x      = 0;
+                              pos.y      = 0;
+                            }
+
+                          GEN_DELETE bitmapscreen;
+                          GEN_GRPFACTORY.DeleteScreen(screen);
+                        }
                     }
-                
-                  break;
                 }
             }
         }
@@ -747,28 +783,16 @@ void Call_Screen_SetFocus(SCRIPT_LIB* library, SCRIPT* script, XVECTOR<XVARIANT*
   
   if(GEN_XPROCESSMANAGER.Application_GetRunningList(applist, true))
     {
-      for(XDWORD c=0; c<applist.GetSize(); c++)
-        {                              
-          if(applist.Get(c)->GetName()->Find(appname, true)!= XSTRING_NOTFOUND) 
-            {  
-              if(applist.Get(c)->GetWindowTitle()->Find(windowstitle, true) != XSTRING_NOTFOUND)
-                {
-                  void* handle_windows = applist.Get(c)->GetWindowHandle();
-                  
-                  if(handle_windows)
-                    {  
-                      GRPSCREEN* screen = GEN_GRPFACTORY.CreateScreen();
-                      if(screen)
-                        {                          
-                          screen->SetHandle(handle_windows);
-                          status = screen->Set_Focus();
-                        
-                          GEN_GRPFACTORY.DeleteScreen(screen);  
-                        }
-                    } 
-                    
-                  break;
-                }
+      XPROCESS* matched = Script_Lib_Screen_FindBestAppWindow(applist, appname, windowstitle);
+      if(matched && matched->GetWindowHandle())
+        {
+          GRPSCREEN* screen = GEN_GRPFACTORY.CreateScreen();
+          if(screen)
+            {
+              screen->SetHandle(matched->GetWindowHandle());
+              status = screen->Set_Focus();
+              screen->SetHandle(NULL);
+              GEN_GRPFACTORY.DeleteScreen(screen);
             }
         }
     }
@@ -819,28 +843,31 @@ void Call_Screen_SetPosition(SCRIPT_LIB* library, SCRIPT* script, XVECTOR<XVARIA
   
   if(GEN_XPROCESSMANAGER.Application_GetRunningList(applist, true))
     {
-      for(XDWORD c=0; c<applist.GetSize(); c++)
-        {                              
-          if(applist.Get(c)->GetName()->Find(appname, true)!= XSTRING_NOTFOUND) 
-            {  
-              if(applist.Get(c)->GetWindowTitle()->Find(windowstitle, true) != XSTRING_NOTFOUND)
+      XPROCESS* matched = Script_Lib_Screen_FindBestAppWindow(applist, appname, windowstitle);
+      if(matched && matched->GetWindowHandle())
+        {
+          GRPSCREEN* screen = GEN_GRPFACTORY.CreateScreen();
+          if(screen)
+            {
+              void* hwnd = matched->GetWindowHandle();
+              screen->SetHandle(hwnd);
+              status = screen->Set_Position(positionx, positiony);
+              #if defined(_WIN32)
+              if(status && hwnd)
                 {
-                  void* handle_windows = applist.Get(c)->GetWindowHandle();
-                  
-                  if(handle_windows)
-                    {  
-                      GRPSCREEN* screen = GEN_GRPFACTORY.CreateScreen();
-                      if(screen)
+                  RECT after;
+                  if(GetWindowRect((HWND)hwnd, &after))
+                    {
+                      if((after.left != positionx) || (after.top != positiony))
                         {
-                          screen->SetHandle(handle_windows);
-                          status = screen->Set_Position(positionx, positiony);
-                        
-                          GEN_GRPFACTORY.DeleteScreen(screen);  
+                          status = SetWindowPos((HWND)hwnd, HWND_TOP, positionx, positiony, 0, 0,
+                                                SWP_NOSIZE | SWP_SHOWWINDOW) ? true : false;
                         }
-                    } 
-                    
-                  break;
+                    }
                 }
+              #endif
+              screen->SetHandle(NULL);
+              GEN_GRPFACTORY.DeleteScreen(screen);
             }
         }
     }
@@ -892,25 +919,34 @@ void Call_Screen_SetGeometry(SCRIPT_LIB* library, SCRIPT* script, XVECTOR<XVARIA
 
   if(GEN_XPROCESSMANAGER.Application_GetRunningList(applist, true))
     {
-      for(XDWORD c=0; c<applist.GetSize(); c++)
+      XPROCESS* matched = Script_Lib_Screen_FindBestAppWindow(applist, appname, windowstitle);
+      if(matched && matched->GetWindowHandle())
         {
-          if(applist.Get(c)->GetName()->Find(appname, true)!= XSTRING_NOTFOUND)
+          GRPSCREEN* screen = GEN_GRPFACTORY.CreateScreen();
+          if(screen)
             {
-              if(applist.Get(c)->GetWindowTitle()->Find(windowstitle, true) != XSTRING_NOTFOUND)
+              void* hwnd = matched->GetWindowHandle();
+              screen->SetHandle(hwnd);
+              status = screen->Set_Geometry(positionx, positiony, clientw, clienth);
+              #if defined(_WIN32)
+              if(status && hwnd)
                 {
-                  void* handle_windows = applist.Get(c)->GetWindowHandle();
-                  if(handle_windows)
+                  RECT after;
+                  if(GetWindowRect((HWND)hwnd, &after))
                     {
-                      GRPSCREEN* screen = GEN_GRPFACTORY.CreateScreen();
-                      if(screen)
+                      int dx = after.left - positionx; if(dx < 0) dx = -dx;
+                      int dy = after.top  - positiony; if(dy < 0) dy = -dy;
+                      if((dx > 2) || (dy > 2))
                         {
-                          screen->SetHandle(handle_windows);
-                          status = screen->Set_Geometry(positionx, positiony, clientw, clienth);
-                          GEN_GRPFACTORY.DeleteScreen(screen);
+                          // Resize may have been applied but position rejected; force move alone.
+                          status = SetWindowPos((HWND)hwnd, HWND_TOP, positionx, positiony, 0, 0,
+                                                SWP_NOSIZE | SWP_SHOWWINDOW) ? true : false;
                         }
                     }
-                  break;
                 }
+              #endif
+              screen->SetHandle(NULL);
+              GEN_GRPFACTORY.DeleteScreen(screen);
             }
         }
     }
@@ -961,28 +997,16 @@ void Call_Screen_Resize(SCRIPT_LIB* library, SCRIPT* script, XVECTOR<XVARIANT*>*
   
   if(GEN_XPROCESSMANAGER.Application_GetRunningList(applist, true))
     {
-      for(XDWORD c=0; c<applist.GetSize(); c++)
-        {                              
-          if(applist.Get(c)->GetName()->Find(appname, true)!= XSTRING_NOTFOUND) 
-            {  
-              if(applist.Get(c)->GetWindowTitle()->Find(windowstitle, true) != XSTRING_NOTFOUND)
-                {
-                  void* handle_windows = applist.Get(c)->GetWindowHandle();
-                  
-                  if(handle_windows)
-                    {  
-                      GRPSCREEN* screen = GEN_GRPFACTORY.CreateScreen();
-                      if(screen)
-                        {
-                          screen->SetHandle(handle_windows);
-                          status = screen->Resize(sizex, sizey);
-                        
-                          GEN_GRPFACTORY.DeleteScreen(screen);  
-                        }
-                    } 
-                    
-                  break;
-                }
+      XPROCESS* matched = Script_Lib_Screen_FindBestAppWindow(applist, appname, windowstitle);
+      if(matched && matched->GetWindowHandle())
+        {
+          GRPSCREEN* screen = GEN_GRPFACTORY.CreateScreen();
+          if(screen)
+            {
+              screen->SetHandle(matched->GetWindowHandle());
+              status = screen->Resize(sizex, sizey);
+              screen->SetHandle(NULL);
+              GEN_GRPFACTORY.DeleteScreen(screen);
             }
         }
     }
@@ -1031,28 +1055,16 @@ void Call_Screen_Minimize(SCRIPT_LIB* library, SCRIPT* script, XVECTOR<XVARIANT*
   
   if(GEN_XPROCESSMANAGER.Application_GetRunningList(applist, true))
     {
-      for(XDWORD c=0; c<applist.GetSize(); c++)
-        {                              
-          if(applist.Get(c)->GetName()->Find(appname, true)!= XSTRING_NOTFOUND) 
-            {  
-              if(applist.Get(c)->GetWindowTitle()->Find(windowstitle, true) != XSTRING_NOTFOUND)
-                {
-                  void* handle_windows = applist.Get(c)->GetWindowHandle();
-                  
-                  if(handle_windows)
-                    {  
-                      GRPSCREEN* screen = GEN_GRPFACTORY.CreateScreen();
-                      if(screen)
-                        {
-                          screen->SetHandle(handle_windows);
-                          status = screen->Minimize(showstatus);
-                          
-                          GEN_GRPFACTORY.DeleteScreen(screen);  
-                        }
-                    } 
-                    
-                  break;
-                }
+      XPROCESS* matched = Script_Lib_Screen_FindBestAppWindow(applist, appname, windowstitle);
+      if(matched && matched->GetWindowHandle())
+        {
+          GRPSCREEN* screen = GEN_GRPFACTORY.CreateScreen();
+          if(screen)
+            {
+              screen->SetHandle(matched->GetWindowHandle());
+              status = screen->Minimize(showstatus);
+              screen->SetHandle(NULL);
+              GEN_GRPFACTORY.DeleteScreen(screen);
             }
         }
     }
@@ -1101,28 +1113,16 @@ void Call_Screen_Maximize(SCRIPT_LIB* library, SCRIPT* script, XVECTOR<XVARIANT*
   
   if(GEN_XPROCESSMANAGER.Application_GetRunningList(applist, true))
     {
-      for(XDWORD c=0; c<applist.GetSize(); c++)
-        {                              
-          if(applist.Get(c)->GetName()->Find(appname, true)!= XSTRING_NOTFOUND) 
-            {  
-              if(applist.Get(c)->GetWindowTitle()->Find(windowstitle, true) != XSTRING_NOTFOUND)
-                {
-                  void* handle_windows = applist.Get(c)->GetWindowHandle();
-                  
-                  if(handle_windows)
-                    {  
-                      GRPSCREEN* screen = GEN_GRPFACTORY.CreateScreen();
-                      if(screen)
-                        {
-                          screen->SetHandle(handle_windows);
-                          status = screen->Maximize(showstatus);
-                          
-                          GEN_GRPFACTORY.DeleteScreen(screen);  
-                        }
-                    } 
-                    
-                  break;
-                }
+      XPROCESS* matched = Script_Lib_Screen_FindBestAppWindow(applist, appname, windowstitle);
+      if(matched && matched->GetWindowHandle())
+        {
+          GRPSCREEN* screen = GEN_GRPFACTORY.CreateScreen();
+          if(screen)
+            {
+              screen->SetHandle(matched->GetWindowHandle());
+              status = screen->Maximize(showstatus);
+              screen->SetHandle(NULL);
+              GEN_GRPFACTORY.DeleteScreen(screen);
             }
         }
     }

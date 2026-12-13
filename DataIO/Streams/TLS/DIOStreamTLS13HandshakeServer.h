@@ -88,6 +88,11 @@ class DIOSTREAMTLS13HANDSHAKESERVER
     DIOSTREAMTLS_ALERT_DESCRIPTION          GetErrorAlertDescription                         ();
     bool                                    ShouldSendErrorAlert                             ();
 
+    XWORD                                   GetNegotiatedGroup                               ();
+    XWORD                                   GetNegotiatedCipherSuite                         ();
+    XWORD                                   GetNegotiatedSignatureScheme                     ();
+    XWORD                                   GetNegotiatedVersion                             ();
+
     bool                                    ClientHello_Process                              (XBUFFER& clienthello, XBUFFER& records);
 
     bool                                    RecordInput_Add                                  (XBYTE* data, XDWORD size);
@@ -129,6 +134,9 @@ class DIOSTREAMTLS13HANDSHAKESERVER
     XBUFFER                                 firstclienthello;
     XWORD                                   retryselectedgroup;
     XWORD                                   retryciphersuite;
+    XWORD                                   negotiatedgroup;
+    XWORD                                   negotiatedciphersuite;
+    XWORD                                   negotiatedsignaturescheme;
     bool                                    serverOCSPstaplingrequested;
     bool                                    clientOCSPstaplingrequested;
     bool                                    clientcertificateprovided;

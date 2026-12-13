@@ -70,6 +70,16 @@ enum CIPHERKEYTYPE
 
   CIPHERKEYTYPE_ED25519_PUBLIC                      ,
   CIPHERKEYTYPE_ED25519_PRIVATE                     ,
+
+  CIPHERKEYTYPE_MLDSA44_PUBLIC                      ,
+  CIPHERKEYTYPE_MLDSA44_PRIVATE                     ,
+  CIPHERKEYTYPE_MLDSA65_PUBLIC                      ,
+  CIPHERKEYTYPE_MLDSA65_PRIVATE                     ,
+  CIPHERKEYTYPE_MLDSA87_PUBLIC                      ,
+  CIPHERKEYTYPE_MLDSA87_PRIVATE                     ,
+
+  CIPHERKEYTYPE_SLHDSA_SHA2_128S_PUBLIC             ,
+  CIPHERKEYTYPE_SLHDSA_SHA2_128S_PRIVATE            ,
   
   CIPHERKEYTYPE_LASTTYPE                           
 };

@@ -131,7 +131,10 @@
 #define DIOSTREAMTLS_MSG_SIGNATURESCHEME_RSA_PKCS1_SHA384	                    0x0501    
 #define DIOSTREAMTLS_MSG_SIGNATURESCHEME_RSA_PKCS1_SHA512	                    0x0601    
 #define DIOSTREAMTLS_MSG_SIGNATURESCHEME_ED25519	                            0x0807                                // Algoritm EdDSA (TLS 1.3 last)
-#define DIOSTREAMTLS_MSG_SIGNATURESCHEME_ED448	                              0x0808     
+#define DIOSTREAMTLS_MSG_SIGNATURESCHEME_ED448	                              0x0808
+#define DIOSTREAMTLS_MSG_SIGNATURESCHEME_MLDSA44                              0x0904    // IANA / draft-ietf-tls-mldsa (FIPS 204)
+#define DIOSTREAMTLS_MSG_SIGNATURESCHEME_MLDSA65                              0x0905
+#define DIOSTREAMTLS_MSG_SIGNATURESCHEME_MLDSA87                              0x0906
 #define DIOSTREAMTLS_MSG_SIGNATURESCHEME_RSA_PKCS1_SHA1	                      0x0201                                // Other old (only TLS 1.2, rare)
 #define DIOSTREAMTLS_MSG_SIGNATURESCHEME_ECDSA_SHA1	                          0x0203       
 

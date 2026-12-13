@@ -182,6 +182,19 @@ CIPHERCERTIFICATEX509VALIDATIONPOLICY::CIPHERCERTIFICATEX509VALIDATIONPOLICY()
   #ifdef CIPHER_ASYMMETRIC_ED25519_ACTIVE
   SetSignatureAlgorithmAllowed(CIPHERCERTIFICATEX509_ALGORITHM_TYPE_ED25519, true);
   #endif
+
+  #ifdef CIPHER_ASYMMETRIC_MLDSA44_ACTIVE
+  SetSignatureAlgorithmAllowed(CIPHERCERTIFICATEX509_ALGORITHM_TYPE_MLDSA44, true);
+  #endif
+  #ifdef CIPHER_ASYMMETRIC_MLDSA65_ACTIVE
+  SetSignatureAlgorithmAllowed(CIPHERCERTIFICATEX509_ALGORITHM_TYPE_MLDSA65, true);
+  #endif
+  #ifdef CIPHER_ASYMMETRIC_MLDSA87_ACTIVE
+  SetSignatureAlgorithmAllowed(CIPHERCERTIFICATEX509_ALGORITHM_TYPE_MLDSA87, true);
+  #endif
+  #ifdef CIPHER_ASYMMETRIC_SLHDSA_ACTIVE
+  SetSignatureAlgorithmAllowed(CIPHERCERTIFICATEX509_ALGORITHM_TYPE_SLHDSA_SHA2_128S, true);
+  #endif
 }
 
 
@@ -981,6 +994,18 @@ bool CIPHERCERTIFICATEX509VALIDATOR::IsSignatureAlgorithmSupported(CIPHERCERTIFI
       #ifdef CIPHER_ASYMMETRIC_ED25519_ACTIVE
       case CIPHERCERTIFICATEX509_ALGORITHM_TYPE_ED25519                 : return true;
       #endif
+      #ifdef CIPHER_ASYMMETRIC_MLDSA44_ACTIVE
+      case CIPHERCERTIFICATEX509_ALGORITHM_TYPE_MLDSA44                 : return true;
+      #endif
+      #ifdef CIPHER_ASYMMETRIC_MLDSA65_ACTIVE
+      case CIPHERCERTIFICATEX509_ALGORITHM_TYPE_MLDSA65                 : return true;
+      #endif
+      #ifdef CIPHER_ASYMMETRIC_MLDSA87_ACTIVE
+      case CIPHERCERTIFICATEX509_ALGORITHM_TYPE_MLDSA87                 : return true;
+      #endif
+      #ifdef CIPHER_ASYMMETRIC_SLHDSA_ACTIVE
+      case CIPHERCERTIFICATEX509_ALGORITHM_TYPE_SLHDSA_SHA2_128S        : return true;
+      #endif
 
       case CIPHERCERTIFICATEX509_ALGORITHM_TYPE_RSASSAPSS               : return (certificate->GetRSASSAPSSHashType() !=
                                                                                   CIPHERCERTIFICATEX509_RSASSAPSS_HASH_TYPE_UNKNOWN);
@@ -1046,6 +1071,27 @@ bool CIPHERCERTIFICATEX509VALIDATOR::IsSamePublicKey(CIPHERKEY* key1, CIPHERKEY*
                                            }
                                       break;
 
+      #endif
+
+      #ifdef CIPHER_ASYMMETRIC_MLDSA44_ACTIVE
+      case CIPHERKEYTYPE_MLDSA44_PUBLIC :
+      #endif
+      #ifdef CIPHER_ASYMMETRIC_MLDSA65_ACTIVE
+      case CIPHERKEYTYPE_MLDSA65_PUBLIC :
+      #endif
+      #ifdef CIPHER_ASYMMETRIC_MLDSA87_ACTIVE
+      case CIPHERKEYTYPE_MLDSA87_PUBLIC :
+      #endif
+      #ifdef CIPHER_ASYMMETRIC_SLHDSA_ACTIVE
+      case CIPHERKEYTYPE_SLHDSA_SHA2_128S_PUBLIC :
+      #endif
+      #if defined(CIPHER_ASYMMETRIC_MLDSA44_ACTIVE) || defined(CIPHER_ASYMMETRIC_MLDSA65_ACTIVE) || \
+          defined(CIPHER_ASYMMETRIC_MLDSA87_ACTIVE) || defined(CIPHER_ASYMMETRIC_SLHDSA_ACTIVE)
+        { CIPHERKEYSYMMETRICAL* keyA=(CIPHERKEYSYMMETRICAL*)key1;
+          CIPHERKEYSYMMETRICAL* keyB=(CIPHERKEYSYMMETRICAL*)key2;
+          if(!keyA->Get() || !keyB->Get()) return false;
+          return keyA->Get()->Compare((*keyB->Get()));
+        }
       #endif
 
                                default : break;

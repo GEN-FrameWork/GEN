@@ -27,6 +27,7 @@
 * --------------------------------------------------------------------------------------------------------------------*/
 
 #include "CipherMLKEM768Core.h"
+#include "CipherPQCleanFIPS202.h"
 #include <string.h>
 
 namespace
@@ -62,163 +63,36 @@ namespace
 
   /**-------------------------------------------------------------------------------------------------------------------
   * 
-  * @fn         uint64_t Load64LE(const uint8_t* p)
-  * @brief      Load64 le
-  * @ingroup    CIPHER
-  * 
-  * @param[in]  p : Pointer to p.
-  * 
-  * @return     uint64_t : Requested value.
-  * 
-  * --------------------------------------------------------------------------------------------------------------------*/
-  static uint64_t Load64LE(const uint8_t* p)
-  {
-    uint64_t v=0; for(int i=0;i<8;i++) v |= ((uint64_t)p[i]) << (8*i); return v;
-  }
-  /**-------------------------------------------------------------------------------------------------------------------
-  * 
-  * @fn         void Store64LE(uint8_t* p,uint64_t v)
-  * @brief      Store64 le
-  * @ingroup    CIPHER
-  * 
-  * @param[in]  p : Pointer to p.
-  * @param[in]  v : V value.
-  * 
-  * --------------------------------------------------------------------------------------------------------------------*/
-  static void Store64LE(uint8_t* p, uint64_t v)
-  {
-    for(int i=0;i<8;i++) p[i]=(uint8_t)(v>>(8*i));
-  }
-  /**-------------------------------------------------------------------------------------------------------------------
-  * 
-  * @fn         uint64_t ROL64(uint64_t x,int n)
-  * @brief      Rol64
-  * @ingroup    CIPHER
-  * 
-  * @param[in]  x : X value.
-  * @param[in]  n : N value.
-  * 
-  * @return     uint64_t : Requested value.
-  * 
-  * --------------------------------------------------------------------------------------------------------------------*/
-  static uint64_t ROL64(uint64_t x, int n) { return (x<<n)|(x>>(64-n)); }
-
-  /**-------------------------------------------------------------------------------------------------------------------
-  * 
-  * @fn         void KeccakF(uint64_t st[25])
-  * @brief      Keccak f
-  * @ingroup    CIPHER
-  * 
-  * 
-  * --------------------------------------------------------------------------------------------------------------------*/
-  static void KeccakF(uint64_t st[25])
-  {
-    static const uint64_t rc[24]={
-      0x0000000000000001ULL,0x0000000000008082ULL,0x800000000000808aULL,0x8000000080008000ULL,
-      0x000000000000808bULL,0x0000000080000001ULL,0x8000000080008081ULL,0x8000000000008009ULL,
-      0x000000000000008aULL,0x0000000000000088ULL,0x0000000080008009ULL,0x000000008000000aULL,
-      0x000000008000808bULL,0x800000000000008bULL,0x8000000000008089ULL,0x8000000000008003ULL,
-      0x8000000000008002ULL,0x8000000000000080ULL,0x000000000000800aULL,0x800000008000000aULL,
-      0x8000000080008081ULL,0x8000000000008080ULL,0x0000000080000001ULL,0x8000000080008008ULL};
-    static const int r[25]={0,1,62,28,27,36,44,6,55,20,3,10,43,25,39,41,45,15,21,8,18,2,61,56,14};
-    for(int round=0;round<24;round++) {
-      uint64_t c[5],d[5],b[25];
-      for(int x=0;x<5;x++) c[x]=st[x]^st[x+5]^st[x+10]^st[x+15]^st[x+20];
-      for(int x=0;x<5;x++) d[x]=c[(x+4)%5]^ROL64(c[(x+1)%5], 1);
-      for(int y=0;y<5;y++) for(int x=0;x<5;x++) st[x+5*y]^=d[x];
-      for(int y=0;y<5;y++) for(int x=0;x<5;x++) {
-        int nx=y, ny=(2*x+3*y)%5;
-        b[nx+5*ny]=r[x+5*y]?ROL64(st[x+5*y], r[x+5*y]):st[x+5*y];
-      }
-      for(int y=0;y<5;y++) for(int x=0;x<5;x++) st[x+5*y]=b[x+5*y]^((~b[(x+1)%5+5*y])&b[(x+2)%5+5*y]);
-      st[0]^=rc[round];
-    }
-  }
-
-  /**-------------------------------------------------------------------------------------------------------------------
-  * 
-  * @fn         void Sponge(const uint8_t* in,size_t inlen,uint8_t* out,size_t outlen,size_t rate,uint8_t domain)
-  * @brief      Sponge
-  * @ingroup    CIPHER
-  * 
-  * @param[in]  in : Pointer to in.
-  * @param[in]  inlen : Inlen value.
-  * @param[out] out : Pointer to out.
-  * @param[in]  outlen : Outlen value.
-  * @param[in]  rate : Rate value.
-  * @param[in]  domain : Domain value.
-  * 
-  * --------------------------------------------------------------------------------------------------------------------*/
-  static void Sponge(const uint8_t* in, size_t inlen, uint8_t* out, size_t outlen, size_t rate, uint8_t domain)
-  {
-    uint64_t st[25]={0};
-    while(inlen>=rate) {
-      for(size_t i=0;i<rate/8;i++) st[i]^=Load64LE(in+8*i);
-      KeccakF(st); in+=rate; inlen-=rate;
-    }
-    uint8_t block[200]={0};
-    if(inlen) memcpy(block, in, inlen);
-    block[inlen]^=domain; block[rate-1]^=0x80;
-    for(size_t i=0;i<rate/8;i++) st[i]^=Load64LE(block+8*i);
-    KeccakF(st);
-    while(outlen) {
-      size_t n=outlen<rate?outlen:rate;
-      size_t full=n/8;
-      for(size_t i=0;i<full;i++) Store64LE(out+8*i, st[i]);
-      if(n&7) { uint8_t temp[8]; Store64LE(temp, st[full]); memcpy(out+full*8, temp, n&7); }
-      out+=n; outlen-=n;
-      if(outlen) KeccakF(st);
-    }
-    memset(st, 0, sizeof(st)); memset(block, 0, sizeof(block));
-  }
-  /**-------------------------------------------------------------------------------------------------------------------
-  * 
   * @fn         void SHA3_256(const uint8_t* in,size_t len,uint8_t out[32])
-  * @brief      256
+  * @brief      SHA3-256 via CipherPQCleanFIPS202
   * @ingroup    CIPHER
   * 
-  * @param[in]  in : Pointer to in.
-  * @param[in]  len : Len value.
-  * 
   * --------------------------------------------------------------------------------------------------------------------*/
-  static void SHA3_256(const uint8_t* in, size_t len, uint8_t out[32]) { Sponge(in, len, out, 32, 136, 0x06); }
+  static void SHA3_256(const uint8_t* in, size_t len, uint8_t out[32]) { sha3_256(out, in, len); }
   /**-------------------------------------------------------------------------------------------------------------------
   * 
   * @fn         void SHA3_512(const uint8_t* in,size_t len,uint8_t out[64])
-  * @brief      512
+  * @brief      SHA3-512 via CipherPQCleanFIPS202
   * @ingroup    CIPHER
   * 
-  * @param[in]  in : Pointer to in.
-  * @param[in]  len : Len value.
-  * 
   * --------------------------------------------------------------------------------------------------------------------*/
-  static void SHA3_512(const uint8_t* in, size_t len, uint8_t out[64]) { Sponge(in, len, out, 64, 72, 0x06); }
+  static void SHA3_512(const uint8_t* in, size_t len, uint8_t out[64]) { sha3_512(out, in, len); }
   /**-------------------------------------------------------------------------------------------------------------------
   * 
   * @fn         void SHAKE128(const uint8_t* in,size_t len,uint8_t* out,size_t outlen)
-  * @brief      Shake128
+  * @brief      SHAKE128 via CipherPQCleanFIPS202
   * @ingroup    CIPHER
   * 
-  * @param[in]  in : Pointer to in.
-  * @param[in]  len : Len value.
-  * @param[out] out : Pointer to out.
-  * @param[in]  outlen : Outlen value.
-  * 
   * --------------------------------------------------------------------------------------------------------------------*/
-  static void SHAKE128(const uint8_t* in, size_t len, uint8_t* out, size_t outlen) { Sponge(in, len, out, outlen, 168, 0x1f); }
+  static void SHAKE128(const uint8_t* in, size_t len, uint8_t* out, size_t outlen) { shake128(out, outlen, in, len); }
   /**-------------------------------------------------------------------------------------------------------------------
   * 
   * @fn         void SHAKE256(const uint8_t* in,size_t len,uint8_t* out,size_t outlen)
-  * @brief      Shake256
+  * @brief      SHAKE256 via CipherPQCleanFIPS202
   * @ingroup    CIPHER
   * 
-  * @param[in]  in : Pointer to in.
-  * @param[in]  len : Len value.
-  * @param[out] out : Pointer to out.
-  * @param[in]  outlen : Outlen value.
-  * 
   * --------------------------------------------------------------------------------------------------------------------*/
-  static void SHAKE256(const uint8_t* in, size_t len, uint8_t* out, size_t outlen) { Sponge(in, len, out, outlen, 136, 0x1f); }
+  static void SHAKE256(const uint8_t* in, size_t len, uint8_t* out, size_t outlen) { shake256(out, outlen, in, len); }
 
   /**-------------------------------------------------------------------------------------------------------------------
   * 
@@ -478,8 +352,10 @@ namespace
   * --------------------------------------------------------------------------------------------------------------------*/
   static bool SampleNTT(POLY a, const uint8_t rho[32], uint8_t ii, uint8_t jj)
   {
-    uint8_t in[34],stream[1024]; memcpy(in, rho, 32);in[32]=ii;in[33]=jj;SHAKE128(in, sizeof(in), stream, sizeof(stream));
+    // Rejection sampling can consume more than 1024 bytes for some seeds; keep a longer XOF buffer.
+    uint8_t in[34],stream[2048]; memcpy(in, rho, 32);in[32]=ii;in[33]=jj;SHAKE128(in, sizeof(in), stream, sizeof(stream));
     int n=0; size_t off=0; while(n<N && off+2<sizeof(stream)) { uint16_t d1=(uint16_t)(stream[off]|((uint16_t)(stream[off+1]&0x0f)<<8)); uint16_t d2=(uint16_t)((stream[off+1]>>4)|((uint16_t)stream[off+2]<<4)); off+=3; if(d1<Q)a[n++]=d1; if(n<N&&d2<Q)a[n++]=d2; }
+    memset(in, 0, sizeof(in)); memset(stream, 0, sizeof(stream));
     return n==N;
   }
 
@@ -509,9 +385,10 @@ namespace
   * 
   * 
   * --------------------------------------------------------------------------------------------------------------------*/
-  static void PKEEncrypt(uint8_t c[1088], const uint8_t ek[1184], const uint8_t m[32], const uint8_t rnd[32])
+  static bool PKEEncrypt(uint8_t c[1088], const uint8_t ek[1184], const uint8_t m[32], const uint8_t rnd[32])
   {
-    POLYVEC t,r,e1,u; POLY A[9],e2,mu,vntt,v,temp,prod; ParseEK(t, A, ek);
+    POLYVEC t,r,e1,u; POLY A[9],e2,mu,vntt,v,temp,prod;
+    if(!ParseEK(t, A, ek)) return false;
     uint8_t nonce=0; for(int i=0;i<K;i++){SampleCBD(r[i], rnd, nonce++);NTT(r[i]);} for(int i=0;i<K;i++)SampleCBD(e1[i], rnd, nonce++); SampleCBD(e2, rnd, nonce++);
     for(int i=0;i<K;i++) {
       memcpy(u[i], e1[i], sizeof(POLY));
@@ -523,6 +400,7 @@ namespace
     memcpy(v, vntt, sizeof(POLY));InvNTT(v);PolyAdd(temp, v, e2);PolyAdd(v, temp, mu);
     for(int i=0;i<K;i++)EncodeD(c+i*320, u[i], 10, true); EncodeD(c+960, v, 4, true);
     memset(r, 0, sizeof(r)); memset(e1, 0, sizeof(e1)); memset(e2, 0, sizeof(e2));
+    return true;
   }
 
   /**-------------------------------------------------------------------------------------------------------------------
@@ -625,7 +503,12 @@ bool CIPHERMLKEM768CORE::KeyPair(const uint8_t d[32], const uint8_t z[32], uint8
 bool CIPHERMLKEM768CORE::Encapsulate(const uint8_t randomness[32], const uint8_t ek[1184], uint8_t c[1088], uint8_t ss[32])
 {
   if(!randomness||!ek||!c||!ss||!PublicKey_Check(ek))return false;
-  uint8_t h[32],input[64],g[64];SHA3_256(ek, 1184, h);memcpy(input, randomness, 32);memcpy(input+32, h, 32);SHA3_512(input, sizeof(input), g);memcpy(ss, g, 32);PKEEncrypt(c, ek, randomness, g+32);
+  uint8_t h[32],input[64],g[64];
+  SHA3_256(ek, 1184, h);memcpy(input, randomness, 32);memcpy(input+32, h, 32);SHA3_512(input, sizeof(input), g);memcpy(ss, g, 32);
+  if(!PKEEncrypt(c, ek, randomness, g+32))
+    {
+      memset(h, 0, sizeof(h));memset(input, 0, sizeof(input));memset(g, 0, sizeof(g));memset(ss, 0, 32);return false;
+    }
   memset(h, 0, sizeof(h));memset(input, 0, sizeof(input));memset(g, 0, sizeof(g));return true;
 }
 
@@ -647,9 +530,26 @@ bool CIPHERMLKEM768CORE::Decapsulate(const uint8_t dk[2400], const uint8_t c[108
 {
   if(!dk||!c||!ss)return false;
   const uint8_t* dkpke=dk;const uint8_t* ek=dk+1152;const uint8_t* h=ek+1184;const uint8_t* z=h+32;
-  uint8_t m[32],input[64],g[64],cc[1088],rejectinput[1120],reject[32];
-  if(!PKEDecrypt(m, dkpke, c))return false;memcpy(input, m, 32);memcpy(input+32, h, 32);SHA3_512(input, sizeof(input), g);PKEEncrypt(cc, ek, m, g+32);
+  uint8_t m[32],input[64],g[64],cc[1088],rejectinput[1120],reject[32],hcheck[32];
+  // FIPS 203 §7.3: dk embeds H(ek); reject inconsistent private keys before using them.
+  SHA3_256(ek, 1184, hcheck);
+  if(!ConstantEqual(h, hcheck, 32))
+    {
+      memset(hcheck, 0, sizeof(hcheck));
+      return false;
+    }
+  memset(hcheck, 0, sizeof(hcheck));
+  if(!PKEDecrypt(m, dkpke, c))return false;
+  memcpy(input, m, 32);memcpy(input+32, h, 32);SHA3_512(input, sizeof(input), g);
+  if(!PKEEncrypt(cc, ek, m, g+32))
+    {
+      memset(m, 0, sizeof(m));memset(input, 0, sizeof(input));memset(g, 0, sizeof(g));return false;
+    }
   memcpy(rejectinput, z, 32);memcpy(rejectinput+32, c, 1088);SHAKE256(rejectinput, sizeof(rejectinput), reject, 32);
   uint8_t mask=(uint8_t)-(int)ConstantEqual(c, cc, 1088);for(int i=0;i<32;i++)ss[i]=(g[i]&mask)|(reject[i]&~mask);
+  {
+    volatile uint8_t* wipe = (volatile uint8_t*)rejectinput;
+    for(size_t i=0; i<sizeof(rejectinput); i++) wipe[i] = 0;
+  }
   memset(m, 0, sizeof(m));memset(input, 0, sizeof(input));memset(g, 0, sizeof(g));memset(cc, 0, sizeof(cc));memset(reject, 0, sizeof(reject));return true;
 }

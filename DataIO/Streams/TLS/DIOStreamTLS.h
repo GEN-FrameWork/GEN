@@ -233,7 +233,11 @@ class DIOSTREAMTLS : public T
                                               sniservername = (servernametype == DIOURL_HOSTTYPE_DNS)?servername:NULL;
 
 #ifdef DIO_STREAMTLS12_ACTIVE
-                                              dualversionmode = (minversion == DIOSTREAMTLS_MSG_VERSION_TLS_1_2) && (maxversion == DIOSTREAMTLS_MSG_VERSION_TLS_1_3);
+                                              // Dual-version retry is only for the permissive PREFER profile. REQUIRE_HYBRID_PQC
+                                              // already forces TLS 1.3 at Freeze(); keep the Open() path from ever retrying 1.2.
+                                              dualversionmode = (minversion == DIOSTREAMTLS_MSG_VERSION_TLS_1_2) &&
+                                                                (maxversion == DIOSTREAMTLS_MSG_VERSION_TLS_1_3) &&
+                                                                (config->GetKeyExchangePolicy() != DIOSTREAMTLS_KEYEXCHANGEPOLICY_REQUIRE_HYBRID_PQC);
                                               starttls12       = (maxversion == DIOSTREAMTLS_MSG_VERSION_TLS_1_2);
 #else
                                               dualversionmode = false;

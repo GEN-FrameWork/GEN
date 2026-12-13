@@ -48,6 +48,18 @@
 #include "CipherEd25519.h"
 #endif
 
+#ifdef CIPHER_ASYMMETRIC_MLDSA44_ACTIVE
+#include "CipherMLDSA44.h"
+#endif
+
+#ifdef CIPHER_ASYMMETRIC_MLDSA65_ACTIVE
+#include "CipherMLDSA65.h"
+#endif
+
+#ifdef CIPHER_ASYMMETRIC_MLDSA87_ACTIVE
+#include "CipherMLDSA87.h"
+#endif
+
 
 
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
@@ -83,6 +95,21 @@ bool DIOSTREAMTLSSIGNATURE::IsSupported(XWORD signaturescheme, CIPHERKEY* key)
   #ifdef CIPHER_ASYMMETRIC_ED25519_ACTIVE
   if((key->GetType() == CIPHERKEYTYPE_ED25519_PUBLIC) &&
      (signaturescheme == DIOSTREAMTLS_MSG_SIGNATURESCHEME_ED25519)) return true;
+  #endif
+
+  #ifdef CIPHER_ASYMMETRIC_MLDSA44_ACTIVE
+  if((key->GetType() == CIPHERKEYTYPE_MLDSA44_PUBLIC) &&
+     (signaturescheme == DIOSTREAMTLS_MSG_SIGNATURESCHEME_MLDSA44)) return true;
+  #endif
+
+  #ifdef CIPHER_ASYMMETRIC_MLDSA65_ACTIVE
+  if((key->GetType() == CIPHERKEYTYPE_MLDSA65_PUBLIC) &&
+     (signaturescheme == DIOSTREAMTLS_MSG_SIGNATURESCHEME_MLDSA65)) return true;
+  #endif
+
+  #ifdef CIPHER_ASYMMETRIC_MLDSA87_ACTIVE
+  if((key->GetType() == CIPHERKEYTYPE_MLDSA87_PUBLIC) &&
+     (signaturescheme == DIOSTREAMTLS_MSG_SIGNATURESCHEME_MLDSA87)) return true;
   #endif
 
   if((key->GetType() == CIPHERKEYTYPE_ECDSA_SECP256R1_PUBLIC) &&
@@ -194,6 +221,36 @@ bool DIOSTREAMTLSSIGNATURE::Verify(XWORD signaturescheme, CIPHERKEY* key, XBUFFE
 
   #endif
 
+  #ifdef CIPHER_ASYMMETRIC_MLDSA44_ACTIVE
+  if(signaturescheme == DIOSTREAMTLS_MSG_SIGNATURESCHEME_MLDSA44)
+    {
+      CIPHERKEYSYMMETRICAL* mldsakey = (CIPHERKEYSYMMETRICAL*)key;
+      if(!mldsakey->Get() || mldsakey->Get()->GetSize() != CIPHERMLDSA44_PUBLICKEYSIZE) return false;
+      CIPHERMLDSA44 mldsa;
+      return mldsa.Verify((*mldsakey->Get()), content, signature);
+    }
+  #endif
+
+  #ifdef CIPHER_ASYMMETRIC_MLDSA65_ACTIVE
+  if(signaturescheme == DIOSTREAMTLS_MSG_SIGNATURESCHEME_MLDSA65)
+    {
+      CIPHERKEYSYMMETRICAL* mldsakey = (CIPHERKEYSYMMETRICAL*)key;
+      if(!mldsakey->Get() || mldsakey->Get()->GetSize() != CIPHERMLDSA65_PUBLICKEYSIZE) return false;
+      CIPHERMLDSA65 mldsa;
+      return mldsa.Verify((*mldsakey->Get()), content, signature);
+    }
+  #endif
+
+  #ifdef CIPHER_ASYMMETRIC_MLDSA87_ACTIVE
+  if(signaturescheme == DIOSTREAMTLS_MSG_SIGNATURESCHEME_MLDSA87)
+    {
+      CIPHERKEYSYMMETRICAL* mldsakey = (CIPHERKEYSYMMETRICAL*)key;
+      if(!mldsakey->Get() || mldsakey->Get()->GetSize() != CIPHERMLDSA87_PUBLICKEYSIZE) return false;
+      CIPHERMLDSA87 mldsa;
+      return mldsa.Verify((*mldsakey->Get()), content, signature);
+    }
+  #endif
+
   if(signaturescheme == DIOSTREAMTLS_MSG_SIGNATURESCHEME_ECDSA_SECP256R1_SHA256)
     {
       CIPHERECDSA ECDSA(CIPHERTYPE_ECDSA_SECP256R1);
@@ -300,6 +357,48 @@ bool DIOSTREAMTLSSIGNATURE::Sign(XWORD signaturescheme, CIPHERKEY* privatekey, C
       return Ed25519.Sign((*privateed->Get()), (*publiced->Get()), content, signature);
     }
 
+  #endif
+
+  #ifdef CIPHER_ASYMMETRIC_MLDSA44_ACTIVE
+  if(signaturescheme == DIOSTREAMTLS_MSG_SIGNATURESCHEME_MLDSA44)
+    {
+      if((privatekey->GetType() != CIPHERKEYTYPE_MLDSA44_PRIVATE) ||
+         (publickey->GetType()  != CIPHERKEYTYPE_MLDSA44_PUBLIC)) return false;
+
+      CIPHERKEYSYMMETRICAL* privatemldsa = (CIPHERKEYSYMMETRICAL*)privatekey;
+      if(!privatemldsa->Get() || privatemldsa->Get()->GetSize()!=CIPHERMLDSA44_PRIVATEKEYSIZE) return false;
+
+      CIPHERMLDSA44 mldsa;
+      return mldsa.Sign((*privatemldsa->Get()), content, signature);
+    }
+  #endif
+
+  #ifdef CIPHER_ASYMMETRIC_MLDSA65_ACTIVE
+  if(signaturescheme == DIOSTREAMTLS_MSG_SIGNATURESCHEME_MLDSA65)
+    {
+      if((privatekey->GetType() != CIPHERKEYTYPE_MLDSA65_PRIVATE) ||
+         (publickey->GetType()  != CIPHERKEYTYPE_MLDSA65_PUBLIC)) return false;
+
+      CIPHERKEYSYMMETRICAL* privatemldsa = (CIPHERKEYSYMMETRICAL*)privatekey;
+      if(!privatemldsa->Get() || privatemldsa->Get()->GetSize()!=CIPHERMLDSA65_PRIVATEKEYSIZE) return false;
+
+      CIPHERMLDSA65 mldsa;
+      return mldsa.Sign((*privatemldsa->Get()), content, signature);
+    }
+  #endif
+
+  #ifdef CIPHER_ASYMMETRIC_MLDSA87_ACTIVE
+  if(signaturescheme == DIOSTREAMTLS_MSG_SIGNATURESCHEME_MLDSA87)
+    {
+      if((privatekey->GetType() != CIPHERKEYTYPE_MLDSA87_PRIVATE) ||
+         (publickey->GetType()  != CIPHERKEYTYPE_MLDSA87_PUBLIC)) return false;
+
+      CIPHERKEYSYMMETRICAL* privatemldsa = (CIPHERKEYSYMMETRICAL*)privatekey;
+      if(!privatemldsa->Get() || privatemldsa->Get()->GetSize()!=CIPHERMLDSA87_PRIVATEKEYSIZE) return false;
+
+      CIPHERMLDSA87 mldsa;
+      return mldsa.Sign((*privatemldsa->Get()), content, signature);
+    }
   #endif
 
   if(signaturescheme == DIOSTREAMTLS_MSG_SIGNATURESCHEME_ECDSA_SECP256R1_SHA256)

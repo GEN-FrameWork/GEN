@@ -156,6 +156,9 @@ static XWORD DIOSTREAMTLS13_HANDSHAKESERVER_CertificateSignatureScheme(CIPHERCER
       case CIPHERCERTIFICATEX509_ALGORITHM_TYPE_ECDSAWITHSHA384         : return DIOSTREAMTLS_MSG_SIGNATURESCHEME_ECDSA_SECP384R1_SHA384;
       case CIPHERCERTIFICATEX509_ALGORITHM_TYPE_ECDSAWITHSHA512         : return DIOSTREAMTLS_MSG_SIGNATURESCHEME_ECDSA_SECP521R1_SHA512;
       case CIPHERCERTIFICATEX509_ALGORITHM_TYPE_ED25519                 : return DIOSTREAMTLS_MSG_SIGNATURESCHEME_ED25519;
+      case CIPHERCERTIFICATEX509_ALGORITHM_TYPE_MLDSA44                 : return DIOSTREAMTLS_MSG_SIGNATURESCHEME_MLDSA44;
+      case CIPHERCERTIFICATEX509_ALGORITHM_TYPE_MLDSA65                 : return DIOSTREAMTLS_MSG_SIGNATURESCHEME_MLDSA65;
+      case CIPHERCERTIFICATEX509_ALGORITHM_TYPE_MLDSA87                 : return DIOSTREAMTLS_MSG_SIGNATURESCHEME_MLDSA87;
       case CIPHERCERTIFICATEX509_ALGORITHM_TYPE_RSASSAPSS               :
         {
           switch(certificate.GetRSASSAPSSHashType())
@@ -453,6 +456,59 @@ bool DIOSTREAMTLS13HANDSHAKESERVER::IsHandshakeCompleted()
 
 /**-------------------------------------------------------------------------------------------------------------------
 *
+* @fn         XWORD DIOSTREAMTLS13HANDSHAKESERVER::GetNegotiatedGroup()
+* @brief      Named group selected for the TLS 1.3 key share (0 if not yet negotiated)
+* @ingroup    DATAIO
+*
+* --------------------------------------------------------------------------------------------------------------------*/
+XWORD DIOSTREAMTLS13HANDSHAKESERVER::GetNegotiatedGroup()
+{
+  return negotiatedgroup;
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
+*
+* @fn         XWORD DIOSTREAMTLS13HANDSHAKESERVER::GetNegotiatedCipherSuite()
+* @brief      Cipher suite selected for this handshake (0 if not yet negotiated)
+* @ingroup    DATAIO
+*
+* --------------------------------------------------------------------------------------------------------------------*/
+XWORD DIOSTREAMTLS13HANDSHAKESERVER::GetNegotiatedCipherSuite()
+{
+  return negotiatedciphersuite;
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
+*
+* @fn         XWORD DIOSTREAMTLS13HANDSHAKESERVER::GetNegotiatedSignatureScheme()
+* @brief      Signature scheme used in the server CertificateVerify (0 on PSK-only resume)
+* @ingroup    DATAIO
+*
+* --------------------------------------------------------------------------------------------------------------------*/
+XWORD DIOSTREAMTLS13HANDSHAKESERVER::GetNegotiatedSignatureScheme()
+{
+  return negotiatedsignaturescheme;
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
+*
+* @fn         XWORD DIOSTREAMTLS13HANDSHAKESERVER::GetNegotiatedVersion()
+* @brief      Negotiated TLS version for this handshake path (always TLS 1.3 when completed)
+* @ingroup    DATAIO
+*
+* --------------------------------------------------------------------------------------------------------------------*/
+XWORD DIOSTREAMTLS13HANDSHAKESERVER::GetNegotiatedVersion()
+{
+  if(!IsHandshakeCompleted()) return 0;
+  return DIOSTREAMTLS_MSG_VERSION_TLS_1_3;
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
+*
 * @fn         bool DIOSTREAMTLS13HANDSHAKESERVER::IsWaitingClientHelloRetry()
 * @brief      Check whether a HelloRetryRequest was sent and the second ClientHello is still pending
 * @ingroup    DATAIO
@@ -725,6 +781,12 @@ bool DIOSTREAMTLS13HANDSHAKESERVER::Group_Select(DIOSTREAMTLS_MSG_HANDSHAKE_CLIE
     {
       XWORD candidate = config->GetSupportedGroups()->Get(c);
 
+      if((config->GetKeyExchangePolicy() == DIOSTREAMTLS_KEYEXCHANGEPOLICY_REQUIRE_HYBRID_PQC) &&
+         !config->IsHybridPQCGroup(candidate))
+        {
+          continue;
+        }
+
       for(XDWORD d=0; d<keyshare->List_Get()->GetSize(); d++)
         {
           DIOSTREAMTLS_MSG_EXTENSION_KEY* key = keyshare->List_Get()->Get(d);
@@ -771,6 +833,12 @@ bool DIOSTREAMTLS13HANDSHAKESERVER::Group_Select(DIOSTREAMTLS_MSG_HANDSHAKE_CLIE
   for(XDWORD c=0; c<config->GetSupportedGroups()->GetSize(); c++)
     {
       XWORD candidate = config->GetSupportedGroups()->Get(c);
+
+      if((config->GetKeyExchangePolicy() == DIOSTREAMTLS_KEYEXCHANGEPOLICY_REQUIRE_HYBRID_PQC) &&
+         !config->IsHybridPQCGroup(candidate))
+        {
+          continue;
+        }
 
       for(XDWORD d=0; d<supportedgroups->List_Get()->GetSize(); d++)
         {
@@ -1849,6 +1917,10 @@ bool DIOSTREAMTLS13HANDSHAKESERVER::ClientHello_Process(XBUFFER& clienthello, XB
       return SetError(DIOSTREAMTLS_ALERT_DESCRIPTION_INTERNAL_ERROR);
     }
 
+  negotiatedgroup           = group;
+  negotiatedciphersuite     = ciphersuite;
+  negotiatedsignaturescheme = resumptionaccepted?0:signaturescheme;
+
   if(resumptionaccepted && earlydataoffered)
     {
       XDWORD earlylimit=maximumearlydatasize;
@@ -2840,6 +2912,9 @@ void DIOSTREAMTLS13HANDSHAKESERVER::Clean()
   firstclienthello.Delete();
   retryselectedgroup               = 0;
   retryciphersuite                 = 0;
+  negotiatedgroup                  = 0;
+  negotiatedciphersuite            = 0;
+  negotiatedsignaturescheme        = 0;
   clientcertificateprovided       = false;
   resumptionaccepted              = false;
   earlydataoffered                = false;

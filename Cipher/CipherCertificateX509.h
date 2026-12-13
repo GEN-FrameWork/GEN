@@ -63,7 +63,12 @@ enum CIPHERCERTIFICATEX509_ALGORITHM_TYPE
   CIPHERCERTIFICATEX509_ALGORITHM_TYPE_DSAWITHSHA256	                        ,  
 
   CIPHERCERTIFICATEX509_ALGORITHM_TYPE_RSASSAPSS	                              ,
-  CIPHERCERTIFICATEX509_ALGORITHM_TYPE_ED25519
+  CIPHERCERTIFICATEX509_ALGORITHM_TYPE_ED25519                                ,
+
+  CIPHERCERTIFICATEX509_ALGORITHM_TYPE_MLDSA44                                ,
+  CIPHERCERTIFICATEX509_ALGORITHM_TYPE_MLDSA65                                ,
+  CIPHERCERTIFICATEX509_ALGORITHM_TYPE_MLDSA87                                ,
+  CIPHERCERTIFICATEX509_ALGORITHM_TYPE_SLHDSA_SHA2_128S
 };
 
 enum CIPHERCERTIFICATEX509_RSASSAPSS_HASH_TYPE
@@ -157,6 +162,10 @@ class CIPHERCERTIFICATEX509
     XBUFFER*                                GetHashData                             ();
 
     bool                                    Decode                                  (XBUFFER& certificate);
+
+    // Build a minimal v3 self-signed certificate (CN only, no extensions) for ML-DSA-44/65/87.
+    // Used by TLS tests and by applications that mint local ML-DSA leaves without an external CA tool.
+    bool                                    EncodeSelfSigned                        (CIPHERKEY* privatekey, CIPHERKEY* publickey, XCHAR* commonname, XBUFFER& certificate);
 
     XBUFFER*                                GetCertificateData                      ();
     XBUFFER*                                GetTBSData                              ();

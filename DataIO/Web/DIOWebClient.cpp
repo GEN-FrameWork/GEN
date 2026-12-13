@@ -707,17 +707,17 @@ DIOWEBCLIENT::DIOWEBCLIENT(XDWORD maxsizebuffer)
 
   diostreamcfg = GEN_NEW DIOSTREAMTLSCONFIG();
 
-  // Automatic version negotiation, by default, for every HTTPS request made through DIOWEBCLIENT: a caller never
-  // has to know or decide whether the target speaks TLS 1.3 or only TLS 1.2. GetOpen() tries TLS 1.3 first and,
-  // only if that specific server rejects it at the handshake stage, retries the same request once as pure TLS
-  // 1.2 (see DIOSTREAMTLS<T>::Open() / Handshake_Attempt()). A caller that wants strict TLS 1.3-only behavior
-  // can still narrow the window back with GetStreamTLSCFG()->SetMaxVersion(DIOSTREAMTLS_MSG_VERSION_TLS_1_3) /
-  // SetMinVersion(DIOSTREAMTLS_MSG_VERSION_TLS_1_3) after construction.
+  // Automatic version negotiation when TLS 1.2 is compiled in: GetOpen() tries TLS 1.3 first and, only if that
+  // specific server rejects it at the handshake stage, retries once as pure TLS 1.2 (see DIOSTREAMTLS<T>::Open()).
+  // When DIO_STREAMTLS12 is off, keep the DIOSTREAMTLSCONFIG default (TLS 1.3 only) so Open() does not reject a
+  // min-version the build cannot speak. Callers that want REQUIRE_HYBRID_PQC must also pin min=max=1.3 before Freeze.
   if(diostreamcfg)
     {
       DIOSTREAMTLSCONFIG* tlsconfig = (DIOSTREAMTLSCONFIG*)diostreamcfg;
 
+      #ifdef DIO_STREAMTLS12_ACTIVE
       tlsconfig->SetMinVersion(DIOSTREAMTLS_MSG_VERSION_TLS_1_2);
+      #endif
 
       // DIOWEBCLIENT only speaks HTTP/1.1.  Configure ALPN once, while the static TLS
       // configuration is still mutable; subsequent requests may reuse the same frozen

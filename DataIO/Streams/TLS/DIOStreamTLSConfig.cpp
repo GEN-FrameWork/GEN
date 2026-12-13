@@ -486,6 +486,37 @@ static bool DIOSTREAMTLSCONFIG_IsSupportedGroupSupported(XWORD group)
 
 
 /**-------------------------------------------------------------------------------------------------------------------
+*
+* @fn         bool DIOSTREAMTLSCONFIG_IsHybridPQCGroup(XWORD group)
+* @brief      Return true when group is an RFC 10024 hybrid post-quantum key exchange group
+* @ingroup    DATAIO
+*
+* @param[in]  group : Named group identifier.
+*
+* @return     bool : true if the group is a hybrid PQC group compiled into this build.
+*
+* --------------------------------------------------------------------------------------------------------------------*/
+static bool DIOSTREAMTLSCONFIG_IsHybridPQCGroup(XWORD group)
+{
+  bool hybrid = false;
+
+  #ifdef CIPHER_ASYMMETRIC_MLKEM768_ACTIVE
+  hybrid = hybrid || (group == DIOSTREAMTLS_MSG_CURVEID_SECP256R1MLKEM768);
+  #endif
+
+  #ifdef CIPHER_ASYMMETRIC_MLKEM1024_ACTIVE
+  hybrid = hybrid || (group == DIOSTREAMTLS_MSG_CURVEID_SECP384R1MLKEM1024);
+  #endif
+
+  #if defined(CIPHER_ASYMMETRIC_X25519_ACTIVE) && defined(CIPHER_ASYMMETRIC_MLKEM768_ACTIVE)
+  hybrid = hybrid || (group == DIOSTREAMTLS_MSG_CURVEID_X25519MLKEM768);
+  #endif
+
+  return hybrid;
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         bool DIOSTREAMTLSCONFIG_IsSignatureSchemeSupported(XWORD scheme, bool certificate)
 * @brief      Is signature scheme supported
@@ -503,6 +534,15 @@ static bool DIOSTREAMTLSCONFIG_IsSignatureSchemeSupported(XWORD scheme, bool cer
     {
       #ifdef CIPHER_ASYMMETRIC_ED25519_ACTIVE
       case DIOSTREAMTLS_MSG_SIGNATURESCHEME_ED25519                  : return true;
+      #endif
+      #ifdef CIPHER_ASYMMETRIC_MLDSA44_ACTIVE
+      case DIOSTREAMTLS_MSG_SIGNATURESCHEME_MLDSA44                  : return true;
+      #endif
+      #ifdef CIPHER_ASYMMETRIC_MLDSA65_ACTIVE
+      case DIOSTREAMTLS_MSG_SIGNATURESCHEME_MLDSA65                  : return true;
+      #endif
+      #ifdef CIPHER_ASYMMETRIC_MLDSA87_ACTIVE
+      case DIOSTREAMTLS_MSG_SIGNATURESCHEME_MLDSA87                  : return true;
       #endif
       case DIOSTREAMTLS_MSG_SIGNATURESCHEME_ECDSA_SECP256R1_SHA256 :
       case DIOSTREAMTLS_MSG_SIGNATURESCHEME_ECDSA_SECP384R1_SHA384 :
@@ -898,17 +938,33 @@ bool DIOSTREAMTLSSERVERCREDENTIALS::SetPrivateKey(CIPHERKEY* privatekey)
 
       #ifdef CIPHER_ASYMMETRIC_ED25519_ACTIVE
       case CIPHERKEYTYPE_ED25519_PRIVATE :
+      #endif
+      #ifdef CIPHER_ASYMMETRIC_MLDSA44_ACTIVE
+      case CIPHERKEYTYPE_MLDSA44_PRIVATE :
+      #endif
+      #ifdef CIPHER_ASYMMETRIC_MLDSA65_ACTIVE
+      case CIPHERKEYTYPE_MLDSA65_PRIVATE :
+      #endif
+      #ifdef CIPHER_ASYMMETRIC_MLDSA87_ACTIVE
+      case CIPHERKEYTYPE_MLDSA87_PRIVATE :
+      #endif
+      #ifdef CIPHER_ASYMMETRIC_SLHDSA_ACTIVE
+      case CIPHERKEYTYPE_SLHDSA_SHA2_128S_PRIVATE :
+      #endif
+      #if defined(CIPHER_ASYMMETRIC_ED25519_ACTIVE) || defined(CIPHER_ASYMMETRIC_MLDSA44_ACTIVE) || \
+          defined(CIPHER_ASYMMETRIC_MLDSA65_ACTIVE) || defined(CIPHER_ASYMMETRIC_MLDSA87_ACTIVE) || \
+          defined(CIPHER_ASYMMETRIC_SLHDSA_ACTIVE)
         {
-          CIPHERKEYSYMMETRICAL* ed25519copy = GEN_NEW CIPHERKEYSYMMETRICAL();
-          if(!ed25519copy) return false;
+          CIPHERKEYSYMMETRICAL* symmetricalcopy = GEN_NEW CIPHERKEYSYMMETRICAL();
+          if(!symmetricalcopy) return false;
 
-          if(!ed25519copy->CopyFrom((CIPHERKEYSYMMETRICAL*)privatekey))
+          if(!symmetricalcopy->CopyFrom((CIPHERKEYSYMMETRICAL*)privatekey))
             {
-              GEN_DELETE ed25519copy;
+              GEN_DELETE symmetricalcopy;
               return false;
             }
 
-          copy = ed25519copy;
+          copy = symmetricalcopy;
         }
         break;
       #endif
@@ -2204,6 +2260,60 @@ void DIOSTREAMTLSCONFIG::SetClientAuthenticationMode(DIOSTREAMTLS_CLIENTAUTHENTI
 
 
 /**-------------------------------------------------------------------------------------------------------------------
+*
+* @fn         DIOSTREAMTLS_KEYEXCHANGEPOLICY DIOSTREAMTLSCONFIG::GetKeyExchangePolicy()
+* @brief      Get key exchange policy
+* @ingroup    DATAIO
+*
+* @return     DIOSTREAMTLS_KEYEXCHANGEPOLICY : Configured key exchange policy.
+*
+* --------------------------------------------------------------------------------------------------------------------*/
+DIOSTREAMTLS_KEYEXCHANGEPOLICY DIOSTREAMTLSCONFIG::GetKeyExchangePolicy()
+{
+  return keyexchangepolicy;
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
+*
+* @fn         bool DIOSTREAMTLSCONFIG::SetKeyExchangePolicy(DIOSTREAMTLS_KEYEXCHANGEPOLICY policy)
+* @brief      Set key exchange policy
+* @ingroup    DATAIO
+*
+* @param[in]  policy : Key exchange policy value.
+*
+* @return     bool : true if the policy was accepted; false if frozen or the value is invalid.
+*
+* --------------------------------------------------------------------------------------------------------------------*/
+bool DIOSTREAMTLSCONFIG::SetKeyExchangePolicy(DIOSTREAMTLS_KEYEXCHANGEPOLICY policy)
+{
+  if(IsFrozen()) return false;
+  if((policy != DIOSTREAMTLS_KEYEXCHANGEPOLICY_PREFER_CONFIGURED) &&
+     (policy != DIOSTREAMTLS_KEYEXCHANGEPOLICY_REQUIRE_HYBRID_PQC)) return false;
+
+  keyexchangepolicy = policy;
+  return true;
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
+*
+* @fn         bool DIOSTREAMTLSCONFIG::IsHybridPQCGroup(XWORD group)
+* @brief      Return true when group is an RFC 10024 hybrid post-quantum key exchange group
+* @ingroup    DATAIO
+*
+* @param[in]  group : Named group identifier.
+*
+* @return     bool : true if the group is a hybrid PQC group compiled into this build.
+*
+* --------------------------------------------------------------------------------------------------------------------*/
+bool DIOSTREAMTLSCONFIG::IsHybridPQCGroup(XWORD group)
+{
+  return DIOSTREAMTLSCONFIG_IsHybridPQCGroup(group);
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         XVECTOR<XBUFFER*>* DIOSTREAMTLSCONFIG::GetClientTrustedRoots()
 * @brief      Get client trusted roots
@@ -2453,12 +2563,14 @@ bool DIOSTREAMTLSCONFIG::DeleteLocalOCSPStapledResponse()
 * @fn         bool DIOSTREAMTLSCONFIG::SetLocalPrivateKey(CIPHERKEY* privatekey)
 * @brief      Copy the private key of the local end
 * @note       Accepts an RSA private key, an ECDSA private key for one of the curves CIPHERECDSA implements
-*             (P-256/P-384/P-521 -- see CIPHERECDSA::Parameters_Set()), or an Ed25519 private key when Ed25519
-*             support is active. Any other key type is rejected. The matching CertificateSignatureScheme_Add()/
-*             SignatureScheme_Add() calls (see
-*             DoDefault() below) still need to be picked to match whichever key ends up here -- callers building
-*             a server profile from a loaded key, such as APPFLOWWEBSERVER::Ini_BuildTLSConfig(), should offer
-*             only the scheme(s) that pair with this key's type.
+*             (P-256/P-384/P-521 -- see CIPHERECDSA::Parameters_Set()), an Ed25519 private key when Ed25519
+*             support is active, or an ML-DSA-44/65/87 / SLH-DSA-SHA2-128s private key when the matching
+*             CIPHER_ASYMMETRIC_* feature is active. Used for server CertificateVerify and for client
+*             CertificateVerify under mutual TLS. Any other key type is rejected. The matching
+*             CertificateSignatureScheme_Add()/SignatureScheme_Add() calls (see DoDefault() below) still need
+*             to be picked to match whichever key ends up here -- callers building a server profile from a
+*             loaded key, such as APPFLOWWEBSERVER::Ini_BuildTLSConfig(), should offer only the scheme(s)
+*             that pair with this key's type.
 * @ingroup    DATAIO
 *
 * @param[in]  privatekey : Private key to copy.
@@ -2515,6 +2627,22 @@ bool DIOSTREAMTLSCONFIG::SetLocalPrivateKey(CIPHERKEY* privatekey)
 
       #ifdef CIPHER_ASYMMETRIC_ED25519_ACTIVE
       case CIPHERKEYTYPE_ED25519_PRIVATE :
+      #endif
+      #ifdef CIPHER_ASYMMETRIC_MLDSA44_ACTIVE
+      case CIPHERKEYTYPE_MLDSA44_PRIVATE :
+      #endif
+      #ifdef CIPHER_ASYMMETRIC_MLDSA65_ACTIVE
+      case CIPHERKEYTYPE_MLDSA65_PRIVATE :
+      #endif
+      #ifdef CIPHER_ASYMMETRIC_MLDSA87_ACTIVE
+      case CIPHERKEYTYPE_MLDSA87_PRIVATE :
+      #endif
+      #ifdef CIPHER_ASYMMETRIC_SLHDSA_ACTIVE
+      case CIPHERKEYTYPE_SLHDSA_SHA2_128S_PRIVATE :
+      #endif
+      #if defined(CIPHER_ASYMMETRIC_ED25519_ACTIVE) || defined(CIPHER_ASYMMETRIC_MLDSA44_ACTIVE) || \
+          defined(CIPHER_ASYMMETRIC_MLDSA65_ACTIVE) || defined(CIPHER_ASYMMETRIC_MLDSA87_ACTIVE) || \
+          defined(CIPHER_ASYMMETRIC_SLHDSA_ACTIVE)
         {
           CIPHERKEYSYMMETRICAL* copy;
 
@@ -4587,6 +4715,30 @@ bool DIOSTREAMTLSCONFIG::CryptographicPolicy_Validate()
      (TLS12enabled && TLS12ciphersuites.IsEmpty()) ||
      supportedgroups.IsEmpty() || signatureschemes.IsEmpty() || certificatesignatureschemes.IsEmpty()) return false;
 
+  // REQUIRE_HYBRID_PQC is a TLS 1.3 hybrid-KEM contract: classical TLS 1.2 cannot satisfy it, so Freeze must reject
+  // any window that still allows 1.2 or that lists only classical groups.
+  if(keyexchangepolicy == DIOSTREAMTLS_KEYEXCHANGEPOLICY_REQUIRE_HYBRID_PQC)
+    {
+      if((minversion != DIOSTREAMTLS_MSG_VERSION_TLS_1_3) ||
+         (maxversion != DIOSTREAMTLS_MSG_VERSION_TLS_1_3) ||
+         TLS12enabled)
+        {
+          return false;
+        }
+
+      bool hybridgroup = false;
+      for(XDWORD c=0; c<supportedgroups.GetSize(); c++)
+        {
+          if(DIOSTREAMTLSCONFIG_IsHybridPQCGroup(supportedgroups.Get(c)))
+            {
+              hybridgroup = true;
+              break;
+            }
+        }
+
+      if(!hybridgroup) return false;
+    }
+
   for(XDWORD c=0; c<ciphersuites.GetSize(); c++)
     if(!DIOSTREAMTLSCONFIG_IsCipherSuiteSupported(ciphersuites.Get(c))) return false;
 
@@ -4769,6 +4921,16 @@ void DIOSTREAMTLSCONFIG::Clean()
   // anchor source is configured independently through CIPHERTRUSTPROVIDERX509, so applications can extend these
   // schemes without coupling that decision to the selected Root CA provider.
   SignatureSchemes_Delete();
+  // Prefer ML-DSA-65 (NIST cat. 3) for both server CertificateVerify and client auth when compiled in.
+  #ifdef CIPHER_ASYMMETRIC_MLDSA65_ACTIVE
+  SignatureScheme_Add(DIOSTREAMTLS_MSG_SIGNATURESCHEME_MLDSA65);
+  #endif
+  #ifdef CIPHER_ASYMMETRIC_MLDSA87_ACTIVE
+  SignatureScheme_Add(DIOSTREAMTLS_MSG_SIGNATURESCHEME_MLDSA87);
+  #endif
+  #ifdef CIPHER_ASYMMETRIC_MLDSA44_ACTIVE
+  SignatureScheme_Add(DIOSTREAMTLS_MSG_SIGNATURESCHEME_MLDSA44);
+  #endif
   SignatureScheme_Add(DIOSTREAMTLS_MSG_SIGNATURESCHEME_ED25519);
   SignatureScheme_Add(DIOSTREAMTLS_MSG_SIGNATURESCHEME_RSA_PSS_RSAE_SHA256);
   SignatureScheme_Add(DIOSTREAMTLS_MSG_SIGNATURESCHEME_RSA_PSS_RSAE_SHA384);
@@ -4781,6 +4943,15 @@ void DIOSTREAMTLSCONFIG::Clean()
   SignatureScheme_Add(DIOSTREAMTLS_MSG_SIGNATURESCHEME_ECDSA_SECP521R1_SHA512);
 
   CertificateSignatureSchemes_Delete();
+  #ifdef CIPHER_ASYMMETRIC_MLDSA65_ACTIVE
+  CertificateSignatureScheme_Add(DIOSTREAMTLS_MSG_SIGNATURESCHEME_MLDSA65);
+  #endif
+  #ifdef CIPHER_ASYMMETRIC_MLDSA87_ACTIVE
+  CertificateSignatureScheme_Add(DIOSTREAMTLS_MSG_SIGNATURESCHEME_MLDSA87);
+  #endif
+  #ifdef CIPHER_ASYMMETRIC_MLDSA44_ACTIVE
+  CertificateSignatureScheme_Add(DIOSTREAMTLS_MSG_SIGNATURESCHEME_MLDSA44);
+  #endif
   CertificateSignatureScheme_Add(DIOSTREAMTLS_MSG_SIGNATURESCHEME_ED25519);
   CertificateSignatureScheme_Add(DIOSTREAMTLS_MSG_SIGNATURESCHEME_RSA_PSS_RSAE_SHA256);
   CertificateSignatureScheme_Add(DIOSTREAMTLS_MSG_SIGNATURESCHEME_RSA_PSS_RSAE_SHA384);
@@ -4802,6 +4973,7 @@ void DIOSTREAMTLSCONFIG::Clean()
   truststorefallbackpolicy = DIOSTREAMTLS_TRUSTSTORE_FALLBACKPOLICY_ON_NATIVE_FAILURE;
   ClientTrustedRoots_Delete();
   clientauthenticationmode = DIOSTREAMTLS_CLIENTAUTHENTICATION_MODE_NONE;
+  keyexchangepolicy        = DIOSTREAMTLS_KEYEXCHANGEPOLICY_PREFER_CONFIGURED;
   LocalCredentials_Delete();
   ServerCredentials_Delete();
   localcredentialserror       = DIOSTREAMTLS_LOCALCREDENTIALSERROR_NONE;

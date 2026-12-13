@@ -55,6 +55,23 @@
 #ifdef CIPHER_ASYMMETRIC_ED25519_ACTIVE
 #include "CipherEd25519.h"
 #endif
+
+#ifdef CIPHER_ASYMMETRIC_MLDSA44_ACTIVE
+#include "CipherMLDSA44.h"
+#endif
+
+#ifdef CIPHER_ASYMMETRIC_MLDSA65_ACTIVE
+#include "CipherMLDSA65.h"
+#endif
+
+#ifdef CIPHER_ASYMMETRIC_MLDSA87_ACTIVE
+#include "CipherMLDSA87.h"
+#endif
+
+#ifdef CIPHER_ASYMMETRIC_SLHDSA_ACTIVE
+#include "CipherSLHDSA_SHA2_128s.h"
+#endif
+
 #include "HashSHA2.h"
 #include "HashSHA1.h"
 
@@ -1500,6 +1517,31 @@ bool CIPHERCERTIFICATEX509::SetAlgorithmType(XCHAR* OID)
       algorithmtype     = CIPHERCERTIFICATEX509_ALGORITHM_TYPE_ED25519;
       algorithmtypestr  = NL("Ed25519 signature");
     }
+
+  // RFC 9881 / FIPS 204 AlgorithmIdentifiers (pure ML-DSA, not HashML-DSA).
+  if(!_OID.Compare(NL("2.16.840.1.101.3.4.3.17"), false))
+    {
+      algorithmtype     = CIPHERCERTIFICATEX509_ALGORITHM_TYPE_MLDSA44;
+      algorithmtypestr  = NL("ML-DSA-44 signature");
+    }
+
+  if(!_OID.Compare(NL("2.16.840.1.101.3.4.3.18"), false))
+    {
+      algorithmtype     = CIPHERCERTIFICATEX509_ALGORITHM_TYPE_MLDSA65;
+      algorithmtypestr  = NL("ML-DSA-65 signature");
+    }
+
+  if(!_OID.Compare(NL("2.16.840.1.101.3.4.3.19"), false))
+    {
+      algorithmtype     = CIPHERCERTIFICATEX509_ALGORITHM_TYPE_MLDSA87;
+      algorithmtypestr  = NL("ML-DSA-87 signature");
+    }
+
+  if(!_OID.Compare(NL("2.16.840.1.101.3.4.3.20"), false))
+    {
+      algorithmtype     = CIPHERCERTIFICATEX509_ALGORITHM_TYPE_SLHDSA_SHA2_128S;
+      algorithmtypestr  = NL("SLH-DSA-SHA2-128s signature");
+    }
  
   return (algorithmtype != CIPHERCERTIFICATEX509_ALGORITHM_TYPE_UNKNOWN)?true:false;
 }
@@ -1879,6 +1921,328 @@ XBUFFER* CIPHERCERTIFICATEX509::GetHashData()
 
 /**-------------------------------------------------------------------------------------------------------------------
 *
+* @fn         bool CIPHERCERTIFICATEX509_DER_AppendLength(XBUFFER& out, XDWORD length)
+* @brief      Append a DER length
+* @ingroup    CIPHER
+*
+* --------------------------------------------------------------------------------------------------------------------*/
+static bool CIPHERCERTIFICATEX509_DER_AppendLength(XBUFFER& out, XDWORD length)
+{
+  if(length < 0x80) return out.Add((XBYTE)length);
+
+  if(length <= 0xFF)
+    {
+      return out.Add((XBYTE)0x81) && out.Add((XBYTE)length);
+    }
+
+  if(length <= 0xFFFF)
+    {
+      return out.Add((XBYTE)0x82) &&
+             out.Add((XBYTE)((length >> 8) & 0xFF)) &&
+             out.Add((XBYTE)(length & 0xFF));
+    }
+
+  return out.Add((XBYTE)0x83) &&
+         out.Add((XBYTE)((length >> 16) & 0xFF)) &&
+         out.Add((XBYTE)((length >> 8) & 0xFF)) &&
+         out.Add((XBYTE)(length & 0xFF));
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
+*
+* @fn         bool CIPHERCERTIFICATEX509_DER_AppendTLV(XBUFFER& out, XBYTE tag, XBUFFER& value)
+* @brief      Append a DER TLV
+* @ingroup    CIPHER
+*
+* --------------------------------------------------------------------------------------------------------------------*/
+static bool CIPHERCERTIFICATEX509_DER_AppendTLV(XBUFFER& out, XBYTE tag, XBUFFER& value)
+{
+  return out.Add(tag) && CIPHERCERTIFICATEX509_DER_AppendLength(out, value.GetSize()) && out.Add(value);
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
+*
+* @fn         bool CIPHERCERTIFICATEX509_DER_AppendOIDContent(XBUFFER& out, const XBYTE* oid, XDWORD oidsize)
+* @brief      Append a DER OBJECT IDENTIFIER whose content bytes are already BER-packed
+* @ingroup    CIPHER
+*
+* --------------------------------------------------------------------------------------------------------------------*/
+static bool CIPHERCERTIFICATEX509_DER_AppendOIDContent(XBUFFER& out, const XBYTE* oid, XDWORD oidsize)
+{
+  XBUFFER value;
+
+  if(!oid || !oidsize || !value.Add((XBYTE*)oid, oidsize)) return false;
+  return CIPHERCERTIFICATEX509_DER_AppendTLV(out, 0x06, value);
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
+*
+* @fn         bool CIPHERCERTIFICATEX509_DER_AppendAlgorithmID(XBUFFER& out, const XBYTE* oid, XDWORD oidsize)
+* @brief      Append AlgorithmIdentifier with absent parameters (ML-DSA / Ed25519 style)
+* @ingroup    CIPHER
+*
+* --------------------------------------------------------------------------------------------------------------------*/
+static bool CIPHERCERTIFICATEX509_DER_AppendAlgorithmID(XBUFFER& out, const XBYTE* oid, XDWORD oidsize)
+{
+  XBUFFER algorithm;
+
+  if(!CIPHERCERTIFICATEX509_DER_AppendOIDContent(algorithm, oid, oidsize)) return false;
+  return CIPHERCERTIFICATEX509_DER_AppendTLV(out, 0x30, algorithm);
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
+*
+* @fn         bool CIPHERCERTIFICATEX509_DER_AppendBITSTRING(XBUFFER& out, XBUFFER& bits)
+* @brief      Append a DER BIT STRING with zero unused bits
+* @ingroup    CIPHER
+*
+* --------------------------------------------------------------------------------------------------------------------*/
+static bool CIPHERCERTIFICATEX509_DER_AppendBITSTRING(XBUFFER& out, XBUFFER& bits)
+{
+  XBUFFER value;
+
+  if(!value.Add((XBYTE)0x00) || !value.Add(bits)) return false;
+  return CIPHERCERTIFICATEX509_DER_AppendTLV(out, 0x03, value);
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
+*
+* @fn         bool CIPHERCERTIFICATEX509_DER_AppendUTF8String(XBUFFER& out, XCHAR* text)
+* @brief      Append a DER UTF8String from a GEN XCHAR string (ASCII subset)
+* @ingroup    CIPHER
+*
+* --------------------------------------------------------------------------------------------------------------------*/
+static bool CIPHERCERTIFICATEX509_DER_AppendUTF8String(XBUFFER& out, XCHAR* text)
+{
+  XSTRING string;
+  XBUFFER value;
+  XBUFFER utf8;
+
+  if(!text) return false;
+  string = text;
+  if(!string.ConvertToUTF8(utf8, false) || utf8.IsEmpty()) return false;
+  if(!value.Add(utf8)) return false;
+  return CIPHERCERTIFICATEX509_DER_AppendTLV(out, 0x0C, value);
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
+*
+* @fn         bool CIPHERCERTIFICATEX509_DER_AppendCNName(XBUFFER& out, XCHAR* commonname)
+* @brief      Append RDNSequence with a single commonName
+* @ingroup    CIPHER
+*
+* --------------------------------------------------------------------------------------------------------------------*/
+static bool CIPHERCERTIFICATEX509_DER_AppendCNName(XBUFFER& out, XCHAR* commonname)
+{
+  static const XBYTE OIDcommonname[] = { 0x55, 0x04, 0x03 };
+  XBUFFER attribute;
+  XBUFFER rdn;
+  XBUFFER name;
+
+  if(!CIPHERCERTIFICATEX509_DER_AppendOIDContent(attribute, OIDcommonname, sizeof(OIDcommonname)) ||
+     !CIPHERCERTIFICATEX509_DER_AppendUTF8String(attribute, commonname)) return false;
+  if(!CIPHERCERTIFICATEX509_DER_AppendTLV(rdn, 0x30, attribute)) return false;
+  if(!CIPHERCERTIFICATEX509_DER_AppendTLV(name, 0x31, rdn)) return false;
+  return CIPHERCERTIFICATEX509_DER_AppendTLV(out, 0x30, name);
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
+*
+* @fn         bool CIPHERCERTIFICATEX509::EncodeSelfSigned(CIPHERKEY* privatekey, CIPHERKEY* publickey, XCHAR* commonname, XBUFFER& certificate)
+* @brief      Encode a minimal ML-DSA self-signed X.509 v3 certificate
+* @ingroup    CIPHER
+*
+* @param[in]  privatekey : ML-DSA private key matching publickey.
+* @param[in]  publickey : ML-DSA public key placed in SubjectPublicKeyInfo.
+* @param[in]  commonname : Subject/issuer CN (ASCII).
+* @param[out] certificate : Complete DER certificate.
+*
+* @return     bool : true if the operation is successful; otherwise false.
+*
+* --------------------------------------------------------------------------------------------------------------------*/
+bool CIPHERCERTIFICATEX509::EncodeSelfSigned(CIPHERKEY* privatekey, CIPHERKEY* publickey, XCHAR* commonname, XBUFFER& certificate)
+{
+  const XBYTE* oid = NULL;
+  XDWORD       oidsize = 0;
+  XDWORD       publickeysize = 0;
+  XDWORD       privatekeysize = 0;
+  XDWORD       signaturesize = 0;
+
+  certificate.Delete();
+  if(!privatekey || !publickey || !commonname || !*commonname) return false;
+
+  #ifdef CIPHER_ASYMMETRIC_MLDSA44_ACTIVE
+  if((privatekey->GetType() == CIPHERKEYTYPE_MLDSA44_PRIVATE) &&
+     (publickey->GetType()  == CIPHERKEYTYPE_MLDSA44_PUBLIC))
+    {
+      static const XBYTE OIDmldsa44[] = { 0x60, 0x86, 0x48, 0x01, 0x65, 0x03, 0x04, 0x03, 0x11 };
+      oid = OIDmldsa44; oidsize = sizeof(OIDmldsa44);
+      publickeysize  = CIPHERMLDSA44_PUBLICKEYSIZE;
+      privatekeysize = CIPHERMLDSA44_PRIVATEKEYSIZE;
+      signaturesize  = CIPHERMLDSA44_SIGNATURESIZE;
+    }
+  #endif
+
+  #ifdef CIPHER_ASYMMETRIC_MLDSA65_ACTIVE
+  if((privatekey->GetType() == CIPHERKEYTYPE_MLDSA65_PRIVATE) &&
+     (publickey->GetType()  == CIPHERKEYTYPE_MLDSA65_PUBLIC))
+    {
+      static const XBYTE OIDmldsa65[] = { 0x60, 0x86, 0x48, 0x01, 0x65, 0x03, 0x04, 0x03, 0x12 };
+      oid = OIDmldsa65; oidsize = sizeof(OIDmldsa65);
+      publickeysize  = CIPHERMLDSA65_PUBLICKEYSIZE;
+      privatekeysize = CIPHERMLDSA65_PRIVATEKEYSIZE;
+      signaturesize  = CIPHERMLDSA65_SIGNATURESIZE;
+    }
+  #endif
+
+  #ifdef CIPHER_ASYMMETRIC_MLDSA87_ACTIVE
+  if((privatekey->GetType() == CIPHERKEYTYPE_MLDSA87_PRIVATE) &&
+     (publickey->GetType()  == CIPHERKEYTYPE_MLDSA87_PUBLIC))
+    {
+      static const XBYTE OIDmldsa87[] = { 0x60, 0x86, 0x48, 0x01, 0x65, 0x03, 0x04, 0x03, 0x13 };
+      oid = OIDmldsa87; oidsize = sizeof(OIDmldsa87);
+      publickeysize  = CIPHERMLDSA87_PUBLICKEYSIZE;
+      privatekeysize = CIPHERMLDSA87_PRIVATEKEYSIZE;
+      signaturesize  = CIPHERMLDSA87_SIGNATURESIZE;
+    }
+  #endif
+
+  if(!oid) return false;
+
+  CIPHERKEYSYMMETRICAL* privatesym = (CIPHERKEYSYMMETRICAL*)privatekey;
+  CIPHERKEYSYMMETRICAL* publicsym  = (CIPHERKEYSYMMETRICAL*)publickey;
+
+  if(!privatesym->Get() || !publicsym->Get() ||
+     (privatesym->Get()->GetSize() != privatekeysize) ||
+     (publicsym->Get()->GetSize()  != publickeysize)) return false;
+
+  XBUFFER algorithm;
+  XBUFFER name;
+  XBUFFER validity;
+  XBUFFER notbefore;
+  XBUFFER notafter;
+  XBUFFER spki;
+  XBUFFER spkialgorithm;
+  XBUFFER tbs;
+  XBUFFER version;
+  XBUFFER serial;
+  XBUFFER signature;
+  XBUFFER certificatebody;
+
+  // UTCTime 2024-01-01 .. 2035-12-31 (always valid for IsValidDates while GEN PQC tests run).
+  static const XBYTE utcbefore[] = { '2','4','0','1','0','1','0','0','0','0','0','0','Z' };
+  static const XBYTE utcafter[]  = { '3','5','1','2','3','1','2','3','5','9','5','9','Z' };
+
+  if(!version.Add((XBYTE)0x02) || !CIPHERCERTIFICATEX509_DER_AppendLength(version, 1) || !version.Add((XBYTE)0x02)) return false; // v3
+  if(!serial.Add((XBYTE)0x02) || !CIPHERCERTIFICATEX509_DER_AppendLength(serial, 1) || !serial.Add((XBYTE)0x01)) return false;
+
+  if(!CIPHERCERTIFICATEX509_DER_AppendAlgorithmID(algorithm, oid, oidsize)) return false;
+  if(!CIPHERCERTIFICATEX509_DER_AppendCNName(name, commonname)) return false;
+
+  if(!notbefore.Add((XBYTE*)utcbefore, sizeof(utcbefore)) ||
+     !notafter.Add((XBYTE*)utcafter, sizeof(utcafter))) return false;
+  {
+    XBUFFER beforetlv;
+    XBUFFER aftertlv;
+    if(!CIPHERCERTIFICATEX509_DER_AppendTLV(beforetlv, 0x17, notbefore) ||
+       !CIPHERCERTIFICATEX509_DER_AppendTLV(aftertlv, 0x17, notafter) ||
+       !validity.Add(beforetlv) || !validity.Add(aftertlv)) return false;
+  }
+  {
+    XBUFFER validityseq = validity;
+    validity.Delete();
+    if(!CIPHERCERTIFICATEX509_DER_AppendTLV(validity, 0x30, validityseq)) return false;
+  }
+
+  if(!CIPHERCERTIFICATEX509_DER_AppendAlgorithmID(spkialgorithm, oid, oidsize)) return false;
+  if(!spki.Add(spkialgorithm) || !CIPHERCERTIFICATEX509_DER_AppendBITSTRING(spki, (*publicsym->Get()))) return false;
+  {
+    XBUFFER spkiseq = spki;
+    spki.Delete();
+    if(!CIPHERCERTIFICATEX509_DER_AppendTLV(spki, 0x30, spkiseq)) return false;
+  }
+
+  // subjectAltName (dNSName = commonname) so IsServerNameValid() accepts the leaf for TLS.
+  XBUFFER extensions;
+  {
+    static const XBYTE OIDsan[] = { 0x55, 0x1D, 0x11 };
+    XBUFFER dns;
+    XBUFFER generalnames;
+    XBUFFER sanvalue;
+    XBUFFER extension;
+    XBUFFER extensionlist;
+    XSTRING cn;
+    XBUFFER cnutf8;
+
+    cn = commonname;
+    if(!cn.ConvertToUTF8(cnutf8, false) || cnutf8.IsEmpty()) return false;
+    if(!CIPHERCERTIFICATEX509_DER_AppendTLV(dns, 0x82, cnutf8)) return false; // [2] IMPLICIT IA5String
+    if(!CIPHERCERTIFICATEX509_DER_AppendTLV(generalnames, 0x30, dns)) return false;
+    if(!CIPHERCERTIFICATEX509_DER_AppendTLV(sanvalue, 0x04, generalnames)) return false;
+    if(!CIPHERCERTIFICATEX509_DER_AppendOIDContent(extension, OIDsan, sizeof(OIDsan)) ||
+       !extension.Add(sanvalue)) return false;
+    if(!CIPHERCERTIFICATEX509_DER_AppendTLV(extensionlist, 0x30, extension)) return false;
+    {
+      XBUFFER extensionsseq;
+      if(!CIPHERCERTIFICATEX509_DER_AppendTLV(extensionsseq, 0x30, extensionlist)) return false;
+      if(!CIPHERCERTIFICATEX509_DER_AppendTLV(extensions, 0xA3, extensionsseq)) return false;
+    }
+  }
+
+  // TBSCertificate ::= SEQUENCE { version[0], serial, signature, issuer, validity, subject, SPKI, extensions[3] }
+  {
+    XBUFFER versionctx;
+    if(!CIPHERCERTIFICATEX509_DER_AppendTLV(versionctx, 0xA0, version)) return false;
+    if(!tbs.Add(versionctx) || !tbs.Add(serial) || !tbs.Add(algorithm) || !tbs.Add(name) ||
+       !tbs.Add(validity) || !tbs.Add(name) || !tbs.Add(spki) || !tbs.Add(extensions)) return false;
+  }
+  {
+    XBUFFER tbsseq = tbs;
+    tbs.Delete();
+    if(!CIPHERCERTIFICATEX509_DER_AppendTLV(tbs, 0x30, tbsseq)) return false;
+  }
+
+  #ifdef CIPHER_ASYMMETRIC_MLDSA44_ACTIVE
+  if(privatekey->GetType() == CIPHERKEYTYPE_MLDSA44_PRIVATE)
+    {
+      CIPHERMLDSA44 mldsa;
+      if(!mldsa.Sign((*privatesym->Get()), tbs, signature)) return false;
+    }
+  #endif
+  #ifdef CIPHER_ASYMMETRIC_MLDSA65_ACTIVE
+  if(privatekey->GetType() == CIPHERKEYTYPE_MLDSA65_PRIVATE)
+    {
+      CIPHERMLDSA65 mldsa;
+      if(!mldsa.Sign((*privatesym->Get()), tbs, signature)) return false;
+    }
+  #endif
+  #ifdef CIPHER_ASYMMETRIC_MLDSA87_ACTIVE
+  if(privatekey->GetType() == CIPHERKEYTYPE_MLDSA87_PRIVATE)
+    {
+      CIPHERMLDSA87 mldsa;
+      if(!mldsa.Sign((*privatesym->Get()), tbs, signature)) return false;
+    }
+  #endif
+
+  if(signature.GetSize() != signaturesize) return false;
+
+  if(!certificatebody.Add(tbs) ||
+     !CIPHERCERTIFICATEX509_DER_AppendAlgorithmID(certificatebody, oid, oidsize) ||
+     !CIPHERCERTIFICATEX509_DER_AppendBITSTRING(certificatebody, signature)) return false;
+
+  return CIPHERCERTIFICATEX509_DER_AppendTLV(certificate, 0x30, certificatebody);
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
+*
 * @brief      Decode a bounded DER X.509 certificate
 * @ingroup    CIPHER
 *
@@ -1958,11 +2322,16 @@ bool CIPHERCERTIFICATEX509::Decode(XBUFFER& certificate)
 #endif
     }
    else if((algorithmtype == CIPHERCERTIFICATEX509_ALGORITHM_TYPE_ED25519)         ||
+           (algorithmtype == CIPHERCERTIFICATEX509_ALGORITHM_TYPE_MLDSA44)         ||
+           (algorithmtype == CIPHERCERTIFICATEX509_ALGORITHM_TYPE_MLDSA65)         ||
+           (algorithmtype == CIPHERCERTIFICATEX509_ALGORITHM_TYPE_MLDSA87)         ||
+           (algorithmtype == CIPHERCERTIFICATEX509_ALGORITHM_TYPE_SLHDSA_SHA2_128S)||
            (algorithmtype == CIPHERCERTIFICATEX509_ALGORITHM_TYPE_ECDSAWITHSHA1)   ||
            (algorithmtype == CIPHERCERTIFICATEX509_ALGORITHM_TYPE_ECDSAWITHSHA256) ||
            (algorithmtype == CIPHERCERTIFICATEX509_ALGORITHM_TYPE_ECDSAWITHSHA384) ||
            (algorithmtype == CIPHERCERTIFICATEX509_ALGORITHM_TYPE_ECDSAWITHSHA512))
           {
+            // RFC 8410 / RFC 9881 / FIPS 205: AlgorithmIdentifier parameters must be absent.
             if(outeralgorithmparameters.tag) return false;
           }
          else
@@ -2236,6 +2605,53 @@ bool CIPHERCERTIFICATEX509::Decode(XBUFFER& certificate)
       return false;
 
       #endif
+    }
+   else if(!publickeyalgorithmOID.Compare(NL("2.16.840.1.101.3.4.3.17"), false) ||
+           !publickeyalgorithmOID.Compare(NL("2.16.840.1.101.3.4.3.18"), false) ||
+           !publickeyalgorithmOID.Compare(NL("2.16.840.1.101.3.4.3.19"), false) ||
+           !publickeyalgorithmOID.Compare(NL("2.16.840.1.101.3.4.3.20"), false))
+    {
+      // RFC 9881 / FIPS 205: ML-DSA and SLH-DSA SubjectPublicKeyInfo use the same OID as the
+      // signature algorithm; parameters are absent and the BIT STRING holds the raw public key.
+      if(publickeyalgorithmparameters.tag || publickeybits.size < 2) return false;
+
+      XDWORD keysize = publickeybits.size - 1;
+      CIPHERKEYTYPE keytype = CIPHERKEYTYPE_UNKNOWN;
+
+      #ifdef CIPHER_ASYMMETRIC_MLDSA44_ACTIVE
+      if(!publickeyalgorithmOID.Compare(NL("2.16.840.1.101.3.4.3.17"), false) &&
+         (keysize == CIPHERMLDSA44_PUBLICKEYSIZE)) keytype = CIPHERKEYTYPE_MLDSA44_PUBLIC;
+      #endif
+
+      #ifdef CIPHER_ASYMMETRIC_MLDSA65_ACTIVE
+      if(!publickeyalgorithmOID.Compare(NL("2.16.840.1.101.3.4.3.18"), false) &&
+         (keysize == CIPHERMLDSA65_PUBLICKEYSIZE)) keytype = CIPHERKEYTYPE_MLDSA65_PUBLIC;
+      #endif
+
+      #ifdef CIPHER_ASYMMETRIC_MLDSA87_ACTIVE
+      if(!publickeyalgorithmOID.Compare(NL("2.16.840.1.101.3.4.3.19"), false) &&
+         (keysize == CIPHERMLDSA87_PUBLICKEYSIZE)) keytype = CIPHERKEYTYPE_MLDSA87_PUBLIC;
+      #endif
+
+      #ifdef CIPHER_ASYMMETRIC_SLHDSA_ACTIVE
+      if(!publickeyalgorithmOID.Compare(NL("2.16.840.1.101.3.4.3.20"), false) &&
+         (keysize == CIPHERSLHDSA_SHA2_128S_PUBLICKEYSIZE)) keytype = CIPHERKEYTYPE_SLHDSA_SHA2_128S_PUBLIC;
+      #endif
+
+      if(keytype == CIPHERKEYTYPE_UNKNOWN) return false;
+
+      CIPHERKEYSYMMETRICAL* pqpublickey = GEN_NEW CIPHERKEYSYMMETRICAL();
+      if(!pqpublickey) return false;
+
+      pqpublickey->SetType(keytype);
+      XBUFFER encodedpublickey;
+      if(!encodedpublickey.Add((XBYTE*)&publickeybits.data[1], keysize) ||
+         !pqpublickey->Set(encodedpublickey) ||
+         !SetPublicCipherKey(pqpublickey))
+        {
+          GEN_DELETE pqpublickey;
+          return false;
+        }
     }
    else
     {
@@ -3360,6 +3776,54 @@ bool CIPHERCERTIFICATEX509::VerifyDataSignature(CIPHERKEY* issuerpublickey, CIPH
       return Ed25519.Verify((*publickey->Get()), data, signature);
     }
 
+  #endif
+
+  #ifdef CIPHER_ASYMMETRIC_MLDSA44_ACTIVE
+  if(issuerpublickey->GetType() == CIPHERKEYTYPE_MLDSA44_PUBLIC)
+    {
+      if(algorithm != CIPHERCERTIFICATEX509_ALGORITHM_TYPE_MLDSA44) return false;
+      CIPHERKEYSYMMETRICAL* publickey=(CIPHERKEYSYMMETRICAL*)issuerpublickey;
+      if(!publickey->Get() || publickey->Get()->GetSize()!=CIPHERMLDSA44_PUBLICKEYSIZE ||
+         signature.GetSize()!=CIPHERMLDSA44_SIGNATURESIZE) return false;
+      CIPHERMLDSA44 mldsa;
+      return mldsa.Verify((*publickey->Get()), data, signature);
+    }
+  #endif
+
+  #ifdef CIPHER_ASYMMETRIC_MLDSA65_ACTIVE
+  if(issuerpublickey->GetType() == CIPHERKEYTYPE_MLDSA65_PUBLIC)
+    {
+      if(algorithm != CIPHERCERTIFICATEX509_ALGORITHM_TYPE_MLDSA65) return false;
+      CIPHERKEYSYMMETRICAL* publickey=(CIPHERKEYSYMMETRICAL*)issuerpublickey;
+      if(!publickey->Get() || publickey->Get()->GetSize()!=CIPHERMLDSA65_PUBLICKEYSIZE ||
+         signature.GetSize()!=CIPHERMLDSA65_SIGNATURESIZE) return false;
+      CIPHERMLDSA65 mldsa;
+      return mldsa.Verify((*publickey->Get()), data, signature);
+    }
+  #endif
+
+  #ifdef CIPHER_ASYMMETRIC_MLDSA87_ACTIVE
+  if(issuerpublickey->GetType() == CIPHERKEYTYPE_MLDSA87_PUBLIC)
+    {
+      if(algorithm != CIPHERCERTIFICATEX509_ALGORITHM_TYPE_MLDSA87) return false;
+      CIPHERKEYSYMMETRICAL* publickey=(CIPHERKEYSYMMETRICAL*)issuerpublickey;
+      if(!publickey->Get() || publickey->Get()->GetSize()!=CIPHERMLDSA87_PUBLICKEYSIZE ||
+         signature.GetSize()!=CIPHERMLDSA87_SIGNATURESIZE) return false;
+      CIPHERMLDSA87 mldsa;
+      return mldsa.Verify((*publickey->Get()), data, signature);
+    }
+  #endif
+
+  #ifdef CIPHER_ASYMMETRIC_SLHDSA_ACTIVE
+  if(issuerpublickey->GetType() == CIPHERKEYTYPE_SLHDSA_SHA2_128S_PUBLIC)
+    {
+      if(algorithm != CIPHERCERTIFICATEX509_ALGORITHM_TYPE_SLHDSA_SHA2_128S) return false;
+      CIPHERKEYSYMMETRICAL* publickey=(CIPHERKEYSYMMETRICAL*)issuerpublickey;
+      if(!publickey->Get() || publickey->Get()->GetSize()!=CIPHERSLHDSA_SHA2_128S_PUBLICKEYSIZE ||
+         signature.GetSize()!=CIPHERSLHDSA_SHA2_128S_SIGNATURESIZE) return false;
+      CIPHERSLHDSASHA2128S slhdsa;
+      return slhdsa.Verify(data, (*publickey->Get()), signature);
+    }
   #endif
 
   #ifdef CIPHER_ASYMMETRIC_RSA_ACTIVE

@@ -786,9 +786,11 @@ bool APPFLOWWEBSERVER::SendRequest(DIOWEBSERVER_CONNECTION* connection, DIOWEBHE
       iscached = connection->GetRequest()->GetIfNoneMatch()->Compare(entitytag)?false:true;
     }
 
+  bool connectionkeepalive = (connection->GetMode() == DIOWEBSERVER_CONNECTION_MODE_KEEPALIVE);
+
   if(iscached)
     {
-      webserverheader.Create(connection->GetRequest()->GetResource(), 1, 1, DIOWEBHEADER_RESULT_NOTMODIFIED, connection->GetRequest()->GetSize());
+      webserverheader.Create(connection->GetRequest()->GetResource(), 1, 1, DIOWEBHEADER_RESULT_NOTMODIFIED, connection->GetRequest()->GetSize(), NULL, true, false, connectionkeepalive);
       status = webserverheader.Write(connection->GetDIOStream(), 5);
     }
    else
@@ -799,7 +801,7 @@ bool APPFLOWWEBSERVER::SendRequest(DIOWEBSERVER_CONNECTION* connection, DIOWEBHE
       resourceext = connection->GetRequest()->GetResource()->Get();
       resourceext.SetOnlyExt();
 
-      webserverheader.Create(connection->GetRequest()->GetResource(), 1, 1, headerresult, size, &entitytag, connection->GetServer()->IsPlayablePage(resourceext));
+      webserverheader.Create(connection->GetRequest()->GetResource(), 1, 1, headerresult, size, &entitytag, connection->GetServer()->IsPlayablePage(resourceext), false, connectionkeepalive);
       if(addhead) webserverheader.AddLine(addhead->Get());
       status = webserverheader.Write(connection->GetDIOStream(), 5);
       if(status)
@@ -1309,7 +1311,9 @@ bool APPFLOWWEBSERVER::GenerateResponse_Unauthorized(DIOWEBSERVER_CONNECTION* co
   if(!connection->GetDIOStream()->IsConnected()) return false;
   if(!connection->GetRequest())                  return false;
 
-  webserverheader.Create(connection->GetRequest()->GetResource(), 1, 1, DIOWEBHEADER_RESULT_UNAUTHORIZED, 0, NULL, false, true);
+  bool connectionkeepalive = (connection->GetMode() == DIOWEBSERVER_CONNECTION_MODE_KEEPALIVE);
+
+  webserverheader.Create(connection->GetRequest()->GetResource(), 1, 1, DIOWEBHEADER_RESULT_UNAUTHORIZED, 0, NULL, false, true, connectionkeepalive);
 
   return webserverheader.Write(connection->GetDIOStream(), 5);
 }

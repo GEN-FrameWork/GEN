@@ -52,6 +52,13 @@ enum DIOSTREAMTLS_CLIENTAUTHENTICATION_MODE
 };
 
 
+enum DIOSTREAMTLS_KEYEXCHANGEPOLICY
+{
+  DIOSTREAMTLS_KEYEXCHANGEPOLICY_PREFER_CONFIGURED = 0 ,  // Negotiate by SupportedGroup order (hybrids may lead the list).
+  DIOSTREAMTLS_KEYEXCHANGEPOLICY_REQUIRE_HYBRID_PQC    ,  // Reject peers that only offer classical groups.
+};
+
+
 enum DIOSTREAMTLS_TRUSTSTORE_FALLBACKPOLICY
 {
   DIOSTREAMTLS_TRUSTSTORE_FALLBACKPOLICY_NEVER = 0,
@@ -291,6 +298,10 @@ class DIOSTREAMTLSCONFIG  : public DIOSTREAMTCPIPCONFIG
 
     DIOSTREAMTLS_CLIENTAUTHENTICATION_MODE GetClientAuthenticationMode ();
     void                    SetClientAuthenticationMode       (DIOSTREAMTLS_CLIENTAUTHENTICATION_MODE mode);
+
+    DIOSTREAMTLS_KEYEXCHANGEPOLICY GetKeyExchangePolicy       ();
+    bool                    SetKeyExchangePolicy              (DIOSTREAMTLS_KEYEXCHANGEPOLICY policy);
+    bool                    IsHybridPQCGroup                  (XWORD group);
     XVECTOR<XBUFFER*>*      GetClientTrustedRoots             ();
     bool                    ClientTrustedRoot_Add             (XBUFFER& root);
     bool                    ClientTrustedRoots_Load           (CIPHERTRUSTPROVIDERX509& provider);
@@ -400,6 +411,7 @@ class DIOSTREAMTLSCONFIG  : public DIOSTREAMTCPIPCONFIG
     XVECTOR<XBUFFER*>       trustedroots;
     DIOSTREAMTLS_TRUSTSTORE_FALLBACKPOLICY truststorefallbackpolicy;
     DIOSTREAMTLS_CLIENTAUTHENTICATION_MODE clientauthenticationmode;
+    DIOSTREAMTLS_KEYEXCHANGEPOLICY keyexchangepolicy;
     XVECTOR<XBUFFER*>       clienttrustedroots;
     XVECTOR<XBUFFER*>       localcertificatechain;
     CIPHERKEY*              localprivatekey;
