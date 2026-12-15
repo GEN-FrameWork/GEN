@@ -225,6 +225,13 @@ class DIOCOREPROTOCOL_CONNECTION : public XFSMACHINE, public XSUBJECT
     bool                                  UpdateClass_Do                        (XUUID* ID_message, XCHAR* classname, XFILEJSON* classcontent = NULL); 
     bool                                  UpdateClass_Do                        (XUUID* ID_message, XCHAR* classname, XBUFFER* classcontent);
     bool                                  UpdateClass_DoAsk                     (XUUID* ID_message, XCHAR* classname, XSTRING* classcontent = NULL);
+
+    #ifdef DIO_COREPROTOCOL_FILETRANSFER_ACTIVE
+    bool                                  File_Send                             (XCHAR* origin, XCHAR* destination, XDWORD timeout);
+    bool                                  File_Ask                              (XCHAR* origin, XCHAR* destination, XDWORD timeout);
+    bool                                  File_Send                             (XUUID* ID_message, XBUFFER* content);
+    bool                                  File_Ask                              (XUUID* ID_message, XBUFFER* content);
+    #endif
  
     bool                                  GetResult                             (XUUID* ID_message, XBUFFER& result, XDWORD timeout);
     bool                                  GetResult                             (XUUID* ID_message, XSTRING& result, XDWORD timeout);

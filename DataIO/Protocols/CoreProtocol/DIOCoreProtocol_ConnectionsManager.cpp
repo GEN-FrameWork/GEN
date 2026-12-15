@@ -48,6 +48,9 @@
 #include "DIOCoreProtocol.h"
 #include "DIOCoreProtocol_CFG.h"
 #include "DIOCoreProtocol_Connection.h"
+#ifdef DIO_COREPROTOCOL_FILETRANSFER_ACTIVE
+#include "DIOCoreProtocol_FileTransfer.h"
+#endif
 #include "DIOCoreProtocol_Serialization.h"
 #include "DIOCoreProtocol_ConnectionsManager_XEvent.h"
 #include "DIOCoreProtocol_Messages.h"
@@ -947,6 +950,28 @@ bool DIOCOREPROTOCOL_CONNECTIONSMANAGER::Connections_ReadMessages()
                                                                                                   // messages->ShowDebug(connection->IsServer());                                                                                              
                                                                                                   break;
 
+#ifdef DIO_COREPROTOCOL_FILETRANSFER_ACTIVE
+                                          case DIOCOREPROTOCOL_HEADER_OPERATION_FILESEND         : if(Received_AllFileSendMessages(connection, message[0]))
+                                                                                                    {
+                                                                                                      message[1] = messages->GetAll()->GetElement(indexmsg);
+                                                                                                      if(message[1])
+                                                                                                        {
+                                                                                                          message[1]->SetIsConsumed(true);
+                                                                                                        }
+                                                                                                    }
+                                                                                                  break;
+
+                                          case DIOCOREPROTOCOL_HEADER_OPERATION_FILEASK          : if(Received_AllFileAskMessages(connection, message[0]))
+                                                                                                    {
+                                                                                                      message[1] = messages->GetAll()->GetElement(indexmsg);
+                                                                                                      if(message[1])
+                                                                                                        {
+                                                                                                          message[1]->SetIsConsumed(true);
+                                                                                                        }
+                                                                                                    }
+                                                                                                  break;
+#endif
+
                                                                                    default      : break; 
                                         }                                       
                                     }
@@ -1444,6 +1469,257 @@ bool DIOCOREPROTOCOL_CONNECTIONSMANAGER::Received_AdditionalAskUpdateClassMessag
 
   return status;
 }
+
+
+#ifdef DIO_COREPROTOCOL_FILETRANSFER_ACTIVE
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @fn         bool DIOCOREPROTOCOL_CONNECTIONSMANAGER::FileTransfer_Allow(DIOCOREPROTOCOL_CONNECTION* connection, bool isask, XSTRING& origin, XSTRING& destination)
+* @brief      File transfer allow
+* @ingroup    DATAIO
+* 
+* @param[in]  connection : Connection pointer to use.
+* @param[in]  isask : True when handling FILEASK.
+* @param[in]  origin : Origin path.
+* @param[in]  destination : Destination path.
+* 
+* @return     bool : true if the transfer is allowed; otherwise false.
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
+bool DIOCOREPROTOCOL_CONNECTIONSMANAGER::FileTransfer_Allow(DIOCOREPROTOCOL_CONNECTION* connection, bool isask, XSTRING& origin, XSTRING& destination)
+{
+  (void)connection;
+  (void)isask;
+
+  if(destination.IsEmpty())
+    {
+      return false;
+    }
+
+  if(origin.Find(NL(".."), false) != XSTRING_NOTFOUND)
+    {
+      return false;
+    }
+
+  if(destination.Find(NL(".."), false) != XSTRING_NOTFOUND)
+    {
+      return false;
+    }
+
+  return true;
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @fn         bool DIOCOREPROTOCOL_CONNECTIONSMANAGER::FileTransfer_SendConfirm(DIOCOREPROTOCOL_CONNECTION* connection, DIOCOREPROTOCOL_MESSAGE* message, bool isask, bool status, XCHAR* error)
+* @brief      File transfer send confirm
+* @ingroup    DATAIO
+* 
+* @param[in]  connection : Connection pointer to use.
+* @param[in]  message : Message pointer to use.
+* @param[in]  isask : True when confirming FILEASK.
+* @param[in]  status : Confirm status.
+* @param[in]  error : Optional error text.
+* 
+* @return     bool : true if the operation is successful; otherwise false.
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
+bool DIOCOREPROTOCOL_CONNECTIONSMANAGER::FileTransfer_SendConfirm(DIOCOREPROTOCOL_CONNECTION* connection, DIOCOREPROTOCOL_MESSAGE* message, bool isask, bool status, XCHAR* error)
+{
+  DIOCOREPROTOCOL_FILETRANSFERCONFIRM confirm;
+  XBUFFER                             response;
+
+  if(!connection || !message || !message->GetHeader())
+    {
+      return false;
+    }
+
+  confirm.SetStatus(status);
+  if(error)
+    {
+      confirm.GetError()->Set(error);
+    }
+
+  if(!DIOCOREPROTOCOL_SERIALIZATION::SerializeToBuffer(message->GetHeader()->GetSerializationFormat(), &confirm, response))
+    {
+      return false;
+    }
+
+  if(isask)
+    {
+      return connection->File_Ask(message->GetHeader()->GetIDMessage(), &response);
+    }
+
+  return connection->File_Send(message->GetHeader()->GetIDMessage(), &response);
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @fn         bool DIOCOREPROTOCOL_CONNECTIONSMANAGER::Received_AllFileSendMessages(DIOCOREPROTOCOL_CONNECTION* connection, DIOCOREPROTOCOL_MESSAGE* message)
+* @brief      Received all file send messages
+* @ingroup    DATAIO
+* 
+* @param[in]  connection : Connection pointer to use.
+* @param[in]  message : Message pointer to use.
+* 
+* @return     bool : true if the operation is successful; otherwise false.
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
+bool DIOCOREPROTOCOL_CONNECTIONSMANAGER::Received_AllFileSendMessages(DIOCOREPROTOCOL_CONNECTION* connection, DIOCOREPROTOCOL_MESSAGE* message)
+{
+  DIOCOREPROTOCOL_FILETRANSFER transfer;
+  XBUFFER                      content;
+  XDWORD                       crc32   = 0;
+  XDWORD                       maxsize = protocolCFG.GetMaxFileSize();
+  bool                         status  = false;
+
+  if(!connection || !message || !message->GetHeader() || !message->GetContent())
+    {
+      return false;
+    }
+
+  if(message->GetHeader()->GetOperation() != DIOCOREPROTOCOL_HEADER_OPERATION_FILESEND)
+    {
+      return false;
+    }
+
+  message->SetIsConsumed(true);
+  connection->SetHeartBetsCounter(0);
+  connection->SetEvent(DIOCOREPROTOCOL_CONNECTION_XFSMEVENT_READY);
+
+  content.CopyFrom((*message->GetContent()));
+
+  if(!transfer.DeserializeEnvelope(content))
+    {
+      return FileTransfer_SendConfirm(connection, message, false, false, NL("invalid envelope"));
+    }
+
+  if(!FileTransfer_Allow(connection, false, (*transfer.GetOrigin()), (*transfer.GetDestination())))
+    {
+      return FileTransfer_SendConfirm(connection, message, false, false, NL("not allowed"));
+    }
+
+  if(transfer.GetFileData()->GetSize() > maxsize)
+    {
+      return FileTransfer_SendConfirm(connection, message, false, false, NL("maxfilesize"));
+    }
+
+  if(transfer.GetFileSize() && (transfer.GetFileSize() != transfer.GetFileData()->GetSize()))
+    {
+      return FileTransfer_SendConfirm(connection, message, false, false, NL("size mismatch"));
+    }
+
+  if(!DIOCOREPROTOCOL_FILETRANSFER::CalculeCRC32((*transfer.GetFileData()), crc32) || (crc32 != transfer.GetCRC32()))
+    {
+      return FileTransfer_SendConfirm(connection, message, false, false, NL("crc mismatch"));
+    }
+
+  if(!DIOCOREPROTOCOL_FILETRANSFER::WriteBufferToFile(transfer.GetDestination()->Get(), (*transfer.GetFileData())))
+    {
+      return FileTransfer_SendConfirm(connection, message, false, false, NL("write failed"));
+    }
+
+  {
+    DIOCOREPROTOCOL_CONNECTIONSMANAGER_XEVENT xevent(this, DIOCOREPROTOCOL_CONNECTIONSMANAGER_XEVENT_TYPE_FILETRANSFER);
+    xevent.SetConnection(connection);
+    xevent.SetMsg(message);
+    PostEvent(&xevent);
+  }
+
+  status = FileTransfer_SendConfirm(connection, message, false, true, NULL);
+
+  return status;
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @fn         bool DIOCOREPROTOCOL_CONNECTIONSMANAGER::Received_AllFileAskMessages(DIOCOREPROTOCOL_CONNECTION* connection, DIOCOREPROTOCOL_MESSAGE* message)
+* @brief      Received all file ask messages
+* @ingroup    DATAIO
+* 
+* @param[in]  connection : Connection pointer to use.
+* @param[in]  message : Message pointer to use.
+* 
+* @return     bool : true if the operation is successful; otherwise false.
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
+bool DIOCOREPROTOCOL_CONNECTIONSMANAGER::Received_AllFileAskMessages(DIOCOREPROTOCOL_CONNECTION* connection, DIOCOREPROTOCOL_MESSAGE* message)
+{
+  DIOCOREPROTOCOL_FILETRANSFER request;
+  DIOCOREPROTOCOL_FILETRANSFER response;
+  XBUFFER                      content;
+  XBUFFER                      envelope;
+  XDWORD                       crc32   = 0;
+  XDWORD                       maxsize = protocolCFG.GetMaxFileSize();
+  bool                         status  = false;
+
+  if(!connection || !message || !message->GetHeader() || !message->GetContent())
+    {
+      return false;
+    }
+
+  if(message->GetHeader()->GetOperation() != DIOCOREPROTOCOL_HEADER_OPERATION_FILEASK)
+    {
+      return false;
+    }
+
+  message->SetIsConsumed(true);
+  connection->SetHeartBetsCounter(0);
+  connection->SetEvent(DIOCOREPROTOCOL_CONNECTION_XFSMEVENT_READY);
+
+  content.CopyFrom((*message->GetContent()));
+
+  if(!request.DeserializeEnvelope(content))
+    {
+      return FileTransfer_SendConfirm(connection, message, true, false, NL("invalid envelope"));
+    }
+
+  if(!FileTransfer_Allow(connection, true, (*request.GetOrigin()), (*request.GetDestination())))
+    {
+      return FileTransfer_SendConfirm(connection, message, true, false, NL("not allowed"));
+    }
+
+  if(!DIOCOREPROTOCOL_FILETRANSFER::ReadFileToBuffer(request.GetOrigin()->Get(), (*response.GetFileData())))
+    {
+      return FileTransfer_SendConfirm(connection, message, true, false, NL("read failed"));
+    }
+
+  if(response.GetFileData()->GetSize() > maxsize)
+    {
+      return FileTransfer_SendConfirm(connection, message, true, false, NL("maxfilesize"));
+    }
+
+  response.GetOrigin()->Set(request.GetOrigin()->Get());
+  response.GetDestination()->Set(request.GetDestination()->Get());
+  response.SetFileSize(response.GetFileData()->GetSize());
+
+  if(!DIOCOREPROTOCOL_FILETRANSFER::CalculeCRC32((*response.GetFileData()), crc32))
+    {
+      return FileTransfer_SendConfirm(connection, message, true, false, NL("crc failed"));
+    }
+
+  response.SetCRC32(crc32);
+
+  if(!response.SerializeEnvelope(envelope))
+    {
+      return FileTransfer_SendConfirm(connection, message, true, false, NL("serialize failed"));
+    }
+
+  {
+    DIOCOREPROTOCOL_CONNECTIONSMANAGER_XEVENT xevent(this, DIOCOREPROTOCOL_CONNECTIONSMANAGER_XEVENT_TYPE_FILETRANSFER);
+    xevent.SetConnection(connection);
+    xevent.SetMsg(message);
+    PostEvent(&xevent);
+  }
+
+  status = connection->File_Ask(message->GetHeader()->GetIDMessage(), &envelope);
+
+  return status;
+}
+#endif /* DIO_COREPROTOCOL_FILETRANSFER_ACTIVE */
 
 
 /**-------------------------------------------------------------------------------------------------------------------

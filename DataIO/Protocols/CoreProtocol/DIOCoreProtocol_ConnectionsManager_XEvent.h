@@ -51,6 +51,10 @@ enum DIOCOREPROTOCOL_CONNECTIONSMANAGER_XEVENT_TYPE
   DIOCOREPROTOCOL_CONNECTIONSMANAGER_XEVENT_TYPE_COMMANDRESPONSE                                                          ,
   DIOCOREPROTOCOL_CONNECTIONSMANAGER_XEVENT_TYPE_UPDATECLASS                                                              ,
   DIOCOREPROTOCOL_CONNECTIONSMANAGER_XEVENT_TYPE_ASKUPDATECLASS
+  #ifdef DIO_COREPROTOCOL_FILETRANSFER_ACTIVE
+                                                                                                                              ,
+  DIOCOREPROTOCOL_CONNECTIONSMANAGER_XEVENT_TYPE_FILETRANSFER
+  #endif
 };
 
 /*---- CLASS ---------------------------------------------------------------------------------------------------------*/

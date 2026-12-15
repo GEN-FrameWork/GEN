@@ -47,6 +47,9 @@
 #include "DIOCoreProtocol_Header.h"
 #include "DIOCoreProtocol.h"
 #include "DIOCoreProtocol_CFG.h"
+#ifdef DIO_COREPROTOCOL_FILETRANSFER_ACTIVE
+#include "DIOCoreProtocol_FileTransfer.h"
+#endif
 #include "DIOCoreProtocol_ConnectionsManager.h"
 #include "DIOCoreProtocol_ConnectionsManager_XEvent.h"
 #include "DIOCoreProtocol_Serialization.h"
@@ -1448,6 +1451,216 @@ bool DIOCOREPROTOCOL_CONNECTION::UpdateClass_Do(XUUID* ID_message, XCHAR* classn
 
   return SendMsg(ID_message, DIOCOREPROTOCOL_HEADER_OPERATION_UPDATECLASS, classname, classcontent);
 }
+
+
+#ifdef DIO_COREPROTOCOL_FILETRANSFER_ACTIVE
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @fn         bool DIOCOREPROTOCOL_CONNECTION::File_Send(XCHAR* origin, XCHAR* destination, XDWORD timeout)
+* @brief      File send
+* @ingroup    DATAIO
+* 
+* @param[in]  origin : Origin local path.
+* @param[in]  destination : Destination remote path.
+* @param[in]  timeout : Timeout value.
+* 
+* @return     bool : true if the operation is successful; otherwise false.
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
+bool DIOCOREPROTOCOL_CONNECTION::File_Send(XCHAR* origin, XCHAR* destination, XDWORD timeout)
+{
+  DIOCOREPROTOCOL_FILETRANSFER        transfer;
+  DIOCOREPROTOCOL_FILETRANSFERCONFIRM confirm;
+  XBUFFER                             envelope;
+  XBUFFER                             resultcontent;
+  XUUID                               ID_message;
+  XDWORD                              crc32   = 0;
+  XDWORD                              maxsize = DIOCOREPROTOCOL_CFG_DEFAULT_MAXFILESIZE;
+  bool                                status  = false;
+
+  if(!origin || !destination)
+    {
+      return false;
+    }
+
+  if(protocol && protocol->GetProtocolCFG())
+    {
+      maxsize = protocol->GetProtocolCFG()->GetMaxFileSize();
+    }
+
+  if(!DIOCOREPROTOCOL_FILETRANSFER::ReadFileToBuffer(origin, (*transfer.GetFileData())))
+    {
+      return false;
+    }
+
+  if(transfer.GetFileData()->GetSize() > maxsize)
+    {
+      return false;
+    }
+
+  transfer.GetOrigin()->Set(origin);
+  transfer.GetDestination()->Set(destination);
+  transfer.SetFileSize(transfer.GetFileData()->GetSize());
+
+  if(!DIOCOREPROTOCOL_FILETRANSFER::CalculeCRC32((*transfer.GetFileData()), crc32))
+    {
+      return false;
+    }
+
+  transfer.SetCRC32(crc32);
+
+  if(!transfer.SerializeEnvelope(envelope))
+    {
+      return false;
+    }
+
+  if(!SendMsg(&ID_message, DIOCOREPROTOCOL_HEADER_OPERATION_FILESEND, destination, &envelope))
+    {
+      return false;
+    }
+
+  status = GetResult(&ID_message, resultcontent, timeout);
+  if(status)
+    {
+      status = DIOCOREPROTOCOL_SERIALIZATION::DeserializeFromBuffer(GetWireFormat(), &confirm, resultcontent);
+      if(status)
+        {
+          status = confirm.GetStatus();
+        }
+    }
+
+  return status;
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @fn         bool DIOCOREPROTOCOL_CONNECTION::File_Ask(XCHAR* origin, XCHAR* destination, XDWORD timeout)
+* @brief      File ask
+* @ingroup    DATAIO
+* 
+* @param[in]  origin : Origin remote path.
+* @param[in]  destination : Destination local path.
+* @param[in]  timeout : Timeout value.
+* 
+* @return     bool : true if the operation is successful; otherwise false.
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
+bool DIOCOREPROTOCOL_CONNECTION::File_Ask(XCHAR* origin, XCHAR* destination, XDWORD timeout)
+{
+  DIOCOREPROTOCOL_FILETRANSFER        request;
+  DIOCOREPROTOCOL_FILETRANSFER        response;
+  DIOCOREPROTOCOL_FILETRANSFERCONFIRM confirm;
+  XBUFFER                             envelope;
+  XBUFFER                             resultcontent;
+  XBUFFER                             resultcopy;
+  XUUID                               ID_message;
+  XDWORD                              crc32   = 0;
+  XDWORD                              maxsize = DIOCOREPROTOCOL_CFG_DEFAULT_MAXFILESIZE;
+  bool                                status  = false;
+
+  if(!origin || !destination)
+    {
+      return false;
+    }
+
+  if(protocol && protocol->GetProtocolCFG())
+    {
+      maxsize = protocol->GetProtocolCFG()->GetMaxFileSize();
+    }
+
+  request.GetOrigin()->Set(origin);
+  request.GetDestination()->Set(destination);
+  request.SetFileSize(0);
+  request.SetCRC32(0);
+
+  if(!request.SerializeEnvelope(envelope))
+    {
+      return false;
+    }
+
+  if(!SendMsg(&ID_message, DIOCOREPROTOCOL_HEADER_OPERATION_FILEASK, origin, &envelope))
+    {
+      return false;
+    }
+
+  status = GetResult(&ID_message, resultcontent, timeout);
+  if(!status)
+    {
+      return false;
+    }
+
+  resultcopy.CopyFrom(resultcontent);
+
+  if(response.DeserializeEnvelope(resultcontent))
+    {
+      if(response.GetFileData()->GetSize() > maxsize)
+        {
+          return false;
+        }
+
+      if(response.GetFileSize() && (response.GetFileSize() != response.GetFileData()->GetSize()))
+        {
+          return false;
+        }
+
+      if(!DIOCOREPROTOCOL_FILETRANSFER::CalculeCRC32((*response.GetFileData()), crc32))
+        {
+          return false;
+        }
+
+      if(crc32 != response.GetCRC32())
+        {
+          return false;
+        }
+
+      return DIOCOREPROTOCOL_FILETRANSFER::WriteBufferToFile(destination, (*response.GetFileData()));
+    }
+
+  if(DIOCOREPROTOCOL_SERIALIZATION::DeserializeFromBuffer(GetWireFormat(), &confirm, resultcopy))
+    {
+      return false;
+    }
+
+  return false;
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @fn         bool DIOCOREPROTOCOL_CONNECTION::File_Send(XUUID* ID_message, XBUFFER* content)
+* @brief      File send response
+* @ingroup    DATAIO
+* 
+* @param[in]  ID_message : ID message pointer to use.
+* @param[in]  content : Content pointer to use.
+* 
+* @return     bool : true if the operation is successful; otherwise false.
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
+bool DIOCOREPROTOCOL_CONNECTION::File_Send(XUUID* ID_message, XBUFFER* content)
+{
+  return SendMsg(ID_message, DIOCOREPROTOCOL_HEADER_OPERATION_FILESEND, NL(""), content);
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @fn         bool DIOCOREPROTOCOL_CONNECTION::File_Ask(XUUID* ID_message, XBUFFER* content)
+* @brief      File ask response
+* @ingroup    DATAIO
+* 
+* @param[in]  ID_message : ID message pointer to use.
+* @param[in]  content : Content pointer to use.
+* 
+* @return     bool : true if the operation is successful; otherwise false.
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
+bool DIOCOREPROTOCOL_CONNECTION::File_Ask(XUUID* ID_message, XBUFFER* content)
+{
+  return SendMsg(ID_message, DIOCOREPROTOCOL_HEADER_OPERATION_FILEASK, NL(""), content);
+}
+#endif /* DIO_COREPROTOCOL_FILETRANSFER_ACTIVE */
 
 
 /**-------------------------------------------------------------------------------------------------------------------
@@ -2938,7 +3151,12 @@ bool DIOCOREPROTOCOL_CONNECTION::IsApplicationRequest(bool idwasempty, DIOCOREPR
 
   if((operation == DIOCOREPROTOCOL_HEADER_OPERATION_COMMAND)      ||
      (operation == DIOCOREPROTOCOL_HEADER_OPERATION_UPDATECLASS)  ||
-     (operation == DIOCOREPROTOCOL_HEADER_OPERATION_ASKUPDATECLASS))
+     (operation == DIOCOREPROTOCOL_HEADER_OPERATION_ASKUPDATECLASS)
+     #ifdef DIO_COREPROTOCOL_FILETRANSFER_ACTIVE
+     || (operation == DIOCOREPROTOCOL_HEADER_OPERATION_FILESEND)
+     || (operation == DIOCOREPROTOCOL_HEADER_OPERATION_FILEASK)
+     #endif
+    )
     {
       return true;
     }

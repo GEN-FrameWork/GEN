@@ -91,6 +91,10 @@ class DIOCOREPROTOCOL_CONNECTIONSMANAGER : public XOBSERVER, public XSUBJECT
     bool                                      Connections_DeleteAll                          (); 
 
     static bool                               CreateIDMachine                                (XUUID& ID);
+
+    #ifdef DIO_COREPROTOCOL_FILETRANSFER_ACTIVE
+    virtual bool                              FileTransfer_Allow                             (DIOCOREPROTOCOL_CONNECTION* connection, bool isask, XSTRING& origin, XSTRING& destination);
+    #endif
     
   protected:
     
@@ -109,6 +113,13 @@ class DIOCOREPROTOCOL_CONNECTIONSMANAGER : public XOBSERVER, public XSUBJECT
 
     bool                                      Received_AllAskUpdateClassMessages             (DIOCOREPROTOCOL_CONNECTION* connection, DIOCOREPROTOCOL_MESSAGE* message);
     bool                                      Received_AdditionalAskUpdateClassMessages      (DIOCOREPROTOCOL_CONNECTION* connection, DIOCOREPROTOCOL_MESSAGE* message);
+
+    #ifdef DIO_COREPROTOCOL_FILETRANSFER_ACTIVE
+    bool                                      Received_AllFileSendMessages                   (DIOCOREPROTOCOL_CONNECTION* connection, DIOCOREPROTOCOL_MESSAGE* message);
+    bool                                      Received_AllFileAskMessages                    (DIOCOREPROTOCOL_CONNECTION* connection, DIOCOREPROTOCOL_MESSAGE* message);
+
+    bool                                      FileTransfer_SendConfirm                       (DIOCOREPROTOCOL_CONNECTION* connection, DIOCOREPROTOCOL_MESSAGE* message, bool isask, bool status, XCHAR* error);
+    #endif
 
     bool                                      GenerateResponseUpdateClass                    (XFILEJSON& xfileJSON, bool statusresponse);
 

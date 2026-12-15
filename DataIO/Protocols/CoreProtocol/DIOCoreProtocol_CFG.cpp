@@ -505,6 +505,38 @@ XDWORD DIOCOREPROTOCOL_CFG::BusMode_GetTimeOutSendData()
 {
   return busmodetimeoutsenddata;
 }
+
+
+#ifdef DIO_COREPROTOCOL_FILETRANSFER_ACTIVE
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @fn         XDWORD DIOCOREPROTOCOL_CFG::GetMaxFileSize()
+* @brief      Get max file size
+* @ingroup    DATAIO
+* 
+* @return     XDWORD : Requested value.
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
+XDWORD DIOCOREPROTOCOL_CFG::GetMaxFileSize()
+{
+  return maxfilesize;
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @fn         void DIOCOREPROTOCOL_CFG::SetMaxFileSize(XDWORD maxfilesize)
+* @brief      Set max file size
+* @ingroup    DATAIO
+* 
+* @param[in]  maxfilesize : Maxfilesize value.
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
+void DIOCOREPROTOCOL_CFG::SetMaxFileSize(XDWORD maxfilesize)
+{
+  this->maxfilesize = maxfilesize;
+}
+#endif /* DIO_COREPROTOCOL_FILETRANSFER_ACTIVE */
     
 
 /**-------------------------------------------------------------------------------------------------------------------
@@ -538,6 +570,10 @@ void DIOCOREPROTOCOL_CFG::Clean()
   busmodeactive                         = false;
   busmodetimeoutbusfree                 = 0;
   busmodetimeoutsenddata                = 0;
+
+  #ifdef DIO_COREPROTOCOL_FILETRANSFER_ACTIVE
+  maxfilesize                           = DIOCOREPROTOCOL_CFG_DEFAULT_MAXFILESIZE;
+  #endif
 }
 
 

@@ -50,6 +50,10 @@
 #define DIOCOREPROTOCOL_CFG_DEFAULT_MODEBUS_TIMEOUTBUSFREE                  30 
 #define DIOCOREPROTOCOL_CFG_DEFAULT_MODEBUS_TIMEOUTSENDDATA                 180 
 
+#ifdef DIO_COREPROTOCOL_FILETRANSFER_ACTIVE
+#define DIOCOREPROTOCOL_CFG_DEFAULT_MAXFILESIZE                             (16u * 1024u * 1024u)
+#endif
+
 #define DIOCOREPROTOCOL_AUTHENTICATION_CHALLENGE_SIZE                       32
 
 enum DIOCOREPROTOCOL_AUTHENTICATIONMODE
@@ -107,6 +111,11 @@ class DIOCOREPROTOCOL_CFG
     bool                                      BusMode_IsActive                           ();
     XDWORD                                    BusMode_GetTimeOutBusFree                  (); 
     XDWORD                                    BusMode_GetTimeOutSendData                 (); 
+
+    #ifdef DIO_COREPROTOCOL_FILETRANSFER_ACTIVE
+    XDWORD                                    GetMaxFileSize                             ();
+    void                                      SetMaxFileSize                             (XDWORD maxfilesize);
+    #endif
     
   private:
 
@@ -133,6 +142,10 @@ class DIOCOREPROTOCOL_CFG
     bool                                      busmodeactive;
     XDWORD                                    busmodetimeoutbusfree;
     XDWORD                                    busmodetimeoutsenddata;
+
+    #ifdef DIO_COREPROTOCOL_FILETRANSFER_ACTIVE
+    XDWORD                                    maxfilesize;
+    #endif
 };
 
 
