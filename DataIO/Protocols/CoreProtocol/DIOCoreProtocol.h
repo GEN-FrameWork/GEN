@@ -54,6 +54,8 @@
 #define DIOCOREPROTOCOL_UPDATECLASS_CONFIRM_PARAM                         NL("status")
 #define DIOCOREPROTOCOL_UPDATECLASS_FLAG_FORCHANGE                        0x00000001
 
+#define DIOCOREPROTOCOL_CONTENT_MAXCHUNK                                  4096
+
 
 enum DIOCOREPROTOCOL_BIDIRECTIONALITYMODE
 {
@@ -154,6 +156,25 @@ class DIOCOREPROTOCOL_UPDATECLASS
     XDWORD                                                flags;
 };
 
+class DIOCOREPROTOCOL_UPDATECLASSCONFIRM : public XSERIALIZABLE
+{
+  public:
+                                                          DIOCOREPROTOCOL_UPDATECLASSCONFIRM  ();
+    virtual                                              ~DIOCOREPROTOCOL_UPDATECLASSCONFIRM  ();
+
+    bool                                                  GetStatus                           ();
+    void                                                  SetStatus                           (bool status);
+
+    bool                                                  Serialize                           ();
+    bool                                                  Deserialize                         ();
+
+  private:
+
+    void                                                  Clean                               ();
+
+    bool                                                  status;
+};
+
 class DIOCOREPROTOCOL
 {
   public:
@@ -177,9 +198,6 @@ class DIOCOREPROTOCOL
     DIOCOREPROTOCOL_HEADER*                               CreateHeader                                (XUUID* ID_message, DIOCOREPROTOCOL_HEADER_OPERATION operation, XCHAR* operation_param, XSTRING* content, XBUFFER* contentresult);
     DIOCOREPROTOCOL_HEADER*                               CreateHeader                                (XUUID* ID_message, DIOCOREPROTOCOL_HEADER_OPERATION operation, XCHAR* operation_param, XFILEJSON* content, XBUFFER* contentresult);
 
-    virtual bool                                          GenerateAuthenticationChallenge             (XBUFFER& autentication_challange);
-    virtual bool                                          GenerateAuthenticationResponse              (XBUFFER& autentication_challange, XBUFFER& autentication_response);
-    
     bool                                                  MaskKey                                     (XBYTE* key, int size, XBYTE mask);
 
     XVECTOR<DIOCOREPROTOCOL_COMMAND*>*                    Commands_GetAll                             ();   	
@@ -211,7 +229,6 @@ class DIOCOREPROTOCOL
 
     void                                                  Clean                                       ();   
        
-    XSTRING                                               base64headermagic;
     COMPRESSMANAGER*	                                    compressmanager;
     COMPRESSBASE*			                                    compressor; 
 

@@ -48,6 +48,7 @@
 #include "DIOCoreProtocol.h"
 #include "DIOCoreProtocol_CFG.h"
 #include "DIOCoreProtocol_Connection.h"
+#include "DIOCoreProtocol_Serialization.h"
 #include "DIOCoreProtocol_ConnectionsManager_XEvent.h"
 #include "DIOCoreProtocol_Messages.h"
 
@@ -402,6 +403,30 @@ DIOCOREPROTOCOL* DIOCOREPROTOCOL_CONNECTIONSMANAGER::CreateProtocol(DIOCOREPROTO
 
 
 /**-------------------------------------------------------------------------------------------------------------------
+*
+* @fn         bool DIOCOREPROTOCOL_CONNECTIONSMANAGER::GenerateAuthenticationResponse(XBUFFER& autentication_challange, XBUFFER& autentication_response)
+* @brief      Generate authentication response (shared F for this protocol definition). Override in the example manager.
+* @ingroup    DATAIO
+*
+* @param[in]  autentication_challange : 32-byte challenge.
+* @param[out] autentication_response : 32-byte response.
+*
+* @return     bool : true if the operation is successful; otherwise false.
+*
+*---------------------------------------------------------------------------------------------------------------------*/
+bool DIOCOREPROTOCOL_CONNECTIONSMANAGER::GenerateAuthenticationResponse(XBUFFER& autentication_challange, XBUFFER& autentication_response)
+{
+  if(autentication_challange.GetSize() != DIOCOREPROTOCOL_AUTHENTICATION_CHALLENGE_SIZE)
+    {
+      return false;
+    }
+
+  autentication_response.Empty();
+  return false;
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         XMUTEX* DIOCOREPROTOCOL_CONNECTIONSMANAGER::UpdateClass_GetXMutex()
 * @brief      update class  get Xmutex
@@ -430,39 +455,22 @@ XMUTEX* DIOCOREPROTOCOL_CONNECTIONSMANAGER::UpdateClass_GetXMutex()
 * --------------------------------------------------------------------------------------------------------------------*/
 bool DIOCOREPROTOCOL_CONNECTIONSMANAGER::UpdateClass_Serialize(DIOCOREPROTOCOL_MESSAGE* message, XSERIALIZABLE* classcontent)
 {
-  XFILEJSON              content;          
-  XSERIALIZATIONMETHOD*  serializationmethod = XSERIALIZABLE::CreateInstance(content);  
-  bool                   status              = false;
+  XBUFFER contentbinary;
 
-  if(!classcontent)
+  if(!message || !classcontent || !message->GetHeader() || !message->GetContent())
     {
       return false;
     }
 
-  if(!serializationmethod)
+  if(!DIOCOREPROTOCOL_SERIALIZATION::SerializeToBuffer(message->GetHeader()->GetSerializationFormat(), classcontent, contentbinary))
     {
-      return false;  
-    } 
+      return false;
+    }
 
-  classcontent->SetSerializationMethod(serializationmethod);    
-  
-  status = classcontent->Serialize();
-  if(status)
-    { 
-      XSTRING contentstring;
-      XBUFFER contentbinary;   
-     
-      content.EncodeAllLines();
-      content.GetAllInOneLine(contentstring);
-      contentstring.ConvertToUTF8(contentbinary);
-      
-      message->GetContent()->Empty();
-      message->GetContent()->Add(contentbinary);
-    } 
-                
-  GEN_DELETE serializationmethod;
-                      
-  return status;
+  message->GetContent()->Empty();
+  message->GetContent()->Add(contentbinary);
+
+  return true;
 }
 
 
@@ -480,30 +488,12 @@ bool DIOCOREPROTOCOL_CONNECTIONSMANAGER::UpdateClass_Serialize(DIOCOREPROTOCOL_M
 * --------------------------------------------------------------------------------------------------------------------*/
 bool DIOCOREPROTOCOL_CONNECTIONSMANAGER::UpdateClass_Deserialize(DIOCOREPROTOCOL_MESSAGE* message, XSERIALIZABLE* classcontent)
 {
-  XFILEJSON              content;          
-  XSERIALIZATIONMETHOD*  serializationmethod = XSERIALIZABLE::CreateInstance(content);  
-  bool                   status              = false;
-
-  if(!classcontent)
+  if(!message || !classcontent || !message->GetHeader() || !message->GetContent())
     {
       return false;
     }
 
-  if(!serializationmethod)
-    {
-      return false;  
-    }
-   
-  content.AddBufferLines(XFILETXTFORMATCHAR_UTF8, (*message->GetContent()));
-  content.DecodeAllLines();
-                  
-  classcontent->SetSerializationMethod(serializationmethod);      
-
-  status = classcontent->Deserialize();
-
-  GEN_DELETE serializationmethod;
-                      
-  return status;
+  return DIOCOREPROTOCOL_SERIALIZATION::DeserializeFromBuffer(message->GetHeader()->GetSerializationFormat(), classcontent, (*message->GetContent()));
 }
 
 
@@ -562,7 +552,9 @@ DIOCOREPROTOCOL_CONNECTION* DIOCOREPROTOCOL_CONNECTIONSMANAGER::Connections_Add(
       if(!connection)
         {
           return NULL;
-        }      
+        }
+
+      connection->SetConnectionsManager(this);
     }
 
   if(connections_delete_xmutex)
@@ -889,8 +881,7 @@ bool DIOCOREPROTOCOL_CONNECTIONSMANAGER::Connections_ReadMessages()
   do{ DIOCOREPROTOCOL_CONNECTION* connection = connections.Get(index);
       if(connection)  
         {  
-          if((connection->Status_Get() == DIOCOREPROTOCOL_CONNECTION_STATUS_READY)              ||             
-             (connection->Status_Get() == DIOCOREPROTOCOL_CONNECTION_STATUS_INSTABILITY))
+          if(connection->Status_IsOperational())
             {              
               if(connection->GetCoreProtocol())
                 {          
@@ -982,8 +973,7 @@ bool DIOCOREPROTOCOL_CONNECTIONSMANAGER::Connections_ReadMessages()
   do{ DIOCOREPROTOCOL_CONNECTION* connection = connections.Get(index);
       if(connection)  
         {  
-          if((connection->Status_Get() == DIOCOREPROTOCOL_CONNECTION_STATUS_READY)              ||             
-             (connection->Status_Get() == DIOCOREPROTOCOL_CONNECTION_STATUS_INSTABILITY))
+          if(connection->Status_IsOperational())
             {        
               DIOCOREPROTOCOL_MESSAGES* messages = connection->Messages_GetAll();
               if(messages)
@@ -1233,32 +1223,29 @@ bool DIOCOREPROTOCOL_CONNECTIONSMANAGER::Received_AllUpdateClassMessages(DIOCORE
         {    
           if(!message->GetHeader()->GetOperationParam()->Compare(updateclass->GetClassName()->Get(), true))
             { 
-              XFILEJSON              content;          
-              XSERIALIZATIONMETHOD*  serializationmethod = XSERIALIZABLE::CreateInstance(content);                          
+              DIOCOREPROTOCOL_UPDATECLASSCONFIRM confirm;
+              XBUFFER                            response;
 
               message->SetIsConsumed(true);
 
               connection->SetHeartBetsCounter(0);    
               connection->SetEvent(DIOCOREPROTOCOL_CONNECTION_XFSMEVENT_READY); 
-            
-              if(serializationmethod)
-                {
-                  content.AddBufferLines(XFILETXTFORMATCHAR_UTF8, (*message->GetContent()));
-                  content.DecodeAllLines();
-                  
-                  updateclass->GetClassPtr()->SetSerializationMethod(serializationmethod);                            
-                  updateclass->GetClassPtr()->Deserialize();
-                        
-                  GEN_DELETE serializationmethod;
 
-                  GenerateResponseUpdateClass(content, true);
-                     
-                  status = connection->UpdateClass_Do(message->GetHeader()->GetIDMessage(), message->GetHeader()->GetOperationParam()->Get(), &content);
-                  if(status)
-                    {                                    
-                      managermessage = true;      
-                    }         
-                }                             
+              if(updateclass->GetClassPtr() && message->GetContent())
+                {
+                  DIOCOREPROTOCOL_SERIALIZATION::DeserializeFromBuffer(message->GetHeader()->GetSerializationFormat(), updateclass->GetClassPtr(), (*message->GetContent()));
+
+                  confirm.SetStatus(true);
+
+                  if(DIOCOREPROTOCOL_SERIALIZATION::SerializeToBuffer(message->GetHeader()->GetSerializationFormat(), &confirm, response))
+                    {
+                      status = connection->UpdateClass_Do(message->GetHeader()->GetIDMessage(), message->GetHeader()->GetOperationParam()->Get(), &response);
+                      if(status)
+                        {
+                          managermessage = true;
+                        }
+                    }
+                }
             }
         }
     }
@@ -1317,11 +1304,15 @@ bool DIOCOREPROTOCOL_CONNECTIONSMANAGER::Received_AdditionalUpdateClassMessages(
 
       if(status)
         {     
-          XFILEJSON xfileJSON;
+          DIOCOREPROTOCOL_UPDATECLASSCONFIRM confirm;
+          XBUFFER                            response;
 
-          GenerateResponseUpdateClass(xfileJSON, true);
-                     
-          status = connection->UpdateClass_Do(message->GetHeader()->GetIDMessage(), message->GetHeader()->GetOperationParam()->Get(), &xfileJSON);          
+          confirm.SetStatus(true);
+
+          if(DIOCOREPROTOCOL_SERIALIZATION::SerializeToBuffer(message->GetHeader()->GetSerializationFormat(), &confirm, response))
+            {
+              status = connection->UpdateClass_Do(message->GetHeader()->GetIDMessage(), message->GetHeader()->GetOperationParam()->Get(), &response);
+            }          
         }           
     }
 
@@ -1379,18 +1370,12 @@ bool DIOCOREPROTOCOL_CONNECTIONSMANAGER::Received_AllAskUpdateClassMessages(DIOC
               connection->SetHeartBetsCounter(0);    
               connection->SetEvent(DIOCOREPROTOCOL_CONNECTION_XFSMEVENT_READY); 
 
-              XFILEJSON              content;          
-              XSERIALIZATIONMETHOD*  serializationmethod = XSERIALIZABLE::CreateInstance(content);             
-              
-              updateclass->GetClassPtr()->SetSerializationMethod(serializationmethod);                            
-              updateclass->GetClassPtr()->Serialize();
+              XBUFFER response;
 
-              if(serializationmethod)
+              if(updateclass->GetClassPtr() && DIOCOREPROTOCOL_SERIALIZATION::SerializeToBuffer(message->GetHeader()->GetSerializationFormat(), updateclass->GetClassPtr(), response))
                 {
-                  GEN_DELETE serializationmethod;
-                }    
-   
-              status = connection->UpdateClass_Do(message->GetHeader()->GetIDMessage(), message->GetHeader()->GetOperationParam()->Get(), &content);
+                  status = connection->UpdateClass_Do(message->GetHeader()->GetIDMessage(), message->GetHeader()->GetOperationParam()->Get(), &response);
+                }
               if(status)
                 {                                    
                   managermessage = true;      
@@ -1453,12 +1438,7 @@ bool DIOCOREPROTOCOL_CONNECTIONSMANAGER::Received_AdditionalAskUpdateClassMessag
 
       if(status)
         {     
-          XFILEJSON content;
-
-          content.AddBufferLines(XFILETXTFORMATCHAR_UTF8, (*message->GetContent()));
-          content.DecodeAllLines();
-                     
-          status = connection->UpdateClass_Do(message->GetHeader()->GetIDMessage(), message->GetHeader()->GetOperationParam()->Get(), &content);          
+          status = connection->UpdateClass_Do(message->GetHeader()->GetIDMessage(), message->GetHeader()->GetOperationParam()->Get(), message->GetContent());          
         }           
     }
 
@@ -1534,8 +1514,7 @@ bool DIOCOREPROTOCOL_CONNECTIONSMANAGER::ManagerUpdateClasses()
       DIOCOREPROTOCOL_CONNECTION* connection = connections.Get(c);
       if(connection)  
         {                                                    
-          if((connection->Status_Get() != DIOCOREPROTOCOL_CONNECTION_STATUS_READY) &&
-             (connection->Status_Get() != DIOCOREPROTOCOL_CONNECTION_STATUS_INSTABILITY))
+          if(!connection->Status_IsOperational())
             {       
               continue;
             }
@@ -1645,8 +1624,7 @@ bool DIOCOREPROTOCOL_CONNECTIONSMANAGER::ManagerHeartBet()
   do{ DIOCOREPROTOCOL_CONNECTION* connection = connections.Get(index);
       if(connection)  
         {                           
-          if((connection->Status_Get() == DIOCOREPROTOCOL_CONNECTION_STATUS_READY) || 
-             (connection->Status_Get() == DIOCOREPROTOCOL_CONNECTION_STATUS_INSTABILITY))
+          if(connection->Status_IsOperational())
             {       
 
              if(connection->Mutex_IsActive(connection->GetInsideCommandMutex()))
@@ -1766,13 +1744,6 @@ void DIOCOREPROTOCOL_CONNECTIONSMANAGER::HandleEvent_DIOStream(DIOSTREAM_XEVENT*
                                                               { 
                                                                 connection->SetCoreProtocol(protocol); 
 
-                                                                if(connection->IsServer())
-                                                                  {
-                                                                    if(protocol->GenerateAuthenticationChallenge((*connection->GetAuthenticationChallenge())))
-                                                                      {
-                                                                        protocol->GenerateAuthenticationResponse((*connection->GetAuthenticationChallenge()), (*connection->GetAuthenticationResponse()));                                                                                                                              
-                                                                      }                                                             
-                                                                  }
                                                               }  
                                                           }
                                                       }
@@ -1900,7 +1871,34 @@ void DIOCOREPROTOCOL_CONNECTIONSMANAGER::ThreadConnections(void* param)
                     {
                       DIOCOREPROTOCOL_MESSAGE*  message = NULL;
                       bool                      status  = false;
+                      bool                      deliver = true;
 
+                      if(header.GetBlockAmount() > 1)
+                        {
+                          XBUFFER assembled;
+                          bool    complete = false;
+
+                          if(!connection->AssembleContentChunk(&header, content, assembled, complete) || !complete)
+                            {
+                              deliver = false;
+
+                              if(connection->GetXTimerWithoutConnexion())
+                                {
+                                  connection->GetXTimerWithoutConnexion()->Reset();
+                                }
+                            }
+                           else
+                            {
+                              content.CopyFrom(assembled);
+                              header.SetBlockIndex(1);
+                              header.SetBlockAmount(1);
+                              header.SetContentSize(content.GetSize());
+                              header.SetContentCompressSize(0);
+                            }
+                        }
+
+                      if(deliver)
+                        {
                       switch(header.GetMessageType())
                         {
                           case DIOCOREPROTOCOL_HEADER_MESSAGETYPE_REQUEST   : { message = GEN_NEW DIOCOREPROTOCOL_MESSAGE();
@@ -1932,8 +1930,15 @@ void DIOCOREPROTOCOL_CONNECTIONSMANAGER::ThreadConnections(void* param)
                                                                default      : break;                                           
                         }
                                     
+                        }
+
                       if(status)
                         {
+                          if(header.GetMessageType() == DIOCOREPROTOCOL_HEADER_MESSAGETYPE_RESPONSE)
+                            {
+                              connection->HalfDuplex_CompleteRequest(header.GetIDMessage());
+                            }
+
                           DIOCOREPROTOCOL_CONNECTIONSMANAGER_XEVENT xevent(connectionsmanager, DIOCOREPROTOCOL_CONNECTIONSMANAGER_XEVENT_TYPE_READMSG);
 
                           xevent.SetConnection(connection);

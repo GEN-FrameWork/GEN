@@ -31,29 +31,30 @@
 /*---- INCLUDES ------------------------------------------------------------------------------------------------------*/
 
 #include "XFSMachine.h"
-
-#include "CipherKeySymmetrical.h"
-#include "CipherAES.h"
-#include "CipherECDSAX25519.h"
+#include "XBuffer.h"
+#include "XUUID.h"
+#include "XVector.h"
 
 #include "DIOCoreProtocol_Messages.h"
 #include "DIOCoreProtocol_RegisterData.h"
+#include "DIOCoreProtocol_Serialization.h"
 
 
 
 
 /*---- DEFINES & ENUMS  ----------------------------------------------------------------------------------------------*/
 
+class DIOCOREPROTOCOL_CONNECTIONSMANAGER;
+
 
 enum DIOCOREPROTOCOL_CONNECTION_XFSMEVENTS
 {
   DIOCOREPROTOCOL_CONNECTION_XFSMEVENT_NONE                 = 0 ,
   DIOCOREPROTOCOL_CONNECTION_XFSMEVENT_CONNECTED                ,
-  DIOCOREPROTOCOL_CONNECTION_XFSMEVENT_KEYEXCHANGE              ,
   DIOCOREPROTOCOL_CONNECTION_XFSMEVENT_AUTHENTICATION           ,
   DIOCOREPROTOCOL_CONNECTION_XFSMEVENT_REGISTRATION             , 
-  DIOCOREPROTOCOL_CONNECTION_XFSMEVENT_WAITREADY                , 
   DIOCOREPROTOCOL_CONNECTION_XFSMEVENT_READY                    ,
+  DIOCOREPROTOCOL_CONNECTION_XFSMEVENT_ACTIVE                   ,
   DIOCOREPROTOCOL_CONNECTION_XFSMEVENT_INSTABILITY              ,
   DIOCOREPROTOCOL_CONNECTION_XFSMEVENT_DISCONNECTED             ,
 
@@ -65,11 +66,10 @@ enum DIOCOREPROTOCOL_CONNECTION_XFSMSTATES
 {
   DIOCOREPROTOCOL_CONNECTION_XFSMSTATE_NONE                 = 0 ,
   DIOCOREPROTOCOL_CONNECTION_XFSMSTATE_CONNECTED                ,
-  DIOCOREPROTOCOL_CONNECTION_XFSMSTATE_KEYEXCHANGE              ,
-  DIOCOREPROTOCOL_CONNECTION_XFSMSTATE_AUTHENTICATION           , 
+  DIOCOREPROTOCOL_CONNECTION_XFSMSTATE_AUTHENTICATION           ,
   DIOCOREPROTOCOL_CONNECTION_XFSMSTATE_REGISTRATION             , 
-  DIOCOREPROTOCOL_CONNECTION_XFSMSTATE_WAITREADY                ,
   DIOCOREPROTOCOL_CONNECTION_XFSMSTATE_READY                    , 
+  DIOCOREPROTOCOL_CONNECTION_XFSMSTATE_ACTIVE                   ,
   DIOCOREPROTOCOL_CONNECTION_XFSMSTATE_INSTABILITY              ,  
   DIOCOREPROTOCOL_CONNECTION_XFSMSTATE_DISCONNECTED             ,
 
@@ -81,11 +81,10 @@ enum DIOCOREPROTOCOL_CONNECTION_STATUS
 {
   DIOCOREPROTOCOL_CONNECTION_STATUS_NONE                    = 0 , 
   DIOCOREPROTOCOL_CONNECTION_STATUS_CONNECTED                   , 
-  DIOCOREPROTOCOL_CONNECTION_STATUS_KEYEXCHANGE                 , 
-  DIOCOREPROTOCOL_CONNECTION_STATUS_AUTHENTICATED               ,   
+  DIOCOREPROTOCOL_CONNECTION_STATUS_AUTHENTICATED               ,
   DIOCOREPROTOCOL_CONNECTION_STATUS_REGISTERED                  ,
-  DIOCOREPROTOCOL_CONNECTION_STATUS_WAITREADY                   ,   
   DIOCOREPROTOCOL_CONNECTION_STATUS_READY                       ,
+  DIOCOREPROTOCOL_CONNECTION_STATUS_ACTIVE                      ,
   DIOCOREPROTOCOL_CONNECTION_STATUS_INSTABILITY                 ,
   DIOCOREPROTOCOL_CONNECTION_STATUS_DISCONNECTED                ,
 };
@@ -140,6 +139,30 @@ enum DIOCOREPROTOCOL_CONNECTION_STATUS
 class DIOCOREPROTOCOL_CFG;
 class DIOCOREPROTOCOL;
 
+class DIOCOREPROTOCOL_CHUNKASSEMBLY
+{
+  public:
+                                          DIOCOREPROTOCOL_CHUNKASSEMBLY     ();
+                                         ~DIOCOREPROTOCOL_CHUNKASSEMBLY     ();
+
+    static bool                           Split                             (XBUFFER& content, XDWORD maxchunk, XVECTOR<XBUFFER*>& chunks);
+
+    XUUID*                                GetIDMessage                      ();
+
+    bool                                  Add                               (XUUID* id, XDWORD blockindex, XDWORD blockamount, XBUFFER& part);
+    bool                                  IsComplete                        ();
+    bool                                  Build                             (XBUFFER& out);
+
+  private:
+
+    void                                  Clean                             ();
+
+    XUUID                                 idmessage;
+    XDWORD                                block_amount;
+    XDWORD                                received;
+    XVECTOR<XBUFFER*>                     blocks;
+};
+
 class DIOCOREPROTOCOL_CONNECTION : public XFSMACHINE, public XSUBJECT
 {
   public:
@@ -155,12 +178,17 @@ class DIOCOREPROTOCOL_CONNECTION : public XFSMACHINE, public XSUBJECT
     DIOCOREPROTOCOL*                      GetCoreProtocol                       ();
     bool                                  SetCoreProtocol                       (DIOCOREPROTOCOL* protocol);
 
+    DIOCOREPROTOCOL_CONNECTIONSMANAGER*   GetConnectionsManager                 ();
+    void                                  SetConnectionsManager                 (DIOCOREPROTOCOL_CONNECTIONSMANAGER* connectionsmanager);
+
     XBUFFER*                              GetAuthenticationChallenge            ();
     XBUFFER*                              GetAuthenticationResponse             ();
 
-    CIPHERKEYSYMMETRICAL*                 GetCipherKey                          ();
+    virtual bool                          GenerateAuthenticationChallenge       (XBUFFER& autentication_challange);
+    virtual bool                          GenerateAuthenticationResponse        (XBUFFER& autentication_challange, XBUFFER& autentication_response);
 
-    DIOCOREPROTOCOL_CONNECTION_STATUS     Status_Get                            ();  
+    DIOCOREPROTOCOL_CONNECTION_STATUS     Status_Get                            ();
+    bool                                  Status_IsOperational                  ();  
     void                                  Status_Set                            (DIOCOREPROTOCOL_CONNECTION_STATUS status);
     bool                                  Status_GetString                      (DIOCOREPROTOCOL_CONNECTION_STATUS status, XSTRING& statusstring);
     bool                                  Status_GetString                      (XSTRING& statusstring); 
@@ -195,6 +223,7 @@ class DIOCOREPROTOCOL_CONNECTION : public XFSMACHINE, public XSUBJECT
     bool                                  UpdateClass_DoAsk                     (XCHAR* classname, XSERIALIZABLE* classserializable, XDWORD timeout);    
 
     bool                                  UpdateClass_Do                        (XUUID* ID_message, XCHAR* classname, XFILEJSON* classcontent = NULL); 
+    bool                                  UpdateClass_Do                        (XUUID* ID_message, XCHAR* classname, XBUFFER* classcontent);
     bool                                  UpdateClass_DoAsk                     (XUUID* ID_message, XCHAR* classname, XSTRING* classcontent = NULL);
  
     bool                                  GetResult                             (XUUID* ID_message, XBUFFER& result, XDWORD timeout);
@@ -216,6 +245,12 @@ class DIOCOREPROTOCOL_CONNECTION : public XFSMACHINE, public XSUBJECT
 
     bool                                  RemoteDisconnect                      ();
 
+    bool                                  HalfDuplex_TryBeginRequest            (XUUID* id);
+    void                                  HalfDuplex_CompleteRequest            (XUUID* id);
+    bool                                  HalfDuplex_HasPendingRequest          ();
+
+    bool                                  AssembleContentChunk                  (DIOCOREPROTOCOL_HEADER* header, XBUFFER& part, XBUFFER& assembled, bool& complete);
+
     XMUTEX*                               GetOperationMutex                     ();  
     XMUTEX*                               GetInsideCommandMutex                 ();  
 
@@ -235,18 +270,34 @@ class DIOCOREPROTOCOL_CONNECTION : public XFSMACHINE, public XSUBJECT
     bool                                  GetMsg                                (bool isrequest, DIOCOREPROTOCOL_HEADER_OPERATION operation, XCHAR* operation_param, DIOCOREPROTOCOL_HEADER& header, XSTRING& content);
     bool                                  GetMsg                                (bool isrequest, DIOCOREPROTOCOL_HEADER_OPERATION operation, XCHAR* operation_param, DIOCOREPROTOCOL_HEADER& header, XFILEJSON& content);
 
+    bool                                  IsApplicationRequest                  (bool idwasempty, DIOCOREPROTOCOL_HEADER_OPERATION operation);
+    bool                                  PrepareApplicationRequest             (XUUID* ID_message, DIOCOREPROTOCOL_HEADER_OPERATION operation, bool wasempty);
+    bool                                  HalfDuplex_ExpireIfNeeded             ();
+    bool                                  SendContentChunked                    (XUUID* ID_message, DIOCOREPROTOCOL_HEADER_OPERATION operation, XCHAR* operation_param, XBUFFER* content, bool isrequest);
+    DIOCOREPROTOCOL_SERIALIZATIONFORMAT   GetWireFormat                         ();
+    void                                  ContinueAfterAuthentication           ();
+
     void                                  Clean                                 ();    
     
-    DIOCOREPROTOCOL*                      protocol;   
+    DIOCOREPROTOCOL*                      protocol;
+    DIOCOREPROTOCOL_CONNECTIONSMANAGER*   connectionsmanager;
 
     XUUID                                 ID_connection;
 
     XBUFFER                               authentication_challenge;  
     XBUFFER                               authentication_response;
-    CIPHERECDSAX25519                      ciphercurve;
-    CIPHERKEYSYMMETRICAL                  cipherkey;     
 
     DIOCOREPROTOCOL_CONNECTION_STATUS     status;
+
+    bool                                  pending_request_active;
+    XUUID                                 pending_request_uuid;
+    XTIMER*                               pending_request_timer;
+
+    bool                                  handshake_auth_challenge_sended;
+    bool                                  handshake_auth_response_sended;
+    bool                                  handshake_register_sended;
+
+    XVECTOR<DIOCOREPROTOCOL_CHUNKASSEMBLY*> chunkassemblies;
 
     
     XMUTEX*                               operation_mutex;  

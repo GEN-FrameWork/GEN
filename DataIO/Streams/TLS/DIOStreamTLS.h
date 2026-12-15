@@ -142,6 +142,87 @@ class DIOSTREAMTLS : public T
                                               Clean();
                                             }
 
+    /**
+     * @brief Complete a TLS 1.3 server handshake on a socket already accepted by SERVERMULTISOCKET.
+     * @note Does not call T::Open(); pumps the accepted socket through SocketBuffers_Exchange().
+     */
+    bool                                    Handshake_ServerAccepted                ()
+                                            {
+                                              DIOSTREAMTLSCONFIG* config;
+                                              XWORD               minversion;
+                                              XWORD               maxversion;
+
+                                              config = dynamic_cast<DIOSTREAMTLSCONFIG*>(T::GetConfig());
+                                              if(!config || !config->IsServer())
+                                                {
+                                                  TLSError_Set(DIOSTREAMTLS_ERROR_CONFIGURATION);
+                                                  return false;
+                                                }
+
+                                              if(!config->IsFrozen() && !config->Freeze())
+                                                {
+                                                  TLSError_Set(DIOSTREAMTLS_ERROR_CONFIGURATION);
+                                                  return false;
+                                                }
+
+                                              tlserror         = DIOSTREAMTLS_ERROR_NONE;
+                                              connectiontimeout = config->GetConnectionTimeout();
+                                              handshaketimeout  = config->GetHandshakeTimeout();
+                                              timeout           = connectiontimeout;
+
+                                              minversion = config->GetMinVersion();
+                                              maxversion = config->GetMaxVersion();
+
+                                              if((minversion != DIOSTREAMTLS_MSG_VERSION_TLS_1_3) ||
+                                                 (maxversion != DIOSTREAMTLS_MSG_VERSION_TLS_1_3))
+                                                {
+                                                  TLSError_Set(DIOSTREAMTLS_ERROR_CONFIGURATION);
+                                                  return false;
+                                                }
+
+                                              handshakeclient.End();
+                                              handshakeserver.End();
+                                              session.End();
+                                              handshakeclient12.End();
+
+                                              usingtls12           = false;
+                                              isserverrole         = true;
+                                              pumpacceptedtransport = true;
+                                              isclosed             = false;
+                                              isclosing            = false;
+
+                                              if(!session.Ini(config->GetCipherSuite(), DIOSTREAMTLSKEYSCHEDULE_ROLE_SERVER) ||
+                                                 !session.MemoryPolicy_Set((*config->GetMemoryPolicy())) ||
+                                                 !handshakeserver.Ini(&session, config))
+                                                {
+                                                  pumpacceptedtransport = false;
+                                                  TLSError_Set(DIOSTREAMTLS_ERROR_CONFIGURATION);
+                                                  return false;
+                                                }
+
+                                              T::ResetOutXBuffer();
+                                              T::ResetInXBuffer();
+                                              T::SetStatus(DIOSTREAMSTATUS_GETTINGCONNECTION);
+
+                                              if(!Handshake_Server())
+                                                {
+                                                  pumpacceptedtransport = false;
+                                                  if(tlserror == DIOSTREAMTLS_ERROR_NONE) TLSError_Set(DIOSTREAMTLS_ERROR_HANDSHAKE);
+
+                                                  if(handshakeserver.ShouldSendErrorAlert())
+                                                    {
+                                                      Alert_Send(DIOSTREAMTLS_ALERT_LEVEL_FATAL, handshakeserver.GetErrorAlertDescription());
+                                                    }
+
+                                                  Close_OnError();
+                                                  return false;
+                                                }
+
+                                              pumpacceptedtransport = false;
+                                              T::SetStatus(DIOSTREAMSTATUS_CONNECTED);
+                                              return true;
+                                            }
+
     bool                                    Open                                    ()
                                             {
                                               DIOSTREAMTLSCONFIG* config;
@@ -548,6 +629,11 @@ class DIOSTREAMTLS : public T
                                             {
                                               if(usingtls12 || !isserverrole) return false;
                                               return handshakeserver.IsClientAuthenticated();
+                                            }
+
+    bool                                    IsTLSClientAuthenticated                ()
+                                            {
+                                              return IsClientAuthenticated();
                                             }
 
     CIPHERCERTIFICATEX509*                  GetClientCertificate                    ()
@@ -987,6 +1073,11 @@ class DIOSTREAMTLS : public T
                                                 {
                                                   XBUFFER input;
 
+                                                  if(pumpacceptedtransport && !AcceptedSocket_Pump())
+                                                    {
+                                                      break;
+                                                    }
+
                                                   if(!Transport_Read(input))
                                                     {
                                                       if(T::GetStatus() == DIOSTREAMSTATUS_DISCONNECTED) break;
@@ -1254,13 +1345,30 @@ class DIOSTREAMTLS : public T
                                                         }
                                                     }
 
-                                                  DIOSTREAMCONFIG* streamconfig = T::GetConfig();
-                                                  T::Wait(streamconfig?streamconfig->GetPollInterval():DIOSTREAM_TIMEINWAITFUNCTIONS);
+                                                  if(pumpacceptedtransport)
+                                                    {
+                                                      if(!AcceptedSocket_Pump())
+                                                        {
+                                                          T::ResetOutXBuffer();
+                                                          status = false;
+                                                          break;
+                                                        }
+                                                    }
+                                                   else
+                                                    {
+                                                      DIOSTREAMCONFIG* streamconfig = T::GetConfig();
+                                                      T::Wait(streamconfig?streamconfig->GetPollInterval():DIOSTREAM_TIMEINWAITFUNCTIONS);
+                                                    }
                                                 }
 
                                               GEN_XFACTORY.DeleteTimer(xtimer);
 
                                               return status;
+                                            }
+
+    bool                                    AcceptedSocket_Pump                     ()
+                                            {
+                                              return T::SocketBuffers_Exchange();
                                             }
 
     bool                                    Alert_Send                              (DIOSTREAMTLS_ALERT_LEVEL level, DIOSTREAMTLS_ALERT_DESCRIPTION description)
@@ -1320,6 +1428,7 @@ class DIOSTREAMTLS : public T
                                             {
                                               timeout         = 0;
                                               connectiontimeout = DIOSTREAMTLS_DEFAULT_CONNECTION_TIMEOUT;
+                                              pumpacceptedtransport = false;
                                               handshaketimeout  = DIOSTREAMTLS_DEFAULT_HANDSHAKE_TIMEOUT;
                                               tlserror        = DIOSTREAMTLS_ERROR_NONE;
                                               isclosed        = true;
@@ -1340,6 +1449,7 @@ class DIOSTREAMTLS : public T
     DIOSTREAMTLS_ERROR                      tlserror;
     bool                                    isclosed;
     bool                                    isclosing;
+    bool                                    pumpacceptedtransport;
 
     DIOSTREAMTLS_HANDSHAKERETRYCAUSE        retrycause;
 

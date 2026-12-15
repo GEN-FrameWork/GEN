@@ -57,6 +57,11 @@
 #include "DIOStreamEnumServers.h"
 #include "DIOStreamTCPIPConfig.h"
 
+#ifdef DIO_STREAMTLS_ACTIVE
+#include "DIOStreamTLSConfig.h"
+#include "DIOStreamTLS.h"
+#endif
+
 
 
 
@@ -350,6 +355,97 @@ int DIOWINDOWSSTREAMTCPIPSERVER::IsReadyConnect(SOCKET handlesocket)
 * --------------------------------------------------------------------------------------------------------------------*/
 DIOSTREAM* DIOWINDOWSSTREAMTCPIPSERVER::CreateStream()
 {
+  #ifdef DIO_STREAMTLS_ACTIVE
+  if(config && config->IsTLS())
+    {
+      DIOSTREAMTLSCONFIG* parenttls = dynamic_cast<DIOSTREAMTLSCONFIG*>(config);
+      DIOSTREAMTLSCONFIG* childcfg  = GEN_NEW DIOSTREAMTLSCONFIG();
+      if(!parenttls || !childcfg)
+        {
+          GEN_DELETE childcfg;
+          return NULL;
+        }
+
+      childcfg->SetMode(DIOSTREAMMODE_SERVER);
+      childcfg->SetRemotePort(config->GetRemotePort());
+      childcfg->SetMinVersion(parenttls->GetMinVersion());
+      childcfg->SetMaxVersion(parenttls->GetMaxVersion());
+      childcfg->CipherSuites_AddRecommendedProfile();
+
+      if(parenttls->GetSupportedGroups())
+        {
+          for(XDWORD c=0; c<parenttls->GetSupportedGroups()->GetSize(); c++)
+            {
+              childcfg->SupportedGroup_Add(parenttls->GetSupportedGroups()->Get(c));
+            }
+        }
+
+      if(parenttls->GetSignatureSchemes())
+        {
+          for(XDWORD c=0; c<parenttls->GetSignatureSchemes()->GetSize(); c++)
+            {
+              childcfg->SignatureScheme_Add(parenttls->GetSignatureSchemes()->Get(c));
+            }
+        }
+
+      if(parenttls->GetCertificateSignatureSchemes())
+        {
+          for(XDWORD c=0; c<parenttls->GetCertificateSignatureSchemes()->GetSize(); c++)
+            {
+              childcfg->CertificateSignatureScheme_Add(parenttls->GetCertificateSignatureSchemes()->Get(c));
+            }
+        }
+
+      if(parenttls->GetLocalCertificateChain())
+        {
+          for(XDWORD c=0; c<parenttls->GetLocalCertificateChain()->GetSize(); c++)
+            {
+              XBUFFER* certificate = parenttls->GetLocalCertificateChain()->Get(c);
+              if(certificate)
+                {
+                  childcfg->LocalCertificate_Add((*certificate));
+                }
+            }
+        }
+
+      if(parenttls->GetLocalPrivateKey())
+        {
+          childcfg->SetLocalPrivateKey(parenttls->GetLocalPrivateKey());
+        }
+
+      childcfg->SetClientAuthenticationMode(parenttls->GetClientAuthenticationMode());
+
+      if(parenttls->GetClientTrustedRoots())
+        {
+          for(XDWORD c=0; c<parenttls->GetClientTrustedRoots()->GetSize(); c++)
+            {
+              XBUFFER* root = parenttls->GetClientTrustedRoots()->Get(c);
+              if(root)
+                {
+                  childcfg->ClientTrustedRoot_Add((*root));
+                }
+            }
+        }
+
+      DIOSTREAMTLS<DIOWINDOWSSTREAMTCPIP>* diostream = GEN_NEW DIOSTREAMTLS<DIOWINDOWSSTREAMTCPIP>();
+      if(!diostream)
+        {
+          GEN_DELETE childcfg;
+          return NULL;
+        }
+
+      diostream->SetConfig(childcfg);
+      diostream->SetType(DIOSTREAMTYPE_TCPIP);
+      diostream->SetEvent(DIOWINDOWSTCPIPSERVERFSMEVENT_GETTINGCONNECTION);
+      diostream->SetStatus(DIOSTREAMSTATUS_GETTINGCONNECTION);
+      diostream->ResetXBuffers();
+      diostream->ResetConnectionStatistics();
+
+      multisocketstreams.Add(diostream);
+      return diostream;
+    }
+  #endif
+
   DIOSTREAMTCPIPCONFIG* _config = NULL;
 
   _config = GEN_NEW DIOSTREAMTCPIPCONFIG();
@@ -651,8 +747,23 @@ void DIOWINDOWSSTREAMTCPIPSERVER::ThreadConnection(void* data)
                                                                                     case -1:  diostream->SetEvent(DIOWINDOWSTCPIPSERVERFSMEVENT_DISCONNECTING);
                                                                                               break;
 
-                                                                                    case  1:  diostream->SetEvent(DIOWINDOWSTCPIPSERVERFSMEVENT_CONNECTED);
-                                                                                              diostream->SetStatus(DIOSTREAMSTATUS_CONNECTED);
+                                                                                    case  1:  {
+                                                                                                bool tlsok = true;
+                                                                                                #ifdef DIO_STREAMTLS_ACTIVE
+                                                                                                if(diostream->GetConfig() && diostream->GetConfig()->IsTLS())
+                                                                                                  {
+                                                                                                    DIOSTREAMTLS<DIOWINDOWSSTREAMTCPIP>* tlsstream = (DIOSTREAMTLS<DIOWINDOWSSTREAMTCPIP>*)diostream;
+                                                                                                    tlsok = tlsstream->Handshake_ServerAccepted();
+                                                                                                  }
+                                                                                                #endif
+                                                                                                if(!tlsok)
+                                                                                                  {
+                                                                                                    diostream->SetEvent(DIOWINDOWSTCPIPSERVERFSMEVENT_DISCONNECTING);
+                                                                                                    break;
+                                                                                                  }
+                                                                                                diostream->SetEvent(DIOWINDOWSTCPIPSERVERFSMEVENT_CONNECTED);
+                                                                                                diostream->SetStatus(DIOSTREAMSTATUS_CONNECTED);
+                                                                                              }
                                                                                               break;
 
                                                                                     default:  diostream->SetStatus(DIOSTREAMSTATUS_GETTINGCONNECTION);

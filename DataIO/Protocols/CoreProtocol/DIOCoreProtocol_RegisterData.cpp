@@ -37,7 +37,10 @@
 #include "DIOCoreProtocol_RegisterData.h"
 
 #include "XSystem.h"
+#include "XFileJSON.h"
 #include "HashSHA2.h"
+
+#include "DIOCoreProtocol_Serialization.h"
 
 
 
@@ -346,23 +349,40 @@ bool DIOCOREPROTOCOL_REGISTERDATA::CreateIDMachine(XUUID& ID)
 * --------------------------------------------------------------------------------------------------------------------*/
 bool DIOCOREPROTOCOL_REGISTERDATA::ShowDebug()
 {
-  XFILEJSON             classcontent;                                                                                                                                                     
-  XSERIALIZATIONMETHOD* serializationmethod = XSERIALIZABLE::CreateInstance(classcontent);
-  if(!serializationmethod)
+  XBUFFER                             content;
+  DIOCOREPROTOCOL_SERIALIZATIONFORMAT format = DIOCOREPROTOCOL_SERIALIZATIONFORMAT_JSON;
+
+  #ifndef XSERIALIZABLE_JSON_ACTIVE
+  #ifdef XSERIALIZABLE_BINARY_ACTIVE
+  format = DIOCOREPROTOCOL_SERIALIZATIONFORMAT_BINARY;
+  #elif defined(XSERIALIZABLE_MSGPACK_ACTIVE)
+  format = DIOCOREPROTOCOL_SERIALIZATIONFORMAT_MSGPACK;
+  #elif defined(XSERIALIZABLE_XML_ACTIVE)
+  format = DIOCOREPROTOCOL_SERIALIZATIONFORMAT_XML;
+  #endif
+  #endif
+
+  if(!DIOCOREPROTOCOL_SERIALIZATION::SerializeToBuffer(format, this, content))
     {
       return false;
-    }                                                                
-    
-  SetSerializationMethod(serializationmethod);
-  Serialize(); 
-
-  if(serializationmethod)
-    {
-      GEN_DELETE serializationmethod;
-    }     
+    }
 
   XTRACE_PRINTCOLOR(XTRACE_COLOR_BLUE, NL("Register data:"));
-  classcontent.ShowTraceJSON(XTRACE_COLOR_BLUE);      
+
+  #ifdef XSERIALIZABLE_JSON_ACTIVE
+  if(format == DIOCOREPROTOCOL_SERIALIZATIONFORMAT_JSON)
+    {
+      XFILEJSON classcontent;
+
+      classcontent.AddBufferLines(XFILETXTFORMATCHAR_UTF8, content);
+      classcontent.DecodeAllLines();
+      classcontent.ShowTraceJSON(XTRACE_COLOR_BLUE);
+
+      return true;
+    }
+  #endif
+
+  XTRACE_PRINTDATABLOCKCOLOR(XTRACE_COLOR_BLUE, content);
 
   return true;
 }

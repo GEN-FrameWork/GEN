@@ -56,6 +56,22 @@
 /*---- GENERAL VARIABLE ----------------------------------------------------------------------------------------------*/
 
 
+static DIOCOREPROTOCOL_SERIALIZATIONFORMAT DIOCOREPROTOCOL_HEADER_DefaultFormat()
+{
+  #ifdef XSERIALIZABLE_JSON_ACTIVE
+  return DIOCOREPROTOCOL_SERIALIZATIONFORMAT_JSON;
+  #elif defined(XSERIALIZABLE_BINARY_ACTIVE)
+  return DIOCOREPROTOCOL_SERIALIZATIONFORMAT_BINARY;
+  #elif defined(XSERIALIZABLE_MSGPACK_ACTIVE)
+  return DIOCOREPROTOCOL_SERIALIZATIONFORMAT_MSGPACK;
+  #elif defined(XSERIALIZABLE_XML_ACTIVE)
+  return DIOCOREPROTOCOL_SERIALIZATIONFORMAT_XML;
+  #else
+  return DIOCOREPROTOCOL_SERIALIZATIONFORMAT_JSON;
+  #endif
+}
+
+
 
 /*---- CLASS MEMBERS -------------------------------------------------------------------------------------------------*/
 
@@ -71,17 +87,13 @@ DIOCOREPROTOCOL_HEADER::DIOCOREPROTOCOL_HEADER()
 {
   Clean();
 
-  serializationmethod = XSERIALIZABLE::CreateInstance(xfileJSON);
-  if(serializationmethod)
-    {
-      SetSerializationMethod(serializationmethod);
-    }
-
   datetime_send = GEN_XFACTORY.CreateDateTime();
   if(datetime_send)
     {
       datetime_send->Read();
     }
+
+  SetSerializationFormat(DIOCOREPROTOCOL_HEADER_DefaultFormat());
 }
 
 
@@ -438,6 +450,8 @@ bool DIOCOREPROTOCOL_HEADER::GetContentTypeToString(XSTRING& content_typestr)
       case DIOCOREPROTOCOL_HEADER_CONTENTTYPE_BINARY   : content_typestr = DIOCOREPROTOCOL_HEADER_CONTENTTYPE_STRING_BINARY;   break;
       case DIOCOREPROTOCOL_HEADER_CONTENTTYPE_TEXT     : content_typestr = DIOCOREPROTOCOL_HEADER_CONTENTTYPE_STRING_TEXT;     break;
       case DIOCOREPROTOCOL_HEADER_CONTENTTYPE_JSON     : content_typestr = DIOCOREPROTOCOL_HEADER_CONTENTTYPE_STRING_JSON;     break;
+      case DIOCOREPROTOCOL_HEADER_CONTENTTYPE_MSGPACK  : content_typestr = DIOCOREPROTOCOL_HEADER_CONTENTTYPE_STRING_MSGPACK;  break;
+      case DIOCOREPROTOCOL_HEADER_CONTENTTYPE_XML      : content_typestr = DIOCOREPROTOCOL_HEADER_CONTENTTYPE_STRING_XML;      break;
     }
 
   return content_typestr.IsEmpty()?false:true;
@@ -483,6 +497,16 @@ bool DIOCOREPROTOCOL_HEADER::GetContentTypeFromString(XSTRING* content_typestr, 
   if(!content_typestr->Compare(DIOCOREPROTOCOL_HEADER_CONTENTTYPE_STRING_JSON))
     {
       content_type = DIOCOREPROTOCOL_HEADER_CONTENTTYPE_JSON;
+    }
+
+  if(!content_typestr->Compare(DIOCOREPROTOCOL_HEADER_CONTENTTYPE_STRING_MSGPACK))
+    {
+      content_type = DIOCOREPROTOCOL_HEADER_CONTENTTYPE_MSGPACK;
+    }
+
+  if(!content_typestr->Compare(DIOCOREPROTOCOL_HEADER_CONTENTTYPE_STRING_XML))
+    {
+      content_type = DIOCOREPROTOCOL_HEADER_CONTENTTYPE_XML;
     }
 
   return content_type;
@@ -657,6 +681,90 @@ XFILEJSON* DIOCOREPROTOCOL_HEADER::GetSerializationXFileJSON()
 
 /**-------------------------------------------------------------------------------------------------------------------
 * 
+* @fn         DIOCOREPROTOCOL_SERIALIZATIONFORMAT DIOCOREPROTOCOL_HEADER::GetSerializationFormat()
+* @brief      Get serialization format
+* @ingroup    DATAIO
+* 
+* @return     DIOCOREPROTOCOL_SERIALIZATIONFORMAT : Format bound to this header.
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
+DIOCOREPROTOCOL_SERIALIZATIONFORMAT DIOCOREPROTOCOL_HEADER::GetSerializationFormat()
+{
+  return serializationformat;
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @fn         bool DIOCOREPROTOCOL_HEADER::SetSerializationFormat(DIOCOREPROTOCOL_SERIALIZATIONFORMAT format)
+* @brief      Replace the serialization method with one created for format
+* @ingroup    DATAIO
+* 
+* @param[in]  format : Wire format.
+* 
+* @return     bool : true when a method for that format was created.
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
+bool DIOCOREPROTOCOL_HEADER::SetSerializationFormat(DIOCOREPROTOCOL_SERIALIZATIONFORMAT format)
+{
+  if(serializationmethod)
+    {
+      GEN_DELETE serializationmethod;
+      serializationmethod = NULL;
+      SetSerializationMethod(NULL);
+    }
+
+  serializationformat = format;
+  serializationbuffer.Empty();
+  xfileJSON.DeleteAllLines();
+  xfileJSON.DeleteAllObjects();
+  xfileXML.DeleteAllLines();
+  xfileXML.DeleteAllElements();
+
+  serializationmethod = DIOCOREPROTOCOL_SERIALIZATION::CreateMethod(format, serializationbuffer, xfileJSON, xfileXML);
+  if(!serializationmethod)
+    {
+      return false;
+    }
+
+  SetSerializationMethod(serializationmethod);
+
+  return true;
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @fn         XFILEXML* DIOCOREPROTOCOL_HEADER::GetSerializationXFileXML()
+* @brief      Get serialization X file XML
+* @ingroup    DATAIO
+* 
+* @return     XFILEXML* : Pointer to the XML document owned by this header.
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
+XFILEXML* DIOCOREPROTOCOL_HEADER::GetSerializationXFileXML()
+{
+  return &xfileXML;
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @fn         XBUFFER* DIOCOREPROTOCOL_HEADER::GetSerializationBuffer()
+* @brief      Get serialization buffer
+* @ingroup    DATAIO
+* 
+* @return     XBUFFER* : Buffer used by binary and MessagePack methods.
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
+XBUFFER* DIOCOREPROTOCOL_HEADER::GetSerializationBuffer()
+{
+  return &serializationbuffer;
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
+* 
 * @fn         XSERIALIZATIONMETHOD* DIOCOREPROTOCOL_HEADER::GetSerializationMethod()
 * @brief      Get serialization method
 * @ingroup    DATAIO
@@ -703,7 +811,9 @@ bool DIOCOREPROTOCOL_HEADER::CopyFrom(DIOCOREPROTOCOL_HEADER* header)
   block_amount          = header->GetBlockAmount();
   content_size          = header->GetContentSize();
   content_compresssize  = header->GetContentCompressSize();          
-  content_CRC32         = header->GetContentCRC32();          
+  content_CRC32         = header->GetContentCRC32();
+
+  SetSerializationFormat(header->GetSerializationFormat());
 
   return true;
 }
@@ -742,7 +852,8 @@ bool DIOCOREPROTOCOL_HEADER::CopyTo(DIOCOREPROTOCOL_HEADER* header)
   header->SetBlockAmount(block_amount);
   header->SetContentSize(content_size);
   header->SetContentCompressSize(content_compresssize);          
-  header->SetContentCRC32(content_CRC32);            
+  header->SetContentCRC32(content_CRC32);
+  header->SetSerializationFormat(serializationformat);
 
   return true;
 }
@@ -817,6 +928,11 @@ bool DIOCOREPROTOCOL_HEADER::Compare(DIOCOREPROTOCOL_HEADER* header)
     }
 
   if(content_CRC32 != header->GetContentCRC32())   
+    {
+      return false;
+    }
+
+  if(serializationformat != header->GetSerializationFormat())
     {
       return false;
     }
@@ -961,7 +1077,9 @@ void DIOCOREPROTOCOL_HEADER::Clean()
   block_amount          = 1;
   content_size          = 0;
   content_compresssize  = 0;          
-  content_CRC32         = 0;       
+  content_CRC32         = 0;
+  serializationformat   = DIOCOREPROTOCOL_SERIALIZATIONFORMAT_JSON;
+  serializationmethod   = NULL;
 }
 
     

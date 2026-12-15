@@ -325,7 +325,8 @@ DIOSTREAM* DIOLINUXFACTORY::CreateStreamIO(DIOSTREAMCONFIG* config)
           #if defined(DIO_STREAMTCPIP_ACTIVE) && defined(DIO_STREAMTLS_ACTIVE)
           case DIOSTREAMTYPE_TCPIP      : if(config->GetMode() == DIOSTREAMMODE_SERVERMULTISOCKET)
                                             {
-                                              //_class = GEN_NEW DIOWINDOWSSTREAMTCPIPSERVER();
+                                              // Listener is plain TCP accept; each accepted client is wrapped as TLS in CreateStream().
+                                              _class = GEN_NEW DIOLINUXSTREAMTCPIPSERVER();
                                             }                                      
                                            else
                                             {

@@ -710,6 +710,21 @@ void DIOSTREAM::SetIsBlockWrite(bool isblockwrite)
 
 /**-------------------------------------------------------------------------------------------------------------------
 * 
+* @fn         bool DIOSTREAM::IsTLSClientAuthenticated()
+* @brief      Whether a TLS server stream completed mutual client authentication
+* @ingroup    DATAIO
+* 
+* @return     bool : true when mTLS client authentication succeeded; otherwise false.
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
+bool DIOSTREAM::IsTLSClientAuthenticated()
+{
+  return false;
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
+* 
 * @fn         bool DIOSTREAM::Disconnect()
 * @brief      Disconnect
 * @ingroup    DATAIO

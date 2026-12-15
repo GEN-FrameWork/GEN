@@ -1301,49 +1301,89 @@ bool XFILECFG::AjustRemarks()
 
   XVECTOR<XFILEINIREMARK*>* ini_remarks = fileini->GetRemarks();
   if(!ini_remarks) return false;
-  
+
+  // ALL_LINE banners above a section are reindexed 1..N on every Load (XFileINI::ConvertFromLines).
+  // Merging by relativeypos therefore fails across Save cycles and appends duplicates.
+  // Replace them wholesale for any section that still has configured ALL_LINE banners.
+  XDWORD c = 0;
+  while(c < ini_remarks->GetSize())
+    {
+      XFILEINIREMARK* ini_remark = ini_remarks->Get(c);
+      bool            drop       = false;
+
+      if(ini_remark &&
+         (ini_remark->GetType() == XFILEINI_TYPEREMARK_ALL_LINE) &&
+         ini_remark->GetRelativeKey() && ini_remark->GetRelativeKey()->IsEmpty() &&
+         ini_remark->GetRelativeSection() && !ini_remark->GetRelativeSection()->IsEmpty())
+        {
+          for(XDWORD d=0; d<remarks.GetSize(); d++)
+            {
+              XFILEINIREMARK* remark = remarks.Get(d);
+              if(!remark || (remark->GetType() != XFILEINI_TYPEREMARK_ALL_LINE)) continue;
+              if(!remark->GetRelativeSection() || !remark->GetRelativeKey()) continue;
+              if(!remark->GetRelativeKey()->IsEmpty()) continue;
+              if(remark->GetRelativeSection()->Compare(ini_remark->GetRelativeSection()->Get(), true) != 0) continue;
+
+              drop = true;
+              break;
+            }
+        }
+
+      if(drop)
+        {
+          ini_remarks->Delete(ini_remark);
+          GEN_DELETE ini_remark;
+          continue;
+        }
+
+      c++;
+    }
+
   for(XDWORD d=0; d<remarks.GetSize(); d++)
     {
       XFILEINIREMARK* remark = remarks.Get(d);
-      if(remark)
+      if(!remark) continue;
+
+      // Section banners: always re-add after the purge above.
+      if((remark->GetType() == XFILEINI_TYPEREMARK_ALL_LINE) &&
+         remark->GetRelativeKey() && remark->GetRelativeKey()->IsEmpty())
         {
-          bool found  = false;
-
-          for(XDWORD c=0; c<ini_remarks->GetSize(); c++)
+          XFILEINIREMARK* add_remark = GEN_NEW XFILEINIREMARK();
+          if(add_remark)
             {
-              XFILEINIREMARK* ini_remark = ini_remarks->Get(c);
-              if(!ini_remark) continue;
-
-              // Identity for merge is type + section + key.
-              // IN_KEY remarks ignore relativeypos: loaded line indexes would never match
-              // AddRemark(..., ypos=0), leaving stale text on disk (e.g. defaultlanguage).
-              // ALL_LINE section banners share an empty key; relativeypos (1, 2, …) is what
-              // distinguishes the separator line from "X section of configuration". Without it
-              // every banner updates the first empty-key remark and duplicates the description.
-              if(ini_remark->GetType() != remark->GetType()) continue;
-              if(!ini_remark->GetRelativeSection() || !remark->GetRelativeSection()) continue;
-              if(!ini_remark->GetRelativeKey() || !remark->GetRelativeKey()) continue;
-              if(ini_remark->GetRelativeSection()->Compare(remark->GetRelativeSection()->Get(), true) != 0) continue;
-              if(ini_remark->GetRelativeKey()->Compare(remark->GetRelativeKey()->Get(), true) != 0) continue;
-              if(remark->GetType() == XFILEINI_TYPEREMARK_ALL_LINE && remark->GetRelativeKey()->IsEmpty())
-                {
-                  if(ini_remark->GetRelativeYPos() != remark->GetRelativeYPos()) continue;
-                }
-
-              ini_remark->GetTextRemark()->Set(remark->GetTextRemark()->Get());
-              ini_remark->SetXPos(remark->GetXPos());
-              found = true;
-              break;
+              remark->CopyTo(add_remark);
+              ini_remarks->Add(add_remark);
             }
+          continue;
+        }
 
-          if(!found)
+      bool found = false;
+
+      for(XDWORD i=0; i<ini_remarks->GetSize(); i++)
+        {
+          XFILEINIREMARK* ini_remark = ini_remarks->Get(i);
+          if(!ini_remark) continue;
+
+          // IN_KEY / other remarks: merge by type + section + key (ypos ignored).
+          if(ini_remark->GetType() != remark->GetType()) continue;
+          if(!ini_remark->GetRelativeSection() || !remark->GetRelativeSection()) continue;
+          if(!ini_remark->GetRelativeKey() || !remark->GetRelativeKey()) continue;
+          if(ini_remark->GetRelativeSection()->Compare(remark->GetRelativeSection()->Get(), true) != 0) continue;
+          if(ini_remark->GetRelativeKey()->Compare(remark->GetRelativeKey()->Get(), true) != 0) continue;
+
+          ini_remark->GetTextRemark()->Set(remark->GetTextRemark()->Get());
+          ini_remark->SetXPos(remark->GetXPos());
+          found = true;
+          break;
+        }
+
+      if(!found)
+        {
+          XFILEINIREMARK* add_remark = GEN_NEW XFILEINIREMARK();
+          if(add_remark)
             {
-              XFILEINIREMARK* add_remark = GEN_NEW XFILEINIREMARK();
-              if(add_remark)
-                {
-                  remark->CopyTo(add_remark);
-                  ini_remarks->Add(add_remark);  
-                }
+              remark->CopyTo(add_remark);
+              ini_remarks->Add(add_remark);
             }
         }
     }

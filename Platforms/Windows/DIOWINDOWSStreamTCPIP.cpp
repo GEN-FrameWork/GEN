@@ -280,6 +280,91 @@ void DIOWINDOWSSTREAMTCPIP::SetHandleSocket(SOCKET handlesocket)
 
 
 /**-------------------------------------------------------------------------------------------------------------------
+*
+* @fn         bool DIOWINDOWSSTREAMTCPIP::SocketBuffers_Exchange()
+* @brief      Pump one non-blocking send/recv cycle between the socket and the stream XBuffers
+* @ingroup    PLATFORM_WINDOWS
+*
+* @return     bool : false when the socket is broken; true otherwise (including would-block).
+*
+* --------------------------------------------------------------------------------------------------------------------*/
+bool DIOWINDOWSSTREAMTCPIP::SocketBuffers_Exchange()
+{
+  if(handlesocket == INVALID_SOCKET)
+    {
+      return false;
+    }
+
+  struct timeval waitd;
+  fd_set         read_flags;
+  fd_set         write_flags;
+
+  waitd.tv_sec  = 0;
+  waitd.tv_usec = 1000;
+
+  FD_ZERO(&read_flags);
+  FD_ZERO(&write_flags);
+
+  if(!IsBlockRead()) FD_SET(handlesocket, &read_flags);
+  if(!IsBlockWrite() && outbuffer && outbuffer->GetSize()) FD_SET(handlesocket, &write_flags);
+
+  int error = select((int)handlesocket + 1, &read_flags, &write_flags, (fd_set*)NULL, &waitd);
+  if(error == SOCKET_ERROR)
+    {
+      return false;
+    }
+
+  if(FD_ISSET(handlesocket, &read_flags))
+    {
+      XBYTE buffer[DIOSTREAM_MAXBUFFER];
+
+      XDWORD size = (XDWORD)recv(handlesocket, (char*)buffer, DIOSTREAM_MAXBUFFER, 0);
+      if(size == SOCKET_ERROR)
+        {
+          return false;
+        }
+
+      if(!size)
+        {
+          return false;
+        }
+
+      if(inbuffer)
+        {
+          inbuffer->Add(buffer, size);
+          AddNBytesRead(size);
+        }
+    }
+
+  if(FD_ISSET(handlesocket, &write_flags) && outbuffer)
+    {
+      int esize = (int)outbuffer->GetSize();
+      if(esize > DIOSTREAM_MAXBUFFER) esize = DIOSTREAM_MAXBUFFER;
+
+      if(esize)
+        {
+          outbuffer->SetBlocked(true);
+          XDWORD size = (XDWORD)send(handlesocket, (char*)outbuffer->Get(), esize, 0);
+          outbuffer->SetBlocked(false);
+
+          if(size == SOCKET_ERROR)
+            {
+              return false;
+            }
+
+          if(size)
+            {
+              outbuffer->Extract(NULL, 0, size);
+              AddNBytesWrite(size);
+            }
+        }
+    }
+
+  return true;
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         SOCKET DIOWINDOWSSTREAMTCPIP::Accept(SOCKET handlesocket, void* addr, void* addrlen, XDWORD usec)
 * @brief      Accept

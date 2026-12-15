@@ -72,7 +72,9 @@ class DIOCOREPROTOCOL_CONNECTIONSMANAGER : public XOBSERVER, public XSUBJECT
 
     virtual DIOCOREPROTOCOL_CONNECTION*       CreateConnection                               ();
 
-    virtual DIOCOREPROTOCOL*                  CreateProtocol                                 (DIOCOREPROTOCOL_CONNECTION* connection, DIOSTREAM* diostream);    
+    virtual DIOCOREPROTOCOL*                  CreateProtocol                                 (DIOCOREPROTOCOL_CONNECTION* connection, DIOSTREAM* diostream);
+
+    virtual bool                              GenerateAuthenticationResponse                 (XBUFFER& autentication_challange, XBUFFER& autentication_response);
  
     XMUTEX*                                   UpdateClass_GetXMutex                          ();  
     static bool                               UpdateClass_Serialize                          (DIOCOREPROTOCOL_MESSAGE* message, XSERIALIZABLE* classcontent);

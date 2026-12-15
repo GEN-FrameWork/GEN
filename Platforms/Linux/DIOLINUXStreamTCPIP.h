@@ -81,6 +81,8 @@ class DIOLINUXSTREAMTCPIP : public DIOSTREAMTCPIP , public XFSMACHINE
     int                       GetHandleSocket                         (); 
     void                      SetHandleSocket                         (int handlesocket); 
 
+    bool                      SocketBuffers_Exchange                  ();
+
   protected:
 
     int                       Accept                                  (int socket, void* addr, void* addrlen, XDWORD usec);

@@ -36,6 +36,8 @@
 #include "DIOStreamConfig.h"
 #include "DIOStream.h"
 
+#include "DIOCoreProtocol_Serialization.h"
+
 /*---- DEFINES & ENUMS  ----------------------------------------------------------------------------------------------*/
 
 #define DIOCOREPROTOCOL_CFG_DEFAULT_MINSIZECOMPRESS                         150 
@@ -47,6 +49,15 @@
 
 #define DIOCOREPROTOCOL_CFG_DEFAULT_MODEBUS_TIMEOUTBUSFREE                  30 
 #define DIOCOREPROTOCOL_CFG_DEFAULT_MODEBUS_TIMEOUTSENDDATA                 180 
+
+#define DIOCOREPROTOCOL_AUTHENTICATION_CHALLENGE_SIZE                       32
+
+enum DIOCOREPROTOCOL_AUTHENTICATIONMODE
+{
+  DIOCOREPROTOCOL_AUTHENTICATIONMODE_NONE               = 0 ,
+  DIOCOREPROTOCOL_AUTHENTICATIONMODE_MTLS                   ,
+  DIOCOREPROTOCOL_AUTHENTICATIONMODE_CHALLENGE              ,
+};
 
 /*---- CLASS ---------------------------------------------------------c------------------------------------------------*/
 
@@ -73,6 +84,12 @@ class DIOCOREPROTOCOL_CFG
 
     bool                                      GetIsCipher                               ();
     void                                      SetIsCipher                               (bool iscipher);
+
+    DIOCOREPROTOCOL_AUTHENTICATIONMODE        GetAuthenticationMode                     ();
+    void                                      SetAuthenticationMode                     (DIOCOREPROTOCOL_AUTHENTICATIONMODE authenticationmode);
+
+    DIOCOREPROTOCOL_SERIALIZATIONFORMAT       GetSerializationFormat                    ();
+    void                                      SetSerializationFormat                    (DIOCOREPROTOCOL_SERIALIZATIONFORMAT serializationformat);
 
     XDWORD                                    GetTimeOutNoResponse                      ();
     void                                      SetTimeOutNoResponse                      (XDWORD timeoutnoresponse);      
@@ -103,6 +120,10 @@ class DIOCOREPROTOCOL_CFG
     XDWORD                                    minsizecompresscontent;    
     
     bool                                      iscipher;
+
+    DIOCOREPROTOCOL_AUTHENTICATIONMODE        authenticationmode;
+
+    DIOCOREPROTOCOL_SERIALIZATIONFORMAT       serializationformat;
 
     XDWORD                                    timeoutnoresponse;
     XDWORD                                    timetoeliminateconnectiondisconnect;

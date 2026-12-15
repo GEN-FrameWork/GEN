@@ -261,6 +261,66 @@ void DIOCOREPROTOCOL_CFG::SetIsCipher(bool iscipher)
 
 /**-------------------------------------------------------------------------------------------------------------------
 * 
+* @fn         DIOCOREPROTOCOL_AUTHENTICATIONMODE DIOCOREPROTOCOL_CFG::GetAuthenticationMode()
+* @brief      Get authentication mode
+* @ingroup    DATAIO
+* 
+* @return     DIOCOREPROTOCOL_AUTHENTICATIONMODE : Selected device authentication mode.
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
+DIOCOREPROTOCOL_AUTHENTICATIONMODE DIOCOREPROTOCOL_CFG::GetAuthenticationMode()
+{
+  return authenticationmode;
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @fn         void DIOCOREPROTOCOL_CFG::SetAuthenticationMode(DIOCOREPROTOCOL_AUTHENTICATIONMODE authenticationmode)
+* @brief      Set authentication mode
+* @ingroup    DATAIO
+* 
+* @param[in]  authenticationmode : Device authentication mode (NONE, MTLS or CHALLENGE).
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
+void DIOCOREPROTOCOL_CFG::SetAuthenticationMode(DIOCOREPROTOCOL_AUTHENTICATIONMODE authenticationmode)
+{
+  this->authenticationmode = authenticationmode;
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @fn         DIOCOREPROTOCOL_SERIALIZATIONFORMAT DIOCOREPROTOCOL_CFG::GetSerializationFormat()
+* @brief      Get serialization format
+* @ingroup    DATAIO
+* 
+* @return     DIOCOREPROTOCOL_SERIALIZATIONFORMAT : Active wire format. JSON when unset.
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
+DIOCOREPROTOCOL_SERIALIZATIONFORMAT DIOCOREPROTOCOL_CFG::GetSerializationFormat()
+{
+  return serializationformat;
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @fn         void DIOCOREPROTOCOL_CFG::SetSerializationFormat(DIOCOREPROTOCOL_SERIALIZATIONFORMAT serializationformat)
+* @brief      Set serialization format
+* @ingroup    DATAIO
+* 
+* @param[in]  serializationformat : Wire format used for headers and class payloads.
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
+void DIOCOREPROTOCOL_CFG::SetSerializationFormat(DIOCOREPROTOCOL_SERIALIZATIONFORMAT serializationformat)
+{
+  this->serializationformat = serializationformat;
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
+* 
 * @fn         XDWORD DIOCOREPROTOCOL_CFG::GetTimeOutNoResponse()
 * @brief      Get time out no response
 * @ingroup    DATAIO
@@ -465,6 +525,10 @@ void DIOCOREPROTOCOL_CFG::Clean()
   minsizecompresscontent                = DIOCOREPROTOCOL_CFG_DEFAULT_MINSIZECOMPRESS;
 
   iscipher                              = false;
+
+  authenticationmode                    = DIOCOREPROTOCOL_AUTHENTICATIONMODE_NONE;
+
+  serializationformat                   = DIOCOREPROTOCOL_SERIALIZATIONFORMAT_JSON;
 
   timeoutnoresponse                     = DIOCOREPROTOCOL_CFG_DEFAULT_TIMEOUTNORESPONSE;
   timetoeliminateconnectiondisconnect   = DIOCOREPROTOCOL_CFG_DEFAULT_TIMETOELIMINATECONNECTIONDISCONNECT;

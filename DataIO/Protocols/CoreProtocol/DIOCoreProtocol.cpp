@@ -41,7 +41,6 @@
 #include "XString.h"
 #include "XFileJSON.h"
 #include "XDateTime.h"
-
 #include "HashCRC32.h"
 
 #include "CompressManager.h"
@@ -50,6 +49,7 @@
 
 #include "DIOCoreProtocol_Header.h"
 #include "DIOCoreProtocol_CFG.h"
+#include "DIOCoreProtocol_Serialization.h"
 
 
 
@@ -483,6 +483,107 @@ void DIOCOREPROTOCOL_UPDATECLASS::Clean()
 
 /**-------------------------------------------------------------------------------------------------------------------
 * 
+* @fn         DIOCOREPROTOCOL_UPDATECLASSCONFIRM::DIOCOREPROTOCOL_UPDATECLASSCONFIRM()
+* @brief      Constructor of class
+* @ingroup    DATAIO
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
+DIOCOREPROTOCOL_UPDATECLASSCONFIRM::DIOCOREPROTOCOL_UPDATECLASSCONFIRM()
+{
+  Clean();
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @fn         DIOCOREPROTOCOL_UPDATECLASSCONFIRM::~DIOCOREPROTOCOL_UPDATECLASSCONFIRM()
+* @brief      Destructor of class
+* @note       VIRTUAL
+* @ingroup    DATAIO
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
+DIOCOREPROTOCOL_UPDATECLASSCONFIRM::~DIOCOREPROTOCOL_UPDATECLASSCONFIRM()
+{
+  Clean();
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @fn         bool DIOCOREPROTOCOL_UPDATECLASSCONFIRM::GetStatus()
+* @brief      Get status
+* @ingroup    DATAIO
+* 
+* @return     bool : Confirmation flag carried in an update-class response.
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
+bool DIOCOREPROTOCOL_UPDATECLASSCONFIRM::GetStatus()
+{
+  return status;
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @fn         void DIOCOREPROTOCOL_UPDATECLASSCONFIRM::SetStatus(bool status)
+* @brief      Set status
+* @ingroup    DATAIO
+* 
+* @param[in]  status : Confirmation flag.
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
+void DIOCOREPROTOCOL_UPDATECLASSCONFIRM::SetStatus(bool status)
+{
+  this->status = status;
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @fn         bool DIOCOREPROTOCOL_UPDATECLASSCONFIRM::Serialize()
+* @brief      Serialize
+* @ingroup    DATAIO
+* 
+* @return     bool : true if the operation is successful; otherwise false.
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
+bool DIOCOREPROTOCOL_UPDATECLASSCONFIRM::Serialize()
+{
+  return Primitive_Add<bool>(status, DIOCOREPROTOCOL_UPDATECLASS_CONFIRM_PARAM);
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @fn         bool DIOCOREPROTOCOL_UPDATECLASSCONFIRM::Deserialize()
+* @brief      Deserialize
+* @ingroup    DATAIO
+* 
+* @return     bool : true if the operation is successful; otherwise false.
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
+bool DIOCOREPROTOCOL_UPDATECLASSCONFIRM::Deserialize()
+{
+  return Primitive_Extract<bool>(status, DIOCOREPROTOCOL_UPDATECLASS_CONFIRM_PARAM);
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @fn         void DIOCOREPROTOCOL_UPDATECLASSCONFIRM::Clean()
+* @brief      Clean the attributes of the class: Default initialize
+* @note       INTERNAL
+* @ingroup    DATAIO
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
+void DIOCOREPROTOCOL_UPDATECLASSCONFIRM::Clean()
+{
+  status = false;
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
+* 
 * @fn         DIOCOREPROTOCOL::DIOCOREPROTOCOL(DIOCOREPROTOCOL_CFG* protocolCFG, DIOSTREAM* diostream)
 * @brief      Constructor of class
 * @ingroup    DATAIO
@@ -504,9 +605,6 @@ DIOCOREPROTOCOL::DIOCOREPROTOCOL(DIOCOREPROTOCOL_CFG* protocolCFG, DIOSTREAM* di
           GEN_DELETE compressmanager;          
         }
     }  
-
-  base64headermagic.Format(NL("%c%c%c%c"), ((DIOCOREPROTOCOL_HEADER_MAGIC_ID >> 24) & 0x000000FF), ((DIOCOREPROTOCOL_HEADER_MAGIC_ID >> 16) & 0x000000FF), ((DIOCOREPROTOCOL_HEADER_MAGIC_ID >> 8) & 0x000000FF), (DIOCOREPROTOCOL_HEADER_MAGIC_ID & 0x000000FF));
- 
 
   this->protocolCFG = protocolCFG;
   this->diostream   = diostream;  
@@ -691,348 +789,187 @@ XDWORD DIOCOREPROTOCOL::ReceivedMsg(DIOCOREPROTOCOL_HEADER& header, XBUFFER& con
     {
       return 0;
     }
-  
-  readbuffer->ResetPosition();
 
-  if(readbuffer->GetSize() < 100)
+  if(readbuffer->IsEmpty())
     {
       return 0;
     }
 
-  XDWORD    start      = 0;
-  XDWORD    sizeread   = 0;
-  XDWORD    offsetini  = 0;
-  XDWORD    index      = 0;
-  XBUFFER   dataread; 
-  XDWORD    base64size = 0;
-  bool      status     = false;
-  
-  dataread.Empty();  
-  dataread.CopyFrom((*readbuffer));
+  XBUFFER dataread;
+  XDWORD  encapsulatedsize = 0;
 
-  for(offsetini=0; offsetini<dataread.GetSize()-sizeof(XDWORD); offsetini++)
-    {
-      if(dataread.Get((XDWORD&)start, offsetini))
-        {
-           if(start == DIOCOREPROTOCOL_HEADER_MAGIC_ID)
-             {
-                if(offsetini)  
-                  {
-                    readbuffer->Extract(NULL, 0, dataread.GetSize()-offsetini);
-                    dataread.CopyFrom((*readbuffer));                    
-                  }
-             
-               break;
-             }
-        }
-    }
- 
-  if(dataread.IsEmpty())
-    {
-      readbuffer->Extract(NULL, 0, dataread.GetSize());
-      return 0;  
-    }
+  dataread.CopyFrom((*readbuffer));
 
   if(protocolCFG->GetIsEncapsulatedBase64())
     {
-      int       sizeprelude = 22;
+      int       sizeprelude = 18;
       XSTRING   base64senddata;
       XSTRING   base64header;
-      XSTRING   base64headermask;
       XSTRING   extract;
       HASHCRC32 hashCRC32;
+      XDWORD    base64size  = 0;
       XDWORD    CRC32value  = 0;
 
       base64senddata.ConvertFromUTF8(dataread);
 
-      base64headermask.Format(NL("%s"), base64headermagic.Get()); 
-      base64senddata.Copy(0, sizeprelude, base64header);
-    
-      base64header.Copy(0, 4, extract);
-      if(extract.Compare(base64headermask, true))
+      if(base64senddata.GetSize() < sizeprelude)
         {
           return 0;
         }
 
-      base64header.Copy(4, 14, extract);
+      base64senddata.Copy(0, sizeprelude, base64header);
+
+      base64header.Copy(0, 10, extract);
       if(!extract.UnFormat(NL("%10d"), &base64size))
         {
           return 0;
         }
 
-      base64header.Copy(14, 22, extract);
+      base64header.Copy(10, 18, extract);
       if(!extract.UnFormat(NL("%08x"), &CRC32value))
         {
           return 0;
         }
 
-      // ------------------------------------------------------------------------------------------------------------------------
-                  
-      /*
-      XBUFFER debugdata;
-      base64senddata.ConvertToASCII(debugdata);
-      debugdata.Resize(debugdata.GetSize()-1);
-      */
-            
-      // ------------------------------------------------------------------------------------------------------------------------          
-      
+      if(base64senddata.GetSize() < (int)(sizeprelude + base64size))
+        {
+          return 0;
+        }
+
       base64senddata.DeleteCharacters(0, sizeprelude);
-      if(base64senddata.GetSize() < base64size)
+      base64senddata.DeleteCharacters(base64size, base64senddata.GetSize() - base64size);
+
+      if(base64senddata.GetSize() != (int)base64size)
         {
           return 0;
-        } 
-
-      // ------------------------------------------------------------------------------------------------------------------------
-            
-      /*
-      XBYTE color = XTRACE_COLOR_GREEN;
-
-      XTRACE_PRINTCOLOR(color, NL("READ < < < < < < < < < < < <"));   
-      XTRACE_PRINTDATABLOCKCOLOR(color, debugdata); 
-      */           
-      // ------------------------------------------------------------------------------------------------------------------------
-
-      base64senddata.DeleteCharacters(base64size, base64senddata.GetSize() - base64size); 
-      if(base64senddata.GetSize() != base64size)
-        {
-          return 0;
-        } 
+        }
 
       dataread.Empty();
       if(!base64senddata.ConvertBase64ToBinary(dataread))
         {
           return 0;
-        } 
+        }
 
-      hashCRC32.Do(dataread);  
+      hashCRC32.Do(dataread);
       if(CRC32value != hashCRC32.GetResultCRC32())
         {
-          readbuffer->Extract(NULL, 0, sizeprelude);  
+          readbuffer->Extract(NULL, 0, sizeprelude);
           return 0;
         }
-      
-      base64size += sizeprelude;
+
+      encapsulatedsize = (XDWORD)(sizeprelude + base64size);
     }
-   
-  if(dataread.Get((XDWORD&)start, 0))
+
+  DIOCOREPROTOCOL_SERIALIZATIONFORMAT format = protocolCFG->GetSerializationFormat();
+
+  if(!header.SetSerializationFormat(format))
     {
-      sizeread += sizeof(XDWORD);
-      index    += sizeof(XDWORD); 
+      return 0;
+    }
 
-      // Compress Data
-      if(start == DIOCOREPROTOCOL_HEADER_MAGIC_ID)
+  XBUFFER headerbytes;
+  XDWORD  consumed = 0;
+
+  if(!DIOCOREPROTOCOL_SERIALIZATION::TryConsumeOneHeaderRoot(format, dataread, headerbytes, consumed))
+    {
+      return 0;
+    }
+
+  if(!DIOCOREPROTOCOL_SERIALIZATION::DeserializeFromBuffer(format, &header, headerbytes))
+    {
+      return 0;
+    }
+
+  XDWORD bodysize = header.GetContentCompressSize() ? header.GetContentCompressSize() : header.GetContentSize();
+
+  if((consumed + bodysize) > dataread.GetSize())
+    {
+      return 0;
+    }
+
+  content.Empty();
+
+  bool status = true;
+
+  if(bodysize)
+    {
+      XBYTE*    ptrcontent = &dataread.Get()[consumed];
+      HASHCRC32 hashCRC32;
+
+      hashCRC32.Do(ptrcontent, bodysize);
+
+      if(header.GetContentCRC32() != hashCRC32.GetResultCRC32())
         {
-          XBUFFER headerbuffer;
-          XWORD   sizeheader    = 0;
-          XWORD   sizeheadercmp = 0;
-          XDWORD  crc32header   = 0;
-          int     totalsizemsg  = 0;
-
-          if(dataread.Get((XWORD&)sizeheader, index))
+          if(protocolCFG->GetIsEncapsulatedBase64())
             {
-              sizeread += sizeof(XWORD);
-              index    += sizeof(XWORD); 
-
-              if(dataread.Get((XWORD&)sizeheadercmp, index))
-                {
-                  sizeread += sizeof(XWORD);
-                  index    += sizeof(XWORD);
-                            
-                  if(sizeheadercmp)
-                    {     
-                      totalsizemsg += sizeheadercmp;
-                    }
-                    else
-                    {
-                      totalsizemsg += sizeheader;
-                    } 
-
-                  if(totalsizemsg > dataread.GetSize())
-                    {
-                      return 0;  
-                    }  
-
-                  if(dataread.Get((XDWORD&)crc32header, index))
-                    {
-                      sizeread += sizeof(XDWORD);
-                      index    += sizeof(XDWORD);
-  
-                      if(sizeheader)
-                        {       
-                          XBYTE*    ptrheader       = &dataread.Get()[DIOCOREPROTOCOL_HEADER_SIZE_ID];
-                          XBYTE*    ptrcontent      = ptrheader;                           
-                          HASHCRC32 hashCRC32;
-                          XDWORD    crc32headercalc = 0;
-  
-                          if(sizeheadercmp)
-                            {     
-                              hashCRC32.Do(ptrheader, sizeheadercmp); 
-                            }
-                            else
-                            {
-                              hashCRC32.Do(ptrheader, sizeheader); 
-                            } 
-
-                          crc32headercalc = hashCRC32.GetResultCRC32();
-   
-                          if(crc32headercalc == crc32header)
-                            {
-                              if(sizeheadercmp)
-                                {
-                                  headerbuffer.Resize(sizeheader);                                        
-                                  status      = compressor->Decompress(ptrheader, sizeheadercmp, &headerbuffer);
-                                  ptrcontent += sizeheadercmp;
-                                  sizeread   += sizeheadercmp;
-
-                                  if(!status)
-                                    {
-                                      XTRACE_PRINTCOLOR(XTRACE_COLOR_RED, NL("[DIO Core Protocol Header] Error to read msg: to decompress header"));
-                                    }
-                                }
-                               else
-                                {
-                                  status      = headerbuffer.Add(ptrheader, sizeheader);
-                                  ptrcontent += sizeheader;
-                                  sizeread   += sizeheader;
-
-                                  if(!status)
-                                    {
-                                      XTRACE_PRINTCOLOR(XTRACE_COLOR_RED, NL("[DIO Core Protocol Header] Error to read msg: to get header"));
-                                    }
-                                }
-
-                              XFILEJSON* headerxfileJSON = header.GetSerializationXFileJSON();
-                              if(headerxfileJSON)
-                                {                                                                                                
-  
-                                  header.GetSerializationXFileJSON()->AddBufferLines(XFILETXTFORMATCHAR_UTF8, headerbuffer);
-                                  header.GetSerializationXFileJSON()->DecodeAllLines();
-                                  header.DoDeserialize();
-                                }                               
-                                                                      
-                              if(header.GetContentCompressSize())
-                                {
-                                  totalsizemsg += header.GetContentCompressSize();
-                                }
-                               else
-                                {
-                                  totalsizemsg += header.GetContentSize();
-                                }   
-
-                              if(totalsizemsg > dataread.GetSize())
-                                {
-                                  return 0;  
-                                }  
-
-                              if(header.GetContentCompressSize() || header.GetContentSize())
-                                {
-                                  HASHCRC32 hashCRC32;
-                                  XDWORD    crc32contentcalc = 0;
-
-                                  hashCRC32.Do(ptrcontent, header.GetContentCompressSize()?header.GetContentCompressSize():header.GetContentSize());  
-
-                                  crc32contentcalc = hashCRC32.GetResultCRC32();
-                              
-                                  if(header.GetContentCRC32() == crc32contentcalc)
-                                    {                                              
-                                      if(header.GetContentCompressSize())
-                                        {
-                                          content.Resize(header.GetContentSize());
-                                          status    = compressor->Decompress(ptrcontent, header.GetContentCompressSize(), &content);
-                                          sizeread += header.GetContentCompressSize();
-
-                                          if(!status)
-                                            {
-                                              XTRACE_PRINTCOLOR(XTRACE_COLOR_RED, NL("[DIO Core Protocol Header] Error to read msg: to decompress content"));
-                                            }
-                                        }
-                                       else
-                                        {
-                                          if(header.GetContentSize())
-                                            {
-                                              status = content.Add(ptrcontent, header.GetContentSize());
-                                              sizeread += header.GetContentSize();
-
-                                              if(!status)
-                                                {
-                                                  XTRACE_PRINTCOLOR(XTRACE_COLOR_RED, NL("[DIO Core Protocol Header] Error to read msg: to get content"));
-                                                }
-                                            }
-                                        }
-                                    }
-                                }
-                               else
-                                {
-                                  if(!header.GetContentCRC32())
-                                    {
-                                      status =  true;
-                                    }
-                                } 
-                            }
-
-                          // ------------------------------------------------------------------------------------------------------------------------
-                          /*
-                          XBYTE color = XTRACE_COLOR_GREEN;
-                          if(GetProtocolCFG()->GetIsServer())
-                            {
-                              color = XTRACE_COLOR_BLUE;      
-                            }
-
-                          XTRACE_PRINTCOLOR(color, NL("READ -----------------------------------------------------------------------------------------------"));   
-                          XTRACE_PRINTDATABLOCKCOLOR(color, dataread.Get(), sizeread +  index); 
-                          */
-                          // ------------------------------------------------------------------------------------------------------------------------
-                          
-                          if(protocolCFG->GetIsEncapsulatedBase64())
-                            {
-                              status = readbuffer->Extract(NULL, 0, base64size);  
-                              if(!status)
-                                {
-                                  XTRACE_PRINTCOLOR(XTRACE_COLOR_RED, NL("[DIO Core Protocol Header] Error to read msg: eliminate buffer used: %d"), base64size);
-                                }
-                            }
-                           else 
-                            {
-                              status = readbuffer->Extract(NULL, 0, sizeread + offsetini);  
-                              if(!status)
-                                {
-                                  XTRACE_PRINTCOLOR(XTRACE_COLOR_RED, NL("[DIO Core Protocol Header] Error to read msg: eliminate buffer used: %d + %d"), sizeread, index);
-                                }
-                            }
-                     
-                          return sizeread;  
-                        }
-                       else
-                        {
-                          XTRACE_PRINTCOLOR(XTRACE_COLOR_RED, NL("[DIO Core Protocol Header] Error to read msg: not read size header")); 
-                        }           
-                    }
-                   else
-                    {
-                      XTRACE_PRINTCOLOR(XTRACE_COLOR_RED, NL("[DIO Core Protocol Header] Error to read msg: not read header CRC")); 
-                    }           
-                }
-               else
-                {
-                  XTRACE_PRINTCOLOR(XTRACE_COLOR_RED, NL("[DIO Core Protocol Header] Error to read msg: not read size header cmp")); 
-                }           
+              readbuffer->Extract(NULL, 0, encapsulatedsize);
             }
            else
             {
-              XTRACE_PRINTCOLOR(XTRACE_COLOR_RED, NL("[DIO Core Protocol Header] Error to read msg: not read size header")); 
-            }           
+              readbuffer->Extract(NULL, 0, consumed + bodysize);
+            }
+
+          return 0;
+        }
+
+      if(header.GetContentCompressSize())
+        {
+          if(!compressor)
+            {
+              return 0;
+            }
+
+          content.Resize(header.GetContentSize());
+          status = compressor->Decompress(ptrcontent, header.GetContentCompressSize(), &content);
+
+          if(!status)
+            {
+              XTRACE_PRINTCOLOR(XTRACE_COLOR_RED, NL("[DIO Core Protocol Header] Error to read msg: to decompress content"));
+              return 0;
+            }
         }
        else
         {
-          XTRACE_PRINTCOLOR(XTRACE_COLOR_RED, NL("[DIO Core Protocol Header] Error to read msg: not found magic")); 
-        }           
+          status = content.Add(ptrcontent, header.GetContentSize());
+
+          if(!status)
+            {
+              XTRACE_PRINTCOLOR(XTRACE_COLOR_RED, NL("[DIO Core Protocol Header] Error to read msg: to get content"));
+              return 0;
+            }
+        }
     }
    else
     {
-      XTRACE_PRINTCOLOR(XTRACE_COLOR_RED, NL("[DIO Core Protocol Header] Error to read msg: read magic")); 
+      if(header.GetContentCRC32())
+        {
+          status = false;
+        }
     }
-   
-  return sizeread;
+
+  if(!status)
+    {
+      return 0;
+    }
+
+  XDWORD framesize = consumed + bodysize;
+
+  if(protocolCFG->GetIsEncapsulatedBase64())
+    {
+      status = readbuffer->Extract(NULL, 0, encapsulatedsize);
+    }
+   else
+    {
+      status = readbuffer->Extract(NULL, 0, framesize);
+    }
+
+  if(!status)
+    {
+      XTRACE_PRINTCOLOR(XTRACE_COLOR_RED, NL("[DIO Core Protocol Header] Error to read msg: eliminate buffer used"));
+      return 0;
+    }
+
+  return framesize;
 }
 
 
@@ -1082,6 +1019,11 @@ DIOCOREPROTOCOL_HEADER* DIOCOREPROTOCOL::CreateHeader(XUUID* ID_message, DIOCORE
     {      
       header->SetMessageType(DIOCOREPROTOCOL_HEADER_MESSAGETYPE_RESPONSE);
       header->GetIDMessage()->CopyFrom((*ID_message));
+    }
+
+  if(protocolCFG)
+    {
+      header->SetSerializationFormat(protocolCFG->GetSerializationFormat());
     }
 
   header->SetOperation(operation);
@@ -1275,41 +1217,6 @@ DIOCOREPROTOCOL_HEADER* DIOCOREPROTOCOL::CreateHeader(XUUID* ID_message, DIOCORE
     }
 
   return header;
-}
-
-
-/**-------------------------------------------------------------------------------------------------------------------
-* 
-* @fn         bool DIOCOREPROTOCOL::GenerateAuthenticationChallenge(XBUFFER& autentication_challange)
-* @brief      Generate authentication challenge
-* @ingroup    DATAIO
-* 
-* @param[in]  autentication_challange : Autentication challange value.
-* 
-* @return     bool : true if the operation is successful; otherwise false.
-* 
-* --------------------------------------------------------------------------------------------------------------------*/
-bool DIOCOREPROTOCOL::GenerateAuthenticationChallenge(XBUFFER& autentication_challange)
-{
-  return true;
-}
-
-
-/**-------------------------------------------------------------------------------------------------------------------
-* 
-* @fn         bool DIOCOREPROTOCOL::GenerateAuthenticationResponse(XBUFFER& autentication_challange, XBUFFER& autentication_response)
-* @brief      Generate authentication response
-* @ingroup    DATAIO
-* 
-* @param[in]  autentication_challange : Autentication challange value.
-* @param[in]  autentication_response : Autentication response value.
-* 
-* @return     bool : true if the operation is successful; otherwise false.
-* 
-* --------------------------------------------------------------------------------------------------------------------*/
-bool DIOCOREPROTOCOL::GenerateAuthenticationResponse(XBUFFER& autentication_challange, XBUFFER& autentication_response)
-{
-  return true;
 }
 
 
@@ -1713,15 +1620,24 @@ bool DIOCOREPROTOCOL::ShowDebug(bool send, DIOCOREPROTOCOL_HEADER* header, XBUFF
     {
       XTRACE_PRINTCOLOR(colormsg, title.Get()); 
 
-      if(header->GetSerializationXFileJSON()->GetRoot())
+      if((header->GetSerializationFormat() == DIOCOREPROTOCOL_SERIALIZATIONFORMAT_JSON) && header->GetSerializationXFileJSON() && header->GetSerializationXFileJSON()->GetRoot())
         {  
           if(!header->GetSerializationXFileJSON()->GetRoot()->GetValues()->GetSize())
             {
               header->Serialize();
             }
-        }
 
-      header->GetSerializationXFileJSON()->ShowTraceJSON(colormsg);
+          header->GetSerializationXFileJSON()->ShowTraceJSON(colormsg);
+        }
+       else
+        {
+          XBUFFER headerdump;
+
+          if(DIOCOREPROTOCOL_SERIALIZATION::SerializeToBuffer(header->GetSerializationFormat(), header, headerdump))
+            {
+              XTRACE_PRINTDATABLOCKCOLOR(colormsg, headerdump);
+            }
+        }
 
       if(header->GetContentCompressSize())
         {
@@ -1754,6 +1670,10 @@ bool DIOCOREPROTOCOL::ShowDebug(bool send, DIOCOREPROTOCOL_HEADER* header, XBUFF
                                                                 xfileJSON.ShowTraceJSON(colormsg);                                                                  
                                                               }
                                                               break;
+
+          case DIOCOREPROTOCOL_HEADER_CONTENTTYPE_MSGPACK   :
+          case DIOCOREPROTOCOL_HEADER_CONTENTTYPE_XML       : XTRACE_PRINTDATABLOCKCOLOR(colormsg, contentresult);
+                                                              break;
         }
     }
 
@@ -1776,94 +1696,42 @@ bool DIOCOREPROTOCOL::ShowDebug(bool send, DIOCOREPROTOCOL_HEADER* header, XBUFF
 * --------------------------------------------------------------------------------------------------------------------*/
 bool DIOCOREPROTOCOL::GenerateHeaderToSend(DIOCOREPROTOCOL_HEADER* header, XBUFFER& headersenddata, XWORD* headersize)
 {
-  XFILEJSON*  headerxfileJSON = NULL;
-  XSTRING     headerstring;
-  XBUFFER     headerbuffer;  
-  XBUFFER     headercmp;
-  bool        isheadercmp     = false;  
-  bool        status          = false;
-  
+  XBUFFER                                 headerbuffer;
+  DIOCOREPROTOCOL_SERIALIZATIONFORMAT     format = DIOCOREPROTOCOL_SERIALIZATIONFORMAT_JSON;
+
   if(!header)
-    {
-      return status;
-    }
-
-  headersenddata.Empty();
-
-  headerxfileJSON = header->GetSerializationXFileJSON();
-  if(!headerxfileJSON)
     {
       return false;
     }
 
-  status = header->DoSerialize();
-  if(!status)
-    {    
-      return status;
-    }
- 
-  headerxfileJSON->EncodeAllLines(false);  
-  headerxfileJSON->GetAllInOneLine(headerstring);
-
-  headerstring.ConvertToUTF8(headerbuffer, false);
+  headersenddata.Empty();
 
   if(protocolCFG)
     {
-      if(protocolCFG->GetIsCompressHeader())
-        {
-          if(!compressor->Compress(headerbuffer.Get(), headerbuffer.GetSize(), &headercmp))
-            {
-              return status;        
-            }
-
-          if(headercmp.GetSize() < headerbuffer.GetSize())
-            {
-              isheadercmp = true;
-            }
-           else 
-            {
-              headercmp.Empty();    
-            } 
-        }
+      format = protocolCFG->GetSerializationFormat();
     }
-      
-  headersenddata.Add((XDWORD)DIOCOREPROTOCOL_HEADER_MAGIC_ID);          
-  headersenddata.Add((XWORD)headerbuffer.GetSize()); 
-  headersenddata.Add((XWORD)headercmp.GetSize()); 
 
-  HASHCRC32 hashCRC32;
-  
-  if(isheadercmp)
-    {     
-      hashCRC32.Do(headercmp); 
+  if(!header->SetSerializationFormat(format))
+    {
+      return false;
     }
-   else
-    {
-      hashCRC32.Do(headerbuffer); 
-    } 
-   
-  headersenddata.Add((XDWORD)hashCRC32.GetResultCRC32());
-              
-  if(isheadercmp)
-    {
-      if(headersize)
-        {
-          (*headersize) = headercmp.GetSize();  
-        }
 
-      headersenddata.Add(headercmp); 
+  // The serialized root is self-delimiting (JSON, XML, BER or MessagePack).
+  // IsCompressHeader is ignored for framing so the reader does not need a GEN1
+  // magic, size or CRC prefix. Content compression stays in CompressContent.
+  if(!DIOCOREPROTOCOL_SERIALIZATION::SerializeToBuffer(format, header, headerbuffer))
+    {
+      return false;
     }
-   else
+
+  if(headersize)
     {
-      if(headersize)
-        {
-          (*headersize) = headerbuffer.GetSize();  
-        }
+      (*headersize) = (XWORD)headerbuffer.GetSize();
+    }
 
-      headersenddata.Add(headerbuffer); 
-    } 
+  headersenddata.Add(headerbuffer);
 
-  return status;  
+  return true;
 }
 
 
@@ -1930,7 +1798,7 @@ bool DIOCOREPROTOCOL::SendData(XBUFFER& senddata)
 
       base64senddata.ConvertBinaryToBase64(senddata);   
 
-      base64header.Format(NL("%s%010d%08X"), base64headermagic.Get(), base64senddata.GetSize(), CRC32value); 
+      base64header.Format(NL("%010d%08X"), base64senddata.GetSize(), CRC32value); 
       base64senddata.Insert(base64header, 0);          
       base64senddata.ConvertToUTF8(senddata, false);
     }

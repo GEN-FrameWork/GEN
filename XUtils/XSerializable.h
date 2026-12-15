@@ -40,6 +40,10 @@
 #include "XFileJSON.h"
 #endif
 
+#ifdef XSERIALIZABLE_XML_ACTIVE
+#include "XFileXML.h"
+#endif
+
 #include "XSerializationMethod.h"
 
 /*---- DEFINES & ENUMS  ----------------------------------------------------------------------------------------------*/
@@ -57,8 +61,16 @@ class XSERIALIZABLE
     static XSERIALIZATIONMETHOD*   CreateInstance       (XBUFFER& databinary); 
     #endif
 
+    #ifdef XSERIALIZABLE_MSGPACK_ACTIVE
+    static XSERIALIZATIONMETHOD*   CreateInstanceMsgPack(XBUFFER& datamsgpack);
+    #endif
+
     #ifdef XSERIALIZABLE_JSON_ACTIVE
     static XSERIALIZATIONMETHOD*   CreateInstance       (XFILEJSON& fileJSON);    
+    #endif
+
+    #ifdef XSERIALIZABLE_XML_ACTIVE
+    static XSERIALIZATIONMETHOD*   CreateInstance       (XFILEXML& fileXML);
     #endif
 
     template<class T>

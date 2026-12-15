@@ -83,6 +83,8 @@ class DIOWINDOWSSTREAMTCPIP : public DIOSTREAMTCPIP , public XFSMACHINE
     SOCKET                    GetHandleSocket                         (); 
     void                      SetHandleSocket                         (SOCKET handlesocket); 
 
+    bool                      SocketBuffers_Exchange                  ();
+
   protected:
 
     SOCKET                    Accept                                  (SOCKET handlesocket, void* addr, void* addrlen, XDWORD usec);

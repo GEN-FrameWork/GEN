@@ -31,11 +31,15 @@
 /*---- INCLUDES ------------------------------------------------------------------------------------------------------*/
 
 #include "XUUID.h"
+#include "XBuffer.h"
 #include "XFileJSON.h"
+#include "XFileXML.h"
 #include "XSerializable.h"
 #include "XSerializationMethod.h"
 
 #include "DIOStream.h"
+
+#include "DIOCoreProtocol_Serialization.h"
 
 
 
@@ -66,12 +70,10 @@ enum DIOCOREPROTOCOL_HEADER_CONTENTTYPE
   DIOCOREPROTOCOL_HEADER_CONTENTTYPE_NONE               = 0 ,
   DIOCOREPROTOCOL_HEADER_CONTENTTYPE_BINARY                 ,
   DIOCOREPROTOCOL_HEADER_CONTENTTYPE_TEXT                   ,
-  DIOCOREPROTOCOL_HEADER_CONTENTTYPE_JSON                   ,  
+  DIOCOREPROTOCOL_HEADER_CONTENTTYPE_JSON                   ,
+  DIOCOREPROTOCOL_HEADER_CONTENTTYPE_MSGPACK                ,
+  DIOCOREPROTOCOL_HEADER_CONTENTTYPE_XML
 };
-
-
-#define DIOCOREPROTOCOL_HEADER_MAGIC_ID                                   0x47454E31  // GEN1
-#define DIOCOREPROTOCOL_HEADER_SIZE_ID                                    (sizeof(XDWORD)+(sizeof(XWORD)*2)+sizeof(XDWORD))
 
 
 #ifdef DIOCOREPROTOCOL_HUMANFORMAT_ACTIVE
@@ -94,6 +96,8 @@ enum DIOCOREPROTOCOL_HEADER_CONTENTTYPE
   #define DIOCOREPROTOCOL_HEADER_CONTENTTYPE_STRING_BINARY                NL("binary")
   #define DIOCOREPROTOCOL_HEADER_CONTENTTYPE_STRING_TEXT                  NL("text")
   #define DIOCOREPROTOCOL_HEADER_CONTENTTYPE_STRING_JSON                  NL("json")
+  #define DIOCOREPROTOCOL_HEADER_CONTENTTYPE_STRING_MSGPACK               NL("msgpack")
+  #define DIOCOREPROTOCOL_HEADER_CONTENTTYPE_STRING_XML                   NL("xml")
   
   #define DIOCOREPROTOCOL_HEADER_CONTENTOPERATION_STRING_UNKNOWN          NL("unknown")
   #define DIOCOREPROTOCOL_HEADER_CONTENTOPERATION_STRING_COMMAND          NL("command")
@@ -180,7 +184,12 @@ class DIOCOREPROTOCOL_HEADER : public XSERIALIZABLE
     XDWORD                                        GetContentCRC32               ();        
     void                                          SetContentCRC32               (XDWORD content_CRC32);        
 
+    DIOCOREPROTOCOL_SERIALIZATIONFORMAT           GetSerializationFormat        ();
+    bool                                          SetSerializationFormat        (DIOCOREPROTOCOL_SERIALIZATIONFORMAT format);
+
     XFILEJSON*                                    GetSerializationXFileJSON     ();      
+    XFILEXML*                                     GetSerializationXFileXML      ();
+    XBUFFER*                                      GetSerializationBuffer        ();
     XSERIALIZATIONMETHOD*                         GetSerializationMethod        ();
 
     bool                                          CopyFrom                      (DIOCOREPROTOCOL_HEADER* header);    
@@ -206,7 +215,10 @@ class DIOCOREPROTOCOL_HEADER : public XSERIALIZABLE
     XDWORD                                        content_compresssize;          
     XDWORD                                        content_CRC32;          
 
-    XFILEJSON                                     xfileJSON;      
+    DIOCOREPROTOCOL_SERIALIZATIONFORMAT           serializationformat;
+    XBUFFER                                       serializationbuffer;
+    XFILEJSON                                     xfileJSON;
+    XFILEXML                                      xfileXML;
     XSERIALIZATIONMETHOD*                         serializationmethod;
 };
 
