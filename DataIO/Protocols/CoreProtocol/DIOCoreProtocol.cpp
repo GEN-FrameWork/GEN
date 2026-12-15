@@ -245,16 +245,15 @@ XSTRING* DIOCOREPROTOCOL_UPDATECLASS::GetClassName()
 * --------------------------------------------------------------------------------------------------------------------*/
 bool DIOCOREPROTOCOL_UPDATECLASS::InitCache()
 {
-  if(classptr)
+  if(!classptr)
     {
       return false;
     }
 
   classptr->HasBeenChanged();
-  classptr->SetHasBeenChanged(false);  
+  classptr->SetHasBeenChanged(false);
 
-  return false;
-
+  return true;
 }
 
 
@@ -719,6 +718,45 @@ void DIOCOREPROTOCOL::SetDIOStream(DIOSTREAM* diostream)
 
 /**-------------------------------------------------------------------------------------------------------------------
 * 
+* @fn         XSTRING* DIOCOREPROTOCOL::GetProtocolID()
+* @brief      Get default protocol id copied into every CreateHeader
+* @ingroup    DATAIO
+* 
+* @return     XSTRING* : Pointer to the requested string; NULL if it is not available.
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
+XSTRING* DIOCOREPROTOCOL::GetProtocolID()
+{
+  return &protocol_id;
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @fn         bool DIOCOREPROTOCOL::SetProtocolID(XCHAR* protocol_id)
+* @brief      Set default protocol id used by CreateHeader
+* @ingroup    DATAIO
+* 
+* @param[in]  protocol_id : Protocol id string (may be empty). NULL clears the id.
+* 
+* @return     bool : true if the operation is successful; otherwise false.
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
+bool DIOCOREPROTOCOL::SetProtocolID(XCHAR* protocol_id)
+{
+  if(!protocol_id)
+    {
+      this->protocol_id.Empty();
+      return true;
+    }
+
+  this->protocol_id = protocol_id;
+  return true;
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
+* 
 * @fn         XDWORD DIOCOREPROTOCOL::SendMsg(DIOCOREPROTOCOL_HEADER* header, XBUFFER& contentresult)
 * @brief      send msg
 * @ingroup    DATAIO
@@ -1028,6 +1066,7 @@ DIOCOREPROTOCOL_HEADER* DIOCOREPROTOCOL::CreateHeader(XUUID* ID_message, DIOCORE
 
   header->SetOperation(operation);
   header->GetOperationParam()->Set(operation_param);
+  header->GetProtocolID()->Set(protocol_id.Get());
   header->GetDateTimeSend()->Read();
 
   header->SetContentType(DIOCOREPROTOCOL_HEADER_CONTENTTYPE_NONE);
@@ -1884,6 +1923,7 @@ void DIOCOREPROTOCOL::Clean()
   compressor                            = NULL;    	
   
   initialization                        = false;
+  protocol_id.Empty();
 }
 
 

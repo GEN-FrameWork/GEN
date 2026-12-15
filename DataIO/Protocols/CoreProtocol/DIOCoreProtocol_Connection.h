@@ -238,6 +238,9 @@ class DIOCOREPROTOCOL_CONNECTION : public XFSMACHINE, public XSUBJECT
     DIOCOREPROTOCOL_REGISTERDATA*         GetRegisterData                       ();
     void                                  SetRegisterData                       (DIOCOREPROTOCOL_REGISTERDATA* registerdata);
 
+    XSTRING*                              GetProtocolID                         ();
+    bool                                  SetProtocolID                         (XCHAR* protocol_id);
+
     bool                                  CompletedInitialUpdateClasses         ();
     void                                  SetCompletedInitialUpdateClasses      (bool completedinitialupdateclasses);
 
@@ -311,6 +314,7 @@ class DIOCOREPROTOCOL_CONNECTION : public XFSMACHINE, public XSUBJECT
 
     DIOCOREPROTOCOL_MESSAGES              messages; 
     DIOCOREPROTOCOL_REGISTERDATA*         registerdata;
+    XSTRING                               protocol_id;
 
     bool                                  completedinitialupdateclasses;
 

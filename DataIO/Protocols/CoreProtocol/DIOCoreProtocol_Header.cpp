@@ -385,6 +385,21 @@ XSTRING* DIOCOREPROTOCOL_HEADER::GetOperationParam()
 
 /**-------------------------------------------------------------------------------------------------------------------
 * 
+* @fn         XSTRING* DIOCOREPROTOCOL_HEADER::GetProtocolID()
+* @brief      Get protocol id carried in the message header
+* @ingroup    DATAIO
+* 
+* @return     XSTRING* : Pointer to the requested string; NULL if it is not available.
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
+XSTRING* DIOCOREPROTOCOL_HEADER::GetProtocolID()
+{
+  return &protocol_id;
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
+* 
 * @fn         XDATETIME* DIOCOREPROTOCOL_HEADER::GetDateTimeSend()
 * @brief      Get date time send
 * @ingroup    DATAIO
@@ -801,7 +816,8 @@ bool DIOCOREPROTOCOL_HEADER::CopyFrom(DIOCOREPROTOCOL_HEADER* header)
   message_type          = header->GetMessageType();
 
   operation             = header->GetOperation();
-  operation_param       = header->GetOperationParam()->Get();  
+  operation_param       = header->GetOperationParam()->Get();
+  protocol_id           = header->GetProtocolID()->Get();
 
   datetime_send->CopyFrom(header->GetDateTimeSend());
     
@@ -842,7 +858,8 @@ bool DIOCOREPROTOCOL_HEADER::CopyTo(DIOCOREPROTOCOL_HEADER* header)
   header->SetMessageType(message_type);
   
   header->SetOperation(operation);
-  header->GetOperationParam()->Set(operation_param);  
+  header->GetOperationParam()->Set(operation_param);
+  header->GetProtocolID()->Set(protocol_id);
 
   datetime_send->CopyTo(header->GetDateTimeSend());
     
@@ -893,6 +910,11 @@ bool DIOCOREPROTOCOL_HEADER::Compare(DIOCOREPROTOCOL_HEADER* header)
     }
 
   if(operation_param.Compare(header->GetOperationParam()->Get()))
+    {
+      return false;
+    }
+
+  if(protocol_id.Compare(header->GetProtocolID()->Get()))
     {
       return false;
     }
@@ -974,6 +996,8 @@ bool DIOCOREPROTOCOL_HEADER::Serialize()
   
   Primitive_Add<XSTRING*>(&operation_param, DIOCOREPROTOCOL_HEADER_VAR_OPERATION_PARAM);
 
+  Primitive_Add<XSTRING*>(&protocol_id, DIOCOREPROTOCOL_HEADER_VAR_PROTOCOL_ID);
+
   datetime_send->GetDateTimeToStringISO8601(XDATETIME_FORMAT_ISO8601_STANDARD | XDATETIME_FORMAT_TIMEWITHMILLISECONDS, string);
   Primitive_Add<XSTRING*>(&string, DIOCOREPROTOCOL_HEADER_VAR_DATETIME_SEND);
 
@@ -1032,6 +1056,8 @@ bool DIOCOREPROTOCOL_HEADER::Deserialize()
 
   Primitive_Extract<XSTRING>(operation_param, DIOCOREPROTOCOL_HEADER_VAR_OPERATION_PARAM);
 
+  Primitive_Extract<XSTRING>(protocol_id, DIOCOREPROTOCOL_HEADER_VAR_PROTOCOL_ID);
+
   string.Empty();
   Primitive_Extract<XSTRING>(string, DIOCOREPROTOCOL_HEADER_VAR_DATETIME_SEND);
   datetime_send->GetDateTimeFromStringISO8601(string, XDATETIME_FORMAT_ISO8601_STANDARD | XDATETIME_FORMAT_TIMEWITHMILLISECONDS);
@@ -1070,7 +1096,8 @@ bool DIOCOREPROTOCOL_HEADER::Deserialize()
 void DIOCOREPROTOCOL_HEADER::Clean()
 { 
   message_type          = DIOCOREPROTOCOL_HEADER_MESSAGETYPE_UNKNOWN; 
-  operation             = DIOCOREPROTOCOL_HEADER_OPERATION_UNKNOWN;  
+  operation             = DIOCOREPROTOCOL_HEADER_OPERATION_UNKNOWN;
+  protocol_id.Empty();
   datetime_send         = NULL;
   content_type          = DIOCOREPROTOCOL_HEADER_CONTENTTYPE_NONE;   
   block_index           = 1;

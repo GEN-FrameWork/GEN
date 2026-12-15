@@ -570,6 +570,11 @@ bool DIOCOREPROTOCOL_CONNECTION::SetCoreProtocol(DIOCOREPROTOCOL* protocol)
 {
   this->protocol = protocol;
 
+  if(this->protocol && !protocol_id.IsEmpty())
+    {
+      this->protocol->SetProtocolID(protocol_id.Get());
+    }
+
   return true;
 }
 
@@ -1763,7 +1768,13 @@ bool DIOCOREPROTOCOL_CONNECTION::Update()
                                                                                 {
                                                                                   if(!handshake_register_sended && GetMsg(true, DIOCOREPROTOCOL_HEADER_OPERATION_REGISTERDATA, DIOCOREPROTOCOL_REGISTRATIONDATA_SEND_OPERATION_PARAM, header, content))
                                                                                     {
-                                                                                      if(DIOCOREPROTOCOL_SERIALIZATION::DeserializeFromBuffer(format, GetRegisterData(), content) && GetRegisterData()->InitializeData(IsServer()))
+                                                                                      if(header.GetProtocolID() && !header.GetProtocolID()->IsEmpty())
+                                                                                        {
+                                                                                          SetProtocolID(header.GetProtocolID()->Get());
+                                                                                        }
+
+                                                                                      // Server keeps the client RegisterData payload; InitializeData(true) is a no-op that returns false.
+                                                                                      if(DIOCOREPROTOCOL_SERIALIZATION::DeserializeFromBuffer(format, GetRegisterData(), content))
                                                                                         {
                                                                                           XBUFFER response;
 
@@ -2008,6 +2019,52 @@ DIOCOREPROTOCOL_REGISTERDATA* DIOCOREPROTOCOL_CONNECTION::GetRegisterData()
 void DIOCOREPROTOCOL_CONNECTION::SetRegisterData(DIOCOREPROTOCOL_REGISTERDATA* registerdata)
 {
   this->registerdata = registerdata;
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @fn         XSTRING* DIOCOREPROTOCOL_CONNECTION::GetProtocolID()
+* @brief      Get negotiated / local protocol id for this connection
+* @ingroup    DATAIO
+* 
+* @return     XSTRING* : Pointer to the requested string; NULL if it is not available.
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
+XSTRING* DIOCOREPROTOCOL_CONNECTION::GetProtocolID()
+{
+  return &protocol_id;
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @fn         bool DIOCOREPROTOCOL_CONNECTION::SetProtocolID(XCHAR* protocol_id)
+* @brief      Set protocol id on the connection and on the attached core protocol when present
+* @ingroup    DATAIO
+* 
+* @param[in]  protocol_id : Protocol id string. NULL clears the id.
+* 
+* @return     bool : true if the operation is successful; otherwise false.
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
+bool DIOCOREPROTOCOL_CONNECTION::SetProtocolID(XCHAR* protocol_id)
+{
+  if(!protocol_id)
+    {
+      this->protocol_id.Empty();
+    }
+   else
+    {
+      this->protocol_id = protocol_id;
+    }
+
+  if(protocol)
+    {
+      protocol->SetProtocolID(protocol_id);
+    }
+
+  return true;
 }
 
 
@@ -3341,6 +3398,7 @@ void DIOCOREPROTOCOL_CONNECTION::Clean()
   heartbetscounter                = 0;
 
   registerdata                    = NULL;
+  protocol_id.Empty();
 
   completedinitialupdateclasses   = false;
 

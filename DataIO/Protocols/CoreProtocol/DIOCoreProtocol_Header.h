@@ -107,6 +107,7 @@ enum DIOCOREPROTOCOL_HEADER_CONTENTTYPE
   #define DIOCOREPROTOCOL_HEADER_VAR_MESSAGE_TYPE                         NL("message_type")  
   #define DIOCOREPROTOCOL_HEADER_VAR_OPERATION                            NL("operation")
   #define DIOCOREPROTOCOL_HEADER_VAR_OPERATION_PARAM                      NL("operation_param")
+  #define DIOCOREPROTOCOL_HEADER_VAR_PROTOCOL_ID                           NL("protocol_id")
   #define DIOCOREPROTOCOL_HEADER_VAR_DATETIME_SEND                        NL("datetime_send")
   #define DIOCOREPROTOCOL_HEADER_VAR_CONTENT_TYPE                         NL("content_type")  
   #define DIOCOREPROTOCOL_HEADER_VAR_BLOCK_INDEX                          NL("block_index")
@@ -121,6 +122,7 @@ enum DIOCOREPROTOCOL_HEADER_CONTENTTYPE
   #define DIOCOREPROTOCOL_HEADER_VAR_MESSAGE_TYPE                         NL("mt")
   #define DIOCOREPROTOCOL_HEADER_VAR_OPERATION                            NL("o")
   #define DIOCOREPROTOCOL_HEADER_VAR_OPERATION_PARAM                      NL("op")
+  #define DIOCOREPROTOCOL_HEADER_VAR_PROTOCOL_ID                           NL("pid")
   #define DIOCOREPROTOCOL_HEADER_VAR_DATETIME_SEND                        NL("dts")
   #define DIOCOREPROTOCOL_HEADER_VAR_CONTENT_TYPE                         NL("ct")  
   #define DIOCOREPROTOCOL_HEADER_VAR_BLOCK_INDEX                          NL("bi")
@@ -158,7 +160,9 @@ class DIOCOREPROTOCOL_HEADER : public XSERIALIZABLE
     bool                                          GetOperationFromString        (XSTRING* operationstr, DIOCOREPROTOCOL_HEADER_OPERATION& operation);
     #endif
     
-    XSTRING*                                      GetOperationParam             (); 
+    XSTRING*                                      GetOperationParam             ();
+
+    XSTRING*                                      GetProtocolID                 ();
     
     XDATETIME*                                    GetDateTimeSend               ();
 
@@ -207,6 +211,7 @@ class DIOCOREPROTOCOL_HEADER : public XSERIALIZABLE
     DIOCOREPROTOCOL_HEADER_MESSAGETYPE            message_type;  
     DIOCOREPROTOCOL_HEADER_OPERATION              operation;
     XSTRING                                       operation_param;
+    XSTRING                                       protocol_id;
     XDATETIME*                                    datetime_send;
     DIOCOREPROTOCOL_HEADER_CONTENTTYPE            content_type;   
     XDWORD                                        block_index;

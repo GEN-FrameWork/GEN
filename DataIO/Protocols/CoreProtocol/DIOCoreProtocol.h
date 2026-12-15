@@ -188,7 +188,10 @@ class DIOCOREPROTOCOL
     DIOCOREPROTOCOL_CFG*                                  GetProtocolCFG                              ();
 
     DIOSTREAM*                                            GetDIOStream                                (); 
-    void                                                  SetDIOStream                                (DIOSTREAM* diostream);      
+    void                                                  SetDIOStream                                (DIOSTREAM* diostream);
+
+    XSTRING*                                              GetProtocolID                               ();
+    bool                                                  SetProtocolID                               (XCHAR* protocol_id);      
 
     XDWORD                                                SendMsg                                     (DIOCOREPROTOCOL_HEADER* header, XBUFFER& contentresult);
     XDWORD                                                ReceivedMsg                                 (DIOCOREPROTOCOL_HEADER& header, XBUFFER& content);
@@ -218,7 +221,8 @@ class DIOCOREPROTOCOL
 
     DIOCOREPROTOCOL_CFG*                                  protocolCFG;
     DIOSTREAM*                                            diostream;    
-    bool                                                  initialization; 
+    bool                                                  initialization;
+    XSTRING                                               protocol_id; 
     
   private:
    

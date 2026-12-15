@@ -97,15 +97,15 @@ class DIOCOREPROTOCOL_CONNECTIONSMANAGER : public XOBSERVER, public XSUBJECT
     DIOCOREPROTOCOL_CFG                       protocolCFG;    
     XMAP<DIOSTREAMCONFIG*, DIOSTREAM*>        diostreams;
 
+    virtual bool                              Received_AllUpdateClassMessages                (DIOCOREPROTOCOL_CONNECTION* connection, DIOCOREPROTOCOL_MESSAGE* message);
+    virtual bool                              Received_AdditionalUpdateClassMessages         (DIOCOREPROTOCOL_CONNECTION* connection, DIOCOREPROTOCOL_MESSAGE* message);
+
   private:
 
     bool                                      Connections_ReadMessages                       (); 
 
     bool                                      Received_AllCommandMessages                    (DIOCOREPROTOCOL_CONNECTION* connection, DIOCOREPROTOCOL_MESSAGE* message); 
     bool                                      Received_AdditionalCommandMessages             (DIOCOREPROTOCOL_CONNECTION* connection, DIOCOREPROTOCOL_MESSAGE* message);
-
-    bool                                      Received_AllUpdateClassMessages                (DIOCOREPROTOCOL_CONNECTION* connection, DIOCOREPROTOCOL_MESSAGE* message);
-    bool                                      Received_AdditionalUpdateClassMessages         (DIOCOREPROTOCOL_CONNECTION* connection, DIOCOREPROTOCOL_MESSAGE* message);
 
     bool                                      Received_AllAskUpdateClassMessages             (DIOCOREPROTOCOL_CONNECTION* connection, DIOCOREPROTOCOL_MESSAGE* message);
     bool                                      Received_AdditionalAskUpdateClassMessages      (DIOCOREPROTOCOL_CONNECTION* connection, DIOCOREPROTOCOL_MESSAGE* message);
