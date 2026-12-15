@@ -70,13 +70,33 @@
 /*---- GENERAL VARIABLE ----------------------------------------------------------------------------------------------*/
 
 
-static bool DIOCOREPROTOCOL_SERIALIZATION_IsSpace(XCHAR ch)
+
+/*---- CLASS MEMBERS -------------------------------------------------------------------------------------------------*/
+
+
+/**-------------------------------------------------------------------------------------------------------------------
+*
+* @fn         bool DIOCOREPROTOCOL_SERIALIZATION::IsSpace(XCHAR ch)
+* @brief      Is space
+* @note       INTERNAL
+* @ingroup    DATAIO
+*
+*---------------------------------------------------------------------------------------------------------------------*/
+bool DIOCOREPROTOCOL_SERIALIZATION::IsSpace(XCHAR ch)
 {
   return (ch == _C(' ')) || (ch == _C('\t')) || (ch == _C('\r')) || (ch == _C('\n'));
 }
 
 
-static bool DIOCOREPROTOCOL_SERIALIZATION_ConsumedFromTextSpan(XSTRING& text, int endinclusive, XBUFFER& instream, XBUFFER& headerbytes, XDWORD& consumed)
+/**-------------------------------------------------------------------------------------------------------------------
+*
+* @fn         bool DIOCOREPROTOCOL_SERIALIZATION::ConsumedFromTextSpan(...)
+* @brief      Consumed from text span
+* @note       INTERNAL
+* @ingroup    DATAIO
+*
+*---------------------------------------------------------------------------------------------------------------------*/
+bool DIOCOREPROTOCOL_SERIALIZATION::ConsumedFromTextSpan(XSTRING& text, int endinclusive, XBUFFER& instream, XBUFFER& headerbytes, XDWORD& consumed)
 {
   XSTRING span;
   XBUFFER encoded;
@@ -111,7 +131,15 @@ static bool DIOCOREPROTOCOL_SERIALIZATION_ConsumedFromTextSpan(XSTRING& text, in
 }
 
 
-static bool DIOCOREPROTOCOL_SERIALIZATION_FindJSONObjectEnd(XSTRING& text, int& endinclusive)
+/**-------------------------------------------------------------------------------------------------------------------
+*
+* @fn         bool DIOCOREPROTOCOL_SERIALIZATION::FindJSONObjectEnd(XSTRING& text, int& endinclusive)
+* @brief      Find JSON object end
+* @note       INTERNAL
+* @ingroup    DATAIO
+*
+*---------------------------------------------------------------------------------------------------------------------*/
+bool DIOCOREPROTOCOL_SERIALIZATION::FindJSONObjectEnd(XSTRING& text, int& endinclusive)
 {
   int  depth    = 0;
   bool instring = false;
@@ -127,7 +155,7 @@ static bool DIOCOREPROTOCOL_SERIALIZATION_FindJSONObjectEnd(XSTRING& text, int& 
 
       if(start < 0)
         {
-          if(DIOCOREPROTOCOL_SERIALIZATION_IsSpace(ch))
+          if(IsSpace(ch))
             {
               continue;
             }
@@ -194,7 +222,15 @@ static bool DIOCOREPROTOCOL_SERIALIZATION_FindJSONObjectEnd(XSTRING& text, int& 
 }
 
 
-static bool DIOCOREPROTOCOL_SERIALIZATION_SkipXMLSpecial(XSTRING& text, int& index)
+/**-------------------------------------------------------------------------------------------------------------------
+*
+* @fn         bool DIOCOREPROTOCOL_SERIALIZATION::SkipXMLSpecial(XSTRING& text, int& index)
+* @brief      Skip XML special
+* @note       INTERNAL
+* @ingroup    DATAIO
+*
+*---------------------------------------------------------------------------------------------------------------------*/
+bool DIOCOREPROTOCOL_SERIALIZATION::SkipXMLSpecial(XSTRING& text, int& index)
 {
   int size = text.GetSize();
 
@@ -234,7 +270,15 @@ static bool DIOCOREPROTOCOL_SERIALIZATION_SkipXMLSpecial(XSTRING& text, int& ind
 }
 
 
-static bool DIOCOREPROTOCOL_SERIALIZATION_FindXMLRootEnd(XSTRING& text, int& endinclusive)
+/**-------------------------------------------------------------------------------------------------------------------
+*
+* @fn         bool DIOCOREPROTOCOL_SERIALIZATION::FindXMLRootEnd(XSTRING& text, int& endinclusive)
+* @brief      Find XML root end
+* @note       INTERNAL
+* @ingroup    DATAIO
+*
+*---------------------------------------------------------------------------------------------------------------------*/
+bool DIOCOREPROTOCOL_SERIALIZATION::FindXMLRootEnd(XSTRING& text, int& endinclusive)
 {
   int  size    = text.GetSize();
   int  index   = 0;
@@ -247,7 +291,7 @@ static bool DIOCOREPROTOCOL_SERIALIZATION_FindXMLRootEnd(XSTRING& text, int& end
     {
       XCHAR ch = text.Get()[index];
 
-      if(!started && DIOCOREPROTOCOL_SERIALIZATION_IsSpace(ch))
+      if(!started && IsSpace(ch))
         {
           index++;
           continue;
@@ -270,7 +314,7 @@ static bool DIOCOREPROTOCOL_SERIALIZATION_FindXMLRootEnd(XSTRING& text, int& end
 
           if(!started && ((next == _C('?')) || (next == _C('!'))))
             {
-              if(!DIOCOREPROTOCOL_SERIALIZATION_SkipXMLSpecial(text, index))
+              if(!SkipXMLSpecial(text, index))
                 {
                   return false;
                 }
@@ -280,7 +324,7 @@ static bool DIOCOREPROTOCOL_SERIALIZATION_FindXMLRootEnd(XSTRING& text, int& end
 
           if(started && (next == _C('!')))
             {
-              if(!DIOCOREPROTOCOL_SERIALIZATION_SkipXMLSpecial(text, index))
+              if(!SkipXMLSpecial(text, index))
                 {
                   return false;
                 }
@@ -387,7 +431,15 @@ static bool DIOCOREPROTOCOL_SERIALIZATION_FindXMLRootEnd(XSTRING& text, int& end
 }
 
 
-static void DIOCOREPROTOCOL_SERIALIZATION_TrimXMLValues(XFILEXMLELEMENT* element)
+/**-------------------------------------------------------------------------------------------------------------------
+*
+* @fn         void DIOCOREPROTOCOL_SERIALIZATION::TrimXMLValues(XFILEXMLELEMENT* element)
+* @brief      Trim XML values
+* @note       INTERNAL
+* @ingroup    DATAIO
+*
+*---------------------------------------------------------------------------------------------------------------------*/
+void DIOCOREPROTOCOL_SERIALIZATION::TrimXMLValues(XFILEXMLELEMENT* element)
 {
   int index;
 
@@ -405,13 +457,9 @@ static void DIOCOREPROTOCOL_SERIALIZATION_TrimXMLValues(XFILEXMLELEMENT* element
 
   for(index = 0; index < element->GetNElements(); index++)
     {
-      DIOCOREPROTOCOL_SERIALIZATION_TrimXMLValues(element->GetElement(index));
+      TrimXMLValues(element->GetElement(index));
     }
 }
-
-
-
-/*---- CLASS MEMBERS -------------------------------------------------------------------------------------------------*/
 
 
 /**-------------------------------------------------------------------------------------------------------------------
@@ -627,7 +675,7 @@ bool DIOCOREPROTOCOL_SERIALIZATION::DeserializeFromBuffer(DIOCOREPROTOCOL_SERIAL
                   return false;
                 }
 
-              DIOCOREPROTOCOL_SERIALIZATION_TrimXMLValues(filexml.GetRoot());
+              TrimXMLValues(filexml.GetRoot());
             }
             break;
 
@@ -686,12 +734,12 @@ bool DIOCOREPROTOCOL_SERIALIZATION::TryConsumeOneHeaderRoot(DIOCOREPROTOCOL_SERI
                   return false;
                 }
 
-              if(!DIOCOREPROTOCOL_SERIALIZATION_FindJSONObjectEnd(text, endinclusive))
+              if(!FindJSONObjectEnd(text, endinclusive))
                 {
                   return false;
                 }
 
-              if(!DIOCOREPROTOCOL_SERIALIZATION_ConsumedFromTextSpan(text, endinclusive, instream, headerbytes, consumed))
+              if(!ConsumedFromTextSpan(text, endinclusive, instream, headerbytes, consumed))
                 {
                   return false;
                 }
@@ -720,12 +768,12 @@ bool DIOCOREPROTOCOL_SERIALIZATION::TryConsumeOneHeaderRoot(DIOCOREPROTOCOL_SERI
                   return false;
                 }
 
-              if(!DIOCOREPROTOCOL_SERIALIZATION_FindXMLRootEnd(text, endinclusive))
+              if(!FindXMLRootEnd(text, endinclusive))
                 {
                   return false;
                 }
 
-              if(!DIOCOREPROTOCOL_SERIALIZATION_ConsumedFromTextSpan(text, endinclusive, instream, headerbytes, consumed))
+              if(!ConsumedFromTextSpan(text, endinclusive, instream, headerbytes, consumed))
                 {
                   return false;
                 }

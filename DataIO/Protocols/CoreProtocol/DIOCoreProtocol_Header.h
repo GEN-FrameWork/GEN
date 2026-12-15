@@ -205,6 +205,8 @@ class DIOCOREPROTOCOL_HEADER : public XSERIALIZABLE
    
   private:
 
+    static DIOCOREPROTOCOL_SERIALIZATIONFORMAT    DefaultFormat                 ();
+
     void                                          Clean                         ();
         
     XUUID                                         ID_message;

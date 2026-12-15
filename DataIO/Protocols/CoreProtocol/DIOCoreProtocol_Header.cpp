@@ -56,7 +56,19 @@
 /*---- GENERAL VARIABLE ----------------------------------------------------------------------------------------------*/
 
 
-static DIOCOREPROTOCOL_SERIALIZATIONFORMAT DIOCOREPROTOCOL_HEADER_DefaultFormat()
+
+/*---- CLASS MEMBERS -------------------------------------------------------------------------------------------------*/
+
+
+/**-------------------------------------------------------------------------------------------------------------------
+*
+* @fn         DIOCOREPROTOCOL_SERIALIZATIONFORMAT DIOCOREPROTOCOL_HEADER::DefaultFormat()
+* @brief      Default serialization format for new headers
+* @note       INTERNAL
+* @ingroup    DATAIO
+*
+*---------------------------------------------------------------------------------------------------------------------*/
+DIOCOREPROTOCOL_SERIALIZATIONFORMAT DIOCOREPROTOCOL_HEADER::DefaultFormat()
 {
   #ifdef XSERIALIZABLE_JSON_ACTIVE
   return DIOCOREPROTOCOL_SERIALIZATIONFORMAT_JSON;
@@ -70,10 +82,6 @@ static DIOCOREPROTOCOL_SERIALIZATIONFORMAT DIOCOREPROTOCOL_HEADER_DefaultFormat(
   return DIOCOREPROTOCOL_SERIALIZATIONFORMAT_JSON;
   #endif
 }
-
-
-
-/*---- CLASS MEMBERS -------------------------------------------------------------------------------------------------*/
 
 
 /**-------------------------------------------------------------------------------------------------------------------
@@ -93,7 +101,7 @@ DIOCOREPROTOCOL_HEADER::DIOCOREPROTOCOL_HEADER()
       datetime_send->Read();
     }
 
-  SetSerializationFormat(DIOCOREPROTOCOL_HEADER_DefaultFormat());
+  SetSerializationFormat(DefaultFormat());
 }
 
 

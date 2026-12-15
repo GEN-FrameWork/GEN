@@ -55,6 +55,7 @@ class XSERIALIZABLE;
 class XSERIALIZATIONMETHOD;
 class XFILEJSON;
 class XFILEXML;
+class XFILEXMLELEMENT;
 
 class DIOCOREPROTOCOL_SERIALIZATION
 {
@@ -74,6 +75,13 @@ class DIOCOREPROTOCOL_SERIALIZATION
 
                                       DIOCOREPROTOCOL_SERIALIZATION ();
                                      ~DIOCOREPROTOCOL_SERIALIZATION ();
+
+    static bool                       IsSpace                     (XCHAR ch);
+    static bool                       ConsumedFromTextSpan        (XSTRING& text, int endinclusive, XBUFFER& instream, XBUFFER& headerbytes, XDWORD& consumed);
+    static bool                       FindJSONObjectEnd           (XSTRING& text, int& endinclusive);
+    static bool                       SkipXMLSpecial              (XSTRING& text, int& index);
+    static bool                       FindXMLRootEnd              (XSTRING& text, int& endinclusive);
+    static void                       TrimXMLValues               (XFILEXMLELEMENT* element);
 };
 
 
