@@ -91,9 +91,29 @@ UI_ELEMENT_MULTIOPTION::~UI_ELEMENT_MULTIOPTION()
 * @ingroup    USERINTERFACE
 * 
 * --------------------------------------------------------------------------------------------------------------------*/
+bool UI_ELEMENT_MULTIOPTION::HasLastDrawnState() const
+{
+  return last_drawn_valid;
+}
+
+
+UI_PROPERTY_SELECTABLE_STATE UI_ELEMENT_MULTIOPTION::GetLastDrawnState() const
+{
+  return last_drawn_state;
+}
+
+
+void UI_ELEMENT_MULTIOPTION::SetLastDrawnState(UI_PROPERTY_SELECTABLE_STATE state)
+{
+  last_drawn_state = state;
+  last_drawn_valid = true;
+}
+
+
 void UI_ELEMENT_MULTIOPTION::Clean()
 {
-  
+  last_drawn_valid = false;
+  last_drawn_state = UI_PROPERTY_SELECTABLE_STATE_DEACTIVE;
 }
 
 

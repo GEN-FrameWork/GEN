@@ -41,6 +41,9 @@
 #include "XString.h"
 #include "XFileJSON.h"
 #include "XDateTime.h"
+#include "XTimer.h"
+#include "XSleep.h"
+#include "XTrace.h"
 #include "HashCRC32.h"
 
 #include "CompressManager.h"
@@ -50,6 +53,11 @@
 #include "DIOCoreProtocol_Header.h"
 #include "DIOCoreProtocol_CFG.h"
 #include "DIOCoreProtocol_Serialization.h"
+
+#include "HashSHA2.h"
+#include "CipherHKDF.h"
+#include "CipherAESGCM.h"
+#include "CipherKeySymmetrical.h"
 
 
 
@@ -606,7 +614,9 @@ DIOCOREPROTOCOL::DIOCOREPROTOCOL(DIOCOREPROTOCOL_CFG* protocolCFG, DIOSTREAM* di
     }  
 
   this->protocolCFG = protocolCFG;
-  this->diostream   = diostream;  
+  this->diostream   = diostream;
+
+  send_xmutex = GEN_XFACTORY.Create_Mutex();
 
   Commands_Add(DIOCOREPROTOCOL_COMMAND_TYPE_HEARTBEAT             , DIOCOREPROTOCOL_COMMAND_TYPE_STRING_HEARTBEAT             , DIOCOREPROTOCOL_BIDIRECTIONALITYMODE_BOTH);
   Commands_Add(DIOCOREPROTOCOL_COMMAND_TYPE_DISCONNECT            , DIOCOREPROTOCOL_COMMAND_TYPE_STRING_DISCONNECT            , DIOCOREPROTOCOL_BIDIRECTIONALITYMODE_BOTH);
@@ -627,6 +637,8 @@ DIOCOREPROTOCOL::~DIOCOREPROTOCOL()
 
   UpdateClass_DeleteAll();
 
+  FastCipher_Clear();
+
   if(compressmanager)
     {
       GEN_DELETE compressmanager;
@@ -635,6 +647,12 @@ DIOCOREPROTOCOL::~DIOCOREPROTOCOL()
   if(compressor)
     {
       GEN_DELETE compressor;
+    }
+
+  if(send_xmutex)
+    {
+      GEN_XFACTORY.Delete_Mutex(send_xmutex);
+      send_xmutex = NULL;
     }
 
   Clean();
@@ -864,8 +882,13 @@ XDWORD DIOCOREPROTOCOL::ReceivedMsg(DIOCOREPROTOCOL_HEADER& header, XBUFFER& con
         }
 
       base64header.Copy(10, 18, extract);
-      if(!extract.UnFormat(NL("%08x"), &CRC32value))
+      // Prelude is written with %08X (uppercase); accept either case on RX.
+      if(!extract.UnFormat(NL("%08X"), &CRC32value) && !extract.UnFormat(NL("%08x"), &CRC32value))
         {
+          if(protocolCFG->GetChannelMode() == DIOCOREPROTOCOL_CHANNELMODE_HALF && readbuffer->GetSize())
+            {
+              readbuffer->Extract(NULL, 0, 1);
+            }
           return 0;
         }
 
@@ -885,15 +908,41 @@ XDWORD DIOCOREPROTOCOL::ReceivedMsg(DIOCOREPROTOCOL_HEADER& header, XBUFFER& con
       dataread.Empty();
       if(!base64senddata.ConvertBase64ToBinary(dataread))
         {
+          if(protocolCFG->GetChannelMode() == DIOCOREPROTOCOL_CHANNELMODE_HALF && readbuffer->GetSize())
+            {
+              // Invalid base64 at this offset — slide and resync.
+              readbuffer->Extract(NULL, 0, 1);
+            }
           return 0;
         }
 
       hashCRC32.Do(dataread);
-      if(CRC32value != hashCRC32.GetResultCRC32())
-        {
-          readbuffer->Extract(NULL, 0, sizeprelude);
-          return 0;
-        }
+      {
+        XDWORD gotcrc = hashCRC32.GetResultCRC32();
+        if(CRC32value != gotcrc)
+          {
+            if(protocolCFG->GetChannelMode() == DIOCOREPROTOCOL_CHANNELMODE_HALF)
+              {
+                // Hard resync: one log + drop the whole RX buffer so the read thread
+                // is not stuck sliding/logging while the peer keeps bursting chunks.
+                if(!half_rx_desync)
+                  {
+                    XTRACE_PRINTCOLOR(XTRACE_COLOR_RED, NL("[DIO Core Protocol] HALF: encapsulated CRC32 mismatch (hdr=%08X got=%08X b64=%u bin=%u in=%u), flush RX (await retry)"),
+                                      CRC32value, gotcrc, base64size, dataread.GetSize(), readbuffer->GetSize());
+                    half_rx_desync = true;
+                  }
+
+                readbuffer->Empty();
+              }
+             else
+              {
+                XTRACE_PRINTCOLOR(XTRACE_COLOR_RED, NL("[DIO Core Protocol] content/encapsulated CRC32 mismatch, discard frame (await retry)"));
+                readbuffer->Extract(NULL, 0, sizeprelude);
+              }
+
+            return 0;
+          }
+      }
 
       encapsulatedsize = (XDWORD)(sizeprelude + base64size);
     }
@@ -938,13 +987,28 @@ XDWORD DIOCOREPROTOCOL::ReceivedMsg(DIOCOREPROTOCOL_HEADER& header, XBUFFER& con
 
       if(header.GetContentCRC32() != hashCRC32.GetResultCRC32())
         {
-          if(protocolCFG->GetIsEncapsulatedBase64())
+          if(protocolCFG->GetChannelMode() == DIOCOREPROTOCOL_CHANNELMODE_HALF)
             {
-              readbuffer->Extract(NULL, 0, encapsulatedsize);
+              if(!half_rx_desync)
+                {
+                  XTRACE_PRINTCOLOR(XTRACE_COLOR_RED, NL("[DIO Core Protocol] HALF: content CRC32 mismatch, flush RX (await retry)"));
+                  half_rx_desync = true;
+                }
+
+              readbuffer->Empty();
             }
            else
             {
-              readbuffer->Extract(NULL, 0, consumed + bodysize);
+              XTRACE_PRINTCOLOR(XTRACE_COLOR_RED, NL("[DIO Core Protocol] content CRC32 mismatch, discard frame (await retry)"));
+
+              if(protocolCFG->GetIsEncapsulatedBase64())
+                {
+                  readbuffer->Extract(NULL, 0, encapsulatedsize);
+                }
+               else
+                {
+                  readbuffer->Extract(NULL, 0, consumed + bodysize);
+                }
             }
 
           return 0;
@@ -988,6 +1052,23 @@ XDWORD DIOCOREPROTOCOL::ReceivedMsg(DIOCOREPROTOCOL_HEADER& header, XBUFFER& con
   if(!status)
     {
       return 0;
+    }
+
+  if(FastCipher_ShouldProtect(header.GetOperation()) && content.GetSize())
+    {
+      if(!FastCipher_UnprotectContent(content))
+        {
+          XTRACE_PRINTCOLOR(XTRACE_COLOR_RED, NL("[DIO Core Protocol] FASTCIPHER: AEAD decrypt failed"));
+          if(protocolCFG->GetIsEncapsulatedBase64())
+            {
+              readbuffer->Extract(NULL, 0, encapsulatedsize);
+            }
+           else
+            {
+              readbuffer->Extract(NULL, 0, consumed + bodysize);
+            }
+          return 0;
+        }
     }
 
   XDWORD framesize = consumed + bodysize;
@@ -1067,7 +1148,8 @@ DIOCOREPROTOCOL_HEADER* DIOCOREPROTOCOL::CreateHeader(XUUID* ID_message, DIOCORE
   header->SetOperation(operation);
   header->GetOperationParam()->Set(operation_param);
   header->GetProtocolID()->Set(protocol_id.Get());
-  header->GetDateTimeSend()->Read();
+  header->GetDateTimeSend()->Read(false);
+  header->GetDateTimeSend()->SetIsLocal(false);
 
   header->SetContentType(DIOCOREPROTOCOL_HEADER_CONTENTTYPE_NONE);
   header->SetContentSize(0); 
@@ -1109,10 +1191,23 @@ DIOCOREPROTOCOL_HEADER* DIOCOREPROTOCOL::CreateHeader(XUUID* ID_message, DIOCORE
           header->SetContentType(DIOCOREPROTOCOL_HEADER_CONTENTTYPE_BINARY);
           header->SetContentSize(content->GetSize()); 
 
-          if(!CompressContent(header, (*content), (*contentresult)))
+          if(FastCipher_ShouldProtect(operation) || !CompressContent(header, (*content), (*contentresult)))
             {                  
               contentresult->CopyFrom((*content));
-            }   
+              header->SetContentCompressSize(0);
+            }
+
+          if(FastCipher_ShouldProtect(operation))
+            {
+              if(!FastCipher_ProtectContent((*contentresult)))
+                {
+                  GEN_DELETE header;
+                  return NULL;
+                }
+
+              header->SetContentCompressSize(0);
+              header->SetContentSize(contentresult->GetSize());
+            }
   
           HASHCRC32 hashCRC32;
 
@@ -1169,10 +1264,23 @@ DIOCOREPROTOCOL_HEADER* DIOCOREPROTOCOL::CreateHeader(XUUID* ID_message, DIOCORE
           header->SetContentType(DIOCOREPROTOCOL_HEADER_CONTENTTYPE_TEXT);
           header->SetContentSize(contentbinary.GetSize());   
 
-          if(!CompressContent(header, contentbinary, (*contentresult)))
+          if(FastCipher_ShouldProtect(operation) || !CompressContent(header, contentbinary, (*contentresult)))
             {                  
               contentresult->CopyFrom(contentbinary);
-            }   
+              header->SetContentCompressSize(0);
+            }
+
+          if(FastCipher_ShouldProtect(operation))
+            {
+              if(!FastCipher_ProtectContent((*contentresult)))
+                {
+                  GEN_DELETE header;
+                  return NULL;
+                }
+
+              header->SetContentCompressSize(0);
+              header->SetContentSize(contentresult->GetSize());
+            }
 
           HASHCRC32 hashCRC32;
 
@@ -1234,10 +1342,23 @@ DIOCOREPROTOCOL_HEADER* DIOCOREPROTOCOL::CreateHeader(XUUID* ID_message, DIOCORE
           header->SetContentType(DIOCOREPROTOCOL_HEADER_CONTENTTYPE_JSON);
           header->SetContentSize(contentbinary.GetSize());   
 
-          if(!CompressContent(header, contentbinary, (*contentresult)))
+          if(FastCipher_ShouldProtect(operation) || !CompressContent(header, contentbinary, (*contentresult)))
             {                  
               contentresult->CopyFrom(contentbinary);
-            }   
+              header->SetContentCompressSize(0);
+            }
+
+          if(FastCipher_ShouldProtect(operation))
+            {
+              if(!FastCipher_ProtectContent((*contentresult)))
+                {
+                  GEN_DELETE header;
+                  return NULL;
+                }
+
+              header->SetContentCompressSize(0);
+              header->SetContentSize(contentresult->GetSize());
+            }
 
           HASHCRC32 hashCRC32;
 
@@ -1632,7 +1753,7 @@ bool DIOCOREPROTOCOL::ShowDebug(bool send, DIOCOREPROTOCOL_HEADER* header, XBUFF
     {
       colormsg = XTRACE_COLOR_GREEN;
   
-      title.Format(NL("[CoreProtocol] Read message [%5d bytes] : "), sizeallmessage); 
+      title.Format(NL("[CoreProtocol] Read message  [%5d bytes] : "), sizeallmessage); 
     }  
    else 
     {
@@ -1789,6 +1910,7 @@ bool DIOCOREPROTOCOL::SendData(XBUFFER& senddata)
 {
   bool occupated = false;
   bool status    = false;
+  bool locked    = false;
 
   if(!protocolCFG)
     {
@@ -1798,29 +1920,72 @@ bool DIOCOREPROTOCOL::SendData(XBUFFER& senddata)
   if(!diostream)
     {
       return false;
-    } 
+    }
 
-  if(protocolCFG->BusMode_IsActive())
+  // Serialize TX across threads (heartbeat vs chunked File_Ask/File_Send on HALF).
+  if(send_xmutex)
     {
-      XTIMER* xtimer = GEN_XFACTORY.CreateTimer();
-      if(xtimer)
-        {
-          xtimer->Reset();
+      send_xmutex->Lock();
+      locked = true;
+    }
 
-          while(diostream->GetInXBuffer()->GetSize())
-            {    
-              if(xtimer->GetMeasureSeconds() > protocolCFG->BusMode_GetTimeOutBusFree())        
+  if(protocolCFG->Channel_IsHalf())
+    {
+      // HALF LBT: wait for a short quiet window before TX. Cap the wait so File_*
+      // is not stalled forever. NEVER Empty() the RX buffer here — that discarded
+      // peer frames (challenge/hello/chunks) and caused hello storms with no reply.
+      XTIMER* xtimer = GEN_XFACTORY.CreateTimer();
+      XTIMER* quiet  = GEN_XFACTORY.CreateTimer();
+      if(xtimer && quiet)
+        {
+          const XDWORD quiet_ms     = 80;
+          const XDWORD lbt_giveup_ms = 500;
+          XBUFFER*     inbuf        = diostream->GetInXBuffer();
+
+          xtimer->Reset();
+          quiet->Reset();
+
+          while(1)
+            {
+              if(inbuf && inbuf->GetSize())
                 {
-                  occupated =  true;
+                  // Bus busy / peer TX in flight — wait for Read path to consume.
+                  quiet->Reset();
+                }
+               else if(quiet->GetMeasureMilliSeconds() >= quiet_ms)
+                {
                   break;
                 }
-            }
 
+              if(xtimer->GetMeasureMilliSeconds() >= lbt_giveup_ms)
+                {
+                  // Give up waiting; leave RX intact for ReceivedMsg.
+                  break;
+                }
+
+              GEN_XSLEEP.MilliSeconds(5);
+            }
+        }
+       else
+        {
+          occupated = true;
+        }
+
+      if(xtimer)
+        {
           GEN_XFACTORY.DeleteTimer(xtimer);
+        }
+      if(quiet)
+        {
+          GEN_XFACTORY.DeleteTimer(quiet);
         }
 
       if(occupated)
         {
+          if(locked)
+            {
+              send_xmutex->UnLock();
+            }
           return false;
         }
     }
@@ -1855,12 +2020,31 @@ bool DIOCOREPROTOCOL::SendData(XBUFFER& senddata)
      
   status = diostream->Write(senddata);
 
-  if(protocolCFG->BusMode_IsActive())
+  if(protocolCFG->Channel_IsHalf())
     {
       if(status)
         {
-          status = diostream->WaitToFlushOutXBuffer(protocolCFG->BusMode_GetTimeOutSendData());
+          status = diostream->WaitToFlushOutXBuffer(protocolCFG->Channel_GetTimeOutSendData());
+          if(status)
+            {
+              // Brief settle after flush. File_* still adds its own multi-second
+              // inter-chunk gaps; keep this short so handshake stays snappy.
+              GEN_XSLEEP.MilliSeconds(200);
+
+              // Drop local line-echo / residual only AFTER our TX. Doing this in
+              // LBT-before-TX discarded peer frames (challenge/hello) and caused
+              // hello storms; doing nothing left echo that desynced File_* CRC.
+              if(diostream->GetInXBuffer() && diostream->GetInXBuffer()->GetSize())
+                {
+                  diostream->GetInXBuffer()->Empty();
+                }
+            }
         }
+    }
+
+  if(locked)
+    {
+      send_xmutex->UnLock();
     }
 
   return status;
@@ -1914,16 +2098,274 @@ bool DIOCOREPROTOCOL::CompressContent(DIOCOREPROTOCOL_HEADER* header, XBUFFER& c
 * @ingroup    DATAIO
 * 
 * --------------------------------------------------------------------------------------------------------------------*/
+bool DIOCOREPROTOCOL::FastCipher_IsActive()
+{
+  return fastcipher_active;
+}
+
+
+bool DIOCOREPROTOCOL::FastCipher_ShouldProtect(DIOCOREPROTOCOL_HEADER_OPERATION operation)
+{
+  if(!fastcipher_active)
+    {
+      return false;
+    }
+
+  if((operation == DIOCOREPROTOCOL_HEADER_OPERATION_KEYEXCHANGE) ||
+     (operation == DIOCOREPROTOCOL_HEADER_OPERATION_AUTHENTICATE))
+    {
+      return false;
+    }
+
+  return true;
+}
+
+
+bool DIOCOREPROTOCOL::FastCipher_BuildNonce(XQWORD counter, XBUFFER& nonce)
+{
+  XBYTE raw[DIOCOREPROTOCOL_FASTCIPHER_NONCE_SIZE];
+
+  memset(raw, 0, sizeof(raw));
+  raw[4]  = (XBYTE)((counter >> 56) & 0xFF);
+  raw[5]  = (XBYTE)((counter >> 48) & 0xFF);
+  raw[6]  = (XBYTE)((counter >> 40) & 0xFF);
+  raw[7]  = (XBYTE)((counter >> 32) & 0xFF);
+  raw[8]  = (XBYTE)((counter >> 24) & 0xFF);
+  raw[9]  = (XBYTE)((counter >> 16) & 0xFF);
+  raw[10] = (XBYTE)((counter >>  8) & 0xFF);
+  raw[11] = (XBYTE)((counter      ) & 0xFF);
+
+  nonce.Empty();
+  return nonce.Add(raw, DIOCOREPROTOCOL_FASTCIPHER_NONCE_SIZE);
+}
+
+
+bool DIOCOREPROTOCOL::FastCipher_Activate(XBYTE* sharedsecret, XDWORD sharedsize, bool isserver)
+{
+  HASHSHA2              hash(HASHSHA2TYPE_256);
+  CIPHERHKDF            hkdf(&hash);
+  XBUFFER               salt;
+  XBUFFER               ikm;
+  XBUFFER               prk;
+  XBUFFER               okm;
+  XBUFFER               context;
+  XBUFFER               key_s2c;
+  XBUFFER               key_c2s;
+
+  FastCipher_Clear();
+
+  if(!sharedsecret || (sharedsize != DIOCOREPROTOCOL_FASTCIPHER_KEY_SIZE))
+    {
+      return false;
+    }
+
+  if(!ikm.Add(sharedsecret, sharedsize))
+    {
+      return false;
+    }
+
+  hkdf.SetLabelPrefix(NL(""));
+
+  if(!hkdf.Extract(salt, ikm, prk))
+    {
+      return false;
+    }
+
+  if(!hkdf.ExpandLabel(prk, NL("CoreProtocol fastcipher s2c"), context, DIOCOREPROTOCOL_FASTCIPHER_KEY_SIZE, key_s2c) ||
+     !hkdf.ExpandLabel(prk, NL("CoreProtocol fastcipher c2s"), context, DIOCOREPROTOCOL_FASTCIPHER_KEY_SIZE, key_c2s))
+    {
+      return false;
+    }
+
+  fastcipher_sendkey = GEN_NEW CIPHERKEYSYMMETRICAL();
+  fastcipher_recvkey = GEN_NEW CIPHERKEYSYMMETRICAL();
+  fastcipher_send    = GEN_NEW CIPHERAESGCM();
+  fastcipher_recv    = GEN_NEW CIPHERAESGCM();
+
+  if(!fastcipher_sendkey || !fastcipher_recvkey || !fastcipher_send || !fastcipher_recv)
+    {
+      FastCipher_Clear();
+      return false;
+    }
+
+  if(isserver)
+    {
+      if(!fastcipher_sendkey->Set(key_s2c) || !fastcipher_recvkey->Set(key_c2s))
+        {
+          FastCipher_Clear();
+          return false;
+        }
+    }
+   else
+    {
+      if(!fastcipher_sendkey->Set(key_c2s) || !fastcipher_recvkey->Set(key_s2c))
+        {
+          FastCipher_Clear();
+          return false;
+        }
+    }
+
+  if(!fastcipher_send->SetKey(fastcipher_sendkey) || !fastcipher_recv->SetKey(fastcipher_recvkey))
+    {
+      FastCipher_Clear();
+      return false;
+    }
+
+  fastcipher_send_counter = 0;
+  fastcipher_recv_counter = 0;
+  fastcipher_active       = true;
+
+  return true;
+}
+
+
+void DIOCOREPROTOCOL::FastCipher_Clear()
+{
+  fastcipher_active       = false;
+  fastcipher_send_counter = 0;
+  fastcipher_recv_counter = 0;
+
+  GEN_DELETE(fastcipher_send);
+  GEN_DELETE(fastcipher_recv);
+  GEN_DELETE(fastcipher_sendkey);
+  GEN_DELETE(fastcipher_recvkey);
+
+  fastcipher_send    = NULL;
+  fastcipher_recv    = NULL;
+  fastcipher_sendkey = NULL;
+  fastcipher_recvkey = NULL;
+}
+
+
+bool DIOCOREPROTOCOL::FastCipher_ProtectContent(XBUFFER& content)
+{
+  XBUFFER nonce;
+  XBUFFER aad;
+  XBUFFER tag;
+  XBUFFER plain;
+
+  if(!fastcipher_active || !fastcipher_send)
+    {
+      return false;
+    }
+
+  plain.CopyFrom(content);
+
+  if(!FastCipher_BuildNonce(fastcipher_send_counter, nonce))
+    {
+      return false;
+    }
+
+  if(!fastcipher_send->CipherAEAD(plain, nonce, aad, tag) || !fastcipher_send->GetResult())
+    {
+      return false;
+    }
+
+  if(tag.GetSize() != DIOCOREPROTOCOL_FASTCIPHER_TAG_SIZE)
+    {
+      return false;
+    }
+
+  content.Empty();
+  if(!content.Add(nonce) ||
+     !content.Add((*fastcipher_send->GetResult())) ||
+     !content.Add(tag))
+    {
+      return false;
+    }
+
+  fastcipher_send_counter++;
+  return true;
+}
+
+
+bool DIOCOREPROTOCOL::FastCipher_UnprotectContent(XBUFFER& content)
+{
+  XBUFFER nonce;
+  XBUFFER aad;
+  XBUFFER tag;
+  XBUFFER ciphertext;
+  XDWORD  minsize = DIOCOREPROTOCOL_FASTCIPHER_OVERHEAD;
+
+  if(!fastcipher_active || !fastcipher_recv)
+    {
+      return false;
+    }
+
+  if(content.GetSize() < minsize)
+    {
+      return false;
+    }
+
+  if(!nonce.Add(&content.Get()[0], DIOCOREPROTOCOL_FASTCIPHER_NONCE_SIZE))
+    {
+      return false;
+    }
+
+  XDWORD ctsize = content.GetSize() - DIOCOREPROTOCOL_FASTCIPHER_OVERHEAD;
+  if(ctsize && !ciphertext.Add(&content.Get()[DIOCOREPROTOCOL_FASTCIPHER_NONCE_SIZE], ctsize))
+    {
+      return false;
+    }
+
+  if(!tag.Add(&content.Get()[DIOCOREPROTOCOL_FASTCIPHER_NONCE_SIZE + ctsize], DIOCOREPROTOCOL_FASTCIPHER_TAG_SIZE))
+    {
+      return false;
+    }
+
+  if(!fastcipher_recv->UncipherAEAD(ciphertext, nonce, aad, tag) || !fastcipher_recv->GetResult())
+    {
+      return false;
+    }
+
+  content.CopyFrom((*fastcipher_recv->GetResult()));
+  fastcipher_recv_counter++;
+  return true;
+}
+
+
 void DIOCOREPROTOCOL::Clean()
 {
   protocolCFG                           = NULL;
   diostream                             = NULL;
   
   compressmanager                       = NULL;
-  compressor                            = NULL;    	
+  compressor                            = NULL;
+  send_xmutex                           = NULL;
   
   initialization                        = false;
   protocol_id.Empty();
+
+  fastcipher_active                     = false;
+  fastcipher_send                       = NULL;
+  fastcipher_recv                       = NULL;
+  fastcipher_sendkey                    = NULL;
+  fastcipher_recvkey                    = NULL;
+  fastcipher_send_counter               = 0;
+  fastcipher_recv_counter               = 0;
+
+  half_rx_desync                        = false;
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
+*
+* @fn         bool DIOCOREPROTOCOL::Half_ConsumeRxDesync()
+* @brief      Half consume RX desync
+* @ingroup    DATAIO
+*
+* @return     bool : true once per HALF RX framing flush (caller should drop partial chunk assemblies).
+*
+* --------------------------------------------------------------------------------------------------------------------*/
+bool DIOCOREPROTOCOL::Half_ConsumeRxDesync()
+{
+  if(!half_rx_desync)
+    {
+      return false;
+    }
+
+  half_rx_desync = false;
+  return true;
 }
 
 

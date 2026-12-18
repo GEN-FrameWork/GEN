@@ -142,6 +142,14 @@ class DIOSTREAMTLS : public T
                                               Clean();
                                             }
 
+    typedef void                            (*HANDSHAKE_SIBLING_PUMP)               (void* context, void* selfstream);
+
+    void                                    SetHandshakeSiblingPump                 (HANDSHAKE_SIBLING_PUMP pump, void* context)
+                                            {
+                                              handshakesiblingpump        = pump;
+                                              handshakesiblingpumpcontext = context;
+                                            }
+
     /**
      * @brief Complete a TLS 1.3 server handshake on a socket already accepted by SERVERMULTISOCKET.
      * @note Does not call T::Open(); pumps the accepted socket through SocketBuffers_Exchange().
@@ -1168,6 +1176,13 @@ class DIOSTREAMTLS : public T
                                             {
                                               XBUFFER input;
 
+                                              // TCP may PostEvent(CONNECTED) before TLS Open finishes Handshake_*.
+                                              // CoreProtocol ReceivedMsg must not drain handshake ciphertext from inbuffer.
+                                              if(!IsHandshakeCompleted())
+                                                {
+                                                  return true;
+                                                }
+
                                               if(usingtls12)
                                                 {
                                                   if(!handshakeclient12.GetSession()->IsIni()) return false;
@@ -1368,7 +1383,19 @@ class DIOSTREAMTLS : public T
 
     bool                                    AcceptedSocket_Pump                     ()
                                             {
-                                              return T::SocketBuffers_Exchange();
+                                              if(!T::SocketBuffers_Exchange())
+                                                {
+                                                  return false;
+                                                }
+
+                                              // SERVERMULTISOCKET: while this accept slot blocks in Handshake_Server,
+                                              // keep already-connected peers flushing TX / filling RX (challenge path).
+                                              if(handshakesiblingpump)
+                                                {
+                                                  handshakesiblingpump(handshakesiblingpumpcontext, (void*)this);
+                                                }
+
+                                              return true;
                                             }
 
     bool                                    Alert_Send                              (DIOSTREAMTLS_ALERT_LEVEL level, DIOSTREAMTLS_ALERT_DESCRIPTION description)
@@ -1429,6 +1456,8 @@ class DIOSTREAMTLS : public T
                                               timeout         = 0;
                                               connectiontimeout = DIOSTREAMTLS_DEFAULT_CONNECTION_TIMEOUT;
                                               pumpacceptedtransport = false;
+                                              handshakesiblingpump = NULL;
+                                              handshakesiblingpumpcontext = NULL;
                                               handshaketimeout  = DIOSTREAMTLS_DEFAULT_HANDSHAKE_TIMEOUT;
                                               tlserror        = DIOSTREAMTLS_ERROR_NONE;
                                               isclosed        = true;
@@ -1450,6 +1479,8 @@ class DIOSTREAMTLS : public T
     bool                                    isclosed;
     bool                                    isclosing;
     bool                                    pumpacceptedtransport;
+    HANDSHAKE_SIBLING_PUMP                  handshakesiblingpump;
+    void*                                   handshakesiblingpumpcontext;
 
     DIOSTREAMTLS_HANDSHAKERETRYCAUSE        retrycause;
 

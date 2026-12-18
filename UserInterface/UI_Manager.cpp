@@ -1311,6 +1311,10 @@ bool UI_MANAGER::Update()
   EditText_UpdateHardwareInput();
   EditText_UpdateMouseSelection();
 
+  // Expire momentary IsSelected holds (TimeSelected > 0) every tick so Pressed faces are visible
+  // for the hold window without depending on cursor motion, then release for re-click.
+  UnSelectedElement();
+
   // Re-apply #[TRANSLATE_N] only when the active language changes (not every frame, not via the app).
   if(GEN_XTRANSLATION.IsInitialized())
     {
@@ -3281,14 +3285,19 @@ bool UI_MANAGER::Elements_SetToRedraw(UI_ELEMENT* element, bool recursive)
   // content. If a descendant repaints, that overlay/content must be repainted by the area owner. The owner is the
   // OUTERMOST clipping scrolleable ancestor (an inner one — e.g. a MultiOption — owns no area, since it is itself inside
   // the outer container). So walk the whole chain, keep the outermost, and mark it (recursively) once.
+  // Skip MULTIOPTION: treating it as owner forces a MustReDraw peel that used to drop own AnimBackdrops without
+  // restore (glass PNG alpha-stack). Toolbar bubbles are painted every layout Update frame anyway.
   if(element)
     {
       UI_ELEMENT* father = element->GetFather();
       UI_ELEMENT* owner  = NULL;
       while(father)
         {
-          UI_PROPERTY_SCROLLEABLE* sc = dynamic_cast<UI_PROPERTY_SCROLLEABLE*>(father);
-          if(sc && sc->Scroll_NeedClip()) owner = father;      // keep the outermost clipping scrolleable
+          if(father->GetType() != UI_ELEMENT_TYPE_MULTIOPTION)
+            {
+              UI_PROPERTY_SCROLLEABLE* sc = dynamic_cast<UI_PROPERTY_SCROLLEABLE*>(father);
+              if(sc && sc->Scroll_NeedClip()) owner = father;      // keep the outermost clipping scrolleable
+            }
           father = father->GetFather();
         }
 
@@ -10115,14 +10124,9 @@ bool UI_MANAGER::SelectedElement(UI_ELEMENT* element)
                       
       SendEvent(UI_XEVENT_TYPE_OUTPUT_SELECTED, element); 
 
-      // Momentary click (TimeSelected > 0): release the latch immediately after notifying the app.
-      // UnSelectedElement() only runs from rebuild/motion paths; if nothing dirties the canvas the
-      // timer never gets a chance to expire and the control stays un-clickable (dock app icons).
-      // Latched CSS nav keeps TimeSelected == 0 and must remain IsSelected.
-      if(element_selectable->GetTimeSelected() > 0)
-        {
-          element->SetSelected(false);
-        }
+      // Momentary (TimeSelected > 0): keep IsSelected until UnSelectedElement() expires the timer
+      // each Update() tick so Draw_MultiOption can show the selected/Pressed face (~100 ms).
+      // Latched CSS nav (TimeSelected == 0) stays selected until something else clears it.
 
       Elements_SetToRedraw(element);                   
     }

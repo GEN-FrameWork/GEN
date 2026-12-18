@@ -35,6 +35,7 @@
 #include "XUUID.h"
 #include "XVector.h"
 
+#include "DIOCoreProtocol_CFG.h"
 #include "DIOCoreProtocol_Messages.h"
 #include "DIOCoreProtocol_RegisterData.h"
 #include "DIOCoreProtocol_Serialization.h"
@@ -52,6 +53,7 @@ enum DIOCOREPROTOCOL_CONNECTION_XFSMEVENTS
   DIOCOREPROTOCOL_CONNECTION_XFSMEVENT_NONE                 = 0 ,
   DIOCOREPROTOCOL_CONNECTION_XFSMEVENT_CONNECTED                ,
   DIOCOREPROTOCOL_CONNECTION_XFSMEVENT_AUTHENTICATION           ,
+  DIOCOREPROTOCOL_CONNECTION_XFSMEVENT_KEYEXCHANGE              ,
   DIOCOREPROTOCOL_CONNECTION_XFSMEVENT_REGISTRATION             , 
   DIOCOREPROTOCOL_CONNECTION_XFSMEVENT_READY                    ,
   DIOCOREPROTOCOL_CONNECTION_XFSMEVENT_ACTIVE                   ,
@@ -67,6 +69,7 @@ enum DIOCOREPROTOCOL_CONNECTION_XFSMSTATES
   DIOCOREPROTOCOL_CONNECTION_XFSMSTATE_NONE                 = 0 ,
   DIOCOREPROTOCOL_CONNECTION_XFSMSTATE_CONNECTED                ,
   DIOCOREPROTOCOL_CONNECTION_XFSMSTATE_AUTHENTICATION           ,
+  DIOCOREPROTOCOL_CONNECTION_XFSMSTATE_KEYEXCHANGE              ,
   DIOCOREPROTOCOL_CONNECTION_XFSMSTATE_REGISTRATION             , 
   DIOCOREPROTOCOL_CONNECTION_XFSMSTATE_READY                    , 
   DIOCOREPROTOCOL_CONNECTION_XFSMSTATE_ACTIVE                   ,
@@ -90,11 +93,24 @@ enum DIOCOREPROTOCOL_CONNECTION_STATUS
 };
 
 
- #define TIMEOUT_CHAGE_STATE(protocol, xtimeroutresponse)                     if(protocol->GetProtocolCFG()->GetTimeOutNoResponse())                                    \
+ // HALF flushes can block for half_timeoutsenddata; wall-clock handshake idle must cover that.
+ #define TIMEOUT_CHAGE_STATE(protocol, xtimeroutresponse)                     if(protocol->GetProtocolCFG())                                                             \
                                                                                 {                                                                                       \
-                                                                                  if(xtimeroutresponse)                                                                 \
+                                                                                  XDWORD _handshaketo = protocol->GetProtocolCFG()->GetTimeOutNoResponse();              \
+                                                                                                                                                                        \
+                                                                                  if(protocol->GetProtocolCFG()->Channel_IsHalf())                                      \
                                                                                     {                                                                                   \
-                                                                                      if(xtimeroutresponse->GetMeasureSeconds() >= protocol->GetProtocolCFG()->GetTimeOutNoResponse()) \
+                                                                                      XDWORD _halfto = protocol->GetProtocolCFG()->Channel_GetTimeOutSendData() +        \
+                                                                                                       protocol->GetProtocolCFG()->Channel_GetTimeOutBusFree();         \
+                                                                                      if(_halfto > _handshaketo)                                                        \
+                                                                                        {                                                                               \
+                                                                                          _handshaketo = _halfto;                                                       \
+                                                                                        }                                                                               \
+                                                                                    }                                                                                   \
+                                                                                                                                                                        \
+                                                                                  if(_handshaketo && xtimeroutresponse)                                                 \
+                                                                                    {                                                                                   \
+                                                                                      if(xtimeroutresponse->GetMeasureSeconds() >= _handshaketo)                        \
                                                                                         {                                                                               \
                                                                                           SetEvent(DIOCOREPROTOCOL_CONNECTION_XFSMEVENT_DISCONNECTED);                  \
                                                                                         }                                                                               \
@@ -102,14 +118,45 @@ enum DIOCOREPROTOCOL_CONNECTION_STATUS
                                                                                 }
   
 
-#define COMMAND_DO_WITHOUTPARAMS(command_type, result, timeout)                {  XUUID ID_message;                                                                     \
-                                                                                  bool  status  = false;                                                                \
+#define COMMAND_DO_WITHOUTPARAMS(command_type, result, timeout)                {  XUUID  ID_message;                                                                    \
+                                                                                  bool   status      = false;                                                           \
+                                                                                  XDWORD maxattempts = Channel_ResolveMaxAttempts();                                    \
+                                                                                                                                                                        \
+                                                                                  /* Heartbeats are excluded from the general retry policy. */                          \
+                                                                                  if((command_type) == DIOCOREPROTOCOL_COMMAND_TYPE_HEARTBEAT)                          \
+                                                                                    {                                                                                   \
+                                                                                      maxattempts = 1;                                                                  \
+                                                                                    }                                                                                   \
                                                                                                                                                                         \
                                                                                   if(Mutex_Activate(operation_mutex, true))                                             \
                                                                                     {                                                                                   \
-                                                                                      if(Command_Do(&ID_message, command_type))                                         \
+                                                                                      for(XDWORD attempt = 0; attempt < maxattempts; attempt++)                         \
                                                                                         {                                                                               \
+                                                                                          if(attempt == 0)                                                              \
+                                                                                            {                                                                           \
+                                                                                              ID_message.Empty();                                                       \
+                                                                                              if(!Command_Do(&ID_message, command_type))                                \
+                                                                                                {                                                                       \
+                                                                                                  break;                                                                \
+                                                                                                }                                                                       \
+                                                                                            }                                                                           \
+                                                                                           else                                                                         \
+                                                                                            {                                                                           \
+                                                                                              HalfDuplex_CompleteRequest(&ID_message);                                  \
+                                                                                              Channel_ArmRequestResend();                                               \
+                                                                                              if(!Command_Do(&ID_message, command_type))                                \
+                                                                                                {                                                                       \
+                                                                                                  break;                                                                \
+                                                                                                }                                                                       \
+                                                                                            }                                                                           \
+                                                                                                                                                                        \
                                                                                           status = GetResult(&ID_message, result, timeout);                             \
+                                                                                          if(status)                                                                    \
+                                                                                            {                                                                           \
+                                                                                              break;                                                                    \
+                                                                                            }                                                                           \
+                                                                                                                                                                        \
+                                                                                          HalfDuplex_CompleteRequest(&ID_message);                                      \
                                                                                         }                                                                               \
                                                                                                                                                                         \
                                                                                       Mutex_Activate(operation_mutex, false);                                           \
@@ -118,14 +165,45 @@ enum DIOCOREPROTOCOL_CONNECTION_STATUS
                                                                                   return status;                                                                        \
                                                                                }                                                                                         
 
- #define COMMAND_DO(command_type, params, result, timeout)                     {  XUUID ID_message;                                                                     \
-                                                                                  bool  status  = false;                                                                \
+ #define COMMAND_DO(command_type, params, result, timeout)                     {  XUUID  ID_message;                                                                    \
+                                                                                  bool   status      = false;                                                           \
+                                                                                  XDWORD maxattempts = Channel_ResolveMaxAttempts();                                    \
+                                                                                                                                                                        \
+                                                                                  /* Heartbeats are excluded from the general retry policy. */                          \
+                                                                                  if((command_type) == DIOCOREPROTOCOL_COMMAND_TYPE_HEARTBEAT)                          \
+                                                                                    {                                                                                   \
+                                                                                      maxattempts = 1;                                                                  \
+                                                                                    }                                                                                   \
                                                                                                                                                                         \
                                                                                   if(Mutex_Activate(operation_mutex, true))                                             \
                                                                                     {                                                                                   \
-                                                                                      if(Command_Do(&ID_message, command_type, params))                                 \
+                                                                                      for(XDWORD attempt = 0; attempt < maxattempts; attempt++)                         \
                                                                                         {                                                                               \
+                                                                                          if(attempt == 0)                                                              \
+                                                                                            {                                                                           \
+                                                                                              ID_message.Empty();                                                       \
+                                                                                              if(!Command_Do(&ID_message, command_type, params))                         \
+                                                                                                {                                                                       \
+                                                                                                  break;                                                                \
+                                                                                                }                                                                       \
+                                                                                            }                                                                           \
+                                                                                           else                                                                         \
+                                                                                            {                                                                           \
+                                                                                              HalfDuplex_CompleteRequest(&ID_message);                                  \
+                                                                                              Channel_ArmRequestResend();                                               \
+                                                                                              if(!Command_Do(&ID_message, command_type, params))                         \
+                                                                                                {                                                                       \
+                                                                                                  break;                                                                \
+                                                                                                }                                                                       \
+                                                                                            }                                                                           \
+                                                                                                                                                                        \
                                                                                           status = GetResult(&ID_message, result, timeout);                             \
+                                                                                          if(status)                                                                    \
+                                                                                            {                                                                           \
+                                                                                              break;                                                                    \
+                                                                                            }                                                                           \
+                                                                                                                                                                        \
+                                                                                          HalfDuplex_CompleteRequest(&ID_message);                                      \
                                                                                         }                                                                               \
                                                                                                                                                                         \
                                                                                       Mutex_Activate(operation_mutex, false);                                           \
@@ -136,8 +214,9 @@ enum DIOCOREPROTOCOL_CONNECTION_STATUS
 
 /*---- CLASS ---------------------------------------------------------------------------------------------------------*/
 
-class DIOCOREPROTOCOL_CFG;
 class DIOCOREPROTOCOL;
+class XDATETIME;
+class XTIMER;
 
 class DIOCOREPROTOCOL_CHUNKASSEMBLY
 {
@@ -188,7 +267,8 @@ class DIOCOREPROTOCOL_CONNECTION : public XFSMACHINE, public XSUBJECT
     virtual bool                          GenerateAuthenticationResponse        (XBUFFER& autentication_challange, XBUFFER& autentication_response);
 
     DIOCOREPROTOCOL_CONNECTION_STATUS     Status_Get                            ();
-    bool                                  Status_IsOperational                  ();  
+    bool                                  Status_IsOperational                  ();
+    bool                                  Status_IsSessionAlive                 ();
     void                                  Status_Set                            (DIOCOREPROTOCOL_CONNECTION_STATUS status);
     bool                                  Status_GetString                      (DIOCOREPROTOCOL_CONNECTION_STATUS status, XSTRING& statusstring);
     bool                                  Status_GetString                      (XSTRING& statusstring); 
@@ -259,6 +339,28 @@ class DIOCOREPROTOCOL_CONNECTION : public XFSMACHINE, public XSUBJECT
     void                                  HalfDuplex_CompleteRequest            (XUUID* id);
     bool                                  HalfDuplex_HasPendingRequest          ();
 
+    void                                  Channel_BeginLongOperation            ();
+    void                                  Channel_EndLongOperation              ();
+    bool                                  Channel_IsLongOperation               ();
+    bool                                  Channel_IsReceiving                   ();
+    bool                                  Channel_IsBusyTraffic                 ();
+    XDWORD                                Channel_ResolveMaxAttempts            ();
+    XDWORD                                Channel_ResolveRpcTimeout             (XDWORD usertimeout);
+    void                                  Channel_ClearChunkAssemblies          ();
+    void                                  Channel_AbortPendingResult            ();
+    bool                                  Channel_ConsumeResultAbort            ();
+
+    void                                  Channel_ArmRequestResend              ();
+    bool                                  Channel_WasRequestProcessed           (XUUID* id);
+    void                                  Channel_MarkRequestProcessed          (XUUID* id);
+
+    bool                                  Heartbeat_Do                          (XBUFFER& result, XDWORD timeout);
+
+    bool                                  TimeSync_IsDue                        ();
+    bool                                  TimeSync_Do                           (XDWORD timeout);
+    bool                                  TimeSync_ApplyFromHeartbeat           (XDATETIME* server_utc, XDWORD rtt_ms);
+    void                                  TimeSync_MarkDone                     ();
+
     bool                                  AssembleContentChunk                  (DIOCOREPROTOCOL_HEADER* header, XBUFFER& part, XBUFFER& assembled, bool& complete);
 
     XMUTEX*                               GetOperationMutex                     ();  
@@ -283,9 +385,15 @@ class DIOCOREPROTOCOL_CONNECTION : public XFSMACHINE, public XSUBJECT
     bool                                  IsApplicationRequest                  (bool idwasempty, DIOCOREPROTOCOL_HEADER_OPERATION operation);
     bool                                  PrepareApplicationRequest             (XUUID* ID_message, DIOCOREPROTOCOL_HEADER_OPERATION operation, bool wasempty);
     bool                                  HalfDuplex_ExpireIfNeeded             ();
+    bool                                  BeginSendApplicationRequest           (XUUID* ID_message, DIOCOREPROTOCOL_HEADER_OPERATION operation, bool IDmsgempty, bool& as_request);
+    XDWORD                                GetContentMaxChunkSize                ();
+    XDWORD                                FileTransfer_ResolveTimeout           (XDWORD payloadhint, XDWORD usertimeout);
     bool                                  SendContentChunked                    (XUUID* ID_message, DIOCOREPROTOCOL_HEADER_OPERATION operation, XCHAR* operation_param, XBUFFER* content, bool isrequest);
     DIOCOREPROTOCOL_SERIALIZATIONFORMAT   GetWireFormat                         ();
     void                                  ContinueAfterAuthentication           ();
+    void                                  ContinueAfterKeyExchange              ();
+    bool                                  FastCipher_BeginKeyExchange           ();
+    bool                                  FastCipher_CompleteFromPeerKey        (XBUFFER& peerpublic);
 
     void                                  Clean                                 ();    
     
@@ -297,12 +405,25 @@ class DIOCOREPROTOCOL_CONNECTION : public XFSMACHINE, public XSUBJECT
     XBUFFER                               authentication_challenge;  
     XBUFFER                               authentication_response;
 
+    class CIPHERECDSAX25519*              fastcipher_curve;
+    bool                                  handshake_keyexchange_sended;
+    bool                                  handshake_keyexchange_done;
+    bool                                  handshake_keyexchange_confirmed;
+
     DIOCOREPROTOCOL_CONNECTION_STATUS     status;
 
     bool                                  pending_request_active;
     XUUID                                 pending_request_uuid;
     XTIMER*                               pending_request_timer;
 
+    bool                                  half_request_resend;
+    XUUID                                 half_processed_request_ids[8];
+    XDWORD                                half_processed_request_count;
+    XDWORD                                half_processed_request_next;
+    XDWORD                                half_long_operation_count;
+    bool                                  channel_result_aborted;
+
+    bool                                  handshake_auth_hello_sended;
     bool                                  handshake_auth_challenge_sended;
     bool                                  handshake_auth_response_sended;
     bool                                  handshake_register_sended;
@@ -318,6 +439,9 @@ class DIOCOREPROTOCOL_CONNECTION : public XFSMACHINE, public XSUBJECT
     XTIMER*                               xtimeroutresponse; 
 
     XDWORD                                heartbetscounter;
+
+    bool                                  timesync_done_initial;
+    XTIMER*                               timesync_timer;
 
     DIOCOREPROTOCOL_MESSAGES              messages; 
     DIOCOREPROTOCOL_REGISTERDATA*         registerdata;

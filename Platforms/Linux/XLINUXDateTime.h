@@ -58,7 +58,7 @@ class XLINUXDATETIME : public XDATETIME
   protected:
 
     void                GetActualDateTime               (XLINUXDATETIME* timed, bool islocal = true);
-    void                SetActualDateTime               (XLINUXDATETIME* timed, bool islocal = true);
+    bool                SetActualDateTime               (XLINUXDATETIME* timed, bool islocal = true);
 };
 
 

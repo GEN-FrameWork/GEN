@@ -44,6 +44,8 @@
 
 #define DIOCOREPROTOCOL_KEYEXCHANGE_SERVER_OPERATION_PARAM                NL("key server")
 #define DIOCOREPROTOCOL_KEYEXCHANGE_CLIENT_OPERATION_PARAM                NL("key client")
+#define DIOCOREPROTOCOL_KEYEXCHANGE_CONFIRM_OPERATION_PARAM               NL("key ok")
+#define DIOCOREPROTOCOL_AUTHENTICATION_HELLO_OPERATION_PARAM              NL("hello")
 #define DIOCOREPROTOCOL_AUTHENTICATION_CHALLENGE_OPERATION_PARAM          NL("challenge")
 #define DIOCOREPROTOCOL_AUTHENTICATION_RESPONSE_OPERATION_PARAM           NL("response")
 #define DIOCOREPROTOCOL_REGISTRATIONDATA_SEND_OPERATION_PARAM             NL("registerdata send")
@@ -83,6 +85,7 @@ enum DIOCOREPROTOCOL_COMMAND_TYPE
 /*---- CLASS ---------------------------------------------------------------------------------------------------------*/
 
 class XUUI;
+class XMUTEX;
 class COMPRESSMANAGER;
 class COMPRESSBASE;    	
 class DIOCOREPROTOCOL_HEADER;
@@ -217,6 +220,15 @@ class DIOCOREPROTOCOL
     
     bool                                                  ShowDebug                                   (bool send, DIOCOREPROTOCOL_HEADER* header, XBUFFER& content, XDWORD sizeallmessage, bool showlongformat); 
 
+    bool                                                  FastCipher_IsActive                         ();
+    bool                                                  FastCipher_Activate                         (XBYTE* sharedsecret, XDWORD sharedsize, bool isserver);
+    void                                                  FastCipher_Clear                            ();
+    bool                                                  FastCipher_ShouldProtect                    (DIOCOREPROTOCOL_HEADER_OPERATION operation);
+    bool                                                  FastCipher_ProtectContent                   (XBUFFER& content);
+    bool                                                  FastCipher_UnprotectContent                 (XBUFFER& content);
+
+    bool                                                  Half_ConsumeRxDesync                        ();
+
   protected:
 
     DIOCOREPROTOCOL_CFG*                                  protocolCFG;
@@ -230,14 +242,26 @@ class DIOCOREPROTOCOL
       
     bool                                                  SendData                                    (XBUFFER& senddata);
     bool                                                  CompressContent                             (DIOCOREPROTOCOL_HEADER* header, XBUFFER& content, XBUFFER& contentresult);
+    bool                                                  FastCipher_BuildNonce                       (XQWORD counter, XBUFFER& nonce);
 
     void                                                  Clean                                       ();   
        
     COMPRESSMANAGER*	                                    compressmanager;
-    COMPRESSBASE*			                                    compressor; 
+    COMPRESSBASE*			                                    compressor;
+    XMUTEX*                                               send_xmutex;
 
     XVECTOR<DIOCOREPROTOCOL_COMMAND*>                     commands;
     XVECTOR<DIOCOREPROTOCOL_UPDATECLASS*>                 updateclasses;
+
+    bool                                                  fastcipher_active;
+    class CIPHERAESGCM*                                   fastcipher_send;
+    class CIPHERAESGCM*                                   fastcipher_recv;
+    class CIPHERKEYSYMMETRICAL*                           fastcipher_sendkey;
+    class CIPHERKEYSYMMETRICAL*                           fastcipher_recvkey;
+    XQWORD                                                fastcipher_send_counter;
+    XQWORD                                                fastcipher_recv_counter;
+
+    bool                                                  half_rx_desync;
 };  
 
 

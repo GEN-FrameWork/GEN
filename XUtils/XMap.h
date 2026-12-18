@@ -153,14 +153,13 @@ class XMAP
                                           return false;
                                         }
 
-                                      ELEMENT element = elements.Get(index);
+                                      // Remove by index so keys/elements stay aligned. Deleting the
+                                      // element by value is unsafe when ELEMENT is NULL (common for
+                                      // pending requests) or when duplicate element pointers exist.
+                                      keys.DeleteIndex((XDWORD)index);
+                                      elements.DeleteIndex((XDWORD)index);
 
-                                      if(!keys.Delete(key)) 
-                                        {
-                                          return false;
-                                        }
-
-                                      return elements.Delete(element);
+                                      return true;
                                     }
 
     bool                            Delete                                (KEY key, ELEMENT element)

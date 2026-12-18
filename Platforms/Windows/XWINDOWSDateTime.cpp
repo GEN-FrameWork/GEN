@@ -123,7 +123,7 @@ bool XWINDOWSDATETIME::Read(bool islocal)
 * --------------------------------------------------------------------------------------------------------------------*/
 bool XWINDOWSDATETIME::Write(bool islocal)
 {
-  if(IsValidDate()) 
+  if(!IsValidDate())
     {
       return false;
     }
@@ -133,9 +133,7 @@ bool XWINDOWSDATETIME::Write(bool islocal)
       return false;
     }
 
-  SetActualDateTime(this, islocal);
-
-  return true;
+  return SetActualDateTime(this, islocal);
 }
 
 
@@ -310,35 +308,59 @@ void XWINDOWSDATETIME::GetActualDateTime(XWINDOWSDATETIME* time, bool islocal)
 
 /**-------------------------------------------------------------------------------------------------------------------
 * 
-* @fn         void XWINDOWSDATETIME::SetActualDateTime(XWINDOWSDATETIME* time, bool islocal)
-* @brief      Set actual date time
+* @fn         bool XWINDOWSDATETIME::SetActualDateTime(XWINDOWSDATETIME* time, bool islocal)
+* @brief      Set OS clock (UTC via SetSystemTime, local via SetLocalTime). Enables SE_SYSTEMTIME_NAME first.
 * @ingroup    PLATFORM_WINDOWS
 * 
 * @param[in]  time : Time pointer to use.
 * @param[in]  islocal : Islocal value.
 * 
+* @return     bool : true if the OS accepted the new clock.
+* 
 * --------------------------------------------------------------------------------------------------------------------*/
-void XWINDOWSDATETIME::SetActualDateTime(XWINDOWSDATETIME* time, bool islocal)
+bool XWINDOWSDATETIME::SetActualDateTime(XWINDOWSDATETIME* time, bool islocal)
 {
+  if(!time) return false;
+
   SYSTEMTIME st;
 
-  st.wYear          = time->year;
-  st.wMonth         = time->month;
-  st.wDay           = time->day;
+  st.wYear          = (WORD)time->year;
+  st.wMonth         = (WORD)time->month;
+  st.wDay           = (WORD)time->day;
+  st.wDayOfWeek     = 0;
 
-  st.wHour          = time->hours;
-  st.wMinute        = time->minutes;
-  st.wSecond        = time->seconds;
-  st.wMilliseconds  = time->milliseconds;
+  st.wHour          = (WORD)time->hours;
+  st.wMinute        = (WORD)time->minutes;
+  st.wSecond        = (WORD)time->seconds;
+  st.wMilliseconds  = (WORD)time->milliseconds;
 
+  // SetSystemTime / SetLocalTime require SE_SYSTEMTIME_NAME; it is usually present but disabled
+  // until AdjustTokenPrivileges (admin or "Change the system time" user right).
+  HANDLE           hToken = NULL;
+  TOKEN_PRIVILEGES tkp;
+
+  if(OpenProcessToken(GetCurrentProcess(), TOKEN_ADJUST_PRIVILEGES | TOKEN_QUERY, &hToken))
+    {
+      if(LookupPrivilegeValue(NULL, SE_SYSTEMTIME_NAME, &tkp.Privileges[0].Luid))
+        {
+          tkp.PrivilegeCount           = 1;
+          tkp.Privileges[0].Attributes = SE_PRIVILEGE_ENABLED;
+          AdjustTokenPrivileges(hToken, FALSE, &tkp, 0, (PTOKEN_PRIVILEGES)NULL, 0);
+        }
+      CloseHandle(hToken);
+    }
+
+  BOOL ok = FALSE;
   if(islocal)
     {
-      SetLocalTime(&st);
+      ok = SetLocalTime(&st);
     }
    else
     {
-      SetSystemTime(&st);
+      ok = SetSystemTime(&st);
     }
+
+  return (ok != FALSE);
 }
 
 

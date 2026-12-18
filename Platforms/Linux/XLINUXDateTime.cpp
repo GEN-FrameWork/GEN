@@ -38,6 +38,7 @@
 
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 #include <time.h>
 #include <unistd.h>
 #include <cmath>
@@ -141,14 +142,17 @@ bool XLINUXDATETIME::Read(bool islocal)
 * --------------------------------------------------------------------------------------------------------------------*/
 bool XLINUXDATETIME::Write(bool islocal)
 {
-  if(IsValidDate())
+  if(!IsValidDate())
     {
       return false;
     }
 
-  SetActualDateTime(this, islocal);
+  if(IsLocal() != islocal)
+    {
+      return false;
+    }
 
-  return true;
+  return SetActualDateTime(this, islocal);
 }
 
 
@@ -357,31 +361,71 @@ void XLINUXDATETIME::GetActualDateTime(XLINUXDATETIME* timed, bool islocal)
 
 /**-------------------------------------------------------------------------------------------------------------------
 * 
-* @fn         void XLINUXDATETIME::SetActualDateTime(XLINUXDATETIME* timed, bool islocal)
-* @brief      Set actual date time
+* @fn         bool XLINUXDATETIME::SetActualDateTime(XLINUXDATETIME* timed, bool islocal)
+* @brief      Set OS clock via settimeofday (needs CAP_SYS_TIME / root). UTC uses timegm; local uses mktime.
 * @ingroup    PLATFORM_LINUX
 * 
 * @param[in]  timed : Timed pointer to use.
 * @param[in]  islocal : Islocal value.
 * 
+* @return     bool : true if the OS accepted the new clock.
+* 
 * --------------------------------------------------------------------------------------------------------------------*/
-void XLINUXDATETIME::SetActualDateTime(XLINUXDATETIME* timed, bool islocal)
+bool XLINUXDATETIME::SetActualDateTime(XLINUXDATETIME* timed, bool islocal)
 {
+  if(!timed) return false;
+
   struct tm      mytime;
   struct timeval systime;
 
-  mytime.tm_sec   = timed->seconds;       // Seconds
-  mytime.tm_min   = timed->minutes;       // Minutes
-  mytime.tm_hour  = timed->hours;         // Hours
-  mytime.tm_mday  = timed->day;           // Day of Month
-  mytime.tm_mon   = timed->month - 1;     // Month
-  mytime.tm_year  = timed->year  - 1900;  // Year
-  mytime.tm_isdst = IsDayLigthSavingTime();
+  memset(&mytime, 0, sizeof(mytime));
+  mytime.tm_sec   = timed->seconds;
+  mytime.tm_min   = timed->minutes;
+  mytime.tm_hour  = timed->hours;
+  mytime.tm_mday  = timed->day;
+  mytime.tm_mon   = timed->month - 1;
+  mytime.tm_year  = timed->year  - 1900;
 
-  systime.tv_sec  = mktime(&mytime);
-  systime.tv_usec = 0;
+  if(islocal)
+    {
+      mytime.tm_isdst = IsDayLigthSavingTime() ? 1 : 0;
+      systime.tv_sec  = mktime(&mytime);
+    }
+   else
+    {
+      // UTC wall time → epoch. Prefer timegm; else force TZ=UTC around mktime.
+      mytime.tm_isdst = 0;
+#if defined(_GNU_SOURCE) || defined(__USE_BSD) || defined(__APPLE__)
+      systime.tv_sec  = timegm(&mytime);
+#else
+      {
+        char* oldtz = getenv("TZ");
+        char  saved[256];
+        saved[0] = 0;
+        if(oldtz)
+          {
+            strncpy(saved, oldtz, sizeof(saved) - 1);
+            saved[sizeof(saved) - 1] = 0;
+          }
 
-  settimeofday(&systime, NULL);
+        setenv("TZ", "UTC", 1);
+        tzset();
+        systime.tv_sec = mktime(&mytime);
+
+        if(saved[0]) setenv("TZ", saved, 1);
+         else         unsetenv("TZ");
+        tzset();
+      }
+#endif
+    }
+
+  if(systime.tv_sec == (time_t)-1) return false;
+
+  systime.tv_usec = (suseconds_t)(timed->milliseconds * 1000);
+  if(systime.tv_usec < 0)     systime.tv_usec = 0;
+  if(systime.tv_usec > 999999) systime.tv_usec = 999999;
+
+  return (settimeofday(&systime, NULL) == 0);
 }
 
 

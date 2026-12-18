@@ -240,7 +240,7 @@ void DIOCOREPROTOCOL_CFG::SetMinSizeCompressContent(XDWORD minsizecompressconten
 * --------------------------------------------------------------------------------------------------------------------*/
 bool DIOCOREPROTOCOL_CFG::GetIsCipher()
 {
-  return iscipher;
+  return (ciphermode == DIOCOREPROTOCOL_CIPHERMODE_FASTCIPHER) || iscipher;
 }
 
 
@@ -250,12 +250,124 @@ bool DIOCOREPROTOCOL_CFG::GetIsCipher()
 * @brief      Set is cipher
 * @ingroup    DATAIO
 * 
-* @param[in]  iscipher : Iscipher value.
+* @param[in]  iscipher : Legacy flag; true maps to FASTCIPHER, false to NONE when not TLS.
 * 
 * --------------------------------------------------------------------------------------------------------------------*/
 void DIOCOREPROTOCOL_CFG::SetIsCipher(bool iscipher)
 {
   this->iscipher = iscipher;
+
+  if(iscipher)
+    {
+      if(ciphermode == DIOCOREPROTOCOL_CIPHERMODE_NONE)
+        {
+          ciphermode = DIOCOREPROTOCOL_CIPHERMODE_FASTCIPHER;
+        }
+    }
+   else if(ciphermode == DIOCOREPROTOCOL_CIPHERMODE_FASTCIPHER)
+    {
+      ciphermode = DIOCOREPROTOCOL_CIPHERMODE_NONE;
+    }
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @fn         DIOCOREPROTOCOL_CIPHERMODE DIOCOREPROTOCOL_CFG::GetCipherMode()
+* @brief      Get cipher mode
+* @ingroup    DATAIO
+* 
+* @return     DIOCOREPROTOCOL_CIPHERMODE : none, tls or fastcipher.
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
+DIOCOREPROTOCOL_CIPHERMODE DIOCOREPROTOCOL_CFG::GetCipherMode()
+{
+  return ciphermode;
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @fn         void DIOCOREPROTOCOL_CFG::SetCipherMode(DIOCOREPROTOCOL_CIPHERMODE ciphermode)
+* @brief      Set cipher mode
+* @ingroup    DATAIO
+* 
+* @param[in]  ciphermode : none, tls or fastcipher.
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
+void DIOCOREPROTOCOL_CFG::SetCipherMode(DIOCOREPROTOCOL_CIPHERMODE ciphermode)
+{
+  this->ciphermode = ciphermode;
+  this->iscipher   = (ciphermode == DIOCOREPROTOCOL_CIPHERMODE_FASTCIPHER);
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @fn         bool DIOCOREPROTOCOL_CFG::CipherMode_FromString(XCHAR* string, DIOCOREPROTOCOL_CIPHERMODE& ciphermode)
+* @brief      Cipher mode from string
+* @ingroup    DATAIO
+* 
+* @param[in]  string : none, tls or fastcipher.
+* @param[out] ciphermode : Parsed mode.
+* 
+* @return     bool : true if the string was recognized.
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
+bool DIOCOREPROTOCOL_CFG::CipherMode_FromString(XCHAR* string, DIOCOREPROTOCOL_CIPHERMODE& ciphermode)
+{
+  XSTRING value;
+
+  if(!string)
+    {
+      return false;
+    }
+
+  value = string;
+
+  if(!value.Compare(NL("none"), true) || value.IsEmpty())
+    {
+      ciphermode = DIOCOREPROTOCOL_CIPHERMODE_NONE;
+      return true;
+    }
+
+  if(!value.Compare(NL("tls"), true))
+    {
+      ciphermode = DIOCOREPROTOCOL_CIPHERMODE_TLS;
+      return true;
+    }
+
+  if(!value.Compare(NL("fastcipher"), true))
+    {
+      ciphermode = DIOCOREPROTOCOL_CIPHERMODE_FASTCIPHER;
+      return true;
+    }
+
+  return false;
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @fn         bool DIOCOREPROTOCOL_CFG::CipherMode_ToString(DIOCOREPROTOCOL_CIPHERMODE ciphermode, XSTRING& string)
+* @brief      Cipher mode to string
+* @ingroup    DATAIO
+* 
+* @param[in]  ciphermode : Mode value.
+* @param[out] string : Output string.
+* 
+* @return     bool : true if the operation is successful; otherwise false.
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
+bool DIOCOREPROTOCOL_CFG::CipherMode_ToString(DIOCOREPROTOCOL_CIPHERMODE ciphermode, XSTRING& string)
+{
+  switch(ciphermode)
+    {
+      case DIOCOREPROTOCOL_CIPHERMODE_NONE       : string = NL("none");       return true;
+      case DIOCOREPROTOCOL_CIPHERMODE_TLS        : string = NL("tls");        return true;
+      case DIOCOREPROTOCOL_CIPHERMODE_FASTCIPHER : string = NL("fastcipher"); return true;
+                                       default   : string.Empty();            return false;
+    }
 }
 
 
@@ -507,6 +619,271 @@ XDWORD DIOCOREPROTOCOL_CFG::BusMode_GetTimeOutSendData()
 }
 
 
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @fn         DIOCOREPROTOCOL_CHANNELMODE DIOCOREPROTOCOL_CFG::GetChannelMode()
+* @brief      Get channel mode
+* @ingroup    DATAIO
+* 
+* @return     DIOCOREPROTOCOL_CHANNELMODE : DUPLEX (default) or HALF.
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
+DIOCOREPROTOCOL_CHANNELMODE DIOCOREPROTOCOL_CFG::GetChannelMode()
+{
+  return channelmode;
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @fn         void DIOCOREPROTOCOL_CFG::SetChannelMode(DIOCOREPROTOCOL_CHANNELMODE channelmode)
+* @brief      Set channel mode
+* @ingroup    DATAIO
+* 
+* @param[in]  channelmode : DUPLEX or HALF (half-duplex medium policy).
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
+void DIOCOREPROTOCOL_CFG::SetChannelMode(DIOCOREPROTOCOL_CHANNELMODE channelmode)
+{
+  this->channelmode = channelmode;
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @fn         bool DIOCOREPROTOCOL_CFG::Channel_IsHalf()
+* @brief      Channel is half
+* @ingroup    DATAIO
+* 
+* @return     bool : true when HALF channel mode is set or legacy BusMode is active.
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
+bool DIOCOREPROTOCOL_CFG::Channel_IsHalf()
+{
+  return ((channelmode == DIOCOREPROTOCOL_CHANNELMODE_HALF) || busmodeactive);
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @fn         XDWORD DIOCOREPROTOCOL_CFG::Channel_GetTimeOutBusFree()
+* @brief      Channel get time out bus free
+* @ingroup    DATAIO
+* 
+* @return     XDWORD : Listen-before-talk wait used by half-duplex send.
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
+XDWORD DIOCOREPROTOCOL_CFG::Channel_GetTimeOutBusFree()
+{
+  if(channelmode == DIOCOREPROTOCOL_CHANNELMODE_HALF)
+    {
+      return half_timeoutbusfree;
+    }
+
+  return busmodetimeoutbusfree;
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @fn         XDWORD DIOCOREPROTOCOL_CFG::Channel_GetTimeOutSendData()
+* @brief      Channel get time out send data
+* @ingroup    DATAIO
+* 
+* @return     XDWORD : Flush wait used by half-duplex send.
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
+XDWORD DIOCOREPROTOCOL_CFG::Channel_GetTimeOutSendData()
+{
+  if(channelmode == DIOCOREPROTOCOL_CHANNELMODE_HALF)
+    {
+      return half_timeoutsenddata;
+    }
+
+  return busmodetimeoutsenddata;
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @fn         XDWORD DIOCOREPROTOCOL_CFG::GetHalfTimeOutBusFree()
+* @brief      Get half time out bus free
+* @ingroup    DATAIO
+* 
+* @return     XDWORD : HALF listen-before-talk timeout in seconds.
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
+XDWORD DIOCOREPROTOCOL_CFG::GetHalfTimeOutBusFree()
+{
+  return half_timeoutbusfree;
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @fn         void DIOCOREPROTOCOL_CFG::SetHalfTimeOutBusFree(XDWORD half_timeoutbusfree)
+* @brief      Set half time out bus free
+* @ingroup    DATAIO
+* 
+* @param[in]  half_timeoutbusfree : HALF listen-before-talk timeout in seconds.
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
+void DIOCOREPROTOCOL_CFG::SetHalfTimeOutBusFree(XDWORD half_timeoutbusfree)
+{
+  this->half_timeoutbusfree = half_timeoutbusfree;
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @fn         XDWORD DIOCOREPROTOCOL_CFG::GetHalfTimeOutSendData()
+* @brief      Get half time out send data
+* @ingroup    DATAIO
+* 
+* @return     XDWORD : HALF flush timeout in seconds.
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
+XDWORD DIOCOREPROTOCOL_CFG::GetHalfTimeOutSendData()
+{
+  return half_timeoutsenddata;
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @fn         void DIOCOREPROTOCOL_CFG::SetHalfTimeOutSendData(XDWORD half_timeoutsenddata)
+* @brief      Set half time out send data
+* @ingroup    DATAIO
+* 
+* @param[in]  half_timeoutsenddata : HALF flush timeout in seconds.
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
+void DIOCOREPROTOCOL_CFG::SetHalfTimeOutSendData(XDWORD half_timeoutsenddata)
+{
+  this->half_timeoutsenddata = half_timeoutsenddata;
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @fn         XDWORD DIOCOREPROTOCOL_CFG::GetHalfMaxRetries()
+* @brief      Get half max retries
+* @ingroup    DATAIO
+* 
+* @return     XDWORD : Extra send attempts after the first when channel mode is HALF.
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
+XDWORD DIOCOREPROTOCOL_CFG::GetHalfMaxRetries()
+{
+  return half_maxretries;
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @fn         void DIOCOREPROTOCOL_CFG::SetHalfMaxRetries(XDWORD half_maxretries)
+* @brief      Set half max retries
+* @ingroup    DATAIO
+* 
+* @param[in]  half_maxretries : Extra send attempts after the first when channel mode is HALF.
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
+void DIOCOREPROTOCOL_CFG::SetHalfMaxRetries(XDWORD half_maxretries)
+{
+  this->half_maxretries = half_maxretries;
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @fn         XDWORD DIOCOREPROTOCOL_CFG::GetHalfMaxFrameSize()
+* @brief      Get half max frame size
+* @ingroup    DATAIO
+* 
+* @return     XDWORD : Max content bytes per frame in HALF before existing chunking applies.
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
+XDWORD DIOCOREPROTOCOL_CFG::GetHalfMaxFrameSize()
+{
+  return half_maxframesize;
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @fn         void DIOCOREPROTOCOL_CFG::SetHalfMaxFrameSize(XDWORD half_maxframesize)
+* @brief      Set half max frame size
+* @ingroup    DATAIO
+* 
+* @param[in]  half_maxframesize : Max content bytes per frame in HALF before chunking.
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
+void DIOCOREPROTOCOL_CFG::SetHalfMaxFrameSize(XDWORD half_maxframesize)
+{
+  this->half_maxframesize = half_maxframesize;
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @fn         bool DIOCOREPROTOCOL_CFG::GetTimeSyncEnable()
+* @brief      Get time sync enable
+* @ingroup    DATAIO
+* 
+* @return     bool : true when client clock sync from Heartbeat is enabled.
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
+bool DIOCOREPROTOCOL_CFG::GetTimeSyncEnable()
+{
+  return timesyncenable;
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @fn         void DIOCOREPROTOCOL_CFG::SetTimeSyncEnable(bool timesyncenable)
+* @brief      Set time sync enable
+* @ingroup    DATAIO
+* 
+* @param[in]  timesyncenable : Enable client clock sync from Heartbeat responses.
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
+void DIOCOREPROTOCOL_CFG::SetTimeSyncEnable(bool timesyncenable)
+{
+  this->timesyncenable = timesyncenable;
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @fn         XDWORD DIOCOREPROTOCOL_CFG::GetTimeSyncInterval()
+* @brief      Get time sync interval
+* @ingroup    DATAIO
+* 
+* @return     XDWORD : Maximum seconds between client clock re-syncs.
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
+XDWORD DIOCOREPROTOCOL_CFG::GetTimeSyncInterval()
+{
+  return timesyncinterval;
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @fn         void DIOCOREPROTOCOL_CFG::SetTimeSyncInterval(XDWORD timesyncinterval)
+* @brief      Set time sync interval
+* @ingroup    DATAIO
+* 
+* @param[in]  timesyncinterval : Maximum seconds between client clock re-syncs.
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
+void DIOCOREPROTOCOL_CFG::SetTimeSyncInterval(XDWORD timesyncinterval)
+{
+  this->timesyncinterval = timesyncinterval;
+}
+
+
 #ifdef DIO_COREPROTOCOL_FILETRANSFER_ACTIVE
 /**-------------------------------------------------------------------------------------------------------------------
 * 
@@ -557,6 +934,7 @@ void DIOCOREPROTOCOL_CFG::Clean()
   minsizecompresscontent                = DIOCOREPROTOCOL_CFG_DEFAULT_MINSIZECOMPRESS;
 
   iscipher                              = false;
+  ciphermode                            = DIOCOREPROTOCOL_CFG_DEFAULT_CIPHERMODE;
 
   authenticationmode                    = DIOCOREPROTOCOL_AUTHENTICATIONMODE_NONE;
 
@@ -570,6 +948,15 @@ void DIOCOREPROTOCOL_CFG::Clean()
   busmodeactive                         = false;
   busmodetimeoutbusfree                 = 0;
   busmodetimeoutsenddata                = 0;
+
+  channelmode                           = DIOCOREPROTOCOL_CFG_DEFAULT_CHANNELMODE;
+  half_timeoutbusfree                   = DIOCOREPROTOCOL_CFG_DEFAULT_HALF_TIMEOUTBUSFREE;
+  half_timeoutsenddata                  = DIOCOREPROTOCOL_CFG_DEFAULT_HALF_TIMEOUTSENDDATA;
+  half_maxretries                       = DIOCOREPROTOCOL_CFG_DEFAULT_HALF_MAXRETRIES;
+  half_maxframesize                     = DIOCOREPROTOCOL_CFG_DEFAULT_HALF_MAXFRAMESIZE;
+
+  timesyncenable                        = DIOCOREPROTOCOL_CFG_DEFAULT_TIMESYNCENABLE;
+  timesyncinterval                      = DIOCOREPROTOCOL_CFG_DEFAULT_TIMESYNCINTERVAL;
 
   #ifdef DIO_COREPROTOCOL_FILETRANSFER_ACTIVE
   maxfilesize                           = DIOCOREPROTOCOL_CFG_DEFAULT_MAXFILESIZE;

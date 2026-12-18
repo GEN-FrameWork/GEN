@@ -4913,13 +4913,11 @@ bool XSTRING::ConvertToUTF8(XBYTE* data, int& size, bool addzeroatend)
 
   if(addzeroatend)
     {
-      data[j]=0;     
+      data[j]=0;
     }
-   else 
-    {
-      j--;
-    }
- 
+
+  // Never j-- here: that dropped the last payload byte on the wire (base64 padding '='),
+  // which made HALF frames decode as size+1 and fail the encapsulated CRC32.
   size = j;
 
   return true;
@@ -4955,7 +4953,29 @@ bool XSTRING::ConvertToUTF8(XBUFFER& xbuffer, bool addzeroatend)
 
   int _size  = xbuffer.GetSize();
 
-  return ConvertToUTF8(xbuffer.Get(), _size, addzeroatend);
+  if(!ConvertToUTF8(xbuffer.Get(), _size, addzeroatend))
+    {
+      return false;
+    }
+
+  // For wire payloads (no trailing NUL) keep logical size = bytes written.
+  // When addzeroatend is set the buffer still reserves the NUL slot for C-string users.
+  if(!addzeroatend)
+    {
+      if(_size < 0)
+        {
+          _size = 0;
+        }
+
+      if((XDWORD)_size > xbuffer.GetSize())
+        {
+          _size = (int)xbuffer.GetSize();
+        }
+
+      xbuffer.SetSize((XDWORD)_size);
+    }
+
+  return true;
 }
 
 
@@ -6585,36 +6605,36 @@ void XSTRING::Base64_EncodeBlock(XBYTE *in, XBYTE *out, int len)
 bool XSTRING::Base64_Encode(XBYTE* buffer, XDWORD buffersize, XSTRING& line)
 {
   XBYTE in[3]     = { 0 };
-	XBYTE out[4]    = { 0 };
-  int   i;
-  int   len;
-  int   cin       = 0;
-  
-	*in   = (XBYTE) 0;
-	*out  = (XBYTE) 0;
+  XBYTE out[4]    = { 0 };
+  XDWORD cin      = 0;
 
-  while((XDWORD)cin < buffersize) 
+  if(!buffer && buffersize)
     {
-      len = 0;
-      for(i = 0; i < 3; i++) 
-        {
-          in[i] = (XBYTE)buffer[cin++];
+      return false;
+    }
 
-          if((XDWORD)cin <= buffersize) 
+  line.Empty();
+
+  while(cin < buffersize)
+    {
+      int len = 0;
+
+      in[0] = in[1] = in[2] = 0;
+
+      for(int i = 0; i < 3; i++)
+        {
+          if(cin < buffersize)
             {
+              in[i] = buffer[cin++];
               len++;
-            }
-           else 
-            {
-              in[i] = (XBYTE)0;
             }
         }
 
-      if(len > 0) 
+      if(len > 0)
         {
-          Base64_EncodeBlock(in, out, len );
-          line.Add(out, 4);	                
-        }      
+          Base64_EncodeBlock(in, out, len);
+          line.Add(out, 4);
+        }
     }
 
   return true;
@@ -6654,48 +6674,73 @@ void XSTRING::Base64_DecodeBlock(XBYTE in[4], XBYTE out[3])
 * --------------------------------------------------------------------------------------------------------------------*/
 bool XSTRING::Base64_Decode(const char* in_buffer, int in_buffer_size, XBUFFER& outbuffer) 
 {
-  XBYTE       in[4]; 
+  XBYTE       in[4];
   XBYTE       out[3];
-  XBYTE       v;
-  int         i;
-  int         len;    
-  const char* ptr  = in_buffer;
-    
-  while (ptr <= in_buffer + in_buffer_size) 
+  const char* ptr = in_buffer;
+  const char* end = in_buffer + in_buffer_size;
+
+  if(!in_buffer || in_buffer_size <= 0)
     {
-      for(len = 0, i = 0; i < 4 && (ptr <= in_buffer + in_buffer_size); i++) 
+      return false;
+    }
+
+  while(ptr < end)
+    {
+      int len = 0;
+      int pad = 0;
+
+      in[0] = in[1] = in[2] = in[3] = 0;
+
+      for(int i = 0; i < 4 && ptr < end; )
         {
-          v = 0;
-          while((ptr <= in_buffer + in_buffer_size) && v == 0) 
+          XBYTE c = (XBYTE)(*ptr++);
+
+          if(c == '=')
             {
-              v = (XBYTE)ptr[0];
-              ptr++;
-              v = (XBYTE)((v < 43 || v > 122) ? 0 : decodetablebase64[v - 43]);
-              if(v) v = (XBYTE)((v == '$') ? 0 : v - 61);
+              in[i++] = 0;
+              len++;
+              pad++;
+              continue;
             }
 
-          if(ptr <= in_buffer + in_buffer_size) 
+          if(c < 43 || c > 122)
             {
-              len++;
-              if(v) in[i] = (XBYTE)(v - 1);
-            } 
-           else 
-            {
-              in[i] = 0;
+              continue;
             }
+
+          XBYTE v = (XBYTE)decodetablebase64[c - 43];
+          if(!v || v == '$')
+            {
+              continue;
+            }
+
+          in[i++] = (XBYTE)((v - 61) - 1);
+          len++;
         }
 
-      if(len) 
+      if(len)
         {
           Base64_DecodeBlock(in, out);
 
-          for(i = 0; i < len - 1; i++) 
+          // 4 sextets → 3 bytes; each '=' padding removes one trailing byte.
+          int nout = len - 1;
+          if(pad > 0)
             {
-              outbuffer.Add(out[i]);              
+              nout = 3 - pad;
+            }
+
+          if(nout < 0)
+            {
+              nout = 0;
+            }
+
+          for(int i = 0; i < nout; i++)
+            {
+              outbuffer.Add(out[i]);
             }
         }
     }
-    
+
   return outbuffer.GetSize()?true:false;
 }
 

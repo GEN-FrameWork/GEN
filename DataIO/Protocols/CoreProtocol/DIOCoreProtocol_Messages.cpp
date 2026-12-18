@@ -290,74 +290,51 @@ bool DIOCOREPROTOCOL_MESSAGES::Delete(XUUID* IDmessage)
   if(GetAll()->IsEmpty())
     {
       return false;
-    }  
+    }
 
   if(xmutexmessages)
     {
       xmutexmessages->Lock();
     }
-  
 
-  bool    status  = false;
-  XDWORD  c       = 0;
+  bool   status = false;
+  XDWORD c      = 0;
 
   while(c < GetAll()->GetSize())    
     {
-      DIOCOREPROTOCOL_MESSAGE* request            = NULL;
-      DIOCOREPROTOCOL_MESSAGE* response           = NULL;
-      bool                     statusmessageID[2] = { false, false }; 
+      DIOCOREPROTOCOL_MESSAGE* request  = (DIOCOREPROTOCOL_MESSAGE*)GetAll()->GetKey(c);
+      DIOCOREPROTOCOL_MESSAGE* response = (DIOCOREPROTOCOL_MESSAGE*)GetAll()->GetElement(c);
+      bool                     id_req   = false;
+      bool                     id_resp  = false;
 
-      request = (DIOCOREPROTOCOL_MESSAGE*)GetAll()->GetKey(c);    
-      if(request)
+      if(request && request->GetHeader() && request->GetHeader()->GetIDMessage())
         {
-          if(request->GetHeader())
-            {
-              if(request->GetHeader()->GetIDMessage()->Compare((*IDmessage)))
-                {
-                  statusmessageID[0] = true;                  
-                }
-            }
+          id_req = request->GetHeader()->GetIDMessage()->Compare((*IDmessage));
         }
 
-      response = (DIOCOREPROTOCOL_MESSAGE*)GetAll()->GetElement(c);
-      if(response)
+      if(response && response->GetHeader() && response->GetHeader()->GetIDMessage())
         {
-          if(response->GetHeader())
-            {
-              if(response->GetHeader()->GetIDMessage()->Compare((*IDmessage)))
-                {
-                  statusmessageID[1] = true;                                   
-                }
-            }
+          id_resp = response->GetHeader()->GetIDMessage()->Compare((*IDmessage));
         }
-      
-      if(statusmessageID[0] && statusmessageID[1])
-        {     
-          status = GetAll()->Delete(request);
+
+      // Only remove completed RPC pairs (request + response with same ID).
+      // Outbound requests sit as (consumed, NULL) until the response arrives — do not orphan-delete them.
+      if(id_req && id_resp)
+        {
+          status = GetAll()->Delete(request, response);
           if(status)
-            {                  
-              GEN_DELETE request; 
+            {
+              GEN_DELETE request;
               GEN_DELETE response;
-
-              status  = true;
               break;
-            }            
-        }  
-                
-      c++;              
-    }
- 
-  // ----------------------------------------------------------------------------------------------------------------           
+            }
+        }
 
-  if(!status)
-    {
-      XSTRING UUID;
-      IDmessage->GetToString(UUID);
-
-      XTRACE_PRINTCOLOR(XTRACE_COLOR_RED, NL("[DIO Core Protocol Messages] Delete message %s"), UUID.Get());
+      c++;
     }
 
-  // ----------------------------------------------------------------------------------------------------------------       
+  // Silent on miss: concurrent GC (read vs update thread) often races on the same pair.
+  // Prefer DeleteConsumedPairs() which removes all eligible pairs under one lock.
 
   if(xmutexmessages)
     {
@@ -365,6 +342,53 @@ bool DIOCOREPROTOCOL_MESSAGES::Delete(XUUID* IDmessage)
     }
 
   return status;
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @fn         XDWORD DIOCOREPROTOCOL_MESSAGES::DeleteConsumedPairs()
+* @brief      Delete all consumed request/response pairs under a single mutex hold
+* @ingroup    DATAIO
+* 
+* @return     XDWORD : Number of pairs removed.
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
+XDWORD DIOCOREPROTOCOL_MESSAGES::DeleteConsumedPairs()
+{
+  if(xmutexmessages)
+    {
+      xmutexmessages->Lock();
+    }
+
+  XDWORD removed = 0;
+  XDWORD c       = 0;
+
+  while(c < allmessages.GetSize())
+    {
+      DIOCOREPROTOCOL_MESSAGE* request  = allmessages.GetKey(c);
+      DIOCOREPROTOCOL_MESSAGE* response = allmessages.GetElement(c);
+
+      if(request && response && request->IsConsumed() && response->IsConsumed())
+        {
+          if(allmessages.Delete(request, response))
+            {
+              GEN_DELETE request;
+              GEN_DELETE response;
+              removed++;
+              continue;
+            }
+        }
+
+      c++;
+    }
+
+  if(xmutexmessages)
+    {
+      xmutexmessages->UnLock();
+    }
+
+  return removed;
 }
 
 
@@ -423,6 +447,8 @@ int DIOCOREPROTOCOL_MESSAGES::FindRequest(XUUID* IDmessage)
 
   int result = NOTFOUND;
 
+  // Do not skip consumed: AddResponse must attach to outbound requests already marked
+  // consumed at SendMsg time.
   for(XDWORD c=0; c<allmessages.GetSize(); c++)
     {
       DIOCOREPROTOCOL_MESSAGE* message_request = allmessages.GetKey(c);
@@ -468,7 +494,7 @@ int DIOCOREPROTOCOL_MESSAGES::FindResponse(XUUID* IDmessage)
   for(XDWORD c=0; c<allmessages.GetSize(); c++)
     {
       DIOCOREPROTOCOL_MESSAGE* message_response = allmessages.GetElement(c);
-      if(message_response)
+      if(message_response && !message_response->IsConsumed())
         {
           if(message_response->GetHeader()->GetIDMessage()->Compare((*IDmessage)))
             {
@@ -511,7 +537,7 @@ int DIOCOREPROTOCOL_MESSAGES::FindRequest(DIOCOREPROTOCOL_HEADER_OPERATION opera
   for(XDWORD c=0; c<allmessages.GetSize(); c++)
     {
       DIOCOREPROTOCOL_MESSAGE* message_request = allmessages.GetKey(c);
-      if(message_request)
+      if(message_request && !message_request->IsConsumed())
         {
           if((message_request->GetHeader()->GetOperation() == operation) && !message_request->GetHeader()->GetOperationParam()->Compare(operation_param))
             {
@@ -554,7 +580,7 @@ int DIOCOREPROTOCOL_MESSAGES::FindResponse(DIOCOREPROTOCOL_HEADER_OPERATION oper
   for(XDWORD c=0; c<allmessages.GetSize(); c++)
     {
       DIOCOREPROTOCOL_MESSAGE* message_response = allmessages.GetElement(c);
-      if(message_response)
+      if(message_response && !message_response->IsConsumed())
         {
           if((message_response->GetHeader()->GetOperation() == operation) && !message_response->GetHeader()->GetOperationParam()->Compare(operation_param))
             {
@@ -570,6 +596,90 @@ int DIOCOREPROTOCOL_MESSAGES::FindResponse(DIOCOREPROTOCOL_HEADER_OPERATION oper
     }
 
   return result;
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @fn         bool DIOCOREPROTOCOL_MESSAGES::ConsumeResponse(XUUID* IDmessage, XBUFFER& content)
+* @brief      Find response by ID, copy content and mark consumed under the messages mutex
+* @ingroup    DATAIO
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
+bool DIOCOREPROTOCOL_MESSAGES::ConsumeResponse(XUUID* IDmessage, XBUFFER& content)
+{
+  if(!IDmessage)
+    {
+      return false;
+    }
+
+  if(xmutexmessages)
+    {
+      xmutexmessages->Lock();
+    }
+
+  bool status = false;
+
+  for(XDWORD c=0; c<allmessages.GetSize(); c++)
+    {
+      DIOCOREPROTOCOL_MESSAGE* message_response = allmessages.GetElement(c);
+      if(message_response && !message_response->IsConsumed() &&
+         message_response->GetHeader() && message_response->GetHeader()->GetIDMessage() &&
+         message_response->GetHeader()->GetIDMessage()->Compare((*IDmessage)))
+        {
+          content.CopyFrom((*message_response->GetContent()));
+          message_response->SetIsConsumed(true);
+          status = true;
+          break;
+        }
+    }
+
+  if(xmutexmessages)
+    {
+      xmutexmessages->UnLock();
+    }
+
+  return status;
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @fn         bool DIOCOREPROTOCOL_MESSAGES::ConsumeMessage(bool isrequest, DIOCOREPROTOCOL_HEADER_OPERATION operation, XCHAR* operation_param, DIOCOREPROTOCOL_HEADER& header, XBUFFER& content)
+* @brief      Find request/response by operation, copy header+content and mark consumed under mutex
+* @ingroup    DATAIO
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
+bool DIOCOREPROTOCOL_MESSAGES::ConsumeMessage(bool isrequest, DIOCOREPROTOCOL_HEADER_OPERATION operation, XCHAR* operation_param, DIOCOREPROTOCOL_HEADER& header, XBUFFER& content)
+{
+  if(xmutexmessages)
+    {
+      xmutexmessages->Lock();
+    }
+
+  bool status = false;
+
+  for(XDWORD c=0; c<allmessages.GetSize(); c++)
+    {
+      DIOCOREPROTOCOL_MESSAGE* message = isrequest ? allmessages.GetKey(c) : allmessages.GetElement(c);
+      if(message && !message->IsConsumed() && message->GetHeader() &&
+         (message->GetHeader()->GetOperation() == operation) &&
+         !message->GetHeader()->GetOperationParam()->Compare(operation_param))
+        {
+          header.CopyFrom(message->GetHeader());
+          content.Add(message->GetContent());
+          message->SetIsConsumed(true);
+          status = true;
+          break;
+        }
+    }
+
+  if(xmutexmessages)
+    {
+      xmutexmessages->UnLock();
+    }
+
+  return status;
 }
 
 

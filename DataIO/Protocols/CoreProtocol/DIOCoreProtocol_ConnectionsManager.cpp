@@ -142,15 +142,14 @@ bool DIOCOREPROTOCOL_CONNECTIONSMANAGER::Ini()
           SubscribeEvent(DIOSTREAM_XEVENT_TYPE_CONNECTED    , diostream);
           SubscribeEvent(DIOSTREAM_XEVENT_TYPE_DISCONNECTED , diostream);
   
+          // Non-blocking startup: do not fail Ini if the port/peer is down.
+          // Application (NetConn) retries via DIOSTREAM Close/Open.
           if(diostream->Open())
             {
-              if(diostream->GetConfig()->IsServer())
+              if(diostream->GetConfig() && diostream->GetConfig()->IsServer())
                 {
-                  if(!diostream->WaitToConnected(3))                
-                    {
-                      return false;
-                    } 
-                }            
+                  diostream->WaitToConnected(1);
+                }
             }
         }
     }
@@ -164,6 +163,22 @@ bool DIOCOREPROTOCOL_CONNECTIONSMANAGER::Ini()
   connections_delete_xmutex=GEN_XFACTORY.Create_Mutex();
   if(connections_delete_xmutex) 
     {
+      #ifdef DIO_COREPROTOCOL_FILETRANSFER_ACTIVE
+      fileask_response_xmutex = GEN_XFACTORY.Create_Mutex();
+      if(!fileask_response_xmutex)
+        {
+          End();
+          return false;
+        }
+
+      fileask_response_xthread = CREATEXTHREAD(XTHREADGROUPID_DIOPROTOCOL_CONNECTIONMANAGER, NL("DIOPROTOCOL_CONNECTIONSMANAGER::FileAskResponse"), ThreadFileAskResponse, (void*)this);
+      if(!fileask_response_xthread || !fileask_response_xthread->Ini())
+        {
+          End();
+          return false;
+        }
+      #endif
+
       connections_xthread = CREATEXTHREAD(XTHREADGROUPID_DIOPROTOCOL_CONNECTIONMANAGER, NL("DIOPROTOCOL_CONNECTIONSMANAGER::Ini"), ThreadConnections, (void*)this);
       if(connections_xthread)
         {
@@ -205,6 +220,40 @@ bool DIOCOREPROTOCOL_CONNECTIONSMANAGER::Ini()
 bool DIOCOREPROTOCOL_CONNECTIONSMANAGER::End()
 { 
   leavingactive = true;
+
+  // Abort in-flight RPCs/File_* before tearing down threads (prevents AV on ESC mid-transfer).
+  for(XDWORD c=0; c<connections.GetSize(); c++)
+    {
+      DIOCOREPROTOCOL_CONNECTION* connection = connections.Get(c);
+      if(connection)
+        {
+          connection->Channel_AbortPendingResult();
+          connection->Channel_ClearChunkAssemblies();
+          if(connection->Status_Get() != DIOCOREPROTOCOL_CONNECTION_STATUS_DISCONNECTED)
+            {
+              connection->SetEvent(DIOCOREPROTOCOL_CONNECTION_XFSMEVENT_DISCONNECTED);
+            }
+        }
+    }
+
+  #ifdef DIO_COREPROTOCOL_FILETRANSFER_ACTIVE
+  if(fileask_response_xthread)
+    {
+      fileask_response_xthread->End();
+      DELETEXTHREAD(XTHREADGROUPID_DIOPROTOCOL_CONNECTIONMANAGER, fileask_response_xthread);
+      fileask_response_xthread = NULL;
+    }
+
+  if(fileask_response_xmutex)
+    {
+      GEN_XFACTORY.Delete_Mutex(fileask_response_xmutex);
+      fileask_response_xmutex = NULL;
+    }
+
+  fileask_response_pending    = false;
+  fileask_response_connection = NULL;
+  fileask_response_envelope.Empty();
+  #endif
 
   if(automaticoperations_xthread)
     {
@@ -549,23 +598,35 @@ DIOCOREPROTOCOL_CONNECTION* DIOCOREPROTOCOL_CONNECTIONSMANAGER::Connections_Add(
     }
 
   DIOCOREPROTOCOL_CONNECTION* connection = Connections_Get(diostream);
+  if(connection)
+    {
+      // Same DIOSTREAM already has a connection entry — never Add() again (duplicate
+      // vector slots caused double Update/hello and identical UUID rows in the UI).
+      if(connection->Status_Get() == DIOCOREPROTOCOL_CONNECTION_STATUS_DISCONNECTED)
+        {
+          Connections_Delete(connection);
+          connection = NULL;
+        }
+       else
+        {
+          return connection;
+        }
+    }
+
+  connection = CreateConnection();
   if(!connection)
     {
-      connection = CreateConnection();
-      if(!connection)
-        {
-          return NULL;
-        }
-
-      connection->SetConnectionsManager(this);
+      return NULL;
     }
+
+  connection->SetConnectionsManager(this);
 
   if(connections_delete_xmutex)
     {
       connections_delete_xmutex->Lock();
     }
 
-  bool status = connections.Add(connection);
+  connections.Add(connection);
 
   if(connections_delete_xmutex)
     {
@@ -602,17 +663,15 @@ DIOCOREPROTOCOL_CONNECTION* DIOCOREPROTOCOL_CONNECTIONSMANAGER::Connections_Get(
   for(XDWORD c=0; c<connections.GetSize(); c++)
     {
       DIOCOREPROTOCOL_CONNECTION* connection = connections.Get(c);
-      if(connection)  
+      if(connection && connection->GetCoreProtocol() &&
+         (connection->GetCoreProtocol()->GetDIOStream() == diostream))
         {
-          if(connection->GetCoreProtocol()->GetDIOStream() == diostream)
+          if(connections_delete_xmutex)
             {
-              if(connections_delete_xmutex)
-                  {
-                    connections_delete_xmutex->UnLock();
-                  }
-
-              return connection;
+              connections_delete_xmutex->UnLock();
             }
+
+          return connection;
         }
     }
 
@@ -723,9 +782,20 @@ bool DIOCOREPROTOCOL_CONNECTIONSMANAGER::Connections_DeleteAllDisconnected()
       if(connection)  
         {
           if(connection->Status_Get() == DIOCOREPROTOCOL_CONNECTION_STATUS_DISCONNECTED)
-            {            
-              if(connection->GetXTimerStatus()->GetMeasureSeconds() >= connection->GetCoreProtocol()->GetProtocolCFG()->GetTimeToEliminateConnectionDisconnect())
-                {                                                       
+            {
+              DIOCOREPROTOCOL*      coreprotocol = connection->GetCoreProtocol();
+              DIOCOREPROTOCOL_CFG*  protocolcfg  = coreprotocol ? coreprotocol->GetProtocolCFG() : NULL;
+              XTIMER*               statustimer  = connection->GetXTimerStatus();
+
+              if(!protocolcfg || !statustimer)
+                {
+                  connections.Delete(connection);
+                  GEN_DELETE connection;
+                  continue;
+                }
+
+              if(statustimer->GetMeasureSeconds() >= protocolcfg->GetTimeToEliminateConnectionDisconnect())
+                {
                   connections.Delete(connection);
                   GEN_DELETE connection;
 
@@ -1003,34 +1073,7 @@ bool DIOCOREPROTOCOL_CONNECTIONSMANAGER::Connections_ReadMessages()
               DIOCOREPROTOCOL_MESSAGES* messages = connection->Messages_GetAll();
               if(messages)
                 {
-                  int   indexmsg  = 0;
-                  bool  deletemsg = false;
-
-                  while(indexmsg < messages->GetAll()->GetSize())
-                    {
-                      DIOCOREPROTOCOL_MESSAGE* message[2];
-
-                      message[0] = messages->GetAll()->GetKey(indexmsg);
-                      message[1] = messages->GetAll()->GetElement(indexmsg);
-
-                      deletemsg = false;
-                          
-                      if(message[0] && message[1])
-                        {
-                          if(message[0]->IsConsumed() && message[1]->IsConsumed())
-                            {                              
-                              if(messages->Delete(message[0]->GetHeader()->GetIDMessage()))
-                                {
-                                  deletemsg = true;            
-                                }                              
-                            }
-                        }
-
-                      if(!deletemsg)
-                        {
-                          indexmsg++;
-                        }
-                    }
+                  messages->DeleteConsumedPairs();
                 }
             }
 
@@ -1539,6 +1582,11 @@ bool DIOCOREPROTOCOL_CONNECTIONSMANAGER::FileTransfer_SendConfirm(DIOCOREPROTOCO
   if(error)
     {
       confirm.GetError()->Set(error);
+      XTRACE_PRINTCOLOR(XTRACE_COLOR_RED, NL("[DIO Core Protocol] FileTransfer confirm error: %s"), error);
+    }
+   else
+    {
+      XTRACE_PRINTCOLOR(XTRACE_COLOR_BLUE, NL("[DIO Core Protocol] FileTransfer confirm ok (isask=%d)"), isask?1:0);
     }
 
   if(!DIOCOREPROTOCOL_SERIALIZATION::SerializeToBuffer(message->GetHeader()->GetSerializationFormat(), &confirm, response))
@@ -1628,9 +1676,7 @@ bool DIOCOREPROTOCOL_CONNECTIONSMANAGER::Received_AllFileSendMessages(DIOCOREPRO
     PostEvent(&xevent);
   }
 
-  status = FileTransfer_SendConfirm(connection, message, false, true, NULL);
-
-  return status;
+  return FileTransfer_SendConfirm(connection, message, false, true, NULL);
 }
 
 
@@ -1708,6 +1754,8 @@ bool DIOCOREPROTOCOL_CONNECTIONSMANAGER::Received_AllFileAskMessages(DIOCOREPROT
       return FileTransfer_SendConfirm(connection, message, true, false, NL("serialize failed"));
     }
 
+  XTRACE_PRINTCOLOR(XTRACE_COLOR_BLUE, NL("[DIO Core Protocol] File_Ask response envelope %u bytes (file %u)"), envelope.GetSize(), response.GetFileData()->GetSize());
+
   {
     DIOCOREPROTOCOL_CONNECTIONSMANAGER_XEVENT xevent(this, DIOCOREPROTOCOL_CONNECTIONSMANAGER_XEVENT_TYPE_FILETRANSFER);
     xevent.SetConnection(connection);
@@ -1715,9 +1763,109 @@ bool DIOCOREPROTOCOL_CONNECTIONSMANAGER::Received_AllFileAskMessages(DIOCOREPROT
     PostEvent(&xevent);
   }
 
-  status = connection->File_Ask(message->GetHeader()->GetIDMessage(), &envelope);
+  // Async chunked TX: ThreadConnections stays free; gaps between chunks allow heartbeats.
+  return FileAskResponse_Queue(connection, message->GetHeader()->GetIDMessage(), envelope);
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
+*
+* @fn         bool DIOCOREPROTOCOL_CONNECTIONSMANAGER::FileAskResponse_Queue(DIOCOREPROTOCOL_CONNECTION* connection, XUUID* id_message, XBUFFER& envelope)
+* @brief      Queue File_Ask response for async chunked send
+* @ingroup    DATAIO
+*
+* @param[in]  connection : Connection pointer to use.
+* @param[in]  id_message : Response message id.
+* @param[in]  envelope : Serialized response envelope.
+*
+* @return     bool : true if queued.
+*
+* --------------------------------------------------------------------------------------------------------------------*/
+bool DIOCOREPROTOCOL_CONNECTIONSMANAGER::FileAskResponse_Queue(DIOCOREPROTOCOL_CONNECTION* connection, XUUID* id_message, XBUFFER& envelope)
+{
+  if(!connection || !id_message || !fileask_response_xmutex || !fileask_response_xthread)
+    {
+      return false;
+    }
+
+  bool status = false;
+
+  fileask_response_xmutex->Lock();
+
+  if(!fileask_response_pending)
+    {
+      fileask_response_connection = connection;
+      fileask_response_id.CopyFrom((*id_message));
+      fileask_response_envelope.CopyFrom(envelope);
+      fileask_response_pending = true;
+      status = true;
+    }
+
+  fileask_response_xmutex->UnLock();
+
+  if(!status)
+    {
+      XTRACE_PRINTCOLOR(XTRACE_COLOR_RED, NL("[DIO Core Protocol] File_Ask response queue busy"));
+    }
 
   return status;
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
+*
+* @fn         void DIOCOREPROTOCOL_CONNECTIONSMANAGER::ThreadFileAskResponse(void* param)
+* @brief      Thread file ask response
+* @ingroup    DATAIO
+*
+* @param[in]  param : Manager pointer.
+*
+* --------------------------------------------------------------------------------------------------------------------*/
+void DIOCOREPROTOCOL_CONNECTIONSMANAGER::ThreadFileAskResponse(void* param)
+{
+  DIOCOREPROTOCOL_CONNECTIONSMANAGER* connectionsmanager = (DIOCOREPROTOCOL_CONNECTIONSMANAGER*)param;
+  if(!connectionsmanager)
+    {
+      return;
+    }
+
+  if(connectionsmanager->leavingactive)
+    {
+      return;
+    }
+
+  DIOCOREPROTOCOL_CONNECTION* connection = NULL;
+  XUUID                       id_message;
+  XBUFFER                     envelope;
+  bool                        havejob    = false;
+
+  if(connectionsmanager->fileask_response_xmutex)
+    {
+      connectionsmanager->fileask_response_xmutex->Lock();
+
+      if(connectionsmanager->fileask_response_pending)
+        {
+          connection = connectionsmanager->fileask_response_connection;
+          id_message.CopyFrom(connectionsmanager->fileask_response_id);
+          envelope.CopyFrom(connectionsmanager->fileask_response_envelope);
+
+          connectionsmanager->fileask_response_pending    = false;
+          connectionsmanager->fileask_response_connection = NULL;
+          connectionsmanager->fileask_response_envelope.Empty();
+          havejob = true;
+        }
+
+      connectionsmanager->fileask_response_xmutex->UnLock();
+    }
+
+  if(havejob && connection)
+    {
+      connection->File_Ask(&id_message, &envelope);
+    }
+  else if(connectionsmanager->fileask_response_xthread)
+    {
+      connectionsmanager->fileask_response_xthread->Wait(50);
+    }
 }
 #endif /* DIO_COREPROTOCOL_FILETRANSFER_ACTIVE */
 
@@ -1805,6 +1953,14 @@ bool DIOCOREPROTOCOL_CONNECTIONSMANAGER::ManagerUpdateClasses()
             {
               continue;
             }
+
+          // Do not push UpdateClass while File_*/chunked TX or RX is in progress.
+          if(connection->Channel_IsBusyTraffic())
+            {
+              continue;
+            }
+
+          bool initials_failed = false;
                                     
           for(XDWORD d=0; d<protocol->UpdateClass_GetAll()->GetSize(); d++)
             {
@@ -1853,20 +2009,36 @@ bool DIOCOREPROTOCOL_CONNECTIONSMANAGER::ManagerUpdateClasses()
                                          
               if(needtoupdate)
                 {                                                             
-                  bool status;
+                  bool   status;
+                  XDWORD rpctimeout = GetProtocolCFG()->GetTimeOutNoResponse();
+
+                  // Initial burst: fail-fast so a stuck class (e.g. Agent) does not block the
+                  // rest of the required list for the full no-response timeout (UI stayed at 0,"").
+                  if(!connection->CompletedInitialUpdateClasses() && (rpctimeout > 5))
+                    {
+                      rpctimeout = 5;
+                    }
                        
-                  status = connection->UpdateClass_Do(updateclass->GetClassName()->Get(), updateclass->GetClassPtr(), GetProtocolCFG()->GetTimeOutNoResponse());                                   
+                  status = connection->UpdateClass_Do(updateclass->GetClassName()->Get(), updateclass->GetClassPtr(), connection->Channel_ResolveRpcTimeout(rpctimeout));                                   
                                                  
                   if(status)
                     {                      
                       updateclass->GetTimerLastUpdate()->Reset();
                       updateclass->GetClassPtr()->SetHasBeenChanged(false);
                       updateclass->AddOneToNUpdates();                        
-                    }                                                                                          
+                    }
+                   else if(!connection->CompletedInitialUpdateClasses() && updateclass->RequieredInitialUpdate())
+                    {
+                      initials_failed = true;
+                    }
                 }                                                                        
             }
 
-          connection->SetCompletedInitialUpdateClasses(true);     
+          // Keep retrying required initial UpdateClass pushes on HALF until they succeed.
+          if(!connection->CompletedInitialUpdateClasses() && !initials_failed)
+            {
+              connection->SetCompletedInitialUpdateClasses(true);
+            }
         }
     }
 
@@ -1880,9 +2052,58 @@ bool DIOCOREPROTOCOL_CONNECTIONSMANAGER::ManagerUpdateClasses()
 
 
 /**-------------------------------------------------------------------------------------------------------------------
+*
+* @fn         bool DIOCOREPROTOCOL_CONNECTIONSMANAGER::ManagerTimeSync()
+* @brief      Client/viewer clock sync at connection start and on interval (independent of idle Heartbeat).
+* @ingroup    DATAIO
+*
+* @return     bool : true if at least one sync attempt ran.
+*
+*---------------------------------------------------------------------------------------------------------------------*/
+bool DIOCOREPROTOCOL_CONNECTIONSMANAGER::ManagerTimeSync()
+{
+  if(!GetProtocolCFG() || GetProtocolCFG()->GetIsServer() || !GetProtocolCFG()->GetTimeSyncEnable())
+    {
+      return false;
+    }
+
+  bool any = false;
+
+  for(XDWORD c=0; c<connections.GetSize(); c++)
+    {
+      DIOCOREPROTOCOL_CONNECTION* connection = connections.Get(c);
+      if(!connection || !connection->Status_IsOperational())
+        {
+          continue;
+        }
+
+      if(connection->Mutex_IsActive(connection->GetInsideCommandMutex()))
+        {
+          continue;
+        }
+
+      if(!connection->TimeSync_IsDue())
+        {
+          continue;
+        }
+
+      // One sync attempt per tick so multi-client Auth/UpdateClass keep airtime (clients-first).
+      any = connection->TimeSync_Do(connection->Channel_ResolveRpcTimeout(GetProtocolCFG()->GetTimeOutNoResponse()));
+      if(any && connection->GetXTimerWithoutConnexion())
+        {
+          connection->GetXTimerWithoutConnexion()->Reset();
+        }
+      break;
+    }
+
+  return any;
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         bool DIOCOREPROTOCOL_CONNECTIONSMANAGER::ManagerHeartBet()
-* @brief      manager heart bet
+* @brief      manager heart bet (idle link probes only)
 * @ingroup    DATAIO
 * 
 * @return     bool : true if the operation is successful; otherwise false.
@@ -1903,22 +2124,27 @@ bool DIOCOREPROTOCOL_CONNECTIONSMANAGER::ManagerHeartBet()
           if(connection->Status_IsOperational())
             {       
 
-             if(connection->Mutex_IsActive(connection->GetInsideCommandMutex()))
+             if(!connection->Mutex_IsActive(connection->GetInsideCommandMutex()))
                {
-                 continue;
-               }
-
               DIOCOREPROTOCOL* protocol = connection->GetCoreProtocol();
               if(protocol)
                 {                          
                   if(protocol->GetProtocolCFG()->GetNTrysToCheckConnection())
                     {
-                      if(connection->GetXTimerWithoutConnexion()->GetMeasureSeconds() >= protocol->GetProtocolCFG()->GetTimeToCheckConnection())
+                      bool need_idle = (connection->GetXTimerWithoutConnexion()->GetMeasureSeconds() >= protocol->GetProtocolCFG()->GetTimeToCheckConnection());
+
+                      if(connection->Channel_IsBusyTraffic())
+                        {
+                          index++;
+                          continue;
+                        }
+
+                      if(need_idle)
                         {
                           XBUFFER result;
                           bool    status;
                                                    
-                          status = connection->Command_Do(DIOCOREPROTOCOL_COMMAND_TYPE_HEARTBEAT, result, GetProtocolCFG()->GetTimeOutNoResponse()); 
+                          status = connection->Heartbeat_Do(result, connection->Channel_ResolveRpcTimeout(GetProtocolCFG()->GetTimeOutNoResponse())); 
 
                           if(connection->GetHeartBetsCounter() >= protocol->GetProtocolCFG()->GetNTrysToCheckConnection())
                             {
@@ -1938,10 +2164,11 @@ bool DIOCOREPROTOCOL_CONNECTIONSMANAGER::ManagerHeartBet()
                                 }
                             }
 
-                          connection->GetXTimerWithoutConnexion()->Reset();                                
+                          connection->GetXTimerWithoutConnexion()->Reset();
                         }                                     
                     }
-                }              
+                }
+               }
             }
                       
           index++;
@@ -1991,18 +2218,27 @@ void DIOCOREPROTOCOL_CONNECTIONSMANAGER::HandleEvent_DIOStream(DIOSTREAM_XEVENT*
 
   switch(event->GetEventType())
     {
-      case DIOSTREAM_XEVENT_TYPE_CONNECTED      : { DIOCOREPROTOCOL_CONNECTION* connection = Connections_Add(event->GetDIOStream());                                                                                                      
-                                                    if(connection)          
-                                                      {   
+      case DIOSTREAM_XEVENT_TYPE_CONNECTED      : { DIOSTREAM* diostream = event->GetDIOStream();
+                                                    DIOCOREPROTOCOL_CONNECTION* existing = Connections_Get(diostream);
+
+                                                    // Spurious CONNECTED while session already live — ignore (avoids duplicate slots / hello storms).
+                                                    if(existing && existing->Status_IsOperational())
+                                                      {
+                                                        break;
+                                                      }
+
+                                                    DIOCOREPROTOCOL_CONNECTION* connection = Connections_Add(diostream);
+                                                    if(connection)
+                                                      {
                                                         SubscribeEvent(DIOCOREPROTOCOL_CONNECTIONSMANAGER_XEVENT_TYPE_CREATECONNECTION, this);
                                                         SubscribeEvent(DIOCOREPROTOCOL_CONNECTIONSMANAGER_XEVENT_TYPE_STATUSCHANGE    , connection);
                                                         SubscribeEvent(DIOCOREPROTOCOL_CONNECTIONSMANAGER_XEVENT_TYPE_READMSG         , this);
                                                         SubscribeEvent(DIOCOREPROTOCOL_CONNECTIONSMANAGER_XEVENT_TYPE_WRITEMSG        , connection);
 
                                                         DIOCOREPROTOCOL_CONNECTIONSMANAGER_XEVENT xevent(this, DIOCOREPROTOCOL_CONNECTIONSMANAGER_XEVENT_TYPE_CREATECONNECTION);
-                                                        xevent.SetConnection(connection);                                                                                          
-                                                                                           
-                                                        PostEvent(&xevent);   
+                                                        xevent.SetConnection(connection);
+
+                                                        PostEvent(&xevent);
 
                                                         if(!connection->GetRegisterData())
                                                           {
@@ -2011,16 +2247,15 @@ void DIOCOREPROTOCOL_CONNECTIONSMANAGER::HandleEvent_DIOStream(DIOSTREAM_XEVENT*
                                                               {
                                                                 connection->SetRegisterData(registerdata);
                                                               }
-                                                          }    
-                                                 
-                                                        if(!connection->GetCoreProtocol() && connection->GetRegisterData())
-                                                          { 
-                                                            DIOCOREPROTOCOL* protocol = CreateProtocol(connection, event->GetDIOStream());
-                                                            if(protocol)
-                                                              { 
-                                                                connection->SetCoreProtocol(protocol); 
+                                                          }
 
-                                                              }  
+                                                        if(!connection->GetCoreProtocol() && connection->GetRegisterData())
+                                                          {
+                                                            DIOCOREPROTOCOL* protocol = CreateProtocol(connection, diostream);
+                                                            if(protocol)
+                                                              {
+                                                                connection->SetCoreProtocol(protocol);
+                                                              }
                                                           }
                                                       }
                                                   }
@@ -2117,8 +2352,24 @@ void DIOCOREPROTOCOL_CONNECTIONSMANAGER::ThreadConnections(void* param)
           DIOSTREAM* diostream = connectionsmanager->DIOStream_GetAll()->GetElement(c);
           if(diostream)  
             {              
-              if(diostream->GetConfig())
+              DIOSTREAMCONFIG* diostreamcfg = diostream->GetConfig();
+              if(diostreamcfg)
                 {
+                  // Listen parent stays DISCONNECTED until a peer is accepted. Close/Open here
+                  // tears down the accept thread and child stream configs (heap corruption).
+                  if(diostreamcfg->GetMode() == DIOSTREAMMODE_SERVERMULTISOCKET)
+                    {
+                      continue;
+                    }
+
+                  // TLS Open is synchronous (connect+handshake) and not re-entrant. NetConn (or the
+                  // app) owns recover via DIOStream_TryRecover; doing Close+Open here races that
+                  // path (ACCESS VIOLATION on clients-before-server). UART/non-TLS keep auto-reopen.
+                  if(diostreamcfg->IsTLS())
+                    {
+                      continue;
+                    }
+
                   if(diostream->GetStatus() == DIOSTREAMSTATUS_DISCONNECTED) 
                     {
                       diostream->Close();
@@ -2143,7 +2394,17 @@ void DIOCOREPROTOCOL_CONNECTIONSMANAGER::ThreadConnections(void* param)
                   XDWORD                  sizeread;
 
                   sizeread = connection->GetCoreProtocol()->ReceivedMsg(header, content);
-                  if(sizeread)
+                  if(!sizeread)
+                    {
+                      // HALF framing loss: drop partial multi-chunk assemblies; peer must retry.
+                      if(connection->GetCoreProtocol()->Half_ConsumeRxDesync())
+                        {
+                          connection->Channel_ClearChunkAssemblies();
+                          connection->Channel_AbortPendingResult();
+                          XTRACE_PRINTCOLOR(XTRACE_COLOR_RED, NL("[DIO Core Protocol] HALF RX desync: assembly dropped, pending result aborted (retry or cut)"));
+                        }
+                    }
+                   else
                     {
                       DIOCOREPROTOCOL_MESSAGE*  message = NULL;
                       bool                      status  = false;
@@ -2173,6 +2434,21 @@ void DIOCOREPROTOCOL_CONNECTIONSMANAGER::ThreadConnections(void* param)
                             }
                         }
 
+                      if(deliver &&
+                         (header.GetMessageType() == DIOCOREPROTOCOL_HEADER_MESSAGETYPE_REQUEST) &&
+                         connection->GetCoreProtocol() &&
+                         connection->GetCoreProtocol()->GetProtocolCFG() &&
+                         (connection->GetCoreProtocol()->GetProtocolCFG()->GetChannelMode() == DIOCOREPROTOCOL_CHANNELMODE_HALF) &&
+                         connection->Channel_WasRequestProcessed(header.GetIDMessage()))
+                        {
+                          deliver = false;
+
+                          if(connection->GetXTimerWithoutConnexion())
+                            {
+                              connection->GetXTimerWithoutConnexion()->Reset();
+                            }
+                        }
+
                       if(deliver)
                         {
                       switch(header.GetMessageType())
@@ -2186,6 +2462,12 @@ void DIOCOREPROTOCOL_CONNECTIONSMANAGER::ThreadConnections(void* param)
                                                                                     message->SetSizeAllMessage(sizeread);
 
                                                                                     status = connection->Messages_GetAll()->AddRequest(message);
+                                                                                    if(status &&
+                                                                                       connection->GetCoreProtocol()->GetProtocolCFG() &&
+                                                                                       (connection->GetCoreProtocol()->GetProtocolCFG()->GetChannelMode() == DIOCOREPROTOCOL_CHANNELMODE_HALF))
+                                                                                      {
+                                                                                        connection->Channel_MarkRequestProcessed(header.GetIDMessage());
+                                                                                      }
                                                                                   }                                                                            
                                                                               } 
                                                                               break;
@@ -2298,6 +2580,9 @@ void DIOCOREPROTOCOL_CONNECTIONSMANAGER::ThreadAutomaticOperations(void* param)
       return;
     }
 
+  // TimeSync first so clients/viewer attempt clock sync at connection start before UpdateClass burst.
+  connectionsmanager->ManagerTimeSync();
+
   connectionsmanager->ManagerUpdateClasses();
    
   connectionsmanager->ManagerHeartBet();  
@@ -2326,6 +2611,13 @@ void DIOCOREPROTOCOL_CONNECTIONSMANAGER::Clean()
   connection_update_xthread   = NULL;
  
   automaticoperations_xthread = NULL;
+
+  #ifdef DIO_COREPROTOCOL_FILETRANSFER_ACTIVE
+  fileask_response_xthread    = NULL;
+  fileask_response_xmutex     = NULL;
+  fileask_response_connection = NULL;
+  fileask_response_pending    = false;
+  #endif
 }
 
 

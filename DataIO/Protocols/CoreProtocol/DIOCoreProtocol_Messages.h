@@ -88,6 +88,8 @@ class DIOCOREPROTOCOL_MESSAGES
 
     XMAP<DIOCOREPROTOCOL_MESSAGE*, DIOCOREPROTOCOL_MESSAGE*>*   GetAll                        (); 
     bool                                                        Delete                        (XUUID* IDmessage);
+    /** Remove all request/response pairs where both sides are consumed (one lock). */
+    XDWORD                                                      DeleteConsumedPairs           ();
     bool                                                        DeleteAll                     ();
 
     int                                                         FindRequest                   (XUUID* IDmessage);
@@ -97,7 +99,12 @@ class DIOCOREPROTOCOL_MESSAGES
     int                                                         FindResponse                  (DIOCOREPROTOCOL_HEADER_OPERATION operation, XCHAR* operation_param);
 
     bool                                                        AddRequest                    (DIOCOREPROTOCOL_MESSAGE* message); 
-    bool                                                        AddResponse                   (DIOCOREPROTOCOL_MESSAGE* message); 
+    bool                                                        AddResponse                   (DIOCOREPROTOCOL_MESSAGE* message);
+
+    /** Find response by ID, copy content, mark consumed — all under the messages mutex. */
+    bool                                                        ConsumeResponse               (XUUID* IDmessage, XBUFFER& content);
+    /** Find request/response by operation, copy header+content, mark consumed — under mutex. */
+    bool                                                        ConsumeMessage                (bool isrequest, DIOCOREPROTOCOL_HEADER_OPERATION operation, XCHAR* operation_param, DIOCOREPROTOCOL_HEADER& header, XBUFFER& content);
 
     bool                                                        ShowDebug                     (bool isserver);  
 

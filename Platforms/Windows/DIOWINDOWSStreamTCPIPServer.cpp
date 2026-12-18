@@ -78,6 +78,48 @@
 
 /*---- CLASS MEMBERS -------------------------------------------------------------------------------------------------*/
 
+#ifdef DIO_STREAMTLS_ACTIVE
+/**-------------------------------------------------------------------------------------------------------------------
+*
+* @brief      During one accept-slot TLS handshake, flush TX/RX on already-connected peers.
+* @note       Handshake_Server blocks the accept thread; without this, challenge Write stalls
+*             and concurrent CLIENT1/CLIENT2/VIEWER fail Auth (clients-before-server).
+*
+*---------------------------------------------------------------------------------------------------------------------*/
+static void DIOWINDOWSSTREAMTCPIPSERVER_HandshakeSiblingPump(void* context, void* selfstream)
+{
+  DIOWINDOWSSTREAMTCPIPSERVER* diostreamserver = (DIOWINDOWSSTREAMTCPIPSERVER*)context;
+  DIOWINDOWSSTREAMTCPIP*       self            = (DIOWINDOWSSTREAMTCPIP*)selfstream;
+
+  if(!diostreamserver || !diostreamserver->GetMultiSocketStreams())
+    {
+      return;
+    }
+
+  for(XDWORD c=0; c<diostreamserver->GetMultiSocketStreams()->GetSize(); c++)
+    {
+      DIOWINDOWSSTREAMTCPIP* peer = (DIOWINDOWSSTREAMTCPIP*)diostreamserver->GetMultiSocketStreams()->Get(c);
+      if(!peer || (peer == self))
+        {
+          continue;
+        }
+
+      if(!peer->GetServerMultiSocketSession())
+        {
+          continue;
+        }
+
+      if(peer->GetStatus() != DIOSTREAMSTATUS_CONNECTED)
+        {
+          continue;
+        }
+
+      peer->SocketBuffers_Exchange();
+    }
+}
+#endif
+
+
 
 /**-------------------------------------------------------------------------------------------------------------------
 * 
@@ -168,6 +210,12 @@ bool DIOWINDOWSSTREAMTCPIPSERVER::Open()
     {
       return false;
     }
+
+  // Extra accept slots for concurrent CLIENT1+CLIENT2+VIEWER (esp. clients-before-server).
+  // Session streams are never freed from DeleteAllStreamDisconnected (AV fix).
+  CreateStream();
+  CreateStream();
+  CreateStream();
 
   return threadconnection->Ini();
 }
@@ -493,21 +541,51 @@ bool DIOWINDOWSSTREAMTCPIPSERVER::DeleteAllStreamDisconnected()
         {
           if(diostream->GetStatus() == DIOSTREAMSTATUS_DISCONNECTED)
             {
-              if(diostream->GetConfig())
+              // Session children (CONNECTED posted) stay owned by CoreProtocol for the
+              // life of the listen socket. Freeing them from the accept thread races
+              // SendMsg/ReceivedMsg (ACCESS VIOLATION on challenge/disconnect).
+              // Reclaimed only in DeleteAllStream() on server Close.
+              if(diostream->GetServerMultiSocketSession())
                 {
-                  GEN_DELETE diostream->GetConfig();
+                  index++;
+                  continue;
                 }
 
+              DIOSTREAMCONFIG* streamcfg = diostream->GetConfig();
+
+              GetMultiSocketStreams()->Delete(diostream);
               diostream->Close();
+              diostream->SetConfig(NULL);
+              GEN_DELETE streamcfg;
               GEN_DELETE diostream;
-              GetMultiSocketStreams()->Delete(diostream);    
 
               continue;
             }
         }
 
       index++;
-    }  
+    }
+
+  // Replenish accept slot after failed handshake / delayed session reclaim.
+  if(config && (config->GetHandleMultiServer() != -1))
+    {
+      bool haveacceptslot = false;
+
+      for(XDWORD c=0; c<GetMultiSocketStreams()->GetSize(); c++)
+        {
+          DIOWINDOWSSTREAMTCPIP* diostream = (DIOWINDOWSSTREAMTCPIP*)GetMultiSocketStreams()->Get(c);
+          if(diostream && (diostream->GetStatus() == DIOSTREAMSTATUS_GETTINGCONNECTION))
+            {
+              haveacceptslot = true;
+              break;
+            }
+        }
+
+      if(!haveacceptslot)
+        {
+          CreateStream();
+        }
+    }
 
   return true;
 }
@@ -531,11 +609,11 @@ bool DIOWINDOWSSTREAMTCPIPSERVER::DeleteAllStream()
       DIOWINDOWSSTREAMTCPIP* diostream = (DIOWINDOWSSTREAMTCPIP*)GetMultiSocketStreams()->Get(index);
       if(diostream)
         {
-          if(diostream->GetConfig())
-            {
-              GEN_DELETE diostream->GetConfig();
-            }
+          DIOSTREAMCONFIG* streamcfg = diostream->GetConfig();
 
+          diostream->Close();
+          diostream->SetConfig(NULL);
+          GEN_DELETE streamcfg;
           GEN_DELETE diostream;
           GetMultiSocketStreams()->Delete(diostream);    
 
@@ -725,6 +803,8 @@ void DIOWINDOWSSTREAMTCPIPSERVER::ThreadConnection(void* data)
 
   diostreamserver->DeleteAllStreamDisconnected();
 
+  bool needacceptslot = false;
+
   for(XDWORD c=0; c<diostreamserver->GetMultiSocketStreams()->GetSize(); c++)
     {
       DIOWINDOWSSTREAMTCPIP* diostream = (DIOWINDOWSSTREAMTCPIP*)diostreamserver->GetMultiSocketStreams()->Get(c);
@@ -753,7 +833,9 @@ void DIOWINDOWSSTREAMTCPIPSERVER::ThreadConnection(void* data)
                                                                                                 if(diostream->GetConfig() && diostream->GetConfig()->IsTLS())
                                                                                                   {
                                                                                                     DIOSTREAMTLS<DIOWINDOWSSTREAMTCPIP>* tlsstream = (DIOSTREAMTLS<DIOWINDOWSSTREAMTCPIP>*)diostream;
+                                                                                                    tlsstream->SetHandshakeSiblingPump(DIOWINDOWSSTREAMTCPIPSERVER_HandshakeSiblingPump, diostreamserver);
                                                                                                     tlsok = tlsstream->Handshake_ServerAccepted();
+                                                                                                    tlsstream->SetHandshakeSiblingPump(NULL, NULL);
                                                                                                   }
                                                                                                 #endif
                                                                                                 if(!tlsok)
@@ -887,13 +969,16 @@ void DIOWINDOWSSTREAMTCPIPSERVER::ThreadConnection(void* data)
                                                                                   }                                                                                
                                                                                 break;
 
-                      case DIOWINDOWSTCPIPSERVERFSMSTATE_CONNECTED            : { DIOSTREAM_XEVENT xevent(diostream, DIOSTREAM_XEVENT_TYPE_CONNECTED);
+                      case DIOWINDOWSTCPIPSERVERFSMSTATE_CONNECTED            : { diostream->SetServerMultiSocketSession(true);
+
+                                                                                  DIOSTREAM_XEVENT xevent(diostream, DIOSTREAM_XEVENT_TYPE_CONNECTED);
                                                                                   xevent.SetDIOStream(diostream);
                                                                                   diostreamserver->PostEvent(&xevent);
 
                                                                                   diostream->SetEvent(DIOWINDOWSTCPIPSERVERFSMEVENT_WAITINGTOREAD);
 
-                                                                                  diostreamserver->CreateStream();                                                                              
+                                                                                  // Defer CreateStream until after this iteration (vector mutation safety).
+                                                                                  needacceptslot = true;
                                                                                 }
                                                                                 break;
 
@@ -904,6 +989,12 @@ void DIOWINDOWSSTREAMTCPIPSERVER::ThreadConnection(void* data)
                       case DIOWINDOWSTCPIPSERVERFSMSTATE_DISCONNECTING        : { DIOSTREAM_XEVENT xevent(diostream, DIOSTREAM_XEVENT_TYPE_DISCONNECTED);
                                                                                   xevent.SetDIOStream(diostream);
                                                                                   diostreamserver->PostEvent(&xevent);
+
+                                                                                  // Start grace period before DeleteAllStreamDisconnected frees session streams.
+                                                                                  if(diostream->GetXTimerConnection())
+                                                                                    {
+                                                                                      diostream->GetXTimerConnection()->Reset();
+                                                                                    }
                                                                                   
                                                                                   diostream->SetStatus(DIOSTREAMSTATUS_DISCONNECTED);
                                                                                 }
@@ -913,6 +1004,11 @@ void DIOWINDOWSSTREAMTCPIPSERVER::ThreadConnection(void* data)
                 }
             }
         }
+    }
+
+  if(needacceptslot)
+    {
+      diostreamserver->CreateStream();
     }
 }
 

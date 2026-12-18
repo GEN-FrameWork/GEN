@@ -211,11 +211,14 @@ bool DIOWINDOWSSTREAMTCPIP::Close()
 {
   if(!threadconnection)  return false;
 
-  Disconnect();
+  // Close sockets first so a blocking connect/accept unblocks before End().
+  if(handlesocket != INVALID_SOCKET)
+    {
+      closesocket(handlesocket);
+      handlesocket  = INVALID_SOCKET;
+    }
 
-  threadconnection->End();
-
-  if(config->IsServer())
+  if(config && config->IsServer())
     {
       SOCKET handleserver = (SOCKET)config->GetHandleMultiServer();
 
@@ -232,17 +235,16 @@ bool DIOWINDOWSSTREAMTCPIP::Close()
                   config->GetXMutexMultiServer()->Lock();
                   config->SetHandleMultiServer((int)INVALID_SOCKET);
                   config->GetXMutexMultiServer()->UnLock();
-
-                  //XTRACE_PRINTCOLOR(1, NL("TCPIP: Delete Handle BASE %d Port %d"), handleserver, config->GetRemotePort());
                 }
             }
         }
     }
 
-  if(handlesocket != INVALID_SOCKET)
+  status = DIOSTREAMSTATUS_DISCONNECTED;
+
+  if(threadconnection)
     {
-      closesocket(handlesocket);
-      handlesocket  = INVALID_SOCKET;
+      threadconnection->End();
     }
 
   return true;
@@ -933,8 +935,21 @@ void DIOWINDOWSSTREAMTCPIP::ThreadConnection(void* data)
 * @ingroup    PLATFORM_WINDOWS
 * 
 * --------------------------------------------------------------------------------------------------------------------*/
+bool DIOWINDOWSSTREAMTCPIP::GetServerMultiSocketSession()
+{
+  return servermultisocketsession;
+}
+
+
+void DIOWINDOWSSTREAMTCPIP::SetServerMultiSocketSession(bool enabled)
+{
+  servermultisocketsession = enabled;
+}
+
+
 void  DIOWINDOWSSTREAMTCPIP::Clean()
 {
-  threadconnection  = NULL;
-  handlesocket      = INVALID_SOCKET;
+  threadconnection           = NULL;
+  handlesocket               = INVALID_SOCKET;
+  servermultisocketsession   = false;
 }

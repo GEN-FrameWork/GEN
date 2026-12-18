@@ -85,6 +85,11 @@ class DIOWINDOWSSTREAMTCPIP : public DIOSTREAMTCPIP , public XFSMACHINE
 
     bool                      SocketBuffers_Exchange                  ();
 
+    // SERVERMULTISOCKET: set when CONNECTED is posted so DeleteAllStreamDisconnected
+    // does not free the child while CoreProtocol still reads (ACCESS VIOLATION).
+    bool                      GetServerMultiSocketSession             ();
+    void                      SetServerMultiSocketSession             (bool enabled);
+
   protected:
 
     SOCKET                    Accept                                  (SOCKET handlesocket, void* addr, void* addrlen, XDWORD usec);
@@ -100,7 +105,8 @@ class DIOWINDOWSSTREAMTCPIP : public DIOSTREAMTCPIP , public XFSMACHINE
     void                      Clean                                   ();
 
     XTHREADCOLLECTED*         threadconnection;
-    SOCKET                    handlesocket;    
+    SOCKET                    handlesocket;
+    bool                      servermultisocketsession;
 };
 
 

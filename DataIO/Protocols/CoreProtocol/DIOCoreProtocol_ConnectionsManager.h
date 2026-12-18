@@ -119,11 +119,14 @@ class DIOCOREPROTOCOL_CONNECTIONSMANAGER : public XOBSERVER, public XSUBJECT
     bool                                      Received_AllFileAskMessages                    (DIOCOREPROTOCOL_CONNECTION* connection, DIOCOREPROTOCOL_MESSAGE* message);
 
     bool                                      FileTransfer_SendConfirm                       (DIOCOREPROTOCOL_CONNECTION* connection, DIOCOREPROTOCOL_MESSAGE* message, bool isask, bool status, XCHAR* error);
+    bool                                      FileAskResponse_Queue                          (DIOCOREPROTOCOL_CONNECTION* connection, XUUID* id_message, XBUFFER& envelope);
+    static void                               ThreadFileAskResponse                          (void* param);
     #endif
 
     bool                                      GenerateResponseUpdateClass                    (XFILEJSON& xfileJSON, bool statusresponse);
 
     bool                                      ManagerUpdateClasses                           ();
+    bool                                      ManagerTimeSync                                ();
     bool                                      ManagerHeartBet                                ();  
            
     virtual void                              HandleEvent_CoreProtocolConnectionsManager     (DIOCOREPROTOCOL_CONNECTIONSMANAGER_XEVENT* event);
@@ -142,6 +145,15 @@ class DIOCOREPROTOCOL_CONNECTIONSMANAGER : public XOBSERVER, public XSUBJECT
     XTHREADCOLLECTED*                         connections_xthread;
     XTHREADCOLLECTED*                         connection_update_xthread;
     XTHREADCOLLECTED*                         automaticoperations_xthread;
+
+    #ifdef DIO_COREPROTOCOL_FILETRANSFER_ACTIVE
+    XTHREADCOLLECTED*                         fileask_response_xthread;
+    XMUTEX*                                   fileask_response_xmutex;
+    DIOCOREPROTOCOL_CONNECTION*               fileask_response_connection;
+    XUUID                                     fileask_response_id;
+    XBUFFER                                   fileask_response_envelope;
+    bool                                      fileask_response_pending;
+    #endif
    
     XVECTOR<DIOCOREPROTOCOL_CONNECTION*>      connections;   
 

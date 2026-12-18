@@ -8898,13 +8898,79 @@ bool UI_SKINCANVAS::Draw_MultiOption(UI_ELEMENT* element)
         }
     }
 
-  // SAME-BUTTON FACE SWITCH + SHARED-SLOT TWINS (Stop/Run at the same AABB): before PreDraw,
-  // (1) peel any OTHER element's Anim/Option backdrop that overlaps this slot (invisible twin ink),
-  // (2) restore this multioption's own face backdrops so active/preselect/selected/deactive swaps
-  // do not stack. RebuildAllAreas orphan-discard makes both ghosts common after maximize/restore.
-  if(element->MustReDraw() && !GEN_USERINTERFACE.ModalLayer_IsCompositing())
+  UI_PROPERTY_SELECTABLE_STATE actual_state = UI_PROPERTY_SELECTABLE_STATE_DEACTIVE;
+  if(element_multioption->IsSelected())
     {
-      if((slot_w > 0.0) && (slot_h > 0.0))
+      actual_state = UI_PROPERTY_SELECTABLE_STATE_SELECTED;
+    }
+   else if(element_multioption->IsPreSelect())
+    {
+      actual_state = UI_PROPERTY_SELECTABLE_STATE_PRESELECT;
+    }
+   else if(element_multioption->IsActive())
+    {
+      actual_state = UI_PROPERTY_SELECTABLE_STATE_ACTIVE;
+    }
+
+  // Hover Active↔Preselect does not set MustReDraw (UI_Element_HoverNeedsRedraw skips MULTIOPTION).
+  // Without a peel, Draw_Animation captures the previous face PNG as "backdrop" and alpha-stacks.
+  const bool face_state_changed = element_multioption->HasLastDrawnState() &&
+                                  (element_multioption->GetLastDrawnState() != actual_state);
+
+  // SAME-BUTTON FACE SWITCH + SHARED-SLOT TWINS (Stop/Run at the same AABB): before PreDraw,
+  // (1) restore THIS multioption's own face backdrops FIRST (AnimBackdrop_InvalidateOverlapping
+  //     with source=self skips restore on descendants — old order deleted them first → stack),
+  // (2) then peel overlapping OTHER elements' Anim/Option caches.
+  const bool need_peel = (element->MustReDraw() || face_state_changed) &&
+                         !GEN_USERINTERFACE.ModalLayer_IsCompositing();
+  if(need_peel)
+    {
+      double peel_l = UI_BOUNDARYLINE_EdgeLeft  (slot_x, slot_w) - (double)UI_SKINCANVAS_PRESELECT_MAXEDGE;
+      double peel_t = UI_BOUNDARYLINE_EdgeTop   (slot_y, slot_h) - (double)UI_SKINCANVAS_PRESELECT_MAXEDGE;
+      double peel_r = UI_BOUNDARYLINE_EdgeRight (slot_x, slot_w) + (double)UI_SKINCANVAS_PRESELECT_MAXEDGE;
+      double peel_b = UI_BOUNDARYLINE_EdgeBottom(slot_y, slot_h) + (double)UI_SKINCANVAS_PRESELECT_MAXEDGE;
+
+      // Own faces first — while caches still exist — clipped to the slot (+preselect pad).
+      // Over-console overlays: delete only (restoring would re-seed a previous scrollbar thumb).
+      for(XDWORD c=0; c<element_multioption->GetComposeElements()->GetSize(); c++)
+        {
+          UI_ELEMENT* face = (UI_ELEMENT*)element_multioption->GetComposeElements()->Get(c);
+          if(!face) continue;
+
+          GRP2DREBUILDAREA* optionbackdrop = OptionBackdrop_Find(face);
+          if(optionbackdrop && optionbackdrop->GetBitmap() && !over_console)
+            {
+              UI_SkinCanvas_RestoreBackdropIntersection(this, optionbackdrop, peel_l, peel_t, peel_r, peel_b);
+            }
+          OptionBackdrop_Delete(face);
+
+          for(XDWORD d=0; d<face->GetComposeElements()->GetSize(); d++)
+            {
+              UI_ELEMENT* facechild = (UI_ELEMENT*)face->GetComposeElements()->Get(d);
+              if(!facechild) continue;
+
+              if(facechild->GetType() == UI_ELEMENT_TYPE_ANIMATION)
+                {
+                  GRP2DREBUILDAREA* animbackdrop = AnimBackdrop_Find(facechild);
+                  if(animbackdrop && animbackdrop->GetBitmap() && !over_console)
+                    {
+                      UI_SkinCanvas_RestoreBackdropIntersection(this, animbackdrop, peel_l, peel_t, peel_r, peel_b);
+                    }
+                  AnimBackdrop_Delete(facechild);
+                }
+               else if(facechild->GetType() == UI_ELEMENT_TYPE_TEXT)
+                {
+                  GRP2DREBUILDAREA* textbackdrop = TextBackdrop_Find(facechild);
+                  if(textbackdrop && textbackdrop->GetBitmap() && !over_console)
+                    {
+                      UI_SkinCanvas_RestoreBackdropIntersection(this, textbackdrop, peel_l, peel_t, peel_r, peel_b);
+                    }
+                  TextBackdrop_Delete(facechild);
+                }
+            }
+        }
+
+      if((slot_w > 0.0) && (slot_h > 0.0) && element->MustReDraw())
         {
           double pad = (double)UI_SKINCANVAS_PRESELECT_MAXEDGE;
           double left   = UI_BOUNDARYLINE_EdgeLeft  (slot_x, slot_w) - pad;
@@ -8967,10 +9033,7 @@ bool UI_SKINCANVAS::Draw_MultiOption(UI_ELEMENT* element)
               default: break;
             }
 
-          // Anim/Option only before the face paint. Sibling legends under the slot are refreshed
-          // AFTER the new face is drawn (see post-paint TextBackdrop_Invalidate below) so their
-          // TextBackdrop re-capture cannot bake the bubble rim / gray plate under Demarrer/Arreter.
-          // Console overlays must not paste that plate: it covers the text the console just drew.
+          // Neighbours only (own faces already restored+deleted above).
           if(!over_console)
             {
               OptionBackdrop_InvalidateOverlapping(left, top, width, height, true);
@@ -8978,80 +9041,13 @@ bool UI_SKINCANVAS::Draw_MultiOption(UI_ELEMENT* element)
             }
         }
 
-      // Clip face-cache restores to the slot AABB (+preselect pad). A full-box blit of a padded
-      // Option/Anim backdrop spilled into the under-icon legend and left a gray plate there.
-      // Over-console overlays: delete only — restoring would re-seed a previous scrollbar thumb.
-      double peel_l = UI_BOUNDARYLINE_EdgeLeft  (slot_x, slot_w) - (double)UI_SKINCANVAS_PRESELECT_MAXEDGE;
-      double peel_t = UI_BOUNDARYLINE_EdgeTop   (slot_y, slot_h) - (double)UI_SKINCANVAS_PRESELECT_MAXEDGE;
-      double peel_r = UI_BOUNDARYLINE_EdgeRight (slot_x, slot_w) + (double)UI_SKINCANVAS_PRESELECT_MAXEDGE;
-      double peel_b = UI_BOUNDARYLINE_EdgeBottom(slot_y, slot_h) + (double)UI_SKINCANVAS_PRESELECT_MAXEDGE;
-
-      for(XDWORD c=0; c<element_multioption->GetComposeElements()->GetSize(); c++)
-        {
-          UI_ELEMENT* face = (UI_ELEMENT*)element_multioption->GetComposeElements()->Get(c);
-          if(!face) continue;
-
-          GRP2DREBUILDAREA* optionbackdrop = OptionBackdrop_Find(face);
-          if(optionbackdrop && optionbackdrop->GetBitmap() && !over_console)
-            {
-              UI_SkinCanvas_RestoreBackdropIntersection(this, optionbackdrop, peel_l, peel_t, peel_r, peel_b);
-            }
-          OptionBackdrop_Delete(face);
-
-          for(XDWORD d=0; d<face->GetComposeElements()->GetSize(); d++)
-            {
-              UI_ELEMENT* facechild = (UI_ELEMENT*)face->GetComposeElements()->Get(d);
-              if(!facechild) continue;
-
-              if(facechild->GetType() == UI_ELEMENT_TYPE_ANIMATION)
-                {
-                  GRP2DREBUILDAREA* animbackdrop = AnimBackdrop_Find(facechild);
-                  if(animbackdrop && animbackdrop->GetBitmap() && !over_console)
-                    {
-                      UI_SkinCanvas_RestoreBackdropIntersection(this, animbackdrop, peel_l, peel_t, peel_r, peel_b);
-                    }
-                  AnimBackdrop_Delete(facechild);
-                }
-               else if(facechild->GetType() == UI_ELEMENT_TYPE_TEXT)
-                {
-                  GRP2DREBUILDAREA* textbackdrop = TextBackdrop_Find(facechild);
-                  if(textbackdrop && textbackdrop->GetBitmap() && !over_console)
-                    {
-                      UI_SkinCanvas_RestoreBackdropIntersection(this, textbackdrop, peel_l, peel_t, peel_r, peel_b);
-                    }
-                  TextBackdrop_Delete(facechild);
-                }
-            }
-        }
-
-      if(!over_console) CompactLegendsMarkNeedRepair();
+      if(!over_console && element->MustReDraw()) CompactLegendsMarkNeedRepair();
     }
 
   // Remember whether this tick is a real face/slot redraw so we can refresh sibling legends after paint.
-  bool multioption_face_redraw = element->MustReDraw() && !GEN_USERINTERFACE.ModalLayer_IsCompositing();
+  bool multioption_face_redraw = need_peel;
   
   PreDrawFunction(element, canvas, clip_rect, x_position, y_position);
-
-  UI_PROPERTY_SELECTABLE_STATE actual_state = UI_PROPERTY_SELECTABLE_STATE_DEACTIVE;
-  
-  if(element_multioption->IsSelected()) 
-    { 
-      actual_state = UI_PROPERTY_SELECTABLE_STATE_SELECTED;
-    }
-   else 
-    {
-      if(element_multioption->IsPreSelect()) 
-        {
-          actual_state = UI_PROPERTY_SELECTABLE_STATE_PRESELECT;        
-        }
-       else 
-        {
-          if(element_multioption->IsActive()) 
-            { 
-              actual_state = UI_PROPERTY_SELECTABLE_STATE_ACTIVE;              
-            }
-        }
-    }
 
   // Ungated paint (historical): a MustReDraw gate here left chrome buttons blank when a sibling
   // caption/form wiped their pixels while the multioption flag stayed clean. Face-switch erase above
@@ -9081,6 +9077,7 @@ bool UI_SKINCANVAS::Draw_MultiOption(UI_ELEMENT* element)
                   if(over_console) s_over_console_face = true;
                   Draw(element_option);
                   s_over_console_face = false;
+                  element_multioption->SetLastDrawnState(actual_state);
                   break;              
                 }       
             }            

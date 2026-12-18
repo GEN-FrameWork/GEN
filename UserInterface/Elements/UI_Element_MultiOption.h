@@ -49,10 +49,19 @@ class UI_ELEMENT_MULTIOPTION : public UI_ELEMENT, public UI_PROPERTY_SCROLLEABLE
   public:
 									  UI_ELEMENT_MULTIOPTION			();
     virtual				 ~UI_ELEMENT_MULTIOPTION		  ();
+
+    // Last face painted by UI_SKINCANVAS::Draw_MultiOption (Active/Preselect/Selected/…).
+    // Used to peel the previous face on hover without requiring MustReDraw.
+    bool                      HasLastDrawnState                   () const;
+    UI_PROPERTY_SELECTABLE_STATE GetLastDrawnState                () const;
+    void                      SetLastDrawnState                   (UI_PROPERTY_SELECTABLE_STATE state);
 	 
   private:
 
 		void						Clean												();
+
+    bool                              last_drawn_valid;
+    UI_PROPERTY_SELECTABLE_STATE      last_drawn_state;
 };
 
 

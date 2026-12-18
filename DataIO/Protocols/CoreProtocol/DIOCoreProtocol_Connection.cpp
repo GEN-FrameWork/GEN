@@ -38,8 +38,11 @@
 
 #include "XFactory.h"
 #include "XTimer.h"
+#include "XDateTime.h"
 #include "XRand.h"
+#include "XSleep.h"
 #include "XThreadCollected.h"
+#include "XTrace.h"
 
 #include "DIOStream.h"
 #include "DIOStreamEnumServers.h"
@@ -55,6 +58,7 @@
 #include "DIOCoreProtocol_Serialization.h"
 
 #include "HashSHA2.h"
+#include "CipherECDSAX25519.h"
 
 
 
@@ -372,6 +376,7 @@ DIOCOREPROTOCOL_CONNECTION::DIOCOREPROTOCOL_CONNECTION() : XFSMACHINE(0)
   xtimerwithoutconnexion  = GEN_XFACTORY.CreateTimer();
   xtimeroutresponse       = GEN_XFACTORY.CreateTimer();
   pending_request_timer   = GEN_XFACTORY.CreateTimer();
+  timesync_timer          = GEN_XFACTORY.CreateTimer();
 
   InitFSMachine();
 
@@ -395,7 +400,7 @@ DIOCOREPROTOCOL_CONNECTION::DIOCOREPROTOCOL_CONNECTION() : XFSMACHINE(0)
 DIOCOREPROTOCOL_CONNECTION::~DIOCOREPROTOCOL_CONNECTION()
 {
   DeRegisterEvent(DIOCOREPROTOCOL_CONNECTIONSMANAGER_XEVENT_TYPE_STATUSCHANGE);
-  RegisterEvent(DIOCOREPROTOCOL_CONNECTIONSMANAGER_XEVENT_TYPE_WRITEMSG);
+  DeRegisterEvent(DIOCOREPROTOCOL_CONNECTIONSMANAGER_XEVENT_TYPE_WRITEMSG);
 
   if(registerdata)
     {
@@ -406,6 +411,9 @@ DIOCOREPROTOCOL_CONNECTION::~DIOCOREPROTOCOL_CONNECTION()
     {
       GEN_DELETE protocol;
     }
+
+  GEN_DELETE(fastcipher_curve);
+  fastcipher_curve = NULL;
 
   if(xtimerstatus)
     {
@@ -425,6 +433,11 @@ DIOCOREPROTOCOL_CONNECTION::~DIOCOREPROTOCOL_CONNECTION()
   if(pending_request_timer)
     {
       GEN_XFACTORY.DeleteTimer(pending_request_timer);
+    }
+
+  if(timesync_timer)
+    {
+      GEN_XFACTORY.DeleteTimer(timesync_timer);
     }
 
   chunkassemblies.DeleteContents();
@@ -462,12 +475,20 @@ bool DIOCOREPROTOCOL_CONNECTION::InitFSMachine()
 
   if(!AddState( DIOCOREPROTOCOL_CONNECTION_XFSMSTATE_CONNECTED          ,
                 DIOCOREPROTOCOL_CONNECTION_XFSMEVENT_AUTHENTICATION     ,  DIOCOREPROTOCOL_CONNECTION_XFSMSTATE_AUTHENTICATION      ,
+                DIOCOREPROTOCOL_CONNECTION_XFSMEVENT_KEYEXCHANGE        ,  DIOCOREPROTOCOL_CONNECTION_XFSMSTATE_KEYEXCHANGE         ,
                 DIOCOREPROTOCOL_CONNECTION_XFSMEVENT_REGISTRATION       ,  DIOCOREPROTOCOL_CONNECTION_XFSMSTATE_REGISTRATION        ,                
                 DIOCOREPROTOCOL_CONNECTION_XFSMEVENT_READY              ,  DIOCOREPROTOCOL_CONNECTION_XFSMSTATE_READY               ,
                 DIOCOREPROTOCOL_CONNECTION_XFSMEVENT_DISCONNECTED       ,  DIOCOREPROTOCOL_CONNECTION_XFSMSTATE_DISCONNECTED        ,                
                 XFSMACHINESTATE_EVENTDEFEND)) return false;
 
   if(!AddState( DIOCOREPROTOCOL_CONNECTION_XFSMSTATE_AUTHENTICATION     ,
+                DIOCOREPROTOCOL_CONNECTION_XFSMEVENT_KEYEXCHANGE        ,  DIOCOREPROTOCOL_CONNECTION_XFSMSTATE_KEYEXCHANGE         ,
+                DIOCOREPROTOCOL_CONNECTION_XFSMEVENT_REGISTRATION       ,  DIOCOREPROTOCOL_CONNECTION_XFSMSTATE_REGISTRATION        ,
+                DIOCOREPROTOCOL_CONNECTION_XFSMEVENT_READY              ,  DIOCOREPROTOCOL_CONNECTION_XFSMSTATE_READY               ,
+                DIOCOREPROTOCOL_CONNECTION_XFSMEVENT_DISCONNECTED       ,  DIOCOREPROTOCOL_CONNECTION_XFSMSTATE_DISCONNECTED        ,
+                XFSMACHINESTATE_EVENTDEFEND)) return false;
+
+  if(!AddState( DIOCOREPROTOCOL_CONNECTION_XFSMSTATE_KEYEXCHANGE        ,
                 DIOCOREPROTOCOL_CONNECTION_XFSMEVENT_REGISTRATION       ,  DIOCOREPROTOCOL_CONNECTION_XFSMSTATE_REGISTRATION        ,
                 DIOCOREPROTOCOL_CONNECTION_XFSMEVENT_READY              ,  DIOCOREPROTOCOL_CONNECTION_XFSMSTATE_READY               ,
                 DIOCOREPROTOCOL_CONNECTION_XFSMEVENT_DISCONNECTED       ,  DIOCOREPROTOCOL_CONNECTION_XFSMSTATE_DISCONNECTED        ,
@@ -756,6 +777,22 @@ bool DIOCOREPROTOCOL_CONNECTION::Status_IsOperational()
   return (status == DIOCOREPROTOCOL_CONNECTION_STATUS_READY)        ||
          (status == DIOCOREPROTOCOL_CONNECTION_STATUS_ACTIVE)       ||
          (status == DIOCOREPROTOCOL_CONNECTION_STATUS_INSTABILITY);
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
+*
+* @fn         bool DIOCOREPROTOCOL_CONNECTION::Status_IsSessionAlive()
+* @brief      Status is session alive
+* @ingroup    DATAIO
+*
+* @return     bool : true from Connected through Instability (handshake + application traffic).
+*
+* --------------------------------------------------------------------------------------------------------------------*/
+bool DIOCOREPROTOCOL_CONNECTION::Status_IsSessionAlive()
+{
+  return (status != DIOCOREPROTOCOL_CONNECTION_STATUS_NONE) &&
+         (status != DIOCOREPROTOCOL_CONNECTION_STATUS_DISCONNECTED);
 }
 
 
@@ -1321,9 +1358,9 @@ bool DIOCOREPROTOCOL_CONNECTION::Command_Do(XUUID* ID_message, XDWORD command_ty
 * --------------------------------------------------------------------------------------------------------------------*/
 bool DIOCOREPROTOCOL_CONNECTION::UpdateClass_Do(XCHAR* classname, XSERIALIZABLE* classserializable, XDWORD timeout)
 {
-  XUUID   ID_message;
   XBUFFER classcontent;
-  bool    status = false;
+  XDWORD  maxattempts = Channel_ResolveMaxAttempts();
+  bool    status      = false;
 
   if(!classserializable)
     {
@@ -1335,10 +1372,28 @@ bool DIOCOREPROTOCOL_CONNECTION::UpdateClass_Do(XCHAR* classname, XSERIALIZABLE*
       return false;
     }
 
-  if(UpdateClass_Do(&ID_message, classname, &classcontent))
+  timeout = Channel_ResolveRpcTimeout(timeout);
+
+  Channel_BeginLongOperation();
+
+  for(XDWORD attempt = 0; attempt < maxattempts; attempt++)
     {
+      XUUID                              ID_message;
       XBUFFER                            resultcontent;
       DIOCOREPROTOCOL_UPDATECLASSCONFIRM confirm;
+
+      if(attempt > 0)
+        {
+          Channel_ArmRequestResend();
+          XTRACE_PRINTCOLOR(XTRACE_COLOR_BLUE, NL("[DIO Core Protocol] UpdateClass retry %u/%u"), attempt + 1, maxattempts);
+        }
+
+      ID_message.Empty();
+
+      if(!UpdateClass_Do(&ID_message, classname, &classcontent))
+        {
+          break;
+        }
 
       status = GetResult(&ID_message, resultcontent, timeout);
       if(status)
@@ -1349,7 +1404,16 @@ bool DIOCOREPROTOCOL_CONNECTION::UpdateClass_Do(XCHAR* classname, XSERIALIZABLE*
               status = confirm.GetStatus();
             }
         }
+
+      if(status)
+        {
+          break;
+        }
+
+      HalfDuplex_CompleteRequest(&ID_message);
     }
+
+  Channel_EndLongOperation();
 
   return status;
 }
@@ -1370,26 +1434,53 @@ bool DIOCOREPROTOCOL_CONNECTION::UpdateClass_Do(XCHAR* classname, XSERIALIZABLE*
 * --------------------------------------------------------------------------------------------------------------------*/
 bool DIOCOREPROTOCOL_CONNECTION::UpdateClass_DoAsk(XCHAR* classname, XSERIALIZABLE* classserializable, XDWORD timeout)
 {
-  XUUID                 ID_message;      
-  bool                  status  = false;
+  XDWORD maxattempts = Channel_ResolveMaxAttempts();
+  bool   status      = false;
 
   if(!classserializable)
     {
       return false;
-    } 
-                
-  if(UpdateClass_DoAsk(&ID_message, classname))
+    }
+
+  timeout = Channel_ResolveRpcTimeout(timeout);
+
+  Channel_BeginLongOperation();
+
+  for(XDWORD attempt = 0; attempt < maxattempts; attempt++)
     {
+      XUUID   ID_message;
       XBUFFER resultcontent;
+
+      if(attempt > 0)
+        {
+          Channel_ArmRequestResend();
+          XTRACE_PRINTCOLOR(XTRACE_COLOR_BLUE, NL("[DIO Core Protocol] UpdateClass_Ask retry %u/%u"), attempt + 1, maxattempts);
+        }
+
+      ID_message.Empty();
+
+      if(!UpdateClass_DoAsk(&ID_message, classname))
+        {
+          break;
+        }
 
       status = GetResult(&ID_message, resultcontent, timeout);
       if(status)
         {
           status = DIOCOREPROTOCOL_SERIALIZATION::DeserializeFromBuffer(GetWireFormat(), classserializable, resultcontent);
         }
+
+      if(status)
+        {
+          break;
+        }
+
+      HalfDuplex_CompleteRequest(&ID_message);
     }
-                                             
-  return status;       
+
+  Channel_EndLongOperation();
+
+  return status;
 }
 
 
@@ -1514,19 +1605,73 @@ bool DIOCOREPROTOCOL_CONNECTION::File_Send(XCHAR* origin, XCHAR* destination, XD
       return false;
     }
 
-  if(!SendMsg(&ID_message, DIOCOREPROTOCOL_HEADER_OPERATION_FILESEND, destination, &envelope))
+  timeout = FileTransfer_ResolveTimeout(envelope.GetSize(), timeout);
+
+  XTRACE_PRINTCOLOR(XTRACE_COLOR_BLUE, NL("[DIO Core Protocol] File_Send waiting up to %u s (HALF/LoRa may take minutes)"), timeout);
+
+  // Hold operation_mutex so TimeSync/HB/UpdateClass cannot TX on HALF during File_*.
+  // Console callers run this on a worker so the UI stays responsive.
+  if(!Mutex_Activate(operation_mutex, true))
     {
+      XTRACE_PRINTCOLOR(XTRACE_COLOR_RED, NL("[DIO Core Protocol] File_Send aborted: operation busy"));
       return false;
     }
 
-  status = GetResult(&ID_message, resultcontent, timeout);
-  if(status)
+  Channel_BeginLongOperation();
+
+  {
+    XDWORD maxattempts = Channel_ResolveMaxAttempts();
+
+    for(XDWORD attempt = 0; attempt < maxattempts; attempt++)
+      {
+        if(!Status_IsOperational())
+          {
+            status = false;
+            break;
+          }
+
+        if(attempt > 0)
+          {
+            Channel_ArmRequestResend();
+            Channel_ClearChunkAssemblies();
+            XTRACE_PRINTCOLOR(XTRACE_COLOR_BLUE, NL("[DIO Core Protocol] File_Send retry %u/%u"), attempt + 1, maxattempts);
+          }
+
+        ID_message.Empty();
+        resultcontent.Empty();
+
+        if(!SendMsg(&ID_message, DIOCOREPROTOCOL_HEADER_OPERATION_FILESEND, destination, &envelope))
+          {
+            HalfDuplex_CompleteRequest(&ID_message);
+            continue;
+          }
+
+        status = GetResult(&ID_message, resultcontent, timeout);
+        if(status)
+          {
+            status = DIOCOREPROTOCOL_SERIALIZATION::DeserializeFromBuffer(GetWireFormat(), &confirm, resultcontent);
+            if(status)
+              {
+                status = confirm.GetStatus();
+              }
+          }
+
+        if(status)
+          {
+            break;
+          }
+
+        XTRACE_PRINTCOLOR(XTRACE_COLOR_RED, NL("[DIO Core Protocol] File_Send attempt %u/%u failed"), attempt + 1, maxattempts);
+        HalfDuplex_CompleteRequest(&ID_message);
+      }
+  }
+
+  Channel_EndLongOperation();
+  Mutex_Activate(operation_mutex, false);
+
+  if(!status)
     {
-      status = DIOCOREPROTOCOL_SERIALIZATION::DeserializeFromBuffer(GetWireFormat(), &confirm, resultcontent);
-      if(status)
-        {
-          status = confirm.GetStatus();
-        }
+      XTRACE_PRINTCOLOR(XTRACE_COLOR_RED, NL("[DIO Core Protocol] File_Send aborted after retries"));
     }
 
   return status;
@@ -1579,50 +1724,118 @@ bool DIOCOREPROTOCOL_CONNECTION::File_Ask(XCHAR* origin, XCHAR* destination, XDW
       return false;
     }
 
-  if(!SendMsg(&ID_message, DIOCOREPROTOCOL_HEADER_OPERATION_FILEASK, origin, &envelope))
+  // Response size is unknown; budget HALF wait for up to 32 KiB of chunked payload.
+  {
+    XDWORD hint = maxsize;
+
+    if(hint > (32u * 1024u))
+      {
+        hint = 32u * 1024u;
+      }
+
+    timeout = FileTransfer_ResolveTimeout(hint, timeout);
+  }
+
+  XTRACE_PRINTCOLOR(XTRACE_COLOR_BLUE, NL("[DIO Core Protocol] File_Ask waiting up to %u s (HALF/LoRa may take minutes)"), timeout);
+
+  // Serialize against TimeSync/HB/UpdateClass on HALF (same lock as File_Send).
+  if(!Mutex_Activate(operation_mutex, true))
     {
+      XTRACE_PRINTCOLOR(XTRACE_COLOR_RED, NL("[DIO Core Protocol] File_Ask aborted: operation busy"));
       return false;
     }
 
-  status = GetResult(&ID_message, resultcontent, timeout);
+  Channel_BeginLongOperation();
+
+  {
+    XDWORD maxattempts = Channel_ResolveMaxAttempts();
+
+    for(XDWORD attempt = 0; attempt < maxattempts; attempt++)
+      {
+        if(attempt > 0)
+          {
+            Channel_ArmRequestResend();
+            Channel_ClearChunkAssemblies();
+            XTRACE_PRINTCOLOR(XTRACE_COLOR_BLUE, NL("[DIO Core Protocol] File_Ask retry %u/%u"), attempt + 1, maxattempts);
+          }
+
+        ID_message.Empty();
+        resultcontent.Empty();
+        resultcopy.Empty();
+        status = false;
+
+        if(!SendMsg(&ID_message, DIOCOREPROTOCOL_HEADER_OPERATION_FILEASK, origin, &envelope))
+          {
+            HalfDuplex_CompleteRequest(&ID_message);
+            continue;
+          }
+
+        if(!GetResult(&ID_message, resultcontent, timeout))
+          {
+            XTRACE_PRINTCOLOR(XTRACE_COLOR_RED, NL("[DIO Core Protocol] File_Ask attempt %u/%u failed (no result)"), attempt + 1, maxattempts);
+            HalfDuplex_CompleteRequest(&ID_message);
+            continue;
+          }
+
+        resultcopy.CopyFrom(resultcontent);
+
+        if(response.DeserializeEnvelope(resultcontent))
+          {
+            if(response.GetFileData()->GetSize() > maxsize)
+              {
+                HalfDuplex_CompleteRequest(&ID_message);
+                continue;
+              }
+
+            if(response.GetFileSize() && (response.GetFileSize() != response.GetFileData()->GetSize()))
+              {
+                HalfDuplex_CompleteRequest(&ID_message);
+                continue;
+              }
+
+            if(!DIOCOREPROTOCOL_FILETRANSFER::CalculeCRC32((*response.GetFileData()), crc32))
+              {
+                HalfDuplex_CompleteRequest(&ID_message);
+                continue;
+              }
+
+            if(crc32 != response.GetCRC32())
+              {
+                HalfDuplex_CompleteRequest(&ID_message);
+                continue;
+              }
+
+            status = DIOCOREPROTOCOL_FILETRANSFER::WriteBufferToFile(destination, (*response.GetFileData()));
+            if(status)
+              {
+                break;
+              }
+
+            HalfDuplex_CompleteRequest(&ID_message);
+            continue;
+          }
+
+        // Peer sent a confirm/error envelope instead of file data — abort (no endless retry).
+        if(DIOCOREPROTOCOL_SERIALIZATION::DeserializeFromBuffer(GetWireFormat(), &confirm, resultcopy))
+          {
+            XTRACE_PRINTCOLOR(XTRACE_COLOR_RED, NL("[DIO Core Protocol] File_Ask aborted: peer returned error confirm"));
+            status = false;
+            break;
+          }
+
+        HalfDuplex_CompleteRequest(&ID_message);
+      }
+  }
+
+  Channel_EndLongOperation();
+  Mutex_Activate(operation_mutex, false);
+
   if(!status)
     {
-      return false;
+      XTRACE_PRINTCOLOR(XTRACE_COLOR_RED, NL("[DIO Core Protocol] File_Ask aborted after retries"));
     }
 
-  resultcopy.CopyFrom(resultcontent);
-
-  if(response.DeserializeEnvelope(resultcontent))
-    {
-      if(response.GetFileData()->GetSize() > maxsize)
-        {
-          return false;
-        }
-
-      if(response.GetFileSize() && (response.GetFileSize() != response.GetFileData()->GetSize()))
-        {
-          return false;
-        }
-
-      if(!DIOCOREPROTOCOL_FILETRANSFER::CalculeCRC32((*response.GetFileData()), crc32))
-        {
-          return false;
-        }
-
-      if(crc32 != response.GetCRC32())
-        {
-          return false;
-        }
-
-      return DIOCOREPROTOCOL_FILETRANSFER::WriteBufferToFile(destination, (*response.GetFileData()));
-    }
-
-  if(DIOCOREPROTOCOL_SERIALIZATION::DeserializeFromBuffer(GetWireFormat(), &confirm, resultcopy))
-    {
-      return false;
-    }
-
-  return false;
+  return status;
 }
 
 
@@ -1722,26 +1935,35 @@ bool DIOCOREPROTOCOL_CONNECTION::GetResult(XUUID* ID_message, XBUFFER& result, X
 
   bool status  = false;
 
+  Channel_ConsumeResultAbort();
+
   while(1)
     {
-      int index = Messages_GetAll()->FindResponse(ID_message);
-      if(index != NOTFOUND)
+      // Handshake (Authenticated/Registered) must wait for responses too — not only READY+.
+      if(!Status_IsSessionAlive())
         {
-          DIOCOREPROTOCOL_MESSAGE* message = Messages_GetAll()->GetAll()->GetElement(index);
-          if(message)
-            {
-              message->SetIsConsumed(true);
-              result.CopyFrom((*message->GetContent()));
+          break;
+        }
 
-              status = true;
-              break;   
-            }
+      if(Messages_GetAll()->ConsumeResponse(ID_message, result))
+        {
+          status = true;
+          break;
+        }
+
+      if(Channel_ConsumeResultAbort())
+        {
+          XTRACE_PRINTCOLOR(XTRACE_COLOR_RED, NL("[DIO Core Protocol] GetResult aborted (RX desync / framing loss)"));
+          break;
         }
       
       if(xtimer->GetMeasureSeconds() >= timeout)
         {
           break;
         }
+
+      // Yield so UART read / HALF flush threads are not starved by this wait.
+      GEN_XSLEEP.MilliSeconds(20);
     }
   
   GEN_XFACTORY.DeleteTimer(xtimer);
@@ -1771,29 +1993,31 @@ bool DIOCOREPROTOCOL_CONNECTION::GetResult(XUUID* ID_message, XSTRING& result, X
       return false;
     }
 
-  bool status  = false;
+  bool    status = false;
+  XBUFFER raw;
+
+  Channel_ConsumeResultAbort();
 
   while(1)
     {
-      int index = Messages_GetAll()->FindResponse(ID_message);
-      if(index != NOTFOUND)
+      if(Messages_GetAll()->ConsumeResponse(ID_message, raw))
         {
-          DIOCOREPROTOCOL_MESSAGE* message = Messages_GetAll()->GetAll()->GetElement(index);
-          if(message)
-            {
-              message->SetIsConsumed(true);
+          result.ConvertFromUTF8(raw);
+          status = true;
+          break;
+        }
 
-              result.ConvertFromUTF8((*message->GetContent()));
-
-              status = true;
-              break;   
-            }
+      if(Channel_ConsumeResultAbort())
+        {
+          break;
         }
       
       if(xtimer->GetMeasureSeconds() >= timeout)
         {
           break;
         }
+
+      GEN_XSLEEP.MilliSeconds(20);
     }
   
   GEN_XFACTORY.DeleteTimer(xtimer);
@@ -1823,30 +2047,32 @@ bool DIOCOREPROTOCOL_CONNECTION::GetResult(XUUID* ID_message, XFILEJSON& result,
       return false;
     }
 
-  bool status  = false;
+  bool    status = false;
+  XBUFFER raw;
+
+  Channel_ConsumeResultAbort();
 
   while(1)
     {
-      int index = Messages_GetAll()->FindResponse(ID_message);
-      if(index != NOTFOUND)
+      if(Messages_GetAll()->ConsumeResponse(ID_message, raw))
         {
-          DIOCOREPROTOCOL_MESSAGE* message = Messages_GetAll()->GetAll()->GetElement(index);
-          if(message)
-            {              
-              message->SetIsConsumed(true);
-              
-              result.AddBufferLines(XFILETXTFORMATCHAR_UTF8, (*message->GetContent()));
-              result.DecodeAllLines();
+          result.AddBufferLines(XFILETXTFORMATCHAR_UTF8, raw);
+          result.DecodeAllLines();
+          status = true;
+          break;
+        }
 
-              status = true;
-              break;   
-            }
+      if(Channel_ConsumeResultAbort())
+        {
+          break;
         }
       
       if(xtimer->GetMeasureSeconds() >= timeout)
         {
           break;
         }
+
+      GEN_XSLEEP.MilliSeconds(20);
     }
   
   GEN_XFACTORY.DeleteTimer(xtimer);
@@ -1876,19 +2102,90 @@ bool DIOCOREPROTOCOL_CONNECTION::Update()
 
           case DIOCOREPROTOCOL_CONNECTION_XFSMSTATE_AUTHENTICATION        : { DIOCOREPROTOCOL_HEADER header;
                                                                               XBUFFER              content;
+                                                                              bool                 halfauth = false;
 
                                                                               if(!protocol)
                                                                                 {
                                                                                   break;
                                                                                 }
 
+                                                                              if(protocol->GetProtocolCFG())
+                                                                                {
+                                                                                  halfauth = protocol->GetProtocolCFG()->Channel_IsHalf();
+                                                                                }
+
                                                                               TIMEOUT_CHAGE_STATE(protocol, xtimeroutresponse)
 
                                                                               if(IsServer())
                                                                                 {
+                                                                                  // HALF/SERIAL: wait for client hello before first challenge (avoid TX into void).
+                                                                                  if(halfauth && !handshake_auth_challenge_sended)
+                                                                                    {
+                                                                                      if(GetMsg(true, DIOCOREPROTOCOL_HEADER_OPERATION_AUTHENTICATE, DIOCOREPROTOCOL_AUTHENTICATION_HELLO_OPERATION_PARAM, header, content))
+                                                                                        {
+                                                                                          XUUID ID_message;
+
+                                                                                          // Drain stacked hellos from retries so only one challenge follows.
+                                                                                          while(GetMsg(true, DIOCOREPROTOCOL_HEADER_OPERATION_AUTHENTICATE, DIOCOREPROTOCOL_AUTHENTICATION_HELLO_OPERATION_PARAM, header, content))
+                                                                                            {
+                                                                                            }
+
+                                                                                          if(authentication_challenge.GetSize() != DIOCOREPROTOCOL_AUTHENTICATION_CHALLENGE_SIZE)
+                                                                                            {
+                                                                                              XBUFFER challenge;
+
+                                                                                              if(!GenerateAuthenticationChallenge(challenge) ||
+                                                                                                 (challenge.GetSize() != DIOCOREPROTOCOL_AUTHENTICATION_CHALLENGE_SIZE))
+                                                                                                {
+                                                                                                  SetEvent(DIOCOREPROTOCOL_CONNECTION_XFSMEVENT_DISCONNECTED);
+                                                                                                  break;
+                                                                                                }
+
+                                                                                              authentication_challenge.Empty();
+                                                                                              authentication_challenge.Add(challenge);
+                                                                                            }
+
+                                                                                          handshake_auth_challenge_sended = SendMsg(&ID_message, DIOCOREPROTOCOL_HEADER_OPERATION_AUTHENTICATE, DIOCOREPROTOCOL_AUTHENTICATION_CHALLENGE_OPERATION_PARAM, &authentication_challenge);
+                                                                                          if(!handshake_auth_challenge_sended)
+                                                                                            {
+                                                                                              SetEvent(DIOCOREPROTOCOL_CONNECTION_XFSMEVENT_DISCONNECTED);
+                                                                                              break;
+                                                                                            }
+
+                                                                                          if(xtimeroutresponse)
+                                                                                            {
+                                                                                              xtimeroutresponse->Reset();
+                                                                                            }
+                                                                                        }
+
+                                                                                      break;
+                                                                                    }
+
                                                                                   if(!handshake_auth_challenge_sended)
                                                                                     {
                                                                                       break;
+                                                                                    }
+
+                                                                                  // Late/retried hello: client likely missed the challenge — resend the same one.
+                                                                                  if(halfauth &&
+                                                                                     GetMsg(true, DIOCOREPROTOCOL_HEADER_OPERATION_AUTHENTICATE, DIOCOREPROTOCOL_AUTHENTICATION_HELLO_OPERATION_PARAM, header, content))
+                                                                                    {
+                                                                                      XUUID ID_message;
+
+                                                                                      while(GetMsg(true, DIOCOREPROTOCOL_HEADER_OPERATION_AUTHENTICATE, DIOCOREPROTOCOL_AUTHENTICATION_HELLO_OPERATION_PARAM, header, content))
+                                                                                        {
+                                                                                        }
+
+                                                                                      if(!SendMsg(&ID_message, DIOCOREPROTOCOL_HEADER_OPERATION_AUTHENTICATE, DIOCOREPROTOCOL_AUTHENTICATION_CHALLENGE_OPERATION_PARAM, &authentication_challenge))
+                                                                                        {
+                                                                                          SetEvent(DIOCOREPROTOCOL_CONNECTION_XFSMEVENT_DISCONNECTED);
+                                                                                          break;
+                                                                                        }
+
+                                                                                      if(xtimeroutresponse)
+                                                                                        {
+                                                                                          xtimeroutresponse->Reset();
+                                                                                        }
                                                                                     }
 
                                                                                   if(GetMsg(false, DIOCOREPROTOCOL_HEADER_OPERATION_AUTHENTICATE, DIOCOREPROTOCOL_AUTHENTICATION_RESPONSE_OPERATION_PARAM, header, content))
@@ -1923,6 +2220,7 @@ bool DIOCOREPROTOCOL_CONNECTION::Update()
                                                                                 }
                                                                                else
                                                                                 {
+                                                                                  // Listen for challenge before any hello retry (HALF cannot RX while flooding TX).
                                                                                   if(!handshake_auth_response_sended &&
                                                                                      GetMsg(true, DIOCOREPROTOCOL_HEADER_OPERATION_AUTHENTICATE, DIOCOREPROTOCOL_AUTHENTICATION_CHALLENGE_OPERATION_PARAM, header, content))
                                                                                     {
@@ -1955,6 +2253,117 @@ bool DIOCOREPROTOCOL_CONNECTION::Update()
                                                                                         {
                                                                                           SetEvent(DIOCOREPROTOCOL_CONNECTION_XFSMEVENT_DISCONNECTED);
                                                                                         }
+                                                                                    }
+                                                                                   else if(halfauth && !handshake_auth_response_sended && pending_request_timer)
+                                                                                    {
+                                                                                      // Retry hello if challenge never arrives. Cap tightly so UART init
+                                                                                      // is not stuck for busfree (30s) / 15s floors meant for slow LoRa RTT.
+                                                                                      XDWORD helloretry = protocol->GetProtocolCFG()->Channel_GetTimeOutBusFree();
+
+                                                                                      if(helloretry < 5)
+                                                                                        {
+                                                                                          helloretry = 5;
+                                                                                        }
+                                                                                      if(helloretry > 8)
+                                                                                        {
+                                                                                          helloretry = 8;
+                                                                                        }
+
+                                                                                      // If RX already has bytes, peer may be sending the challenge —
+                                                                                      // do not TX another hello on top of it (HALF collision).
+                                                                                      DIOSTREAM* diostream = protocol->GetDIOStream();
+                                                                                      bool       rxpending = (diostream && diostream->GetInXBuffer() && diostream->GetInXBuffer()->GetSize());
+
+                                                                                      if(!rxpending && (pending_request_timer->GetMeasureSeconds() >= helloretry))
+                                                                                        {
+                                                                                          XUUID ID_hello;
+
+                                                                                          if(SendMsg(&ID_hello, DIOCOREPROTOCOL_HEADER_OPERATION_AUTHENTICATE, DIOCOREPROTOCOL_AUTHENTICATION_HELLO_OPERATION_PARAM))
+                                                                                            {
+                                                                                              handshake_auth_hello_sended = true;
+                                                                                              pending_request_timer->Reset();
+                                                                                            }
+                                                                                        }
+                                                                                    }
+                                                                                }
+                                                                            }
+                                                                            break;
+
+          case DIOCOREPROTOCOL_CONNECTION_XFSMSTATE_KEYEXCHANGE           : { DIOCOREPROTOCOL_HEADER header;
+                                                                              XBUFFER              content;
+
+                                                                              if(!protocol)
+                                                                                {
+                                                                                  break;
+                                                                                }
+
+                                                                              TIMEOUT_CHAGE_STATE(protocol, xtimeroutresponse)
+
+                                                                              if(handshake_keyexchange_confirmed)
+                                                                                {
+                                                                                  break;
+                                                                                }
+
+                                                                              if(IsServer())
+                                                                                {
+                                                                                  if(!handshake_keyexchange_sended)
+                                                                                    {
+                                                                                      break;
+                                                                                    }
+
+                                                                                  if(!handshake_keyexchange_done &&
+                                                                                     GetMsg(true, DIOCOREPROTOCOL_HEADER_OPERATION_KEYEXCHANGE, DIOCOREPROTOCOL_KEYEXCHANGE_CLIENT_OPERATION_PARAM, header, content))
+                                                                                    {
+                                                                                      if(!FastCipher_CompleteFromPeerKey(content))
+                                                                                        {
+                                                                                          SetEvent(DIOCOREPROTOCOL_CONNECTION_XFSMEVENT_DISCONNECTED);
+                                                                                          break;
+                                                                                        }
+
+                                                                                      // Plaintext confirm (KEYEXCHANGE is never AEAD-wrapped) so the client
+                                                                                      // only starts ciphered traffic after the server has activated keys.
+                                                                                      {
+                                                                                        XUUID ID_confirm;
+
+                                                                                        if(!SendMsg(&ID_confirm, DIOCOREPROTOCOL_HEADER_OPERATION_KEYEXCHANGE, DIOCOREPROTOCOL_KEYEXCHANGE_CONFIRM_OPERATION_PARAM))
+                                                                                          {
+                                                                                            SetEvent(DIOCOREPROTOCOL_CONNECTION_XFSMEVENT_DISCONNECTED);
+                                                                                            break;
+                                                                                          }
+                                                                                      }
+
+                                                                                      handshake_keyexchange_confirmed = true;
+                                                                                      ContinueAfterKeyExchange();
+                                                                                    }
+                                                                                }
+                                                                               else
+                                                                                {
+                                                                                  if(!handshake_keyexchange_done &&
+                                                                                     GetMsg(true, DIOCOREPROTOCOL_HEADER_OPERATION_KEYEXCHANGE, DIOCOREPROTOCOL_KEYEXCHANGE_SERVER_OPERATION_PARAM, header, content))
+                                                                                    {
+                                                                                      if(!handshake_keyexchange_sended)
+                                                                                        {
+                                                                                          if(!FastCipher_BeginKeyExchange())
+                                                                                            {
+                                                                                              SetEvent(DIOCOREPROTOCOL_CONNECTION_XFSMEVENT_DISCONNECTED);
+                                                                                              break;
+                                                                                            }
+
+                                                                                          handshake_keyexchange_sended = true;
+                                                                                        }
+
+                                                                                      if(!FastCipher_CompleteFromPeerKey(content))
+                                                                                        {
+                                                                                          SetEvent(DIOCOREPROTOCOL_CONNECTION_XFSMEVENT_DISCONNECTED);
+                                                                                          break;
+                                                                                        }
+                                                                                    }
+
+                                                                                  if(handshake_keyexchange_done &&
+                                                                                     GetMsg(true, DIOCOREPROTOCOL_HEADER_OPERATION_KEYEXCHANGE, DIOCOREPROTOCOL_KEYEXCHANGE_CONFIRM_OPERATION_PARAM, header, content))
+                                                                                    {
+                                                                                      handshake_keyexchange_confirmed = true;
+                                                                                      ContinueAfterKeyExchange();
                                                                                     }
                                                                                 }
                                                                             }
@@ -2083,31 +2492,86 @@ bool DIOCOREPROTOCOL_CONNECTION::Update()
                                                                                 }
                                                                                 break;
 
-              case DIOCOREPROTOCOL_CONNECTION_XFSMSTATE_AUTHENTICATION        : handshake_auth_challenge_sended = false;
-                                                                                handshake_auth_response_sended = false;
+              case DIOCOREPROTOCOL_CONNECTION_XFSMSTATE_AUTHENTICATION        : handshake_auth_hello_sended      = false;
+                                                                                handshake_auth_challenge_sended = false;
+                                                                                handshake_auth_response_sended  = false;
                                                                                 authentication_challenge.Empty();
                                                                                 authentication_response.Empty();
 
+                                                                                {
+                                                                                  bool halfauth = false;
+
+                                                                                  if(protocol && protocol->GetProtocolCFG())
+                                                                                    {
+                                                                                      halfauth = protocol->GetProtocolCFG()->Channel_IsHalf();
+                                                                                    }
+
+                                                                                  if(IsServer())
+                                                                                    {
+                                                                                      XBUFFER challenge;
+
+                                                                                      if(!GenerateAuthenticationChallenge(challenge) ||
+                                                                                         (challenge.GetSize() != DIOCOREPROTOCOL_AUTHENTICATION_CHALLENGE_SIZE))
+                                                                                        {
+                                                                                          SetEvent(DIOCOREPROTOCOL_CONNECTION_XFSMEVENT_DISCONNECTED);
+                                                                                          break;
+                                                                                        }
+
+                                                                                      authentication_challenge.Empty();
+                                                                                      authentication_challenge.Add(challenge);
+
+                                                                                      // DUPLEX/TCP: server probes immediately. HALF/SERIAL: wait for client hello.
+                                                                                      if(!halfauth)
+                                                                                        {
+                                                                                          XUUID ID_message;
+
+                                                                                          handshake_auth_challenge_sended = SendMsg(&ID_message, DIOCOREPROTOCOL_HEADER_OPERATION_AUTHENTICATE, DIOCOREPROTOCOL_AUTHENTICATION_CHALLENGE_OPERATION_PARAM, &authentication_challenge);
+                                                                                          if(!handshake_auth_challenge_sended)
+                                                                                            {
+                                                                                              SetEvent(DIOCOREPROTOCOL_CONNECTION_XFSMEVENT_DISCONNECTED);
+                                                                                            }
+                                                                                        }
+                                                                                    }
+                                                                                   else if(halfauth)
+                                                                                    {
+                                                                                      XUUID ID_hello;
+
+                                                                                      // Client starts the SERIAL conversation so the server challenge is not lost.
+                                                                                      handshake_auth_hello_sended = SendMsg(&ID_hello, DIOCOREPROTOCOL_HEADER_OPERATION_AUTHENTICATE, DIOCOREPROTOCOL_AUTHENTICATION_HELLO_OPERATION_PARAM);
+                                                                                      if(!handshake_auth_hello_sended)
+                                                                                        {
+                                                                                          SetEvent(DIOCOREPROTOCOL_CONNECTION_XFSMEVENT_DISCONNECTED);
+                                                                                          break;
+                                                                                        }
+
+                                                                                      if(pending_request_timer)
+                                                                                        {
+                                                                                          pending_request_timer->Reset();
+                                                                                        }
+                                                                                    }
+                                                                                }
+                                                                                break;
+
+              case DIOCOREPROTOCOL_CONNECTION_XFSMSTATE_KEYEXCHANGE           : handshake_keyexchange_sended    = false;
+                                                                                handshake_keyexchange_done      = false;
+                                                                                handshake_keyexchange_confirmed = false;
+                                                                                GEN_DELETE(fastcipher_curve);
+                                                                                fastcipher_curve = NULL;
+
+                                                                                if(protocol)
+                                                                                  {
+                                                                                    protocol->FastCipher_Clear();
+                                                                                  }
+
                                                                                 if(IsServer())
                                                                                   {
-                                                                                    XUUID   ID_message;
-                                                                                    XBUFFER challenge;
-
-                                                                                    if(!GenerateAuthenticationChallenge(challenge) ||
-                                                                                       (challenge.GetSize() != DIOCOREPROTOCOL_AUTHENTICATION_CHALLENGE_SIZE))
+                                                                                    if(!FastCipher_BeginKeyExchange())
                                                                                       {
                                                                                         SetEvent(DIOCOREPROTOCOL_CONNECTION_XFSMEVENT_DISCONNECTED);
                                                                                         break;
                                                                                       }
 
-                                                                                    authentication_challenge.Empty();
-                                                                                    authentication_challenge.Add(challenge);
-
-                                                                                    handshake_auth_challenge_sended = SendMsg(&ID_message, DIOCOREPROTOCOL_HEADER_OPERATION_AUTHENTICATE, DIOCOREPROTOCOL_AUTHENTICATION_CHALLENGE_OPERATION_PARAM, &authentication_challenge);
-                                                                                    if(!handshake_auth_challenge_sended)
-                                                                                      {
-                                                                                        SetEvent(DIOCOREPROTOCOL_CONNECTION_XFSMEVENT_DISCONNECTED);
-                                                                                      }
+                                                                                    handshake_keyexchange_sended = true;
                                                                                   }
                                                                                 break;
 
@@ -2128,7 +2592,22 @@ bool DIOCOREPROTOCOL_CONNECTION::Update()
 
                                                                                     if(DIOCOREPROTOCOL_SERIALIZATION::SerializeToBuffer(GetWireFormat(), GetRegisterData(), content))
                                                                                       {
-                                                                                        SendMsg(&ID_message, DIOCOREPROTOCOL_HEADER_OPERATION_REGISTERDATA, DIOCOREPROTOCOL_REGISTRATIONDATA_SEND_OPERATION_PARAM, &content);
+                                                                                        if(!SendMsg(&ID_message, DIOCOREPROTOCOL_HEADER_OPERATION_REGISTERDATA, DIOCOREPROTOCOL_REGISTRATIONDATA_SEND_OPERATION_PARAM, &content))
+                                                                                          {
+                                                                                            SetEvent(DIOCOREPROTOCOL_CONNECTION_XFSMEVENT_DISCONNECTED);
+                                                                                            break;
+                                                                                          }
+                                                                                      }
+                                                                                     else
+                                                                                      {
+                                                                                        SetEvent(DIOCOREPROTOCOL_CONNECTION_XFSMEVENT_DISCONNECTED);
+                                                                                        break;
+                                                                                      }
+
+                                                                                    // WaitToFlush above can burn most of the default 5s idle budget on HALF/LoRa.
+                                                                                    if(xtimeroutresponse)
+                                                                                      {
+                                                                                        xtimeroutresponse->Reset();
                                                                                       }
                                                                                   }
                                                                                 break;
@@ -2153,17 +2632,28 @@ bool DIOCOREPROTOCOL_CONNECTION::Update()
                                                                                 messages.DeleteAll();
                                                                                 pending_request_active = false;
 
-                                                                                RemoteDisconnect();
+                                                                                // Drop AEAD state before any farewell traffic so disconnect stays plaintext
+                                                                                // and concurrent RX cannot Unprotect through freed cipher objects.
+                                                                                GEN_DELETE(fastcipher_curve);
+                                                                                fastcipher_curve = NULL;
+                                                                                handshake_keyexchange_sended    = false;
+                                                                                handshake_keyexchange_done      = false;
+                                                                                handshake_keyexchange_confirmed = false;
 
-                                                                                if(GetCoreProtocol())
+                                                                                if(protocol)
                                                                                   {
+                                                                                    protocol->FastCipher_Clear();
+                                                                                  }
+
+                                                                                if(GetCoreProtocol() && GetCoreProtocol()->GetDIOStream() &&
+                                                                                   (GetCoreProtocol()->GetDIOStream()->GetStatus() != DIOSTREAMSTATUS_DISCONNECTED))
+                                                                                  {
+                                                                                    RemoteDisconnect();
+
                                                                                     DIOSTREAM* diostream = GetCoreProtocol()->GetDIOStream();
-                                                                                    if(diostream)
+                                                                                    if(diostream && (diostream->GetStatus() != DIOSTREAMSTATUS_DISCONNECTED))
                                                                                       {
-                                                                                        if(diostream->GetStatus() != DIOSTREAMSTATUS_DISCONNECTED)
-                                                                                          {
-                                                                                            diostream->Disconnect();
-                                                                                          }
+                                                                                        diostream->Disconnect();
                                                                                       }
                                                                                   }
                                                                                 break;
@@ -2202,6 +2692,309 @@ XDWORD DIOCOREPROTOCOL_CONNECTION::GetHeartBetsCounter()
 void DIOCOREPROTOCOL_CONNECTION::SetHeartBetsCounter(XDWORD heartbetscounter)
 {
   this->heartbetscounter = heartbetscounter;
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @fn         bool DIOCOREPROTOCOL_CONNECTION::TimeSync_IsDue()
+* @brief      Time sync is due
+* @ingroup    DATAIO
+* 
+* @return     bool : true when client/viewer should run TimeSync_Do (initial at connect or interval).
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
+bool DIOCOREPROTOCOL_CONNECTION::TimeSync_IsDue()
+{
+  DIOCOREPROTOCOL_CFG* cfg = NULL;
+
+  if(!protocol || IsServer())
+    {
+      return false;
+    }
+
+  cfg = protocol->GetProtocolCFG();
+  if(!cfg || !cfg->GetTimeSyncEnable())
+    {
+      return false;
+    }
+
+  if(!timesync_done_initial)
+    {
+      return true;
+    }
+
+  if(!timesync_timer || !cfg->GetTimeSyncInterval())
+    {
+      return false;
+    }
+
+  return (timesync_timer->GetMeasureSeconds() >= cfg->GetTimeSyncInterval());
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @fn         bool DIOCOREPROTOCOL_CONNECTION::TimeSync_ApplyFromHeartbeat(XDATETIME* server_utc, XDWORD rtt_ms)
+* @brief      Apply OS UTC clock from Heartbeat response datetime plus RTT/2
+* @ingroup    DATAIO
+* 
+* @param[in]  server_utc : Server UTC datetime from response header.
+* @param[in]  rtt_ms : Round-trip time in milliseconds.
+* 
+* @return     bool : true if the operation is successful; otherwise false.
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
+bool DIOCOREPROTOCOL_CONNECTION::TimeSync_ApplyFromHeartbeat(XDATETIME* server_utc, XDWORD rtt_ms)
+{
+  XDATETIME* apply    = NULL;
+  XSTRING    serverstr;
+  XSTRING    applystr;
+  XDWORD     half_ms  = 0;
+  XDWORD     add_sec  = 0;
+  int        ms       = 0;
+  bool       status   = false;
+
+  if(!server_utc)
+    {
+      XTRACE_PRINTCOLOR(XTRACE_COLOR_RED, NL("[CoreProtocol] TimeSync aborted: missing server datetime_send"));
+      return false;
+    }
+
+  // Must be a platform instance (e.g. XWINDOWSDATETIME): base XDATETIME::Write() always returns false.
+  apply = GEN_XFACTORY.CreateDateTime();
+  if(!apply)
+    {
+      XTRACE_PRINTCOLOR(XTRACE_COLOR_RED, NL("[CoreProtocol] TimeSync aborted: CreateDateTime failed"));
+      TimeSync_MarkDone();
+      return false;
+    }
+
+  apply->CopyFrom(server_utc);
+  apply->SetIsLocal(false);
+
+  half_ms = rtt_ms / 2;
+  add_sec = half_ms / 1000;
+  ms      = apply->GetMilliSeconds() + (int)(half_ms % 1000);
+
+  if(add_sec)
+    {
+      apply->AddSeconds(add_sec);
+    }
+
+  if(ms >= 1000)
+    {
+      apply->AddSeconds(1);
+      ms -= 1000;
+    }
+
+  apply->SetMilliSeconds(ms);
+
+  server_utc->SetIsLocal(false);
+  server_utc->GetDateTimeToStringISO8601(XDATETIME_FORMAT_ISO8601_STANDARD | XDATETIME_FORMAT_TIMEWITHMILLISECONDS | XDATETIME_FORMAT_ISO8601_UTC, serverstr);
+  apply->GetDateTimeToStringISO8601(XDATETIME_FORMAT_ISO8601_STANDARD | XDATETIME_FORMAT_TIMEWITHMILLISECONDS | XDATETIME_FORMAT_ISO8601_UTC, applystr);
+
+  XTRACE_PRINTCOLOR(XTRACE_COLOR_BLUE, NL("[CoreProtocol] TimeSync apply: server_utc=%s RTT=%u ms (RTT/2=%u ms) -> utc=%s"), serverstr.Get(), rtt_ms, half_ms, applystr.Get());
+
+  status = apply->Write(false);
+  GEN_XFACTORY.DeleteDateTime(apply);
+  apply = NULL;
+
+  if(!status)
+    {
+      // Platform Write (GEN XFactory datetime) needs elevated clock rights (Windows SE_SYSTEMTIME / Linux root).
+      XTRACE_PRINTCOLOR(XTRACE_COLOR_RED, NL("[CoreProtocol] TimeSync Write(UTC) failed (need clock privilege / elevation?)"));
+      // Consume the due slot so ManagerHeartBet does not spam Heartbeats every tick.
+      TimeSync_MarkDone();
+      return false;
+    }
+
+  XTRACE_PRINTCOLOR(XTRACE_COLOR_GREEN, NL("[CoreProtocol] TimeSync Write(UTC) OK"));
+
+  TimeSync_MarkDone();
+
+  return true;
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @fn         void DIOCOREPROTOCOL_CONNECTION::TimeSync_MarkDone()
+* @brief      Mark time sync done
+* @ingroup    DATAIO
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
+void DIOCOREPROTOCOL_CONNECTION::TimeSync_MarkDone()
+{
+  timesync_done_initial = true;
+
+  if(timesync_timer)
+    {
+      timesync_timer->Reset();
+    }
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @fn         bool DIOCOREPROTOCOL_CONNECTION::TimeSync_Do(XDWORD timeout)
+* @brief      Client/viewer UTC clock sync (own path; not tied to idle Heartbeat probes).
+* @ingroup    DATAIO
+*
+* @param[in]  timeout : Timeout value.
+*
+* @return     bool : true if the operation is successful; otherwise false.
+*
+*---------------------------------------------------------------------------------------------------------------------*/
+bool DIOCOREPROTOCOL_CONNECTION::TimeSync_Do(XDWORD timeout)
+{
+  XUUID   ID_message;
+  XBUFFER result;
+  XTIMER* rtttimer = NULL;
+  bool    status   = false;
+
+  if(!TimeSync_IsDue())
+    {
+      return false;
+    }
+
+  // HALF: wait for a free bus. DUPLEX proceeds (shares operation_mutex with UpdateClass).
+  if(Channel_IsBusyTraffic())
+    {
+      bool half = protocol && protocol->GetProtocolCFG() && protocol->GetProtocolCFG()->Channel_IsHalf();
+      if(half)
+        {
+          return false;
+        }
+    }
+
+  {
+    DIOCOREPROTOCOL_CFG* cfg = protocol ? protocol->GetProtocolCFG() : NULL;
+
+    if(!timesync_done_initial)
+      {
+        XTRACE_PRINTCOLOR(XTRACE_COLOR_BLUE, NL("[CoreProtocol] TimeSync due: initial at connection start (interval=%u s)"), cfg ? cfg->GetTimeSyncInterval() : 0);
+      }
+     else
+      {
+        XTRACE_PRINTCOLOR(XTRACE_COLOR_BLUE, NL("[CoreProtocol] TimeSync due: elapsed=%u s interval=%u s"), timesync_timer ? (XDWORD)timesync_timer->GetMeasureSeconds() : 0, cfg ? cfg->GetTimeSyncInterval() : 0);
+      }
+  }
+
+  rtttimer = GEN_XFACTORY.CreateTimer();
+
+  // Wire vehicle remains HEARTBEAT (header datetime_send); ManagerTimeSync owns scheduling.
+  if(Mutex_Activate(operation_mutex, true))
+    {
+      ID_message.Empty();
+
+      if(Command_Do(&ID_message, DIOCOREPROTOCOL_COMMAND_TYPE_HEARTBEAT))
+        {
+          XDATETIME timesync_utc_copy;
+          bool      timesync_utc_ok = false;
+          XTIMER*   waittimer       = GEN_XFACTORY.CreateTimer();
+
+          while(waittimer && (waittimer->GetMeasureSeconds() < (int)timeout))
+            {
+              int index = Messages_GetAll()->FindResponse(&ID_message);
+              if(index != NOTFOUND)
+                {
+                  DIOCOREPROTOCOL_MESSAGE* message = Messages_GetAll()->GetAll()->GetElement(index);
+                  if(message && message->GetHeader() && message->GetHeader()->GetDateTimeSend())
+                    {
+                      timesync_utc_copy.CopyFrom(message->GetHeader()->GetDateTimeSend());
+                      timesync_utc_ok = true;
+                    }
+                  break;
+                }
+
+              if(Channel_ConsumeResultAbort())
+                {
+                  break;
+                }
+
+              GEN_XSLEEP.MilliSeconds(20);
+            }
+
+          if(waittimer)
+            {
+              GEN_XFACTORY.DeleteTimer(waittimer);
+            }
+
+          status = GetResult(&ID_message, result, timeout);
+          if(status)
+            {
+              XDWORD rtt_ms = rtttimer ? (XDWORD)rtttimer->GetMeasureMilliSeconds() : 0;
+
+              if(timesync_utc_ok)
+                {
+                  TimeSync_ApplyFromHeartbeat(&timesync_utc_copy, rtt_ms);
+                }
+               else
+                {
+                  XTRACE_PRINTCOLOR(XTRACE_COLOR_RED, NL("[CoreProtocol] TimeSync aborted: response has no datetime_send (RTT=%u ms)"), rtt_ms);
+                  TimeSync_MarkDone();
+                }
+            }
+           else
+            {
+              // Do not MarkDone: bus/UpdateClass may still be settling — retry next tick.
+              XTRACE_PRINTCOLOR(XTRACE_COLOR_RED, NL("[CoreProtocol] TimeSync aborted: GetResult failed"));
+            }
+        }
+       else
+        {
+          XTRACE_PRINTCOLOR(XTRACE_COLOR_RED, NL("[CoreProtocol] TimeSync aborted: Command_Do failed"));
+        }
+
+      Mutex_Activate(operation_mutex, false);
+    }
+
+  if(rtttimer)
+    {
+      GEN_XFACTORY.DeleteTimer(rtttimer);
+    }
+
+  return status;
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @fn         bool DIOCOREPROTOCOL_CONNECTION::Heartbeat_Do(XBUFFER& result, XDWORD timeout)
+* @brief      Heartbeat do (idle link probe only; clock sync is TimeSync_Do / ManagerTimeSync)
+* @ingroup    DATAIO
+* 
+* @param[in]  result : Output result.
+* @param[in]  timeout : Timeout value.
+* 
+* @return     bool : true if the operation is successful; otherwise false.
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
+bool DIOCOREPROTOCOL_CONNECTION::Heartbeat_Do(XBUFFER& result, XDWORD timeout)
+{
+  XUUID ID_message;
+  bool  status = false;
+
+  if(Channel_IsBusyTraffic())
+    {
+      return false;
+    }
+
+  // Heartbeats are excluded from the general message retry loop (half_maxretries).
+  if(Mutex_Activate(operation_mutex, true))
+    {
+      ID_message.Empty();
+
+      if(Command_Do(&ID_message, DIOCOREPROTOCOL_COMMAND_TYPE_HEARTBEAT))
+        {
+          status = GetResult(&ID_message, result, timeout);
+        }
+
+      Mutex_Activate(operation_mutex, false);
+    }
+
+  return status;
 }
 
 
@@ -2572,6 +3365,7 @@ bool DIOCOREPROTOCOL_CONNECTION::SendMsg(XUUID* ID_message, DIOCOREPROTOCOL_HEAD
   DIOCOREPROTOCOL_HEADER* header          = NULL;
   XBUFFER                 contentresult;
   bool                    IDmsgempty      = false;
+  bool                    as_request      = false;
   bool                    status          = false;
 
   if(!protocol)
@@ -2591,7 +3385,7 @@ bool DIOCOREPROTOCOL_CONNECTION::SendMsg(XUUID* ID_message, DIOCOREPROTOCOL_HEAD
       return false;
     }
 
-  if(!PrepareApplicationRequest(ID_message, operation, IDmsgempty))
+  if(!BeginSendApplicationRequest(ID_message, operation, IDmsgempty, as_request))
     {
       return false;
     }
@@ -2602,7 +3396,7 @@ bool DIOCOREPROTOCOL_CONNECTION::SendMsg(XUUID* ID_message, DIOCOREPROTOCOL_HEAD
       return false;
     }
 
-  if(IDmsgempty)
+  if(as_request)
     {
       header->SetMessageType(DIOCOREPROTOCOL_HEADER_MESSAGETYPE_REQUEST);
     }
@@ -2626,7 +3420,7 @@ bool DIOCOREPROTOCOL_CONNECTION::SendMsg(XUUID* ID_message, DIOCOREPROTOCOL_HEAD
 
           PostEvent(&xevent);
 
-          if(IDmsgempty)
+          if(as_request)
             {  
               message->SetIsConsumed(true);             
               status = Messages_GetAll()->AddRequest(message);
@@ -2645,7 +3439,7 @@ bool DIOCOREPROTOCOL_CONNECTION::SendMsg(XUUID* ID_message, DIOCOREPROTOCOL_HEAD
 
   GEN_DELETE header;
            
-  return true;
+  return (sendsize != 0);
 }
 
 
@@ -2668,6 +3462,7 @@ bool DIOCOREPROTOCOL_CONNECTION::SendMsg(XUUID* ID_message, DIOCOREPROTOCOL_HEAD
   DIOCOREPROTOCOL_HEADER* header          = NULL;
   XBUFFER                 contentresult;
   bool                    IDmsgempty      = false;
+  bool                    as_request      = false;
   bool                    status          = false;
 
   if(!protocol)
@@ -2687,14 +3482,14 @@ bool DIOCOREPROTOCOL_CONNECTION::SendMsg(XUUID* ID_message, DIOCOREPROTOCOL_HEAD
       return false;
     }
 
-  if(!PrepareApplicationRequest(ID_message, operation, IDmsgempty))
+  if(!BeginSendApplicationRequest(ID_message, operation, IDmsgempty, as_request))
     {
       return false;
     }
 
-  if(content && (content->GetSize() > DIOCOREPROTOCOL_CONTENT_MAXCHUNK))
+  if(content && (content->GetSize() > GetContentMaxChunkSize()))
     {
-      return SendContentChunked(ID_message, operation, operation_param, content, IDmsgempty);
+      return SendContentChunked(ID_message, operation, operation_param, content, as_request);
     }
 
   header = protocol->CreateHeader(ID_message, operation, operation_param, content, &contentresult);
@@ -2703,7 +3498,7 @@ bool DIOCOREPROTOCOL_CONNECTION::SendMsg(XUUID* ID_message, DIOCOREPROTOCOL_HEAD
       return false;
     }
 
-  if(IDmsgempty)
+  if(as_request)
     {
       header->SetMessageType(DIOCOREPROTOCOL_HEADER_MESSAGETYPE_REQUEST);
     }
@@ -2727,7 +3522,7 @@ bool DIOCOREPROTOCOL_CONNECTION::SendMsg(XUUID* ID_message, DIOCOREPROTOCOL_HEAD
 
           PostEvent(&xevent);
 
-          if(IDmsgempty)
+          if(as_request)
             {
               message->SetIsConsumed(true);
               status = Messages_GetAll()->AddRequest(message);
@@ -2746,7 +3541,7 @@ bool DIOCOREPROTOCOL_CONNECTION::SendMsg(XUUID* ID_message, DIOCOREPROTOCOL_HEAD
 
   GEN_DELETE header;
            
-  return true;
+  return (sendsize != 0);
 }
 
 
@@ -2769,6 +3564,7 @@ bool DIOCOREPROTOCOL_CONNECTION::SendMsg(XUUID* ID_message, DIOCOREPROTOCOL_HEAD
   DIOCOREPROTOCOL_HEADER* header          = NULL;
   XBUFFER                 contentresult;
   bool                    IDmsgempty      = false;
+  bool                    as_request      = false;
   bool                    status          = false;
 
   if(!protocol)
@@ -2788,7 +3584,7 @@ bool DIOCOREPROTOCOL_CONNECTION::SendMsg(XUUID* ID_message, DIOCOREPROTOCOL_HEAD
       return false;
     }
   
-  if(!PrepareApplicationRequest(ID_message, operation, IDmsgempty))
+  if(!BeginSendApplicationRequest(ID_message, operation, IDmsgempty, as_request))
     {
       return false;
     }
@@ -2799,7 +3595,7 @@ bool DIOCOREPROTOCOL_CONNECTION::SendMsg(XUUID* ID_message, DIOCOREPROTOCOL_HEAD
       return false;
     }
 
-  if(IDmsgempty)
+  if(as_request)
     {
       header->SetMessageType(DIOCOREPROTOCOL_HEADER_MESSAGETYPE_REQUEST);
     }
@@ -2823,7 +3619,7 @@ bool DIOCOREPROTOCOL_CONNECTION::SendMsg(XUUID* ID_message, DIOCOREPROTOCOL_HEAD
 
           PostEvent(&xevent);
 
-          if(IDmsgempty)
+          if(as_request)
             { 
               message->SetIsConsumed(true);             
               status = Messages_GetAll()->AddRequest(message);
@@ -2842,7 +3638,7 @@ bool DIOCOREPROTOCOL_CONNECTION::SendMsg(XUUID* ID_message, DIOCOREPROTOCOL_HEAD
 
   GEN_DELETE header;
    
-  return status;
+  return (sendsize != 0);
 }
 
 
@@ -2865,6 +3661,7 @@ bool DIOCOREPROTOCOL_CONNECTION::SendMsg(XUUID* ID_message, DIOCOREPROTOCOL_HEAD
   DIOCOREPROTOCOL_HEADER* header          = NULL;  
   XBUFFER                 contentresult;  
   bool                    IDmsgempty      = false;
+  bool                    as_request      = false;
   bool                    status          = false;
 
   if(!protocol)
@@ -2884,7 +3681,7 @@ bool DIOCOREPROTOCOL_CONNECTION::SendMsg(XUUID* ID_message, DIOCOREPROTOCOL_HEAD
       return false;
     }  
 
-  if(!PrepareApplicationRequest(ID_message, operation, IDmsgempty))
+  if(!BeginSendApplicationRequest(ID_message, operation, IDmsgempty, as_request))
     {
       return false;
     }
@@ -2895,7 +3692,7 @@ bool DIOCOREPROTOCOL_CONNECTION::SendMsg(XUUID* ID_message, DIOCOREPROTOCOL_HEAD
       return false;
     }
 
-  if(IDmsgempty)
+  if(as_request)
     {
       header->SetMessageType(DIOCOREPROTOCOL_HEADER_MESSAGETYPE_REQUEST);
     }
@@ -2919,15 +3716,7 @@ bool DIOCOREPROTOCOL_CONNECTION::SendMsg(XUUID* ID_message, DIOCOREPROTOCOL_HEAD
 
           PostEvent(&xevent);
 
-          if(ID_message)
-            {    
-              if(ID_message->IsEmpty())
-                {
-                  IDmsgempty = true;
-                }
-            }
-          
-          if(IDmsgempty)
+          if(as_request)
             {
               message->SetIsConsumed(true);
               status = Messages_GetAll()->AddRequest(message);
@@ -2946,7 +3735,7 @@ bool DIOCOREPROTOCOL_CONNECTION::SendMsg(XUUID* ID_message, DIOCOREPROTOCOL_HEAD
 
   GEN_DELETE header;
                
-  return true;
+  return (sendsize != 0);
 }
 
 
@@ -2967,45 +3756,12 @@ bool DIOCOREPROTOCOL_CONNECTION::SendMsg(XUUID* ID_message, DIOCOREPROTOCOL_HEAD
 * --------------------------------------------------------------------------------------------------------------------*/
 bool DIOCOREPROTOCOL_CONNECTION::GetMsg(bool isrequest, DIOCOREPROTOCOL_HEADER_OPERATION operation, XCHAR* operation_param, DIOCOREPROTOCOL_HEADER& header, XBUFFER& content)
 {
-  int index = NOTFOUND;
-
   if(!protocol)
     {
       return false;  
-    }   
- 
-  if(isrequest)
-    {
-      index = Messages_GetAll()->FindRequest(operation, operation_param);                                                                        
-    }
-   else
-    {
-      index = Messages_GetAll()->FindResponse(operation, operation_param);                                                                        
-    }
- 
-  if(index != NOTFOUND)
-    { 
-      DIOCOREPROTOCOL_MESSAGE* message = NULL;
-
-      if(isrequest)
-        {
-          message = Messages_GetAll()->GetAll()->GetKey(index); 
-        }
-       else 
-        {
-          message = Messages_GetAll()->GetAll()->GetElement(index); 
-        }
-
-      if(message)
-        {
-          header.CopyFrom(message->GetHeader());
-          content.Add(message->GetContent());
-            
-          return true;
-        }
     }
 
-  return false;
+  return Messages_GetAll()->ConsumeMessage(isrequest, operation, operation_param, header, content);
 }
 
 
@@ -3026,46 +3782,20 @@ bool DIOCOREPROTOCOL_CONNECTION::GetMsg(bool isrequest, DIOCOREPROTOCOL_HEADER_O
 * --------------------------------------------------------------------------------------------------------------------*/
 bool DIOCOREPROTOCOL_CONNECTION::GetMsg(bool isrequest, DIOCOREPROTOCOL_HEADER_OPERATION operation, XCHAR* operation_param, DIOCOREPROTOCOL_HEADER& header, XSTRING& content)
 {
-  int index = NOTFOUND;
+  XBUFFER raw;
 
   if(!protocol)
     {
       return false;  
-    }   
-  
-  if(isrequest)
+    }
+
+  if(!Messages_GetAll()->ConsumeMessage(isrequest, operation, operation_param, header, raw))
     {
-      index = Messages_GetAll()->FindRequest(operation, operation_param);                                                                        
-    }
-   else
-    {
-      index = Messages_GetAll()->FindResponse(operation, operation_param);                                                                        
-    }
- 
-  if(index != NOTFOUND)
-    { 
-      DIOCOREPROTOCOL_MESSAGE* message = NULL;
-
-      if(isrequest)
-        {
-          message = Messages_GetAll()->GetAll()->GetKey(index); 
-        }
-       else 
-        {
-          message = Messages_GetAll()->GetAll()->GetElement(index); 
-        }
-
-      if(message)
-        {
-          header.CopyFrom(message->GetHeader());
-
-          content.ConvertFromUTF8((*message->GetContent()));
-            
-          return true;
-        }
+      return false;
     }
 
-  return false;
+  content.ConvertFromUTF8(raw);
+  return true;
 }
 
  
@@ -3086,47 +3816,21 @@ bool DIOCOREPROTOCOL_CONNECTION::GetMsg(bool isrequest, DIOCOREPROTOCOL_HEADER_O
 * --------------------------------------------------------------------------------------------------------------------*/
 bool DIOCOREPROTOCOL_CONNECTION::GetMsg(bool isrequest, DIOCOREPROTOCOL_HEADER_OPERATION operation, XCHAR* operation_param, DIOCOREPROTOCOL_HEADER& header, XFILEJSON& content)
 {
-  int index = NOTFOUND;
+  XBUFFER raw;
 
   if(!protocol)
     {
       return false;  
-    }   
- 
-  if(isrequest)
+    }
+
+  if(!Messages_GetAll()->ConsumeMessage(isrequest, operation, operation_param, header, raw))
     {
-      index = Messages_GetAll()->FindRequest(operation, operation_param);                                                                        
+      return false;
     }
-   else
-    {
-      index = Messages_GetAll()->FindResponse(operation, operation_param);                                                                        
-    }
- 
-  if(index != NOTFOUND)
-    { 
-      DIOCOREPROTOCOL_MESSAGE* message = NULL;
 
-      if(isrequest)
-        {
-          message = Messages_GetAll()->GetAll()->GetKey(index); 
-        }
-       else 
-        {
-          message = Messages_GetAll()->GetAll()->GetElement(index); 
-        }
-
-      if(message)
-        {
-          header.CopyFrom(message->GetHeader());
-
-          content.AddBufferLines(XFILETXTFORMATCHAR_UTF8, (*message->GetContent()));
-          content.DecodeAllLines();
-            
-          return true;
-        }
-    }
- 
-  return false;
+  content.AddBufferLines(XFILETXTFORMATCHAR_UTF8, raw);
+  content.DecodeAllLines();
+  return true;
 }
 
 
@@ -3198,7 +3902,156 @@ bool DIOCOREPROTOCOL_CONNECTION::PrepareApplicationRequest(XUUID* ID_message, DI
         }
     }
 
-  return HalfDuplex_TryBeginRequest(ID_message);
+  // HALF (SERIAL/LoRa): one outstanding application request. Duplex/TCP may overlap
+  // File_Ask/File_Send with heartbeats and updateclass (matched by message id).
+  if(protocol && protocol->GetProtocolCFG() && protocol->GetProtocolCFG()->Channel_IsHalf())
+    {
+      return HalfDuplex_TryBeginRequest(ID_message);
+    }
+
+  return true;
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
+*
+* @fn         bool DIOCOREPROTOCOL_CONNECTION::BeginSendApplicationRequest(XUUID* ID_message, DIOCOREPROTOCOL_HEADER_OPERATION operation, bool IDmsgempty, bool& as_request)
+* @brief      Begin send application request
+* @ingroup    DATAIO
+*
+* @param[in]  ID_message : ID message pointer to use.
+* @param[in]  operation : Operation value.
+* @param[in]  IDmsgempty : True when the caller started with an empty id.
+* @param[out] as_request : Set true when the wire message must be a request.
+*
+* @return     bool : true if the send may continue; otherwise false.
+*
+* --------------------------------------------------------------------------------------------------------------------*/
+bool DIOCOREPROTOCOL_CONNECTION::BeginSendApplicationRequest(XUUID* ID_message, DIOCOREPROTOCOL_HEADER_OPERATION operation, bool IDmsgempty, bool& as_request)
+{
+  as_request = IDmsgempty;
+
+  if(half_request_resend)
+    {
+      half_request_resend = false;
+      as_request          = true;
+
+      if(!ID_message)
+        {
+          return false;
+        }
+
+      return HalfDuplex_TryBeginRequest(ID_message);
+    }
+
+  return PrepareApplicationRequest(ID_message, operation, IDmsgempty);
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
+*
+* @fn         XDWORD DIOCOREPROTOCOL_CONNECTION::GetContentMaxChunkSize()
+* @brief      Get content max chunk size
+* @ingroup    DATAIO
+*
+* @return     XDWORD : Max content bytes per frame (HALF may clamp below the global default).
+*
+* --------------------------------------------------------------------------------------------------------------------*/
+XDWORD DIOCOREPROTOCOL_CONNECTION::GetContentMaxChunkSize()
+{
+  XDWORD maxchunk = DIOCOREPROTOCOL_CONTENT_MAXCHUNK;
+
+  if(protocol && protocol->GetProtocolCFG() &&
+     (protocol->GetProtocolCFG()->GetChannelMode() == DIOCOREPROTOCOL_CHANNELMODE_HALF))
+    {
+      XDWORD halfmax = protocol->GetProtocolCFG()->GetHalfMaxFrameSize();
+
+      if(halfmax && (halfmax < maxchunk))
+        {
+          maxchunk = halfmax;
+        }
+    }
+
+  if(protocol && protocol->FastCipher_IsActive() && (maxchunk > DIOCOREPROTOCOL_FASTCIPHER_OVERHEAD))
+    {
+      maxchunk -= DIOCOREPROTOCOL_FASTCIPHER_OVERHEAD;
+    }
+
+  return maxchunk;
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
+*
+* @fn         void DIOCOREPROTOCOL_CONNECTION::Channel_ArmRequestResend()
+* @brief      Channel arm request resend
+* @ingroup    DATAIO
+*
+* --------------------------------------------------------------------------------------------------------------------*/
+void DIOCOREPROTOCOL_CONNECTION::Channel_ArmRequestResend()
+{
+  half_request_resend = true;
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
+*
+* @fn         bool DIOCOREPROTOCOL_CONNECTION::Channel_WasRequestProcessed(XUUID* id)
+* @brief      Channel was request processed
+* @ingroup    DATAIO
+*
+* @param[in]  id : Request message identifier.
+*
+* @return     bool : true when this id was already accepted in HALF mode.
+*
+* --------------------------------------------------------------------------------------------------------------------*/
+bool DIOCOREPROTOCOL_CONNECTION::Channel_WasRequestProcessed(XUUID* id)
+{
+  if(!id || id->IsEmpty())
+    {
+      return false;
+    }
+
+  for(XDWORD c = 0; c < half_processed_request_count; c++)
+    {
+      if(half_processed_request_ids[c].Compare((*id)))
+        {
+          return true;
+        }
+    }
+
+  return false;
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
+*
+* @fn         void DIOCOREPROTOCOL_CONNECTION::Channel_MarkRequestProcessed(XUUID* id)
+* @brief      Channel mark request processed
+* @ingroup    DATAIO
+*
+* @param[in]  id : Request message identifier.
+*
+* --------------------------------------------------------------------------------------------------------------------*/
+void DIOCOREPROTOCOL_CONNECTION::Channel_MarkRequestProcessed(XUUID* id)
+{
+  if(!id || id->IsEmpty())
+    {
+      return;
+    }
+
+  if(Channel_WasRequestProcessed(id))
+    {
+      return;
+    }
+
+  half_processed_request_ids[half_processed_request_next].CopyFrom((*id));
+  half_processed_request_next = (half_processed_request_next + 1) % 8;
+
+  if(half_processed_request_count < 8)
+    {
+      half_processed_request_count++;
+    }
 }
 
 
@@ -3222,7 +4075,7 @@ bool DIOCOREPROTOCOL_CONNECTION::HalfDuplex_ExpireIfNeeded()
 
   if(protocol && protocol->GetProtocolCFG())
     {
-      timeout = protocol->GetProtocolCFG()->GetTimeOutNoResponse();
+      timeout = Channel_ResolveRpcTimeout(protocol->GetProtocolCFG()->GetTimeOutNoResponse());
     }
 
   if(!timeout || !pending_request_timer)
@@ -3406,6 +4259,13 @@ bool DIOCOREPROTOCOL_CONNECTION::AssembleContentChunk(DIOCOREPROTOCOL_HEADER* he
         }
     }
 
+  {
+    XDWORD amount  = header->GetBlockAmount();
+    XDWORD percent = amount ? ((header->GetBlockIndex() * 100) / amount) : 100;
+
+    XTRACE_PRINTCOLOR(XTRACE_COLOR_BLUE, NL("[DIO Core Protocol] Chunk RX %u/%u (%u%%) size=%u"), header->GetBlockIndex(), amount, percent, part.GetSize());
+  }
+
   if(!assembly->IsComplete())
     {
       return true;
@@ -3451,9 +4311,26 @@ bool DIOCOREPROTOCOL_CONNECTION::SendContentChunked(XUUID* ID_message, DIOCOREPR
       return false;
     }
 
-  if(!DIOCOREPROTOCOL_CHUNKASSEMBLY::Split((*content), DIOCOREPROTOCOL_CONTENT_MAXCHUNK, chunks))
+  if(!DIOCOREPROTOCOL_CHUNKASSEMBLY::Split((*content), GetContentMaxChunkSize(), chunks))
     {
       return false;
+    }
+
+  // Whole chunked transfer counts as busy traffic (suppresses idle heartbeats).
+  // TimeSync-due may still probe; send_xmutex keeps frames atomic on SERIAL and TCP.
+  Channel_BeginLongOperation();
+
+  // HALF pacing: protocol init (RegisterData / UpdateClass / AskUpdateClass) stays snappy.
+  // Long settle+gap only for File_* (CRC storm avoidance on LoRa/UART).
+  XDWORD nchunks_total = chunks.GetSize();
+  bool   half_file     = (operation == DIOCOREPROTOCOL_HEADER_OPERATION_FILESEND) ||
+                         (operation == DIOCOREPROTOCOL_HEADER_OPERATION_FILEASK);
+  XDWORD half_settle_ms = half_file ? 2000 : 200;
+  XDWORD half_gap_ms    = half_file ? 3000 : 250;
+
+  if(protocol->GetProtocolCFG() && protocol->GetProtocolCFG()->Channel_IsHalf() && nchunks_total > 1)
+    {
+      GEN_XSLEEP.MilliSeconds(half_settle_ms);
     }
 
   for(XDWORD index = 0; index < chunks.GetSize(); index++)
@@ -3462,6 +4339,13 @@ bool DIOCOREPROTOCOL_CONNECTION::SendContentChunked(XUUID* ID_message, DIOCOREPR
       XBUFFER                 contentresult;
       DIOCOREPROTOCOL_HEADER* header        = NULL;
       XDWORD                  sendsize      = 0;
+
+      // Allow chunked RegisterData / KEX payloads while Authenticated/Registered.
+      if(!Status_IsSessionAlive())
+        {
+          status = false;
+          break;
+        }
 
       if(!part)
         {
@@ -3484,9 +4368,38 @@ bool DIOCOREPROTOCOL_CONNECTION::SendContentChunked(XUUID* ID_message, DIOCOREPR
       header->SetBlockIndex(index + 1);
       header->SetBlockAmount(chunks.GetSize());
 
-      sendsize = protocol->SendMsg(header, contentresult);
+      {
+        XDWORD percent = ((index + 1) * 100) / chunks.GetSize();
+
+        XTRACE_PRINTCOLOR(XTRACE_COLOR_BLUE, NL("[DIO Core Protocol] Chunk TX %u/%u (%u%%) op=%d size=%u"), index + 1, chunks.GetSize(), percent, (int)operation, part->GetSize());
+      }
+
+      {
+        XDWORD maxattempts = Channel_ResolveMaxAttempts();
+
+        sendsize = 0;
+        for(XDWORD attempt = 0; attempt < maxattempts; attempt++)
+          {
+            if(attempt > 0)
+              {
+                XTRACE_PRINTCOLOR(XTRACE_COLOR_BLUE, NL("[DIO Core Protocol] Chunk TX %u/%u retry %u/%u"), index + 1, chunks.GetSize(), attempt + 1, maxattempts);
+                if(protocol->GetProtocolCFG() && protocol->GetProtocolCFG()->Channel_IsHalf())
+                  {
+                    GEN_XSLEEP.MilliSeconds(200);
+                  }
+              }
+
+            sendsize = protocol->SendMsg(header, contentresult);
+            if(sendsize)
+              {
+                break;
+              }
+          }
+      }
+
       if(!sendsize)
         {
+          XTRACE_PRINTCOLOR(XTRACE_COLOR_RED, NL("[DIO Core Protocol] Chunk TX %u/%u aborted after retries"), index + 1, chunks.GetSize());
           GEN_DELETE header;
           status = false;
           break;
@@ -3535,12 +4448,332 @@ bool DIOCOREPROTOCOL_CONNECTION::SendContentChunked(XUUID* ID_message, DIOCOREPR
         }
 
       GEN_DELETE header;
+
+      if((index + 1) < chunks.GetSize())
+        {
+          if(protocol->GetProtocolCFG() && protocol->GetProtocolCFG()->Channel_IsHalf())
+            {
+              // HALF: one frame in flight. SendData already settled after flush;
+              // bulk File_* keeps a long gap; handshake uses a short one.
+              XTRACE_PRINTCOLOR(XTRACE_COLOR_BLUE, NL("[DIO Core Protocol] Chunk TX gap %u ms before %u/%u"), half_gap_ms, index + 2, chunks.GetSize());
+              GEN_XSLEEP.MilliSeconds(half_gap_ms);
+            }
+           else
+            {
+              GEN_XSLEEP.MilliSeconds(1);
+            }
+        }
     }
 
-  chunks.DeleteContents();
-  chunks.DeleteAll();
+  {
+    XDWORD nchunks = chunks.GetSize();
+
+    chunks.DeleteContents();
+    chunks.DeleteAll();
+
+    Channel_EndLongOperation();
+
+    if(!status)
+      {
+        XTRACE_PRINTCOLOR(XTRACE_COLOR_RED, NL("[DIO Core Protocol] Chunked send aborted (%u chunks planned)"), nchunks);
+      }
+  }
 
   return status;
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
+*
+* @fn         XDWORD DIOCOREPROTOCOL_CONNECTION::FileTransfer_ResolveTimeout(XDWORD payloadhint, XDWORD usertimeout)
+* @brief      File transfer resolve timeout
+* @ingroup    DATAIO
+*
+* @param[in]  payloadhint : Expected content bytes (request envelope or estimated response).
+* @param[in]  usertimeout : Caller-provided timeout in seconds.
+*
+* @return     XDWORD : Seconds to wait (HALF scales with chunk count).
+*
+* --------------------------------------------------------------------------------------------------------------------*/
+XDWORD DIOCOREPROTOCOL_CONNECTION::FileTransfer_ResolveTimeout(XDWORD payloadhint, XDWORD usertimeout)
+{
+  XDWORD timeout = usertimeout;
+
+  if(!timeout)
+    {
+      timeout = DIOCOREPROTOCOL_CFG_DEFAULT_TIMEOUTNORESPONSE;
+    }
+
+  if(!protocol || !protocol->GetProtocolCFG() || !protocol->GetProtocolCFG()->Channel_IsHalf())
+    {
+      return timeout;
+    }
+
+  DIOCOREPROTOCOL_CFG* cfg   = protocol->GetProtocolCFG();
+  XDWORD               chunk = GetContentMaxChunkSize();
+  XDWORD               per   = cfg->GetTimeOutNoResponse();
+  XDWORD               nchunks;
+  XDWORD               estimated;
+
+  if(!chunk)
+    {
+      chunk = 1;
+    }
+
+  if(!per)
+    {
+      per = DIOCOREPROTOCOL_CFG_DEFAULT_TIMEOUTNORESPONSE;
+    }
+
+  nchunks = (payloadhint + chunk - 1) / chunk;
+  if(!nchunks)
+    {
+      nchunks = 1;
+    }
+
+  // One-way chunk cadence ≈ idle timeout; plus LBT budget once for the whole transfer.
+  estimated = nchunks * per + cfg->Channel_GetTimeOutBusFree();
+
+  if(estimated < cfg->Channel_GetTimeOutSendData())
+    {
+      estimated = cfg->Channel_GetTimeOutSendData();
+    }
+
+  if(estimated > timeout)
+    {
+      timeout = estimated;
+    }
+
+  // Cap interactive waits (UI calls File_* on the console thread). HALF chunked
+  // transfers need headroom above nchunks×gap (1s) plus airtime.
+  if(timeout > 1200)
+    {
+      timeout = 1200;
+    }
+
+  return timeout;
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
+*
+* @fn         void DIOCOREPROTOCOL_CONNECTION::Channel_BeginLongOperation()
+* @brief      Channel begin long operation
+* @ingroup    DATAIO
+*
+* --------------------------------------------------------------------------------------------------------------------*/
+void DIOCOREPROTOCOL_CONNECTION::Channel_BeginLongOperation()
+{
+  half_long_operation_count++;
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
+*
+* @fn         void DIOCOREPROTOCOL_CONNECTION::Channel_EndLongOperation()
+* @brief      Channel end long operation
+* @ingroup    DATAIO
+*
+* --------------------------------------------------------------------------------------------------------------------*/
+void DIOCOREPROTOCOL_CONNECTION::Channel_EndLongOperation()
+{
+  if(half_long_operation_count)
+    {
+      half_long_operation_count--;
+    }
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
+*
+* @fn         bool DIOCOREPROTOCOL_CONNECTION::Channel_IsLongOperation()
+* @brief      Channel is long operation
+* @ingroup    DATAIO
+*
+* @return     bool : true while chunked/file traffic owns the HALF bus.
+*
+* --------------------------------------------------------------------------------------------------------------------*/
+bool DIOCOREPROTOCOL_CONNECTION::Channel_IsLongOperation()
+{
+  return (half_long_operation_count != 0);
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
+*
+* @fn         bool DIOCOREPROTOCOL_CONNECTION::Channel_IsReceiving()
+* @brief      Channel is receiving
+* @ingroup    DATAIO
+*
+* @return     bool : true while a multi-chunk message is being assembled.
+*
+* --------------------------------------------------------------------------------------------------------------------*/
+bool DIOCOREPROTOCOL_CONNECTION::Channel_IsReceiving()
+{
+  return (chunkassemblies.GetSize() != 0);
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
+*
+* @fn         bool DIOCOREPROTOCOL_CONNECTION::Channel_IsBusyTraffic()
+* @brief      Channel is busy traffic
+* @ingroup    DATAIO
+*
+* @return     bool : true while sending, receiving, or (HALF) waiting a response.
+*
+* --------------------------------------------------------------------------------------------------------------------*/
+bool DIOCOREPROTOCOL_CONNECTION::Channel_IsBusyTraffic()
+{
+  if(Channel_IsLongOperation() || Channel_IsReceiving())
+    {
+      return true;
+    }
+
+  if(protocol && protocol->GetProtocolCFG() && protocol->GetProtocolCFG()->Channel_IsHalf())
+    {
+      if(HalfDuplex_HasPendingRequest())
+        {
+          return true;
+        }
+
+      // Pending UART RX means the peer still owns the HALF bus — do not TX UpdateClass/HB.
+      DIOSTREAM* diostream = protocol->GetDIOStream();
+      if(diostream && diostream->GetInXBuffer() && diostream->GetInXBuffer()->GetSize())
+        {
+          return true;
+        }
+    }
+
+  return false;
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
+*
+* @fn         XDWORD DIOCOREPROTOCOL_CONNECTION::Channel_ResolveMaxAttempts()
+* @brief      Channel resolve max attempts
+* @ingroup    DATAIO
+*
+* @return     XDWORD : 1 + half_maxretries (SERIAL and TCP/IP).
+*
+* --------------------------------------------------------------------------------------------------------------------*/
+XDWORD DIOCOREPROTOCOL_CONNECTION::Channel_ResolveMaxAttempts()
+{
+  XDWORD maxattempts = 1;
+
+  if(protocol && protocol->GetProtocolCFG())
+    {
+      maxattempts = 1 + protocol->GetProtocolCFG()->GetHalfMaxRetries();
+    }
+
+  if(!maxattempts)
+    {
+      maxattempts = 1;
+    }
+
+  return maxattempts;
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
+*
+* @fn         void DIOCOREPROTOCOL_CONNECTION::Channel_ClearChunkAssemblies()
+* @brief      Channel clear chunk assemblies
+* @ingroup    DATAIO
+*
+* --------------------------------------------------------------------------------------------------------------------*/
+void DIOCOREPROTOCOL_CONNECTION::Channel_ClearChunkAssemblies()
+{
+  chunkassemblies.DeleteContents();
+  chunkassemblies.DeleteAll();
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
+*
+* @fn         void DIOCOREPROTOCOL_CONNECTION::Channel_AbortPendingResult()
+* @brief      Abort waiting GetResult (e.g. HALF RX desync during chunked file transfer)
+* @ingroup    DATAIO
+*
+* --------------------------------------------------------------------------------------------------------------------*/
+void DIOCOREPROTOCOL_CONNECTION::Channel_AbortPendingResult()
+{
+  channel_result_aborted = true;
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
+*
+* @fn         bool DIOCOREPROTOCOL_CONNECTION::Channel_ConsumeResultAbort()
+* @brief      Consume result abort
+* @ingroup    DATAIO
+*
+* @return     bool : true if a pending GetResult must fail now.
+*
+* --------------------------------------------------------------------------------------------------------------------*/
+bool DIOCOREPROTOCOL_CONNECTION::Channel_ConsumeResultAbort()
+{
+  if(!channel_result_aborted)
+    {
+      return false;
+    }
+
+  channel_result_aborted = false;
+  return true;
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
+*
+* @fn         XDWORD DIOCOREPROTOCOL_CONNECTION::Channel_ResolveRpcTimeout(XDWORD usertimeout)
+* @brief      Channel resolve RPC timeout
+* @ingroup    DATAIO
+*
+* @param[in]  usertimeout : Caller timeout in seconds (0 = default).
+*
+* @return     XDWORD : Seconds to wait for one request/response on this channel.
+*
+* --------------------------------------------------------------------------------------------------------------------*/
+XDWORD DIOCOREPROTOCOL_CONNECTION::Channel_ResolveRpcTimeout(XDWORD usertimeout)
+{
+  XDWORD timeout = usertimeout;
+
+  if(!timeout)
+    {
+      timeout = DIOCOREPROTOCOL_CFG_DEFAULT_TIMEOUTNORESPONSE;
+    }
+
+  if(!protocol || !protocol->GetProtocolCFG() || !protocol->GetProtocolCFG()->Channel_IsHalf())
+    {
+      return timeout;
+    }
+
+  DIOCOREPROTOCOL_CFG* cfg     = protocol->GetProtocolCFG();
+  XDWORD               halfmin = cfg->Channel_GetTimeOutBusFree();
+  XDWORD               rttbud  = cfg->GetTimeOutNoResponse() * 4;
+
+  if(halfmin < 15)
+    {
+      halfmin = 15;
+    }
+
+  if(rttbud > halfmin)
+    {
+      halfmin = rttbud;
+    }
+
+  if(halfmin > timeout)
+    {
+      timeout = halfmin;
+    }
+
+  if(timeout > 120)
+    {
+      timeout = 120;
+    }
+
+  return timeout;
 }
 
 
@@ -3574,6 +4807,19 @@ DIOCOREPROTOCOL_SERIALIZATIONFORMAT DIOCOREPROTOCOL_CONNECTION::GetWireFormat()
 * --------------------------------------------------------------------------------------------------------------------*/
 void DIOCOREPROTOCOL_CONNECTION::ContinueAfterAuthentication()
 {
+  if(protocol && protocol->GetProtocolCFG() &&
+     (protocol->GetProtocolCFG()->GetCipherMode() == DIOCOREPROTOCOL_CIPHERMODE_FASTCIPHER))
+    {
+      SetEvent(DIOCOREPROTOCOL_CONNECTION_XFSMEVENT_KEYEXCHANGE);
+      return;
+    }
+
+  ContinueAfterKeyExchange();
+}
+
+
+void DIOCOREPROTOCOL_CONNECTION::ContinueAfterKeyExchange()
+{
   if(GetRegisterData())
     {
       SetEvent(DIOCOREPROTOCOL_CONNECTION_XFSMEVENT_REGISTRATION);
@@ -3582,6 +4828,74 @@ void DIOCOREPROTOCOL_CONNECTION::ContinueAfterAuthentication()
     {
       SetEvent(DIOCOREPROTOCOL_CONNECTION_XFSMEVENT_READY);
     }
+}
+
+
+bool DIOCOREPROTOCOL_CONNECTION::FastCipher_BeginKeyExchange()
+{
+  XUUID   ID_message;
+  XBUFFER pubkey;
+
+  if(!protocol)
+    {
+      return false;
+    }
+
+  GEN_DELETE(fastcipher_curve);
+  fastcipher_curve = NULL;
+
+  fastcipher_curve = GEN_NEW CIPHERECDSAX25519();
+  if(!fastcipher_curve)
+    {
+      return false;
+    }
+
+  if(!fastcipher_curve->GenerateRandomPrivateKey() || !fastcipher_curve->CreatePublicKey())
+    {
+      GEN_DELETE(fastcipher_curve);
+      fastcipher_curve = NULL;
+      return false;
+    }
+
+  if(!pubkey.Add(fastcipher_curve->GetKey(CIPHERECDSAX25519_TYPEKEY_PUBLIC), CIPHERECDSAX25519_MAXKEY))
+    {
+      return false;
+    }
+
+  return SendMsg(&ID_message,
+                 DIOCOREPROTOCOL_HEADER_OPERATION_KEYEXCHANGE,
+                 IsServer() ? DIOCOREPROTOCOL_KEYEXCHANGE_SERVER_OPERATION_PARAM
+                            : DIOCOREPROTOCOL_KEYEXCHANGE_CLIENT_OPERATION_PARAM,
+                 &pubkey);
+}
+
+
+bool DIOCOREPROTOCOL_CONNECTION::FastCipher_CompleteFromPeerKey(XBUFFER& peerpublic)
+{
+  if(!protocol || !fastcipher_curve)
+    {
+      return false;
+    }
+
+  if(peerpublic.GetSize() != CIPHERECDSAX25519_MAXKEY)
+    {
+      return false;
+    }
+
+  if(!fastcipher_curve->CreateSharedKey(peerpublic.Get()))
+    {
+      return false;
+    }
+
+  if(!protocol->FastCipher_Activate(fastcipher_curve->GetKey(CIPHERECDSAX25519_TYPEKEY_SHARED),
+                                    CIPHERECDSAX25519_MAXKEY,
+                                    IsServer()))
+    {
+      return false;
+    }
+
+  handshake_keyexchange_done = true;
+  return true;
 }
 
 
@@ -3602,9 +4916,22 @@ void DIOCOREPROTOCOL_CONNECTION::Clean()
 
   pending_request_active          = false;
   pending_request_timer           = NULL;
+
+  half_request_resend             = false;
+  half_processed_request_count    = 0;
+  half_processed_request_next     = 0;
+  half_long_operation_count       = 0;
+  channel_result_aborted          = false;
+
+  handshake_auth_hello_sended     = false;
   handshake_auth_challenge_sended = false;
   handshake_auth_response_sended  = false;
   handshake_register_sended       = false;
+
+  fastcipher_curve                = NULL;
+  handshake_keyexchange_sended    = false;
+  handshake_keyexchange_done      = false;
+  handshake_keyexchange_confirmed = false;
   
   operation_mutex                 = NULL;
   insidecommand_mutex             = NULL;  
@@ -3614,6 +4941,9 @@ void DIOCOREPROTOCOL_CONNECTION::Clean()
   xtimeroutresponse               = NULL;
 
   heartbetscounter                = 0;
+
+  timesync_done_initial           = false;
+  timesync_timer                  = NULL;
 
   registerdata                    = NULL;
   protocol_id.Empty();

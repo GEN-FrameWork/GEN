@@ -50,6 +50,14 @@
 #define DIOCOREPROTOCOL_CFG_DEFAULT_MODEBUS_TIMEOUTBUSFREE                  30 
 #define DIOCOREPROTOCOL_CFG_DEFAULT_MODEBUS_TIMEOUTSENDDATA                 180 
 
+#define DIOCOREPROTOCOL_CFG_DEFAULT_HALF_TIMEOUTBUSFREE                     DIOCOREPROTOCOL_CFG_DEFAULT_MODEBUS_TIMEOUTBUSFREE
+#define DIOCOREPROTOCOL_CFG_DEFAULT_HALF_TIMEOUTSENDDATA                    DIOCOREPROTOCOL_CFG_DEFAULT_MODEBUS_TIMEOUTSENDDATA
+#define DIOCOREPROTOCOL_CFG_DEFAULT_HALF_MAXRETRIES                         3
+#define DIOCOREPROTOCOL_CFG_DEFAULT_HALF_MAXFRAMESIZE                       200
+
+#define DIOCOREPROTOCOL_CFG_DEFAULT_TIMESYNCENABLE                          false
+#define DIOCOREPROTOCOL_CFG_DEFAULT_TIMESYNCINTERVAL                        3600
+
 #ifdef DIO_COREPROTOCOL_FILETRANSFER_ACTIVE
 #define DIOCOREPROTOCOL_CFG_DEFAULT_MAXFILESIZE                             (16u * 1024u * 1024u)
 #endif
@@ -62,6 +70,27 @@ enum DIOCOREPROTOCOL_AUTHENTICATIONMODE
   DIOCOREPROTOCOL_AUTHENTICATIONMODE_MTLS                   ,
   DIOCOREPROTOCOL_AUTHENTICATIONMODE_CHALLENGE              ,
 };
+
+enum DIOCOREPROTOCOL_CHANNELMODE
+{
+  DIOCOREPROTOCOL_CHANNELMODE_DUPLEX                    = 0 ,
+  DIOCOREPROTOCOL_CHANNELMODE_HALF                          ,
+};
+
+enum DIOCOREPROTOCOL_CIPHERMODE
+{
+  DIOCOREPROTOCOL_CIPHERMODE_NONE                       = 0 ,
+  DIOCOREPROTOCOL_CIPHERMODE_TLS                            ,
+  DIOCOREPROTOCOL_CIPHERMODE_FASTCIPHER                     ,
+};
+
+#define DIOCOREPROTOCOL_CFG_DEFAULT_CHANNELMODE                             DIOCOREPROTOCOL_CHANNELMODE_DUPLEX
+#define DIOCOREPROTOCOL_CFG_DEFAULT_CIPHERMODE                              DIOCOREPROTOCOL_CIPHERMODE_NONE
+
+#define DIOCOREPROTOCOL_FASTCIPHER_KEY_SIZE                                 32
+#define DIOCOREPROTOCOL_FASTCIPHER_NONCE_SIZE                               12
+#define DIOCOREPROTOCOL_FASTCIPHER_TAG_SIZE                                 16
+#define DIOCOREPROTOCOL_FASTCIPHER_OVERHEAD                                 (DIOCOREPROTOCOL_FASTCIPHER_NONCE_SIZE + DIOCOREPROTOCOL_FASTCIPHER_TAG_SIZE)
 
 /*---- CLASS ---------------------------------------------------------c------------------------------------------------*/
 
@@ -89,6 +118,11 @@ class DIOCOREPROTOCOL_CFG
     bool                                      GetIsCipher                               ();
     void                                      SetIsCipher                               (bool iscipher);
 
+    DIOCOREPROTOCOL_CIPHERMODE                GetCipherMode                             ();
+    void                                      SetCipherMode                             (DIOCOREPROTOCOL_CIPHERMODE ciphermode);
+    bool                                      CipherMode_FromString                     (XCHAR* string, DIOCOREPROTOCOL_CIPHERMODE& ciphermode);
+    bool                                      CipherMode_ToString                       (DIOCOREPROTOCOL_CIPHERMODE ciphermode, XSTRING& string);
+
     DIOCOREPROTOCOL_AUTHENTICATIONMODE        GetAuthenticationMode                     ();
     void                                      SetAuthenticationMode                     (DIOCOREPROTOCOL_AUTHENTICATIONMODE authenticationmode);
 
@@ -112,6 +146,26 @@ class DIOCOREPROTOCOL_CFG
     XDWORD                                    BusMode_GetTimeOutBusFree                  (); 
     XDWORD                                    BusMode_GetTimeOutSendData                 (); 
 
+    DIOCOREPROTOCOL_CHANNELMODE               GetChannelMode                             ();
+    void                                      SetChannelMode                             (DIOCOREPROTOCOL_CHANNELMODE channelmode);
+    bool                                      Channel_IsHalf                             ();
+    XDWORD                                    Channel_GetTimeOutBusFree                  ();
+    XDWORD                                    Channel_GetTimeOutSendData                 ();
+
+    XDWORD                                    GetHalfTimeOutBusFree                      ();
+    void                                      SetHalfTimeOutBusFree                      (XDWORD half_timeoutbusfree);
+    XDWORD                                    GetHalfTimeOutSendData                     ();
+    void                                      SetHalfTimeOutSendData                     (XDWORD half_timeoutsenddata);
+    XDWORD                                    GetHalfMaxRetries                          ();
+    void                                      SetHalfMaxRetries                          (XDWORD half_maxretries);
+    XDWORD                                    GetHalfMaxFrameSize                        ();
+    void                                      SetHalfMaxFrameSize                        (XDWORD half_maxframesize);
+
+    bool                                      GetTimeSyncEnable                          ();
+    void                                      SetTimeSyncEnable                          (bool timesyncenable);
+    XDWORD                                    GetTimeSyncInterval                        ();
+    void                                      SetTimeSyncInterval                        (XDWORD timesyncinterval);
+
     #ifdef DIO_COREPROTOCOL_FILETRANSFER_ACTIVE
     XDWORD                                    GetMaxFileSize                             ();
     void                                      SetMaxFileSize                             (XDWORD maxfilesize);
@@ -130,6 +184,8 @@ class DIOCOREPROTOCOL_CFG
     
     bool                                      iscipher;
 
+    DIOCOREPROTOCOL_CIPHERMODE                ciphermode;
+
     DIOCOREPROTOCOL_AUTHENTICATIONMODE        authenticationmode;
 
     DIOCOREPROTOCOL_SERIALIZATIONFORMAT       serializationformat;
@@ -142,6 +198,15 @@ class DIOCOREPROTOCOL_CFG
     bool                                      busmodeactive;
     XDWORD                                    busmodetimeoutbusfree;
     XDWORD                                    busmodetimeoutsenddata;
+
+    DIOCOREPROTOCOL_CHANNELMODE               channelmode;
+    XDWORD                                    half_timeoutbusfree;
+    XDWORD                                    half_timeoutsenddata;
+    XDWORD                                    half_maxretries;
+    XDWORD                                    half_maxframesize;
+
+    bool                                      timesyncenable;
+    XDWORD                                    timesyncinterval;
 
     #ifdef DIO_COREPROTOCOL_FILETRANSFER_ACTIVE
     XDWORD                                    maxfilesize;

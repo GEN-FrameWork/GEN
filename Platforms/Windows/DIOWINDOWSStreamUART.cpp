@@ -147,21 +147,25 @@ bool DIOWINDOWSSTREAMUART::Open()
 {
   if(!threadconnection)
     {
+      status = DIOSTREAMSTATUS_DISCONNECTED;
       return false;
     }
 
   if(!inbuffer)         
     {
+      status = DIOSTREAMSTATUS_DISCONNECTED;
       return false;
     }
 
   if(!outbuffer)        
     {
+      status = DIOSTREAMSTATUS_DISCONNECTED;
       return false;
     }
 
   if(!config)           
     {
+      status = DIOSTREAMSTATUS_DISCONNECTED;
       return false;
     }
 
@@ -187,11 +191,16 @@ bool DIOWINDOWSSTREAMUART::Open()
                     FILE_ATTRIBUTE_NORMAL,  // FILE_FLAG_OVERLAPPED
                     0);
 
-  if(hcom==INVALID_HANDLE_VALUE) return false;
+  if(hcom==INVALID_HANDLE_VALUE)
+    {
+      status = DIOSTREAMSTATUS_DISCONNECTED;
+      return false;
+    }
 
   if(!SetTimeouts())
     {
       Close();
+      status = DIOSTREAMSTATUS_DISCONNECTED;
       return false;
     }
 
@@ -200,12 +209,14 @@ bool DIOWINDOWSSTREAMUART::Open()
   if(!SetMask(EV_ERR|EV_RXCHAR|EV_TXEMPTY))
     {
       Close();
+      status = DIOSTREAMSTATUS_DISCONNECTED;
       return false;
     }
 
   if(!SetupComm(hcom, DIOSTREAM_MAXBUFFER, DIOSTREAM_MAXBUFFER))
     {
       Close();
+      status = DIOSTREAMSTATUS_DISCONNECTED;
       return false;
     }
 
@@ -482,6 +493,8 @@ bool DIOWINDOWSSTREAMUART::Close()
       CloseHandle(hcom);
       hcom = INVALID_HANDLE_VALUE;
     }
+
+  status = DIOSTREAMSTATUS_DISCONNECTED;
 
   return true;
 }

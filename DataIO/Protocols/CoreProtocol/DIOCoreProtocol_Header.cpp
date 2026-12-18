@@ -98,7 +98,8 @@ DIOCOREPROTOCOL_HEADER::DIOCOREPROTOCOL_HEADER()
   datetime_send = GEN_XFACTORY.CreateDateTime();
   if(datetime_send)
     {
-      datetime_send->Read();
+      datetime_send->Read(false);
+      datetime_send->SetIsLocal(false);
     }
 
   SetSerializationFormat(DefaultFormat());
@@ -1018,7 +1019,8 @@ bool DIOCOREPROTOCOL_HEADER::Serialize()
 
   Primitive_Add<XSTRING*>(&protocol_id, DIOCOREPROTOCOL_HEADER_VAR_PROTOCOL_ID);
 
-  datetime_send->GetDateTimeToStringISO8601(XDATETIME_FORMAT_ISO8601_STANDARD | XDATETIME_FORMAT_TIMEWITHMILLISECONDS, string);
+  datetime_send->SetIsLocal(false);
+  datetime_send->GetDateTimeToStringISO8601(XDATETIME_FORMAT_ISO8601_STANDARD | XDATETIME_FORMAT_TIMEWITHMILLISECONDS | XDATETIME_FORMAT_ISO8601_UTC, string);
   Primitive_Add<XSTRING*>(&string, DIOCOREPROTOCOL_HEADER_VAR_DATETIME_SEND);
 
   #ifdef DIOCOREPROTOCOL_HUMANFORMAT_ACTIVE                 
@@ -1080,7 +1082,9 @@ bool DIOCOREPROTOCOL_HEADER::Deserialize()
 
   string.Empty();
   Primitive_Extract<XSTRING>(string, DIOCOREPROTOCOL_HEADER_VAR_DATETIME_SEND);
-  datetime_send->GetDateTimeFromStringISO8601(string, XDATETIME_FORMAT_ISO8601_STANDARD | XDATETIME_FORMAT_TIMEWITHMILLISECONDS);
+  datetime_send->SetIsLocal(false);
+  datetime_send->GetDateTimeFromStringISO8601(string, XDATETIME_FORMAT_ISO8601_STANDARD | XDATETIME_FORMAT_TIMEWITHMILLISECONDS | XDATETIME_FORMAT_ISO8601_UTC);
+  datetime_send->SetIsLocal(false);
   
   #ifdef DIOCOREPROTOCOL_HUMANFORMAT_ACTIVE
     Primitive_Extract<XSTRING>(string, DIOCOREPROTOCOL_HEADER_VAR_CONTENT_TYPE);
@@ -1117,6 +1121,7 @@ void DIOCOREPROTOCOL_HEADER::Clean()
 { 
   message_type          = DIOCOREPROTOCOL_HEADER_MESSAGETYPE_UNKNOWN; 
   operation             = DIOCOREPROTOCOL_HEADER_OPERATION_UNKNOWN;
+  ID_message.Empty();
   protocol_id.Empty();
   datetime_send         = NULL;
   content_type          = DIOCOREPROTOCOL_HEADER_CONTENTTYPE_NONE;   

@@ -60,7 +60,7 @@ enum UI_PROPERTY_SCROLLEABLE_ACTIVATE
   UI_PROPERTY_SCROLLEABLE_ACTIVATE_OFF              ,   // user forces the axis inactive (no scroll, no bar)
 };
 
-#define UI_PROPERTY_SCROLLEABLE_BARWIDTH        6        // overlay scrollbar thickness (px). Single source for draw + hit-test.
+#define UI_PROPERTY_SCROLLEABLE_BARWIDTH        8        // overlay scrollbar thickness (px). Single source for draw + hit-test.
 
 /*---- CLASS ---------------------------------------------------------------------------------------------------------*/
 

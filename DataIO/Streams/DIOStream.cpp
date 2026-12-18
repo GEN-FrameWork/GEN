@@ -1186,7 +1186,7 @@ void DIOSTREAM::Clean()
 {
   type                = DIOSTREAMTYPE_UNKNOWN;
 
-  status              = DIOSTREAMSTATUS_GETTINGCONNECTION;
+  status              = DIOSTREAMSTATUS_DISCONNECTED;
   error               = DIOSTREAMERROR_NONE;
 
   xtimerconnection    = NULL;

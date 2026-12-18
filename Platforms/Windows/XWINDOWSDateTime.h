@@ -62,7 +62,7 @@ class XWINDOWSDATETIME : public XDATETIME
   protected:
 
     void                        GetActualDateTime                 (XWINDOWSDATETIME* time, bool islocal = true);
-    void                        SetActualDateTime                 (XWINDOWSDATETIME* time, bool islocal = true);
+    bool                        SetActualDateTime                 (XWINDOWSDATETIME* time, bool islocal = true);
 };
 
 
