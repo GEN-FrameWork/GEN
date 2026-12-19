@@ -76,7 +76,7 @@
 /*---- FORWARD DECLARATIONS ------------------------------------------------------------------------------------------*/
 
 
-static void MTextDecode(XCHAR* raw, XVECTOR<XSTRING*>& lines);                 // defined below; declared here so ComputeExtents (above its definition) can size MTEXT
+                 // defined below; declared here so ComputeExtents (above its definition) can size MTEXT
 
 
 
@@ -394,7 +394,7 @@ bool GRP2DVECTORFILEDXFRENDERAGG::ComputeExtents(GRPVECTORFILEDXFTEXTSECTIONENTI
                   if(m1) raw.Add(m1);
 
                   XVECTOR<XSTRING*> mlines;
-                  if(!raw.IsEmpty()) MTextDecode(raw.Get(), mlines);
+                  if(!raw.IsEmpty()) GRP2DVECTORFILEDXFRENDERAGG::MTextDecode(raw.Get(), mlines);
 
                   nlines = (int)mlines.GetSize();   if(nlines < 1) nlines = 1;
 
@@ -1246,109 +1246,16 @@ bool GRP2DVECTORFILEDXFRENDERAGG::RenderText(GRPVECTORFILEDXFENTITY* entity, GRP
 }
 
 
-/**-------------------------------------------------------------------------------------------------------------------
-* 
-* @fn         bool MTextIsArgCode(XCHAR d)
-* @brief      MTEXT inline format code that carries an argument terminated by ';' (font, height, colour, width, ...).
-* @ingroup    GRAPHIC
-* 
-* @param[in]  d : D value.
-* 
-* @return     static bool : Requested value.
-* 
-* --------------------------------------------------------------------------------------------------------------------*/
-static bool MTextIsArgCode(XCHAR d)
-{
-  return (d == _C('f')) || (d == _C('F')) || (d == _C('c')) || (d == _C('C')) || (d == _C('H')) ||
-         (d == _C('W')) || (d == _C('Q')) || (d == _C('A')) || (d == _C('T')) || (d == _C('p'));
-}
 
 
-/**-------------------------------------------------------------------------------------------------------------------
-* 
-* @fn         bool MTextIsToggle(XCHAR d)
-* @brief      MTEXT inline format toggle with no argument (underline / overline / strikethrough on-off).
-* @ingroup    GRAPHIC
-* 
-* @param[in]  d : D value.
-* 
-* @return     static bool : Requested value.
-* 
-* --------------------------------------------------------------------------------------------------------------------*/
-static bool MTextIsToggle(XCHAR d)
-{
-  return (d == _C('L')) || (d == _C('l')) || (d == _C('O')) || (d == _C('o')) || (d == _C('K')) || (d == _C('k'));
-}
 
 
-/**-------------------------------------------------------------------------------------------------------------------
-* 
-* @fn         void MTextDecode(XCHAR* raw, XVECTOR<XSTRING*>& lines)
-* @brief      MTEXT decode : turn the MTEXT inline mini-language into plain text lines. Handles paragraph breaks (\P), escapes (\~ \\ \{ \}), grouping braces, formatting codes with an argument (\f \H \C \W \Q \A \T \p), on-off toggles (\L \O \K), and stacked text (\S num ^|/|# den ;) flattened to "num/den". The actual font / height / colour changes are not applied (single style per entity); the codes are stripped so the text reads cleanly. The caller owns the XSTRING* in the vector.
-* @note       INTERNAL
-* @ingroup    GRAPHIC
-* 
-* @param[in]  raw : assembled MTEXT string (codes 3* + 1)
-* @param[in]  lines : decoded lines (one XSTRING per line)
-* 
-* 
-* --------------------------------------------------------------------------------------------------------------------*/
-static void MTextDecode(XCHAR* raw, XVECTOR<XSTRING*>& lines)
-{
-  if(!raw) return;
-
-  XSTRING* cur = GEN_NEW XSTRING();
-  if(!cur) return;
-
-  XDWORD i = 0;
-  XDWORD n = XSTRING::GetSize(raw);
-
-  while(i < n)
-    {
-      XCHAR c = raw[i];
-
-      if((c == _C('\\')) && ((i + 1) < n))
-        {
-          XCHAR d = raw[i + 1];
-
-          if     (d == _C('P')) { lines.Add(cur);  cur = GEN_NEW XSTRING();  if(!cur) return;  i += 2; }   // paragraph break -> new line
-          else if(d == _C('~')) { cur->Add(_C(' '));   i += 2; }                                          // non-breaking space
-          else if(d == _C('\\')){ cur->Add(_C('\\'));  i += 2; }                                          // literal backslash
-          else if(d == _C('{')) { cur->Add(_C('{'));   i += 2; }                                          // literal brace
-          else if(d == _C('}')) { cur->Add(_C('}'));   i += 2; }
-          else if(MTextIsArgCode(d))                                                                        // \f \H \C ... ; -> drop up to ';'
-            {
-              i += 2;
-              while((i < n) && (raw[i] != _C(';'))) i++;
-              if(i < n) i++;
-            }
-          else if(MTextIsToggle(d)) { i += 2; }                                                             // \L \O \K -> drop
-          else if(d == _C('S'))                                                                            // \S num (^|/|#) den ; -> "num/den"
-            {
-              i += 2;
-              while((i < n) && (raw[i] != _C(';')))
-                {
-                  XCHAR s = raw[i];
-                  cur->Add(((s == _C('^')) || (s == _C('/')) || (s == _C('#'))) ? _C('/') : s);
-                  i++;
-                }
-              if(i < n) i++;
-            }
-          else { cur->Add(d);  i += 2; }                                                                    // unknown control -> drop the backslash, keep the char
-        }
-       else if(c == _C('{')) { i++; }                                                                      // grouping brace -> strip
-       else if(c == _C('}')) { i++; }
-       else                   { cur->Add(c);  i++; }
-    }
-
-  lines.Add(cur);
-}
 
 
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         bool GRP2DVECTORFILEDXFRENDERAGG::RenderMText(GRPVECTORFILEDXFENTITY* entity, GRP2DCOLOR_RGBA8 color, GRP2DCANVAS* canvas)
-* @brief      Render mtext : multi-line MTEXT entity. Assembles the text (code 3 fragments + code 1), decodes the inline mini-language (see MTextDecode), and lays the lines out from the insertion point (10/20) using the text height (40), the line-spacing factor (44) and the attachment point (71) for vertical (top/middle/bottom) and horizontal (left/centre/right) anchoring (line widths measured with VectorFont_GetWidth).
+* @brief      Render mtext : multi-line MTEXT entity. Assembles the text (code 3 fragments + code 1), decodes the inline mini-language (see GRP2DVECTORFILEDXFRENDERAGG::MTextDecode), and lays the lines out from the insertion point (10/20) using the text height (40), the line-spacing factor (44) and the attachment point (71) for vertical (top/middle/bottom) and horizontal (left/centre/right) anchoring (line widths measured with VectorFont_GetWidth).
 * @note       INTERNAL. A vector font must be loaded on the canvas. Rotation (code 50) is applied via
 * @ingroup    GRAPHIC
 * 
@@ -1379,7 +1286,7 @@ bool GRP2DVECTORFILEDXFRENDERAGG::RenderMText(GRPVECTORFILEDXFENTITY* entity, GR
   if(raw.IsEmpty()) return false;
 
   XVECTOR<XSTRING*> lines;                                                       // decode the inline mini-language into plain lines
-  MTextDecode(raw.Get(), lines);
+  GRP2DVECTORFILEDXFRENDERAGG::MTextDecode(raw.Get(), lines);
   if(lines.IsEmpty()) return false;
 
   double x; double y; double height;
@@ -1851,94 +1758,10 @@ bool GRP2DVECTORFILEDXFRENDERAGG::RenderSolid(GRPVECTORFILEDXFENTITY* entity, GR
 
 /*---- HATCH boundary stream helpers (file local) --------------------------------------------------------------------*/
 
-/**-------------------------------------------------------------------------------------------------------------------
-* 
-* @fn         bool HatchPeekType(XVECTOR<GRPVECTORFILEDXFVALUE*>* values, XDWORD i, XDWORD n, int& outtype)
-* @brief      Peek the group code of the value at position i without advancing.
-* @ingroup    GRAPHIC
-* 
-* @param[in]  values : Values pointer to use.
-* @param[in]  i : I value.
-* @param[in]  n : N value.
-* @param[in]  outtype : Output outtype.
-* 
-* @return     static bool : Requested value.
-* 
-* --------------------------------------------------------------------------------------------------------------------*/
-static bool HatchPeekType(XVECTOR<GRPVECTORFILEDXFVALUE*>* values, XDWORD i, XDWORD n, int& outtype)
-{
-  if(i >= n) return false;
-
-  GRPVECTORFILEDXFVALUE* value = values->Get(i);
-  if(!value) return false;
-
-  outtype = value->GetType();
-  return true;
-}
 
 
-/**-------------------------------------------------------------------------------------------------------------------
-* 
-* @fn         bool HatchReadValue(XVECTOR<GRPVECTORFILEDXFVALUE*>* values, XDWORD& i, XDWORD n, int code, double& out)
-* @brief      If the value at i has the expected group code, read it and advance i.
-* @ingroup    GRAPHIC
-* 
-* @param[in]  values : Values pointer to use.
-* @param[in]  i : I value.
-* @param[in]  n : N value.
-* @param[in]  code : Code value.
-* @param[in]  out : Output out.
-* 
-* @return     static bool : Requested value.
-* 
-* --------------------------------------------------------------------------------------------------------------------*/
-static bool HatchReadValue(XVECTOR<GRPVECTORFILEDXFVALUE*>* values, XDWORD& i, XDWORD n, int code, double& out)
-{
-  if(i >= n) return false;
-
-  GRPVECTORFILEDXFVALUE* value = values->Get(i);
-  if(!value || (value->GetType() != code)) return false;
-
-  XVARIANT* data = value->GetData();                                           // the XVARIANT cast operators reinterpret the raw bytes (they do not convert),
-                                                                               // so read it according to its stored type : flags/counts (70..79, 90..99) are
-  switch(data->GetType())                                                      // stored as INTEGER and must NOT be read as a double.
-    {
-      case XVARIANT_TYPE_DOUBLE  : out = (double)(*data);              break;
-      case XVARIANT_TYPE_FLOAT   : out = (double)(float)(*data);       break;
-                       default    : out = (double)(int)(*data);        break;   // integer family (boolean/short/word/integer/dword)
-    }
-
-  i++;
-  return true;
-}
 
 
-/**-------------------------------------------------------------------------------------------------------------------
-* 
-* @fn         bool HatchReadPoint(XVECTOR<GRPVECTORFILEDXFVALUE*>* values, XDWORD& i, XDWORD n, int codex, int codey, double& x, double& y)
-* @brief      Read a (codex, codey) coordinate pair and advance i past both. Atomic : i is left untouched on failure.
-* @ingroup    GRAPHIC
-* 
-* @param[in]  values : Values pointer to use.
-* @param[in]  i : I value.
-* @param[in]  n : N value.
-* @param[in]  codex : Codex value.
-* @param[in]  codey : Codey value.
-* @param[in]  x : X coordinate.
-* @param[in]  y : Y coordinate.
-* 
-* @return     static bool : Requested value.
-* 
-* --------------------------------------------------------------------------------------------------------------------*/
-static bool HatchReadPoint(XVECTOR<GRPVECTORFILEDXFVALUE*>* values, XDWORD& i, XDWORD n, int codex, int codey, double& x, double& y)
-{
-  XDWORD save = i;
-
-  if(!HatchReadValue(values, i, n, codex, x)) { i = save; return false; }
-  if(!HatchReadValue(values, i, n, codey, y)) { i = save; return false; }
-
-  return true;
-}
 
 
 /**-------------------------------------------------------------------------------------------------------------------
@@ -1982,7 +1805,7 @@ bool GRP2DVECTORFILEDXFRENDERAGG::RenderHatch(GRPVECTORFILEDXFENTITY* entity, GR
   for(int p=0; p<npaths; p++)
     {
       double dpathtype = 0.0;
-      if(!HatchReadValue(values, i, n, 92, dpathtype)) break;                   // malformed : abort
+      if(!GRP2DVECTORFILEDXFRENDERAGG::HatchReadValue(values, i, n, 92, dpathtype)) break;                   // malformed : abort
       int pathtype = (int)dpathtype;
 
       bool ispolyline = ((pathtype & 2) != 0);
@@ -1996,11 +1819,11 @@ bool GRP2DVECTORFILEDXFRENDERAGG::RenderHatch(GRPVECTORFILEDXFENTITY* entity, GR
           while(i < n)                                                          // header of the polyline loop : 72 (has bulge), 73 (closed), 93 (vertices)
             {
               int t = 0;
-              if(!HatchPeekType(values, i, n, t)) break;
+              if(!GRP2DVECTORFILEDXFRENDERAGG::HatchPeekType(values, i, n, t)) break;
 
-              if     (t == 72) { HatchReadValue(values, i, n, 72, dtmp);  hasbulge = (int)dtmp; }
-               else if(t == 73) { HatchReadValue(values, i, n, 73, dtmp); }
-               else if(t == 93) { HatchReadValue(values, i, n, 93, dtmp);  nverts = (int)dtmp;  break; }
+              if     (t == 72) { GRP2DVECTORFILEDXFRENDERAGG::HatchReadValue(values, i, n, 72, dtmp);  hasbulge = (int)dtmp; }
+               else if(t == 73) { GRP2DVECTORFILEDXFRENDERAGG::HatchReadValue(values, i, n, 73, dtmp); }
+               else if(t == 93) { GRP2DVECTORFILEDXFRENDERAGG::HatchReadValue(values, i, n, 93, dtmp);  nverts = (int)dtmp;  break; }
                else break;
             }
 
@@ -2012,10 +1835,10 @@ bool GRP2DVECTORFILEDXFRENDERAGG::RenderHatch(GRPVECTORFILEDXFENTITY* entity, GR
           for(int vtx=0; vtx<nverts; vtx++)
             {
               double x; double y;
-              if(!HatchReadPoint(values, i, n, 10, 20, x, y)) break;
+              if(!GRP2DVECTORFILEDXFRENDERAGG::HatchReadPoint(values, i, n, 10, 20, x, y)) break;
 
               double bulge = 0.0;
-              if(hasbulge) HatchReadValue(values, i, n, 42, bulge);             // optional per-vertex bulge
+              if(hasbulge) GRP2DVECTORFILEDXFRENDERAGG::HatchReadValue(values, i, n, 42, bulge);             // optional per-vertex bulge
 
               if(!havefirst)
                 {
@@ -2042,7 +1865,7 @@ bool GRP2DVECTORFILEDXFRENDERAGG::RenderHatch(GRPVECTORFILEDXFENTITY* entity, GR
        else
         {
           double dnedges = 0.0;
-          HatchReadValue(values, i, n, 93, dnedges);                           // number of edges
+          GRP2DVECTORFILEDXFRENDERAGG::HatchReadValue(values, i, n, 93, dnedges);                           // number of edges
           int nedges = (int)dnedges;
 
           bool firstedge = true;
@@ -2050,14 +1873,14 @@ bool GRP2DVECTORFILEDXFRENDERAGG::RenderHatch(GRPVECTORFILEDXFENTITY* entity, GR
           for(int e=0; e<nedges; e++)
             {
               double dedgetype = 0.0;
-              if(!HatchReadValue(values, i, n, 72, dedgetype)) break;
+              if(!GRP2DVECTORFILEDXFRENDERAGG::HatchReadValue(values, i, n, 72, dedgetype)) break;
               int edgetype = (int)dedgetype;
 
               if(edgetype == 1)                                                 // LINE : 10/20 start, 11/21 end
                 {
                   double x0; double y0; double x1; double y1;
-                  if(!HatchReadPoint(values, i, n, 10, 20, x0, y0)) break;
-                  if(!HatchReadPoint(values, i, n, 11, 21, x1, y1)) break;
+                  if(!GRP2DVECTORFILEDXFRENDERAGG::HatchReadPoint(values, i, n, 10, 20, x0, y0)) break;
+                  if(!GRP2DVECTORFILEDXFRENDERAGG::HatchReadPoint(values, i, n, 11, 21, x1, y1)) break;
 
                   double dx; double dy;
                   if(firstedge) { MapPoint(x0, y0, dx, dy);  path.MoveTo(dx, dy);  firstedge = false; }
@@ -2066,11 +1889,11 @@ bool GRP2DVECTORFILEDXFRENDERAGG::RenderHatch(GRPVECTORFILEDXFENTITY* entity, GR
                else if(edgetype == 2)                                          // CIRCULAR ARC : 10/20 center, 40 radius, 50/51 angles (deg), 73 ccw
                 {
                   double cx; double cy; double r = 0.0; double a0d = 0.0; double a1d = 0.0; double ccw = 1.0;
-                  if(!HatchReadPoint(values, i, n, 10, 20, cx, cy)) break;
-                  HatchReadValue(values, i, n, 40, r);
-                  HatchReadValue(values, i, n, 50, a0d);
-                  HatchReadValue(values, i, n, 51, a1d);
-                  HatchReadValue(values, i, n, 73, ccw);
+                  if(!GRP2DVECTORFILEDXFRENDERAGG::HatchReadPoint(values, i, n, 10, 20, cx, cy)) break;
+                  GRP2DVECTORFILEDXFRENDERAGG::HatchReadValue(values, i, n, 40, r);
+                  GRP2DVECTORFILEDXFRENDERAGG::HatchReadValue(values, i, n, 50, a0d);
+                  GRP2DVECTORFILEDXFRENDERAGG::HatchReadValue(values, i, n, 51, a1d);
+                  GRP2DVECTORFILEDXFRENDERAGG::HatchReadValue(values, i, n, 73, ccw);
 
                   double a0 = a0d * GRP2DVECTORFILEDXFRENDERAGG_DEG2RAD;
                   double a1 = a1d * GRP2DVECTORFILEDXFRENDERAGG_DEG2RAD;
@@ -2084,12 +1907,12 @@ bool GRP2DVECTORFILEDXFRENDERAGG::RenderHatch(GRPVECTORFILEDXFENTITY* entity, GR
                else if(edgetype == 3)                                          // ELLIPTIC ARC : 10/20 center, 11/21 major endpoint (rel), 40 ratio, 50/51 angles (deg), 73 ccw
                 {
                   double cx; double cy; double mx = 0.0; double my = 0.0; double ratio = 1.0; double a0d = 0.0; double a1d = 0.0; double ccw = 1.0;
-                  if(!HatchReadPoint(values, i, n, 10, 20, cx, cy)) break;
-                  if(!HatchReadPoint(values, i, n, 11, 21, mx, my)) break;
-                  HatchReadValue(values, i, n, 40, ratio);
-                  HatchReadValue(values, i, n, 50, a0d);
-                  HatchReadValue(values, i, n, 51, a1d);
-                  HatchReadValue(values, i, n, 73, ccw);
+                  if(!GRP2DVECTORFILEDXFRENDERAGG::HatchReadPoint(values, i, n, 10, 20, cx, cy)) break;
+                  if(!GRP2DVECTORFILEDXFRENDERAGG::HatchReadPoint(values, i, n, 11, 21, mx, my)) break;
+                  GRP2DVECTORFILEDXFRENDERAGG::HatchReadValue(values, i, n, 40, ratio);
+                  GRP2DVECTORFILEDXFRENDERAGG::HatchReadValue(values, i, n, 50, a0d);
+                  GRP2DVECTORFILEDXFRENDERAGG::HatchReadValue(values, i, n, 51, a1d);
+                  GRP2DVECTORFILEDXFRENDERAGG::HatchReadValue(values, i, n, 73, ccw);
 
                   double a0 = a0d * GRP2DVECTORFILEDXFRENDERAGG_DEG2RAD;
                   double a1 = a1d * GRP2DVECTORFILEDXFRENDERAGG_DEG2RAD;
@@ -2125,26 +1948,26 @@ bool GRP2DVECTORFILEDXFRENDERAGG::RenderHatch(GRPVECTORFILEDXFENTITY* entity, GR
                else if(edgetype == 4)                                          // SPLINE : approximated by its control polygon (data fully consumed to stay in sync)
                 {
                   double ddeg = 0.0; double drat = 0.0; double dper = 0.0; double dnk = 0.0; double dnc = 0.0;
-                  HatchReadValue(values, i, n, 94, ddeg);
-                  HatchReadValue(values, i, n, 73, drat);
-                  HatchReadValue(values, i, n, 74, dper);
-                  HatchReadValue(values, i, n, 95, dnk);
-                  HatchReadValue(values, i, n, 96, dnc);
+                  GRP2DVECTORFILEDXFRENDERAGG::HatchReadValue(values, i, n, 94, ddeg);
+                  GRP2DVECTORFILEDXFRENDERAGG::HatchReadValue(values, i, n, 73, drat);
+                  GRP2DVECTORFILEDXFRENDERAGG::HatchReadValue(values, i, n, 74, dper);
+                  GRP2DVECTORFILEDXFRENDERAGG::HatchReadValue(values, i, n, 95, dnk);
+                  GRP2DVECTORFILEDXFRENDERAGG::HatchReadValue(values, i, n, 96, dnc);
 
                   int nknots = (int)dnk;
                   int ncp    = (int)dnc;
                   int israt  = (int)drat;
 
                   double knot = 0.0;
-                  for(int k=0; k<nknots; k++) HatchReadValue(values, i, n, 40, knot);   // knots : consumed
+                  for(int k=0; k<nknots; k++) GRP2DVECTORFILEDXFRENDERAGG::HatchReadValue(values, i, n, 40, knot);   // knots : consumed
 
                   for(int c=0; c<ncp; c++)                                      // control points : connected as a polygon
                     {
                       double x; double y;
-                      if(!HatchReadPoint(values, i, n, 10, 20, x, y)) break;
+                      if(!GRP2DVECTORFILEDXFRENDERAGG::HatchReadPoint(values, i, n, 10, 20, x, y)) break;
 
                       double w = 0.0;
-                      if(israt) HatchReadValue(values, i, n, 42, w);            // weight : consumed
+                      if(israt) GRP2DVECTORFILEDXFRENDERAGG::HatchReadValue(values, i, n, 42, w);            // weight : consumed
 
                       double dx; double dy;   MapPoint(x, y, dx, dy);
                       if(firstedge) { path.MoveTo(dx, dy);  firstedge = false; }
@@ -2152,13 +1975,13 @@ bool GRP2DVECTORFILEDXFRENDERAGG::RenderHatch(GRPVECTORFILEDXFENTITY* entity, GR
                     }
 
                   double dnfit = 0.0;                                           // optional fit points : consumed
-                  if(HatchReadValue(values, i, n, 97, dnfit))
+                  if(GRP2DVECTORFILEDXFRENDERAGG::HatchReadValue(values, i, n, 97, dnfit))
                     {
                       int nfit = (int)dnfit;
                       for(int fp=0; fp<nfit; fp++)
                         {
                           double fx; double fy;
-                          if(!HatchReadPoint(values, i, n, 11, 21, fx, fy)) break;
+                          if(!GRP2DVECTORFILEDXFRENDERAGG::HatchReadPoint(values, i, n, 11, 21, fx, fy)) break;
                         }
                     }
                 }
@@ -2172,12 +1995,12 @@ bool GRP2DVECTORFILEDXFRENDERAGG::RenderHatch(GRPVECTORFILEDXFENTITY* entity, GR
         }
 
       double dnsource = 0.0;                                                    // skip the source boundary objects : 97 (count) then count * 330
-      if(HatchReadValue(values, i, n, 97, dnsource))
+      if(GRP2DVECTORFILEDXFRENDERAGG::HatchReadValue(values, i, n, 97, dnsource))
         {
           int nsource = (int)dnsource;
           int skipped = 0;
           double h = 0.0;
-          while((skipped < nsource) && HatchReadValue(values, i, n, 330, h)) skipped++;
+          while((skipped < nsource) && GRP2DVECTORFILEDXFRENDERAGG::HatchReadValue(values, i, n, 330, h)) skipped++;
         }
     }
 
@@ -2873,6 +2696,189 @@ GRP2DCOLOR_RGBA8 GRP2DVECTORFILEDXFRENDERAGG::ColorFromACI(int aci)
   return foreground;
 }
 
+
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @fn         bool GRP2DVECTORFILEDXFRENDERAGG::MTextIsArgCode(XCHAR d)
+* @brief      MTEXT inline format code that carries an argument terminated by ';' (font, height, colour, width, ...).
+* @ingroup    GRAPHIC
+* 
+* @param[in]  d : D value.
+* 
+* @return     static bool : Requested value.
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
+bool GRP2DVECTORFILEDXFRENDERAGG::MTextIsArgCode(XCHAR d)
+{
+  return (d == _C('f')) || (d == _C('F')) || (d == _C('c')) || (d == _C('C')) || (d == _C('H')) ||
+         (d == _C('W')) || (d == _C('Q')) || (d == _C('A')) || (d == _C('T')) || (d == _C('p'));
+}
+
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @fn         bool GRP2DVECTORFILEDXFRENDERAGG::MTextIsToggle(XCHAR d)
+* @brief      MTEXT inline format toggle with no argument (underline / overline / strikethrough on-off).
+* @ingroup    GRAPHIC
+* 
+* @param[in]  d : D value.
+* 
+* @return     static bool : Requested value.
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
+bool GRP2DVECTORFILEDXFRENDERAGG::MTextIsToggle(XCHAR d)
+{
+  return (d == _C('L')) || (d == _C('l')) || (d == _C('O')) || (d == _C('o')) || (d == _C('K')) || (d == _C('k'));
+}
+
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @fn         void GRP2DVECTORFILEDXFRENDERAGG::MTextDecode(XCHAR* raw, XVECTOR<XSTRING*>& lines)
+* @brief      MTEXT decode : turn the MTEXT inline mini-language into plain text lines. Handles paragraph breaks (\P), escapes (\~ \\ \{ \}), grouping braces, formatting codes with an argument (\f \H \C \W \Q \A \T \p), on-off toggles (\L \O \K), and stacked text (\S num ^|/|# den ;) flattened to "num/den". The actual font / height / colour changes are not applied (single style per entity); the codes are stripped so the text reads cleanly. The caller owns the XSTRING* in the vector.
+* @note       INTERNAL
+* @ingroup    GRAPHIC
+* 
+* @param[in]  raw : assembled MTEXT string (codes 3* + 1)
+* @param[in]  lines : decoded lines (one XSTRING per line)
+* 
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
+void GRP2DVECTORFILEDXFRENDERAGG::MTextDecode(XCHAR* raw, XVECTOR<XSTRING*>& lines)
+{
+  if(!raw) return;
+
+  XSTRING* cur = GEN_NEW XSTRING();
+  if(!cur) return;
+
+  XDWORD i = 0;
+  XDWORD n = XSTRING::GetSize(raw);
+
+  while(i < n)
+    {
+      XCHAR c = raw[i];
+
+      if((c == _C('\\')) && ((i + 1) < n))
+        {
+          XCHAR d = raw[i + 1];
+
+          if     (d == _C('P')) { lines.Add(cur);  cur = GEN_NEW XSTRING();  if(!cur) return;  i += 2; }   // paragraph break -> new line
+          else if(d == _C('~')) { cur->Add(_C(' '));   i += 2; }                                          // non-breaking space
+          else if(d == _C('\\')){ cur->Add(_C('\\'));  i += 2; }                                          // literal backslash
+          else if(d == _C('{')) { cur->Add(_C('{'));   i += 2; }                                          // literal brace
+          else if(d == _C('}')) { cur->Add(_C('}'));   i += 2; }
+          else if(GRP2DVECTORFILEDXFRENDERAGG::MTextIsArgCode(d))                                                                        // \f \H \C ... ; -> drop up to ';'
+            {
+              i += 2;
+              while((i < n) && (raw[i] != _C(';'))) i++;
+              if(i < n) i++;
+            }
+          else if(GRP2DVECTORFILEDXFRENDERAGG::MTextIsToggle(d)) { i += 2; }                                                             // \L \O \K -> drop
+          else if(d == _C('S'))                                                                            // \S num (^|/|#) den ; -> "num/den"
+            {
+              i += 2;
+              while((i < n) && (raw[i] != _C(';')))
+                {
+                  XCHAR s = raw[i];
+                  cur->Add(((s == _C('^')) || (s == _C('/')) || (s == _C('#'))) ? _C('/') : s);
+                  i++;
+                }
+              if(i < n) i++;
+            }
+          else { cur->Add(d);  i += 2; }                                                                    // unknown control -> drop the backslash, keep the char
+        }
+       else if(c == _C('{')) { i++; }                                                                      // grouping brace -> strip
+       else if(c == _C('}')) { i++; }
+       else                   { cur->Add(c);  i++; }
+    }
+
+  lines.Add(cur);
+}
+
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @fn         bool GRP2DVECTORFILEDXFRENDERAGG::HatchPeekType(XVECTOR<GRPVECTORFILEDXFVALUE*>* values, XDWORD i, XDWORD n, int& outtype)
+* @brief      Peek the group code of the value at position i without advancing.
+* @ingroup    GRAPHIC
+* 
+* @param[in]  values : Values pointer to use.
+* @param[in]  i : I value.
+* @param[in]  n : N value.
+* @param[in]  outtype : Output outtype.
+* 
+* @return     static bool : Requested value.
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
+bool GRP2DVECTORFILEDXFRENDERAGG::HatchPeekType(XVECTOR<GRPVECTORFILEDXFVALUE*>* values, XDWORD i, XDWORD n, int& outtype)
+{
+  if(i >= n) return false;
+
+  GRPVECTORFILEDXFVALUE* value = values->Get(i);
+  if(!value) return false;
+
+  outtype = value->GetType();
+  return true;
+}
+
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @fn         bool GRP2DVECTORFILEDXFRENDERAGG::HatchReadValue(XVECTOR<GRPVECTORFILEDXFVALUE*>* values, XDWORD& i, XDWORD n, int code, double& out)
+* @brief      If the value at i has the expected group code, read it and advance i.
+* @ingroup    GRAPHIC
+* 
+* @param[in]  values : Values pointer to use.
+* @param[in]  i : I value.
+* @param[in]  n : N value.
+* @param[in]  code : Code value.
+* @param[in]  out : Output out.
+* 
+* @return     static bool : Requested value.
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
+bool GRP2DVECTORFILEDXFRENDERAGG::HatchReadValue(XVECTOR<GRPVECTORFILEDXFVALUE*>* values, XDWORD& i, XDWORD n, int code, double& out)
+{
+  if(i >= n) return false;
+
+  GRPVECTORFILEDXFVALUE* value = values->Get(i);
+  if(!value || (value->GetType() != code)) return false;
+
+  XVARIANT* data = value->GetData();                                           // the XVARIANT cast operators reinterpret the raw bytes (they do not convert),
+                                                                               // so read it according to its stored type : flags/counts (70..79, 90..99) are
+  switch(data->GetType())                                                      // stored as INTEGER and must NOT be read as a double.
+    {
+      case XVARIANT_TYPE_DOUBLE  : out = (double)(*data);              break;
+      case XVARIANT_TYPE_FLOAT   : out = (double)(float)(*data);       break;
+                       default    : out = (double)(int)(*data);        break;   // integer family (boolean/short/word/integer/dword)
+    }
+
+  i++;
+  return true;
+}
+
+bool GRP2DVECTORFILEDXFRENDERAGG::HatchReadPoint(XVECTOR<GRPVECTORFILEDXFVALUE*>* values, XDWORD& i, XDWORD n, int codex, int codey, double& x, double& y)
+{
+  XDWORD save = i;
+
+  if(!GRP2DVECTORFILEDXFRENDERAGG::HatchReadValue(values, i, n, codex, x)) { i = save; return false; }
+  if(!GRP2DVECTORFILEDXFRENDERAGG::HatchReadValue(values, i, n, codey, y)) { i = save; return false; }
+
+  return true;
+}
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @fn         bool GRP2DVECTORFILEDXFRENDERAGG::HatchReadPoint(XVECTOR<GRPVECTORFILEDXFVALUE*>* values, XDWORD& i, XDWORD n, int codex, int codey, double& x, double& y)
+* @brief      Read a (codex, codey) coordinate pair and advance i past both. Atomic : i is left untouched on failure.
+* @ingroup    GRAPHIC
+* 
+* @param[in]  values : Values pointer to use.
+* @param[in]  i : I value.
+* @param[in]  n : N value.
+* @param[in]  codex : Codex value.
+* @param[in]  codey : Codey value.
+* @param[in]  x : X coordinate.
+* @param[in]  y : Y coordinate.
+* 
+* @return     static bool : Requested value.
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
 
 /**-------------------------------------------------------------------------------------------------------------------
 * 

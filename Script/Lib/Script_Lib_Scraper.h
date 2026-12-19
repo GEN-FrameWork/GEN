@@ -59,6 +59,13 @@ class SCRIPT_LIB_SCRAPER : public SCRIPT_LIB
 
   private:
 
+    friend void Call_Scraper_GetArg(SCRIPT_LIB* library, SCRIPT* script, XVECTOR<XVARIANT*>* params, XVARIANT* returnvalue);
+    friend void Call_Scraper_GetArgInt(SCRIPT_LIB* library, SCRIPT* script, XVECTOR<XVARIANT*>* params, XVARIANT* returnvalue);
+    friend void Call_Scraper_SetResult(SCRIPT_LIB* library, SCRIPT* script, XVECTOR<XVARIANT*>* params, XVARIANT* returnvalue);
+    friend void Call_Scraper_GetResult(SCRIPT_LIB* library, SCRIPT* script, XVECTOR<XVARIANT*>* params, XVARIANT* returnvalue);
+
+    static SCRIPT_LIB_SCRAPER* ScriptLibScraper_AsLib(SCRIPT_LIB* library);
+
     void                  Clean                   ();
 
     DIOSCRAPERSCRIPT*     context;

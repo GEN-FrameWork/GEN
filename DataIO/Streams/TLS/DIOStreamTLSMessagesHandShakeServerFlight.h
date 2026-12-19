@@ -47,6 +47,8 @@
 
 class DIOSTREAMTLS_MSG_HANDSHAKE_ENCRYPTEDEXTENSIONS : public DIOSTREAMTLS_MSG_INTERFACE
 {
+  friend class DIOSTREAMTLS_MSG_CERTIFICATEENTRY;
+  friend class DIOSTREAMTLS_MSG_HANDSHAKE_CERTIFICATEREQUEST;
   public:
                                             DIOSTREAMTLS_MSG_HANDSHAKE_ENCRYPTEDEXTENSIONS   ();
     virtual                                ~DIOSTREAMTLS_MSG_HANDSHAKE_ENCRYPTEDEXTENSIONS   ();
@@ -60,6 +62,12 @@ class DIOSTREAMTLS_MSG_HANDSHAKE_ENCRYPTEDEXTENSIONS : public DIOSTREAMTLS_MSG_I
     bool                                    GetFromBuffer                                    (XBUFFER& buffer, bool showdebug);
 
   private:
+
+
+    static bool DIOSTREAMTLS_MSG_SERVERFLIGHT_Extensions_Add(XVECTOR<DIOSTREAMTLS_MSG_EXTENSION*>& extensions, DIOSTREAMTLS_MSG_EXTENSION* extension);
+    static bool DIOSTREAMTLS_MSG_SERVERFLIGHT_Extensions_DeleteAll(XVECTOR<DIOSTREAMTLS_MSG_EXTENSION*>& extensions);
+    static bool DIOSTREAMTLS_MSG_SERVERFLIGHT_Extensions_SetToBuffer(XVECTOR<DIOSTREAMTLS_MSG_EXTENSION*>& extensions, XBUFFER& buffer, bool showdebug);
+    static bool DIOSTREAMTLS_MSG_SERVERFLIGHT_Extensions_GetFromBuffer(XBUFFER& buffer, DIOSTREAMTLS_MSG_EXTENSION_CONTEXT context, XVECTOR<DIOSTREAMTLS_MSG_EXTENSION*>& extensions);
 
     void                                    Clean                                            ();
 

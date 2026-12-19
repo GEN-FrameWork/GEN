@@ -69,6 +69,7 @@ enum CIPHERCERTIFICATEX509_ALGORITHM_TYPE
   CIPHERCERTIFICATEX509_ALGORITHM_TYPE_MLDSA65                                ,
   CIPHERCERTIFICATEX509_ALGORITHM_TYPE_MLDSA87                                ,
   CIPHERCERTIFICATEX509_ALGORITHM_TYPE_SLHDSA_SHA2_128S
+
 };
 
 enum CIPHERCERTIFICATEX509_RSASSAPSS_HASH_TYPE
@@ -80,6 +81,8 @@ enum CIPHERCERTIFICATEX509_RSASSAPSS_HASH_TYPE
 };
 
 /*---- CLASS ---------------------------------------------------------------------------------------------------------*/
+
+class CIPHERCERTIFICATEX509_DERITEM;
 
 class CIPHERCERTIFICATEX509_ID 
 {
@@ -214,6 +217,28 @@ class CIPHERCERTIFICATEX509
     
   private:
   
+    static bool CIPHERCERTIFICATEX509_DER_OIDCompare(CIPHERCERTIFICATEX509_DERITEM& item, const XBYTE* OID, XDWORD OIDsize);
+    static bool CIPHERCERTIFICATEX509_DER_OIDToString(CIPHERCERTIFICATEX509_DERITEM& item, XSTRING& OID);
+    static bool CIPHERCERTIFICATEX509_DER_Algorithm(CIPHERCERTIFICATEX509_DERITEM& item, XSTRING& OID, CIPHERCERTIFICATEX509_DERITEM* algorithmparameters = NULL);
+    static bool CIPHERCERTIFICATEX509_DER_PositiveInteger(CIPHERCERTIFICATEX509_DERITEM& item, XDWORD& value);
+    static bool CIPHERCERTIFICATEX509_DER_RSASSAPSSHash(CIPHERCERTIFICATEX509_DERITEM& item, CIPHERCERTIFICATEX509_RSASSAPSS_HASH_TYPE& hashtype);
+    static bool CIPHERCERTIFICATEX509_DER_RSASSAPSSParameters(CIPHERCERTIFICATEX509_DERITEM& parameters, CIPHERCERTIFICATEX509_RSASSAPSS_HASH_TYPE& hashtype, XDWORD& saltsize);
+    static bool CIPHERCERTIFICATEX509_DER_String(CIPHERCERTIFICATEX509_DERITEM& item, XSTRING& string);
+    static bool CIPHERCERTIFICATEX509_DER_Name(CIPHERCERTIFICATEX509_DERITEM& item, CIPHERCERTIFICATEX509_ID* ID);
+    static bool CIPHERCERTIFICATEX509_DER_Time(CIPHERCERTIFICATEX509_DERITEM& item, XDATETIME& datetime);
+    static int CIPHERCERTIFICATEX509_HexValue(XCHAR character);
+    static bool CIPHERCERTIFICATEX509_IPAddress(XCHAR* address, XBUFFER& binary);
+    static bool CIPHERCERTIFICATEX509_DNSName(XSTRING& pattern, XCHAR* servername);
+    static bool CIPHERCERTIFICATEX509_DER_AppendLength(XBUFFER& out, XDWORD length);
+    static bool CIPHERCERTIFICATEX509_DER_AppendTLV(XBUFFER& out, XBYTE tag, XBUFFER& value);
+    static bool CIPHERCERTIFICATEX509_DER_AppendOIDContent(XBUFFER& out, const XBYTE* oid, XDWORD oidsize);
+    static bool CIPHERCERTIFICATEX509_DER_AppendAlgorithmID(XBUFFER& out, const XBYTE* oid, XDWORD oidsize);
+    static bool CIPHERCERTIFICATEX509_DER_AppendBITSTRING(XBUFFER& out, XBUFFER& bits);
+    static bool CIPHERCERTIFICATEX509_DER_AppendUTF8String(XBUFFER& out, XCHAR* text);
+    static bool CIPHERCERTIFICATEX509_DER_AppendCNName(XBUFFER& out, XCHAR* commonname);
+    static bool CIPHERCERTIFICATEX509_DNSConstraintMatch(XSTRING* name, XSTRING* constraint);
+    static bool CIPHERCERTIFICATEX509_IPConstraintMatch(XBUFFER* address, XBUFFER* constraint);
+
     void                                    Clean                                   ();  
 
     XWORD                                   version;

@@ -201,812 +201,54 @@ class CIPHERCERTIFICATEX509_DERREADER
 
 
 /** @cond INTERNAL_FILE_HELPERS */
-/**-------------------------------------------------------------------------------------------------------------------
-* 
-* @brief      Oid compare
-* @ingroup    CIPHER
-* 
-* @param[in]  item : Item value.
-* @param[in]  OID : Pointer to OID.
-* @param[in]  OIDsize : OIDsize value.
-* 
-* @return     bool : true if the operation is successful; otherwise false.
-* 
-* --------------------------------------------------------------------------------------------------------------------*/
-static bool CIPHERCERTIFICATEX509_DER_OIDCompare(CIPHERCERTIFICATEX509_DERITEM& item, const XBYTE* OID, XDWORD OIDsize)
-{
-  if((item.tag != 0x06) || !OID || (item.size != OIDsize))
-    {
-      return false;
-    }
-/** @endcond */
-
-
-  return !memcmp(item.data, OID, OIDsize);
-}
 
 
 /** @cond INTERNAL_FILE_HELPERS */
-/**-------------------------------------------------------------------------------------------------------------------
-* 
-* @internal
-* 
-* @brief      Oid to string
-* @ingroup    CIPHER
-* 
-* @param[in]  item : Item value.
-* @param[in]  OID : OID value.
-* 
-* @return     bool : true if the operation is successful; otherwise false.
-* 
-* --------------------------------------------------------------------------------------------------------------------*/
-static bool CIPHERCERTIFICATEX509_DER_OIDToString(CIPHERCERTIFICATEX509_DERITEM& item, XSTRING& OID)
-{
-  XQWORD value;
-  XQWORD second;
-  XDWORD index;
-  XDWORD first;
-
-  if((item.tag != 0x06) || !item.size)
-    {
-      return false;
-    }
-
-  value = 0;
-  index = 0;
-
-  if(item.data[index] == 0x80)
-    {
-      return false;
-    }
-
-  do
-    {
-      if((value >> 57) || (index >= item.size))
-        {
-          return false;
-        }
-
-      value = (value << 7) | (item.data[index] & 0x7F);
-    }
-  while(item.data[index++] & 0x80);
-
-  if(value < 40)
-    {
-      first  = 0;
-      second = value;
-    }
-  else if(value < 80)
-    {
-      first  = 1;
-      second = value - 40;
-    }
-   else
-    {
-      first  = 2;
-      second = value - 80;
-    }
-
-  OID.Format(NL("%d.%llu"), first, second);
-
-  while(index < item.size)
-    {
-      value = 0;
-
-      if(item.data[index] == 0x80)
-        {
-          return false;
-        }
-
-      do
-        {
-          if((value >> 57) || (index >= item.size))
-            {
-              return false;
-            }
-
-          value = (value << 7) | (item.data[index] & 0x7F);
-        }
-      while(item.data[index++] & 0x80);
-
-      OID.AddFormat(NL(".%llu"), value);
-    }
-
-  return true;
-}
 /** @endcond */
 
 
 /** @cond INTERNAL_FILE_HELPERS */
-/**-------------------------------------------------------------------------------------------------------------------
-* 
-* @internal
-* 
-* @brief      Algorithm
-* @ingroup    CIPHER
-* 
-* @param[in]  item : Item value.
-* @param[in]  OID : OID value.
-* @param[in]  algorithmparameters : Pointer to algorithmparameters.
-* 
-* @return     bool : true if the operation is successful; otherwise false.
-* 
-* --------------------------------------------------------------------------------------------------------------------*/
-static bool CIPHERCERTIFICATEX509_DER_Algorithm(CIPHERCERTIFICATEX509_DERITEM& item, XSTRING& OID, CIPHERCERTIFICATEX509_DERITEM* algorithmparameters = NULL)
-{
-  CIPHERCERTIFICATEX509_DERREADER reader(item.data, item.size);
-  CIPHERCERTIFICATEX509_DERITEM   OIDitem;
-  CIPHERCERTIFICATEX509_DERITEM   parameters;
-
-  if(algorithmparameters)
-    {
-      memset(algorithmparameters, 0, sizeof(CIPHERCERTIFICATEX509_DERITEM));
-    }
-
-  if((item.tag != 0x30) || !reader.Read(OIDitem) || !CIPHERCERTIFICATEX509_DER_OIDToString(OIDitem, OID))
-    {
-      return false;
-    }
-
-  if(!reader.IsEnd())
-    {
-      if(!reader.Read(parameters) || !reader.IsEnd())
-        {
-          return false;
-        }
-
-      if(algorithmparameters)
-        {
-          (*algorithmparameters) = parameters;
-        }
-       else
-        {
-          if((parameters.tag != 0x05) || parameters.size) return false;
-        }
-    }
-
-  return true;
-}
 /** @endcond */
 
 
 
 /** @cond INTERNAL_FILE_HELPERS */
-/**-------------------------------------------------------------------------------------------------------------------
-* 
-* @internal
-* 
-* @brief      Positive integer
-* @ingroup    CIPHER
-* 
-* @param[in]  item : Item value.
-* @param[in]  value : Value value.
-* 
-* @return     bool : true if the operation is successful; otherwise false.
-* 
-* --------------------------------------------------------------------------------------------------------------------*/
-static bool CIPHERCERTIFICATEX509_DER_PositiveInteger(CIPHERCERTIFICATEX509_DERITEM& item, XDWORD& value)
-{
-  XDWORD index = 0;
-
-  value = 0;
-
-  if((item.tag != 0x02) || !item.size || (item.data[0] & 0x80)) return false;
-
-  if((item.size > 1) && !item.data[0])
-    {
-      if(!(item.data[1] & 0x80)) return false;
-      index = 1;
-    }
-
-  if((item.size - index) > sizeof(XDWORD)) return false;
-
-  while(index < item.size)
-    {
-      value = (value << 8) | item.data[index++];
-    }
-
-  return true;
-}
 /** @endcond */
 
 
 
 /** @cond INTERNAL_FILE_HELPERS */
-/**-------------------------------------------------------------------------------------------------------------------
-* 
-* @internal
-* 
-* @brief      Rsassapss hash
-* @ingroup    CIPHER
-* 
-* @param[in]  item : Item value.
-* @param[in]  hashtype : Hashtype value.
-* 
-* @return     bool : true if the operation is successful; otherwise false.
-* 
-* --------------------------------------------------------------------------------------------------------------------*/
-static bool CIPHERCERTIFICATEX509_DER_RSASSAPSSHash(CIPHERCERTIFICATEX509_DERITEM& item, CIPHERCERTIFICATEX509_RSASSAPSS_HASH_TYPE& hashtype)
-{
-  XSTRING OID;
-
-  hashtype = CIPHERCERTIFICATEX509_RSASSAPSS_HASH_TYPE_UNKNOWN;
-
-  if(!CIPHERCERTIFICATEX509_DER_Algorithm(item, OID)) return false;
-
-  if(!OID.Compare(NL("2.16.840.1.101.3.4.2.1"), false))
-    {
-      hashtype = CIPHERCERTIFICATEX509_RSASSAPSS_HASH_TYPE_SHA256;
-      return true;
-    }
-
-  if(!OID.Compare(NL("2.16.840.1.101.3.4.2.2"), false))
-    {
-      hashtype = CIPHERCERTIFICATEX509_RSASSAPSS_HASH_TYPE_SHA384;
-      return true;
-    }
-
-  if(!OID.Compare(NL("2.16.840.1.101.3.4.2.3"), false))
-    {
-      hashtype = CIPHERCERTIFICATEX509_RSASSAPSS_HASH_TYPE_SHA512;
-      return true;
-    }
-
-  return false;
-}
 /** @endcond */
 
 
 
 /** @cond INTERNAL_FILE_HELPERS */
-/**-------------------------------------------------------------------------------------------------------------------
-* 
-* @internal
-* 
-* @brief      Rsassapss parameters
-* @ingroup    CIPHER
-* 
-* @param[in]  parameters : Parameters value.
-* @param[in]  hashtype : Hashtype value.
-* @param[in]  saltsize : Saltsize value.
-* 
-* @return     bool : true if the operation is successful; otherwise false.
-* 
-* --------------------------------------------------------------------------------------------------------------------*/
-static bool CIPHERCERTIFICATEX509_DER_RSASSAPSSParameters(CIPHERCERTIFICATEX509_DERITEM& parameters, CIPHERCERTIFICATEX509_RSASSAPSS_HASH_TYPE& hashtype, XDWORD& saltsize)
-{
-  CIPHERCERTIFICATEX509_DERREADER reader(parameters.data, parameters.size);
-  CIPHERCERTIFICATEX509_DERITEM   item;
-  CIPHERCERTIFICATEX509_RSASSAPSS_HASH_TYPE MGFhashtype;
-  bool                            hashpresent    = false;
-  bool                            MGFpresent     = false;
-  bool                            saltpresent    = false;
-  bool                            trailerpresent = false;
-  XBYTE                           lasttag        = 0;
-
-  hashtype    = CIPHERCERTIFICATEX509_RSASSAPSS_HASH_TYPE_UNKNOWN;
-  MGFhashtype = CIPHERCERTIFICATEX509_RSASSAPSS_HASH_TYPE_UNKNOWN;
-  saltsize    = 0;
-
-  if(parameters.tag != 0x30) return false;
-
-  while(!reader.IsEnd())
-    {
-      CIPHERCERTIFICATEX509_DERREADER explicitreader(NULL, 0);
-      CIPHERCERTIFICATEX509_DERITEM   value;
-
-      if(!reader.Read(item)) return false;
-      if((item.tag < 0xA0) || (item.tag > 0xA3) || (item.tag <= lasttag)) return false;
-
-      lasttag = item.tag;
-
-      explicitreader = CIPHERCERTIFICATEX509_DERREADER(item.data, item.size);
-      if(!explicitreader.Read(value) || !explicitreader.IsEnd()) return false;
-
-      switch(item.tag)
-        {
-          case 0xA0 : if(hashpresent || !CIPHERCERTIFICATEX509_DER_RSASSAPSSHash(value, hashtype)) return false;
-                      hashpresent = true;
-                      break;
-
-          case 0xA1 : { CIPHERCERTIFICATEX509_DERITEM MGFparameters;
-                        XSTRING                        MGFOID;
-
-                        if(MGFpresent || !CIPHERCERTIFICATEX509_DER_Algorithm(value, MGFOID, &MGFparameters) ||
-                           MGFOID.Compare(NL("1.2.840.113549.1.1.8"), false) ||
-                           !CIPHERCERTIFICATEX509_DER_RSASSAPSSHash(MGFparameters, MGFhashtype)) return false;
-
-                        MGFpresent = true;
-                      }
-                      break;
-
-          case 0xA2 : if(saltpresent || !CIPHERCERTIFICATEX509_DER_PositiveInteger(value, saltsize)) return false;
-                      saltpresent = true;
-                      break;
-
-          case 0xA3 : { XDWORD trailerfield;
-
-                        if(trailerpresent || !CIPHERCERTIFICATEX509_DER_PositiveInteger(value, trailerfield) ||
-                           (trailerfield != 1)) return false;
-
-                        trailerpresent = true;
-                      }
-                      break;
-
-              default : return false;
-        }
-    }
-
-  if(!hashpresent || !MGFpresent || !saltpresent || (hashtype != MGFhashtype)) return false;
-
-  switch(hashtype)
-    {
-      case CIPHERCERTIFICATEX509_RSASSAPSS_HASH_TYPE_SHA256 : return (saltsize == HASHSHA2_256_DIGEST_SIZE);
-      case CIPHERCERTIFICATEX509_RSASSAPSS_HASH_TYPE_SHA384 : return (saltsize == HASHSHA2_384_DIGEST_SIZE);
-      case CIPHERCERTIFICATEX509_RSASSAPSS_HASH_TYPE_SHA512 : return (saltsize == HASHSHA2_512_DIGEST_SIZE);
-                                                      default : break;
-    }
-
-  return false;
-}
 /** @endcond */
 
 
 /** @cond INTERNAL_FILE_HELPERS */
-/**-------------------------------------------------------------------------------------------------------------------
-* 
-* @internal
-* 
-* @brief      String
-* @ingroup    CIPHER
-* 
-* @param[in]  item : Item value.
-* @param[in]  string : String value.
-* 
-* @return     bool : true if the operation is successful; otherwise false.
-* 
-* --------------------------------------------------------------------------------------------------------------------*/
-static bool CIPHERCERTIFICATEX509_DER_String(CIPHERCERTIFICATEX509_DERITEM& item, XSTRING& string)
-{
-  string.Empty();
-
-  switch(item.tag)
-    {
-      case 0x0C : return string.ConvertFromUTF8((XBYTE*)item.data, item.size);
-
-      case 0x12 :
-      case 0x13 :
-      case 0x14 :
-      case 0x16 :
-      case 0x1A : for(XDWORD c=0; c<item.size; c++)
-                    {
-                      if(item.data[c] & 0x80)
-                        {
-                          return false;
-                        }
-
-                      string.Add((XCHAR)item.data[c]);
-                    }
-                  return true;
-
-      case 0x1E : if(item.size & 1)
-                    {
-                      return false;
-                    }
-
-                  for(XDWORD c=0; c<item.size; c+=2)
-                    {
-                      string.Add((XCHAR)(((XWORD)item.data[c] << 8) | item.data[c+1]));
-                    }
-                  return true;
-    }
-
-  return false;
-}
 /** @endcond */
 
 
 /** @cond INTERNAL_FILE_HELPERS */
-/**-------------------------------------------------------------------------------------------------------------------
-* 
-* @internal
-* 
-* @brief      Name
-* @ingroup    CIPHER
-* 
-* @param[in]  item : Item value.
-* @param[in]  ID : Pointer to ID.
-* 
-* @return     bool : true if the operation is successful; otherwise false.
-* 
-* --------------------------------------------------------------------------------------------------------------------*/
-static bool CIPHERCERTIFICATEX509_DER_Name(CIPHERCERTIFICATEX509_DERITEM& item, CIPHERCERTIFICATEX509_ID* ID)
-{
-  static const XBYTE OIDcountry[]          = { 0x55, 0x04, 0x06 };
-  static const XBYTE OIDorganization[]     = { 0x55, 0x04, 0x0A };
-  static const XBYTE OIDorganizationunit[] = { 0x55, 0x04, 0x0B };
-  static const XBYTE OIDcommonname[]       = { 0x55, 0x04, 0x03 };
-
-  CIPHERCERTIFICATEX509_DERREADER reader(item.data, item.size);
-  CIPHERCERTIFICATEX509_DERITEM   set;
-
-  if((item.tag != 0x30) || !ID)
-    {
-      return false;
-    }
-
-  while(!reader.IsEnd())
-    {
-      CIPHERCERTIFICATEX509_DERREADER setreader(NULL, 0);
-      CIPHERCERTIFICATEX509_DERITEM   attribute;
-
-      if(!reader.Read(set) || (set.tag != 0x31))
-        {
-          return false;
-        }
-
-      setreader = CIPHERCERTIFICATEX509_DERREADER(set.data, set.size);
-
-      while(!setreader.IsEnd())
-        {
-          CIPHERCERTIFICATEX509_DERREADER attributereader(NULL, 0);
-          CIPHERCERTIFICATEX509_DERITEM   OID;
-          CIPHERCERTIFICATEX509_DERITEM   value;
-          XSTRING                        string;
-          XSTRING*                       target = NULL;
-
-          if(!setreader.Read(attribute) || (attribute.tag != 0x30))
-            {
-              return false;
-            }
-
-          attributereader = CIPHERCERTIFICATEX509_DERREADER(attribute.data, attribute.size);
-
-          if(!attributereader.Read(OID) || !attributereader.Read(value) || !attributereader.IsEnd())
-            {
-              return false;
-            }
-
-          if(CIPHERCERTIFICATEX509_DER_OIDCompare(OID, OIDcountry, sizeof(OIDcountry)))
-            {
-              target = ID->GetCountryName();
-            }
-          else if(CIPHERCERTIFICATEX509_DER_OIDCompare(OID, OIDorganization, sizeof(OIDorganization)))
-            {
-              target = ID->GetOrganizationName();
-            }
-          else if(CIPHERCERTIFICATEX509_DER_OIDCompare(OID, OIDorganizationunit, sizeof(OIDorganizationunit)))
-            {
-              target = ID->GetOrganizationalUnitName();
-            }
-          else if(CIPHERCERTIFICATEX509_DER_OIDCompare(OID, OIDcommonname, sizeof(OIDcommonname)))
-            {
-              target = ID->GetCommonName();
-            }
-
-          if(target)
-            {
-              if(!CIPHERCERTIFICATEX509_DER_String(value, string) || !target->Set(string))
-                {
-                  return false;
-                }
-            }
-        }
-    }
-
-  return true;
-}
 /** @endcond */
 
 
 /** @cond INTERNAL_FILE_HELPERS */
-/**-------------------------------------------------------------------------------------------------------------------
-* 
-* @internal
-* 
-* @brief      Time
-* @ingroup    CIPHER
-* 
-* @param[in]  item : Item value.
-* @param[in]  datetime : Datetime value.
-* 
-* @return     bool : true if the operation is successful; otherwise false.
-* 
-* --------------------------------------------------------------------------------------------------------------------*/
-static bool CIPHERCERTIFICATEX509_DER_Time(CIPHERCERTIFICATEX509_DERITEM& item, XDATETIME& datetime)
-{
-  int     year;
-  int     index;
-  XDWORD  timesize;
-
-  if((item.tag != 0x17) && (item.tag != 0x18))
-    {
-      return false;
-    }
-
-  timesize = (item.tag == 0x17)?13:15;
-  if((item.size != timesize) || (item.data[item.size-1] != 'Z'))
-    {
-      return false;
-    }
-
-  for(XDWORD c=0; c<(item.size-1); c++)
-    {
-      if((item.data[c] < '0') || (item.data[c] > '9'))
-        {
-          return false;
-        }
-    }
-
-  if(item.tag == 0x17)
-    {
-      year  = ((item.data[0] - '0') * 10) + (item.data[1] - '0');
-      year += (year >= 50)?1900:2000;
-      index = 2;
-    }
-   else
-    {
-      year  = ((item.data[0] - '0') * 1000) + ((item.data[1] - '0') * 100);
-      year += ((item.data[2] - '0') * 10) + (item.data[3] - '0');
-      index = 4;
-    }
-
-  datetime.SetYear(year);
-  datetime.SetMonth  (((item.data[index] - '0') * 10) + (item.data[index+1] - '0'));
-  datetime.SetDay    (((item.data[index+2] - '0') * 10) + (item.data[index+3] - '0'));
-  datetime.SetHours  (((item.data[index+4] - '0') * 10) + (item.data[index+5] - '0'));
-  datetime.SetMinutes(((item.data[index+6] - '0') * 10) + (item.data[index+7] - '0'));
-  datetime.SetSeconds(((item.data[index+8] - '0') * 10) + (item.data[index+9] - '0'));
-  datetime.SetMilliSeconds(0);
-  datetime.SetIsLocal(false);
-
-  return datetime.IsValidDate();
-}
 /** @endcond */
 
 
 
 /** @cond INTERNAL_FILE_HELPERS */
-/**-------------------------------------------------------------------------------------------------------------------
-* 
-* @internal
-* 
-* @brief      Hex value
-* @ingroup    CIPHER
-* 
-* @param[in]  character : Character value.
-* 
-* @return     int : Requested value.
-* 
-* --------------------------------------------------------------------------------------------------------------------*/
-static int CIPHERCERTIFICATEX509_HexValue(XCHAR character)
-{
-  if((character >= _C('0')) && (character <= _C('9'))) return character - _C('0');
-  if((character >= _C('a')) && (character <= _C('f'))) return character - _C('a') + 10;
-  if((character >= _C('A')) && (character <= _C('F'))) return character - _C('A') + 10;
-
-  return -1;
-}
 /** @endcond */
 
 
 
 /** @cond INTERNAL_FILE_HELPERS */
-/**-------------------------------------------------------------------------------------------------------------------
-* 
-* @internal
-* 
-* @brief      Ip address
-* @ingroup    CIPHER
-* 
-* @param[in]  address : Pointer to address.
-* @param[in]  binary : Binary value.
-* 
-* @return     bool : true if the operation is successful; otherwise false.
-* 
-* --------------------------------------------------------------------------------------------------------------------*/
-static bool CIPHERCERTIFICATEX509_IPAddress(XCHAR* address, XBUFFER& binary)
-{
-  XSTRING string;
-  XDWORD  size;
-
-  if(!address)
-    {
-      return false;
-    }
-
-  string = address;
-  size   = string.GetSize();
-
-  if(string.FindCharacter(_C(':')) < 0)
-    {
-      XDWORD value = 0;
-      XDWORD count = 0;
-      XDWORD digits = 0;
-
-      for(XDWORD c=0; c<=size; c++)
-        {
-          XCHAR character = (c<size)?string[c]:_C('.');
-
-          if((character >= _C('0')) && (character <= _C('9')))
-            {
-              value = (value * 10) + character - _C('0');
-              digits++;
-
-              if((digits > 3) || (value > 255))
-                {
-                  return false;
-                }
-            }
-          else if(character == _C('.'))
-            {
-              if(!digits || (count >= 4))
-                {
-                  return false;
-                }
-
-              binary.Add((XBYTE)value);
-              count++;
-              value  = 0;
-              digits = 0;
-            }
-          else
-            {
-              return false;
-            }
-        }
-
-      return (count == 4);
-    }
-
-  XWORD groups[8] = { 0, 0, 0, 0, 0, 0, 0, 0 };
-  int   ngroups   = 0;
-  int   compressed = -1;
-  XDWORD position = 0;
-
-  if((size >= 2) && (string[0] == _C(':')) && (string[1] == _C(':')))
-    {
-      compressed = 0;
-      position   = 2;
-    }
-
-  while(position < size)
-    {
-      XDWORD value  = 0;
-      int    digits = 0;
-
-      if(ngroups >= 8)
-        {
-          return false;
-        }
-
-      while((position < size) && (string[position] != _C(':')))
-        {
-          int hexadecimal = CIPHERCERTIFICATEX509_HexValue(string[position]);
-          if((hexadecimal < 0) || (digits >= 4))
-            {
-              return false;
-            }
-
-          value = (value << 4) | hexadecimal;
-          digits++;
-          position++;
-        }
-
-      if(!digits)
-        {
-          return false;
-        }
-
-      groups[ngroups++] = (XWORD)value;
-
-      if(position < size)
-        {
-          if((position + 1 < size) && (string[position+1] == _C(':')))
-            {
-              if(compressed >= 0)
-                {
-                  return false;
-                }
-
-              compressed = ngroups;
-              position  += 2;
-            }
-           else
-            {
-              position++;
-            }
-        }
-    }
-
-  if(compressed >= 0)
-    {
-      int missing = 8 - ngroups;
-      if(missing < 1)
-        {
-          return false;
-        }
-
-      for(int c=ngroups-1; c>=compressed; c--)
-        {
-          groups[c+missing] = groups[c];
-        }
-
-      for(int c=0; c<missing; c++)
-        {
-          groups[compressed+c] = 0;
-        }
-
-      ngroups = 8;
-    }
-
-  if(ngroups != 8)
-    {
-      return false;
-    }
-
-  for(int c=0; c<8; c++)
-    {
-      binary.Add((XBYTE)(groups[c] >> 8));
-      binary.Add((XBYTE)(groups[c] & 0xFF));
-    }
-
-  return true;
-}
 /** @endcond */
 
 
 /** @cond INTERNAL_FILE_HELPERS */
-/**-------------------------------------------------------------------------------------------------------------------
-* 
-* @internal
-* 
-* @brief      Dns name
-* @ingroup    CIPHER
-* 
-* @param[in]  pattern : Pattern value.
-* @param[in]  servername : Pointer to servername.
-* 
-* @return     bool : true if the operation is successful; otherwise false.
-* 
-* --------------------------------------------------------------------------------------------------------------------*/
-static bool CIPHERCERTIFICATEX509_DNSName(XSTRING& pattern, XCHAR* servername)
-{
-  XSTRING hostname;
-  int     dot;
-
-  if(!servername || pattern.IsEmpty())
-    {
-      return false;
-    }
-
-  hostname = servername;
-
-  if(hostname.Character_GetLast() == _C('.')) hostname.DeleteLastCharacter();
-  if(pattern.Character_GetLast()  == _C('.')) pattern.DeleteLastCharacter();
-
-  if(!pattern.Compare(hostname, true))
-    {
-      return true;
-    }
-
-  if((pattern.GetSize() < 3) || (pattern[0] != _C('*')) || (pattern[1] != _C('.')) ||
-     (pattern.FindCharacter(_C('*'), 1) >= 0))
-    {
-      return false;
-    }
-
-  dot = hostname.FindCharacter(_C('.'));
-  if(dot <= 0)
-    {
-      return false;
-    }
-
-  XSTRING hostnamesuffix(&hostname.Get()[dot]);
-  XSTRING patternsuffix(&pattern.Get()[1]);
-
-  return !hostnamesuffix.Compare(patternsuffix, true);
-}
 /** @endcond */
 
 
@@ -1919,138 +1161,18 @@ XBUFFER* CIPHERCERTIFICATEX509::GetHashData()
 }
 
 
-/**-------------------------------------------------------------------------------------------------------------------
-*
-* @fn         bool CIPHERCERTIFICATEX509_DER_AppendLength(XBUFFER& out, XDWORD length)
-* @brief      Append a DER length
-* @ingroup    CIPHER
-*
-* --------------------------------------------------------------------------------------------------------------------*/
-static bool CIPHERCERTIFICATEX509_DER_AppendLength(XBUFFER& out, XDWORD length)
-{
-  if(length < 0x80) return out.Add((XBYTE)length);
-
-  if(length <= 0xFF)
-    {
-      return out.Add((XBYTE)0x81) && out.Add((XBYTE)length);
-    }
-
-  if(length <= 0xFFFF)
-    {
-      return out.Add((XBYTE)0x82) &&
-             out.Add((XBYTE)((length >> 8) & 0xFF)) &&
-             out.Add((XBYTE)(length & 0xFF));
-    }
-
-  return out.Add((XBYTE)0x83) &&
-         out.Add((XBYTE)((length >> 16) & 0xFF)) &&
-         out.Add((XBYTE)((length >> 8) & 0xFF)) &&
-         out.Add((XBYTE)(length & 0xFF));
-}
 
 
-/**-------------------------------------------------------------------------------------------------------------------
-*
-* @fn         bool CIPHERCERTIFICATEX509_DER_AppendTLV(XBUFFER& out, XBYTE tag, XBUFFER& value)
-* @brief      Append a DER TLV
-* @ingroup    CIPHER
-*
-* --------------------------------------------------------------------------------------------------------------------*/
-static bool CIPHERCERTIFICATEX509_DER_AppendTLV(XBUFFER& out, XBYTE tag, XBUFFER& value)
-{
-  return out.Add(tag) && CIPHERCERTIFICATEX509_DER_AppendLength(out, value.GetSize()) && out.Add(value);
-}
 
 
-/**-------------------------------------------------------------------------------------------------------------------
-*
-* @fn         bool CIPHERCERTIFICATEX509_DER_AppendOIDContent(XBUFFER& out, const XBYTE* oid, XDWORD oidsize)
-* @brief      Append a DER OBJECT IDENTIFIER whose content bytes are already BER-packed
-* @ingroup    CIPHER
-*
-* --------------------------------------------------------------------------------------------------------------------*/
-static bool CIPHERCERTIFICATEX509_DER_AppendOIDContent(XBUFFER& out, const XBYTE* oid, XDWORD oidsize)
-{
-  XBUFFER value;
-
-  if(!oid || !oidsize || !value.Add((XBYTE*)oid, oidsize)) return false;
-  return CIPHERCERTIFICATEX509_DER_AppendTLV(out, 0x06, value);
-}
 
 
-/**-------------------------------------------------------------------------------------------------------------------
-*
-* @fn         bool CIPHERCERTIFICATEX509_DER_AppendAlgorithmID(XBUFFER& out, const XBYTE* oid, XDWORD oidsize)
-* @brief      Append AlgorithmIdentifier with absent parameters (ML-DSA / Ed25519 style)
-* @ingroup    CIPHER
-*
-* --------------------------------------------------------------------------------------------------------------------*/
-static bool CIPHERCERTIFICATEX509_DER_AppendAlgorithmID(XBUFFER& out, const XBYTE* oid, XDWORD oidsize)
-{
-  XBUFFER algorithm;
-
-  if(!CIPHERCERTIFICATEX509_DER_AppendOIDContent(algorithm, oid, oidsize)) return false;
-  return CIPHERCERTIFICATEX509_DER_AppendTLV(out, 0x30, algorithm);
-}
 
 
-/**-------------------------------------------------------------------------------------------------------------------
-*
-* @fn         bool CIPHERCERTIFICATEX509_DER_AppendBITSTRING(XBUFFER& out, XBUFFER& bits)
-* @brief      Append a DER BIT STRING with zero unused bits
-* @ingroup    CIPHER
-*
-* --------------------------------------------------------------------------------------------------------------------*/
-static bool CIPHERCERTIFICATEX509_DER_AppendBITSTRING(XBUFFER& out, XBUFFER& bits)
-{
-  XBUFFER value;
-
-  if(!value.Add((XBYTE)0x00) || !value.Add(bits)) return false;
-  return CIPHERCERTIFICATEX509_DER_AppendTLV(out, 0x03, value);
-}
 
 
-/**-------------------------------------------------------------------------------------------------------------------
-*
-* @fn         bool CIPHERCERTIFICATEX509_DER_AppendUTF8String(XBUFFER& out, XCHAR* text)
-* @brief      Append a DER UTF8String from a GEN XCHAR string (ASCII subset)
-* @ingroup    CIPHER
-*
-* --------------------------------------------------------------------------------------------------------------------*/
-static bool CIPHERCERTIFICATEX509_DER_AppendUTF8String(XBUFFER& out, XCHAR* text)
-{
-  XSTRING string;
-  XBUFFER value;
-  XBUFFER utf8;
-
-  if(!text) return false;
-  string = text;
-  if(!string.ConvertToUTF8(utf8, false) || utf8.IsEmpty()) return false;
-  if(!value.Add(utf8)) return false;
-  return CIPHERCERTIFICATEX509_DER_AppendTLV(out, 0x0C, value);
-}
 
 
-/**-------------------------------------------------------------------------------------------------------------------
-*
-* @fn         bool CIPHERCERTIFICATEX509_DER_AppendCNName(XBUFFER& out, XCHAR* commonname)
-* @brief      Append RDNSequence with a single commonName
-* @ingroup    CIPHER
-*
-* --------------------------------------------------------------------------------------------------------------------*/
-static bool CIPHERCERTIFICATEX509_DER_AppendCNName(XBUFFER& out, XCHAR* commonname)
-{
-  static const XBYTE OIDcommonname[] = { 0x55, 0x04, 0x03 };
-  XBUFFER attribute;
-  XBUFFER rdn;
-  XBUFFER name;
-
-  if(!CIPHERCERTIFICATEX509_DER_AppendOIDContent(attribute, OIDcommonname, sizeof(OIDcommonname)) ||
-     !CIPHERCERTIFICATEX509_DER_AppendUTF8String(attribute, commonname)) return false;
-  if(!CIPHERCERTIFICATEX509_DER_AppendTLV(rdn, 0x30, attribute)) return false;
-  if(!CIPHERCERTIFICATEX509_DER_AppendTLV(name, 0x31, rdn)) return false;
-  return CIPHERCERTIFICATEX509_DER_AppendTLV(out, 0x30, name);
-}
 
 
 /**-------------------------------------------------------------------------------------------------------------------
@@ -2140,33 +1262,33 @@ bool CIPHERCERTIFICATEX509::EncodeSelfSigned(CIPHERKEY* privatekey, CIPHERKEY* p
   static const XBYTE utcbefore[] = { '2','4','0','1','0','1','0','0','0','0','0','0','Z' };
   static const XBYTE utcafter[]  = { '3','5','1','2','3','1','2','3','5','9','5','9','Z' };
 
-  if(!version.Add((XBYTE)0x02) || !CIPHERCERTIFICATEX509_DER_AppendLength(version, 1) || !version.Add((XBYTE)0x02)) return false; // v3
-  if(!serial.Add((XBYTE)0x02) || !CIPHERCERTIFICATEX509_DER_AppendLength(serial, 1) || !serial.Add((XBYTE)0x01)) return false;
+  if(!version.Add((XBYTE)0x02) || !CIPHERCERTIFICATEX509::CIPHERCERTIFICATEX509_DER_AppendLength(version, 1) || !version.Add((XBYTE)0x02)) return false; // v3
+  if(!serial.Add((XBYTE)0x02) || !CIPHERCERTIFICATEX509::CIPHERCERTIFICATEX509_DER_AppendLength(serial, 1) || !serial.Add((XBYTE)0x01)) return false;
 
-  if(!CIPHERCERTIFICATEX509_DER_AppendAlgorithmID(algorithm, oid, oidsize)) return false;
-  if(!CIPHERCERTIFICATEX509_DER_AppendCNName(name, commonname)) return false;
+  if(!CIPHERCERTIFICATEX509::CIPHERCERTIFICATEX509_DER_AppendAlgorithmID(algorithm, oid, oidsize)) return false;
+  if(!CIPHERCERTIFICATEX509::CIPHERCERTIFICATEX509_DER_AppendCNName(name, commonname)) return false;
 
   if(!notbefore.Add((XBYTE*)utcbefore, sizeof(utcbefore)) ||
      !notafter.Add((XBYTE*)utcafter, sizeof(utcafter))) return false;
   {
     XBUFFER beforetlv;
     XBUFFER aftertlv;
-    if(!CIPHERCERTIFICATEX509_DER_AppendTLV(beforetlv, 0x17, notbefore) ||
-       !CIPHERCERTIFICATEX509_DER_AppendTLV(aftertlv, 0x17, notafter) ||
+    if(!CIPHERCERTIFICATEX509::CIPHERCERTIFICATEX509_DER_AppendTLV(beforetlv, 0x17, notbefore) ||
+       !CIPHERCERTIFICATEX509::CIPHERCERTIFICATEX509_DER_AppendTLV(aftertlv, 0x17, notafter) ||
        !validity.Add(beforetlv) || !validity.Add(aftertlv)) return false;
   }
   {
     XBUFFER validityseq = validity;
     validity.Delete();
-    if(!CIPHERCERTIFICATEX509_DER_AppendTLV(validity, 0x30, validityseq)) return false;
+    if(!CIPHERCERTIFICATEX509::CIPHERCERTIFICATEX509_DER_AppendTLV(validity, 0x30, validityseq)) return false;
   }
 
-  if(!CIPHERCERTIFICATEX509_DER_AppendAlgorithmID(spkialgorithm, oid, oidsize)) return false;
-  if(!spki.Add(spkialgorithm) || !CIPHERCERTIFICATEX509_DER_AppendBITSTRING(spki, (*publicsym->Get()))) return false;
+  if(!CIPHERCERTIFICATEX509::CIPHERCERTIFICATEX509_DER_AppendAlgorithmID(spkialgorithm, oid, oidsize)) return false;
+  if(!spki.Add(spkialgorithm) || !CIPHERCERTIFICATEX509::CIPHERCERTIFICATEX509_DER_AppendBITSTRING(spki, (*publicsym->Get()))) return false;
   {
     XBUFFER spkiseq = spki;
     spki.Delete();
-    if(!CIPHERCERTIFICATEX509_DER_AppendTLV(spki, 0x30, spkiseq)) return false;
+    if(!CIPHERCERTIFICATEX509::CIPHERCERTIFICATEX509_DER_AppendTLV(spki, 0x30, spkiseq)) return false;
   }
 
   // subjectAltName (dNSName = commonname) so IsServerNameValid() accepts the leaf for TLS.
@@ -2183,30 +1305,30 @@ bool CIPHERCERTIFICATEX509::EncodeSelfSigned(CIPHERKEY* privatekey, CIPHERKEY* p
 
     cn = commonname;
     if(!cn.ConvertToUTF8(cnutf8, false) || cnutf8.IsEmpty()) return false;
-    if(!CIPHERCERTIFICATEX509_DER_AppendTLV(dns, 0x82, cnutf8)) return false; // [2] IMPLICIT IA5String
-    if(!CIPHERCERTIFICATEX509_DER_AppendTLV(generalnames, 0x30, dns)) return false;
-    if(!CIPHERCERTIFICATEX509_DER_AppendTLV(sanvalue, 0x04, generalnames)) return false;
-    if(!CIPHERCERTIFICATEX509_DER_AppendOIDContent(extension, OIDsan, sizeof(OIDsan)) ||
+    if(!CIPHERCERTIFICATEX509::CIPHERCERTIFICATEX509_DER_AppendTLV(dns, 0x82, cnutf8)) return false; // [2] IMPLICIT IA5String
+    if(!CIPHERCERTIFICATEX509::CIPHERCERTIFICATEX509_DER_AppendTLV(generalnames, 0x30, dns)) return false;
+    if(!CIPHERCERTIFICATEX509::CIPHERCERTIFICATEX509_DER_AppendTLV(sanvalue, 0x04, generalnames)) return false;
+    if(!CIPHERCERTIFICATEX509::CIPHERCERTIFICATEX509_DER_AppendOIDContent(extension, OIDsan, sizeof(OIDsan)) ||
        !extension.Add(sanvalue)) return false;
-    if(!CIPHERCERTIFICATEX509_DER_AppendTLV(extensionlist, 0x30, extension)) return false;
+    if(!CIPHERCERTIFICATEX509::CIPHERCERTIFICATEX509_DER_AppendTLV(extensionlist, 0x30, extension)) return false;
     {
       XBUFFER extensionsseq;
-      if(!CIPHERCERTIFICATEX509_DER_AppendTLV(extensionsseq, 0x30, extensionlist)) return false;
-      if(!CIPHERCERTIFICATEX509_DER_AppendTLV(extensions, 0xA3, extensionsseq)) return false;
+      if(!CIPHERCERTIFICATEX509::CIPHERCERTIFICATEX509_DER_AppendTLV(extensionsseq, 0x30, extensionlist)) return false;
+      if(!CIPHERCERTIFICATEX509::CIPHERCERTIFICATEX509_DER_AppendTLV(extensions, 0xA3, extensionsseq)) return false;
     }
   }
 
   // TBSCertificate ::= SEQUENCE { version[0], serial, signature, issuer, validity, subject, SPKI, extensions[3] }
   {
     XBUFFER versionctx;
-    if(!CIPHERCERTIFICATEX509_DER_AppendTLV(versionctx, 0xA0, version)) return false;
+    if(!CIPHERCERTIFICATEX509::CIPHERCERTIFICATEX509_DER_AppendTLV(versionctx, 0xA0, version)) return false;
     if(!tbs.Add(versionctx) || !tbs.Add(serial) || !tbs.Add(algorithm) || !tbs.Add(name) ||
        !tbs.Add(validity) || !tbs.Add(name) || !tbs.Add(spki) || !tbs.Add(extensions)) return false;
   }
   {
     XBUFFER tbsseq = tbs;
     tbs.Delete();
-    if(!CIPHERCERTIFICATEX509_DER_AppendTLV(tbs, 0x30, tbsseq)) return false;
+    if(!CIPHERCERTIFICATEX509::CIPHERCERTIFICATEX509_DER_AppendTLV(tbs, 0x30, tbsseq)) return false;
   }
 
   #ifdef CIPHER_ASYMMETRIC_MLDSA44_ACTIVE
@@ -2234,10 +1356,10 @@ bool CIPHERCERTIFICATEX509::EncodeSelfSigned(CIPHERKEY* privatekey, CIPHERKEY* p
   if(signature.GetSize() != signaturesize) return false;
 
   if(!certificatebody.Add(tbs) ||
-     !CIPHERCERTIFICATEX509_DER_AppendAlgorithmID(certificatebody, oid, oidsize) ||
-     !CIPHERCERTIFICATEX509_DER_AppendBITSTRING(certificatebody, signature)) return false;
+     !CIPHERCERTIFICATEX509::CIPHERCERTIFICATEX509_DER_AppendAlgorithmID(certificatebody, oid, oidsize) ||
+     !CIPHERCERTIFICATEX509::CIPHERCERTIFICATEX509_DER_AppendBITSTRING(certificatebody, signature)) return false;
 
-  return CIPHERCERTIFICATEX509_DER_AppendTLV(certificate, 0x30, certificatebody);
+  return CIPHERCERTIFICATEX509::CIPHERCERTIFICATEX509_DER_AppendTLV(certificate, 0x30, certificatebody);
 }
 
 
@@ -2287,7 +1409,7 @@ bool CIPHERCERTIFICATEX509::Decode(XBUFFER& certificate)
 
   if(!sequence.Read(TBS) || (TBS.tag != 0x30) ||
      !sequence.Read(outeralgorithm) || !sequence.Read(signatureitem) || !sequence.IsEnd() ||
-     !CIPHERCERTIFICATEX509_DER_Algorithm(outeralgorithm, outeralgorithmOID, &outeralgorithmparameters) ||
+     !CIPHERCERTIFICATEX509::CIPHERCERTIFICATEX509_DER_Algorithm(outeralgorithm, outeralgorithmOID, &outeralgorithmparameters) ||
      (signatureitem.tag != 0x03) || (signatureitem.size < 2) || signatureitem.data[0])
     {
       return false;
@@ -2303,7 +1425,7 @@ bool CIPHERCERTIFICATEX509::Decode(XBUFFER& certificate)
 #ifndef CIPHER_ASYMMETRIC_RSA_ACTIVE
       return false;
 #else
-      if(!CIPHERCERTIFICATEX509_DER_RSASSAPSSParameters(outeralgorithmparameters,
+      if(!CIPHERCERTIFICATEX509::CIPHERCERTIFICATEX509_DER_RSASSAPSSParameters(outeralgorithmparameters,
                                                         RSASSAPSShashtype, RSASSAPSSsaltsize)) return false;
 
       switch(RSASSAPSShashtype)
@@ -2385,7 +1507,7 @@ bool CIPHERCERTIFICATEX509::Decode(XBUFFER& certificate)
 
   CIPHERCERTIFICATEX509_DERITEM inneralgorithmparameters;
 
-  if(!tbsreader.Read(item) || !CIPHERCERTIFICATEX509_DER_Algorithm(item, inneralgorithmOID, &inneralgorithmparameters) ||
+  if(!tbsreader.Read(item) || !CIPHERCERTIFICATEX509::CIPHERCERTIFICATEX509_DER_Algorithm(item, inneralgorithmOID, &inneralgorithmparameters) ||
      inneralgorithmOID.Compare(outeralgorithmOID) ||
      (item.encodedsize != outeralgorithm.encodedsize) ||
      memcmp(item.encoded, outeralgorithm.encoded, item.encodedsize))
@@ -2395,7 +1517,7 @@ bool CIPHERCERTIFICATEX509::Decode(XBUFFER& certificate)
 
   if(!tbsreader.Read(item) || (item.tag != 0x30) ||
      !issuerdata.Add((XBYTE*)item.encoded, item.encodedsize) ||
-     !CIPHERCERTIFICATEX509_DER_Name(item, &issuerID))
+     !CIPHERCERTIFICATEX509::CIPHERCERTIFICATEX509_DER_Name(item, &issuerID))
     {
       return false;
     }
@@ -2410,8 +1532,8 @@ bool CIPHERCERTIFICATEX509::Decode(XBUFFER& certificate)
   CIPHERCERTIFICATEX509_DERITEM   notafter;
 
   if(!validityreader.Read(notbefore) || !validityreader.Read(notafter) || !validityreader.IsEnd() ||
-     !CIPHERCERTIFICATEX509_DER_Time(notbefore, datenotbefore) ||
-     !CIPHERCERTIFICATEX509_DER_Time(notafter, datenotafter) ||
+     !CIPHERCERTIFICATEX509::CIPHERCERTIFICATEX509_DER_Time(notbefore, datenotbefore) ||
+     !CIPHERCERTIFICATEX509::CIPHERCERTIFICATEX509_DER_Time(notafter, datenotafter) ||
      (datenotbefore.GetSeconsFromDate() > datenotafter.GetSeconsFromDate()))
     {
       return false;
@@ -2419,7 +1541,7 @@ bool CIPHERCERTIFICATEX509::Decode(XBUFFER& certificate)
 
   if(!tbsreader.Read(item) || (item.tag != 0x30) ||
      !subjectdata.Add((XBYTE*)item.encoded, item.encodedsize) ||
-     !CIPHERCERTIFICATEX509_DER_Name(item, &subjectID))
+     !CIPHERCERTIFICATEX509::CIPHERCERTIFICATEX509_DER_Name(item, &subjectID))
     {
       return false;
     }
@@ -2437,7 +1559,7 @@ bool CIPHERCERTIFICATEX509::Decode(XBUFFER& certificate)
 
   if(!publickeyinforeader.Read(publickeyalgorithm) || !publickeyinforeader.Read(publickeybits) ||
      !publickeyinforeader.IsEnd() ||
-     !CIPHERCERTIFICATEX509_DER_Algorithm(publickeyalgorithm, publickeyalgorithmOID,
+     !CIPHERCERTIFICATEX509::CIPHERCERTIFICATEX509_DER_Algorithm(publickeyalgorithm, publickeyalgorithmOID,
                                           &publickeyalgorithmparameters) ||
      (publickeybits.tag != 0x03) || (publickeybits.size < 2) || publickeybits.data[0])
     {
@@ -2463,7 +1585,7 @@ bool CIPHERCERTIFICATEX509::Decode(XBUFFER& certificate)
        else
         {
           if(!publickeyalgorithmparameters.tag ||
-             !CIPHERCERTIFICATEX509_DER_RSASSAPSSParameters(publickeyalgorithmparameters,
+             !CIPHERCERTIFICATEX509::CIPHERCERTIFICATEX509_DER_RSASSAPSSParameters(publickeyalgorithmparameters,
                                                             publickeyRSASSAPSShashtype,
                                                             publickeyRSASSAPSSsaltsize)) return false;
         }
@@ -2526,7 +1648,7 @@ bool CIPHERCERTIFICATEX509::Decode(XBUFFER& certificate)
       XDWORD        curvepublickeysize;
 
       if((publickeyalgorithmparameters.tag != 0x06) ||
-         !CIPHERCERTIFICATEX509_DER_OIDToString(publickeyalgorithmparameters, publickeycurveOID))
+         !CIPHERCERTIFICATEX509::CIPHERCERTIFICATEX509_DER_OIDToString(publickeyalgorithmparameters, publickeycurveOID))
         {
           return false;
         }
@@ -2734,7 +1856,7 @@ bool CIPHERCERTIFICATEX509::Decode(XBUFFER& certificate)
               return false;
             }
 
-          if(CIPHERCERTIFICATEX509_DER_OIDCompare(extensionOID, OIDbasicconstraints, sizeof(OIDbasicconstraints)))
+          if(CIPHERCERTIFICATEX509::CIPHERCERTIFICATEX509_DER_OIDCompare(extensionOID, OIDbasicconstraints, sizeof(OIDbasicconstraints)))
             {
               CIPHERCERTIFICATEX509_DERREADER constraintsouter(extensionvalue.data, extensionvalue.size);
               CIPHERCERTIFICATEX509_DERITEM   constraintssequence;
@@ -2803,7 +1925,7 @@ bool CIPHERCERTIFICATEX509::Decode(XBUFFER& certificate)
 
               publiccipherkeybasicconstraints = iscertificateauthority;
             }
-          else if(CIPHERCERTIFICATEX509_DER_OIDCompare(extensionOID, OIDsubjectkeyidentifier, sizeof(OIDsubjectkeyidentifier)))
+          else if(CIPHERCERTIFICATEX509::CIPHERCERTIFICATEX509_DER_OIDCompare(extensionOID, OIDsubjectkeyidentifier, sizeof(OIDsubjectkeyidentifier)))
             {
               CIPHERCERTIFICATEX509_DERREADER identifierreader(extensionvalue.data, extensionvalue.size);
               CIPHERCERTIFICATEX509_DERITEM   identifier;
@@ -2817,7 +1939,7 @@ bool CIPHERCERTIFICATEX509::Decode(XBUFFER& certificate)
 
               hassubjectkeyidentifier = true;
             }
-          else if(CIPHERCERTIFICATEX509_DER_OIDCompare(extensionOID, OIDauthoritykeyidentifier, sizeof(OIDauthoritykeyidentifier)))
+          else if(CIPHERCERTIFICATEX509::CIPHERCERTIFICATEX509_DER_OIDCompare(extensionOID, OIDauthoritykeyidentifier, sizeof(OIDauthoritykeyidentifier)))
             {
               CIPHERCERTIFICATEX509_DERREADER authorityouter(extensionvalue.data, extensionvalue.size);
               CIPHERCERTIFICATEX509_DERITEM   authoritysequence;
@@ -2872,7 +1994,7 @@ bool CIPHERCERTIFICATEX509::Decode(XBUFFER& certificate)
               // this implementation and therefore must fail closed instead of being silently ignored.
               if(critical && !seenkeyidentifier) return false;
             }
-          else if(CIPHERCERTIFICATEX509_DER_OIDCompare(extensionOID, OIDkeyusage, sizeof(OIDkeyusage)))
+          else if(CIPHERCERTIFICATEX509::CIPHERCERTIFICATEX509_DER_OIDCompare(extensionOID, OIDkeyusage, sizeof(OIDkeyusage)))
             {
               CIPHERCERTIFICATEX509_DERREADER keyusagereader(extensionvalue.data, extensionvalue.size);
               CIPHERCERTIFICATEX509_DERITEM   keyusage;
@@ -2895,7 +2017,7 @@ bool CIPHERCERTIFICATEX509::Decode(XBUFFER& certificate)
               keyusageCRLsign          = (keyusage.data[1] & 0x02)?true:false;
               publiccipherkeyusaged    = keyusagedigitalsignature;
             }
-          else if(CIPHERCERTIFICATEX509_DER_OIDCompare(extensionOID, OIDextendedkeyusage, sizeof(OIDextendedkeyusage)))
+          else if(CIPHERCERTIFICATEX509::CIPHERCERTIFICATEX509_DER_OIDCompare(extensionOID, OIDextendedkeyusage, sizeof(OIDextendedkeyusage)))
             {
               CIPHERCERTIFICATEX509_DERREADER extendedouter(extensionvalue.data, extensionvalue.size);
               CIPHERCERTIFICATEX509_DERITEM   extendedsequence;
@@ -2917,23 +2039,23 @@ bool CIPHERCERTIFICATEX509::Decode(XBUFFER& certificate)
                       return false;
                     }
 
-                  if(CIPHERCERTIFICATEX509_DER_OIDCompare(extendedOID, OIDserverauth, sizeof(OIDserverauth)))
+                  if(CIPHERCERTIFICATEX509::CIPHERCERTIFICATEX509_DER_OIDCompare(extendedOID, OIDserverauth, sizeof(OIDserverauth)))
                     {
                       extendedkeyusageserverauthentication = true;
                     }
 
-                  if(CIPHERCERTIFICATEX509_DER_OIDCompare(extendedOID, OIDclientauth, sizeof(OIDclientauth)))
+                  if(CIPHERCERTIFICATEX509::CIPHERCERTIFICATEX509_DER_OIDCompare(extendedOID, OIDclientauth, sizeof(OIDclientauth)))
                     {
                       extendedkeyusageclientauthentication = true;
                     }
 
-                  if(CIPHERCERTIFICATEX509_DER_OIDCompare(extendedOID, OIDOCSPsigning, sizeof(OIDOCSPsigning)))
+                  if(CIPHERCERTIFICATEX509::CIPHERCERTIFICATEX509_DER_OIDCompare(extendedOID, OIDOCSPsigning, sizeof(OIDOCSPsigning)))
                     {
                       extendedkeyusageOCSPsigning = true;
                     }
                 }
             }
-          else if(CIPHERCERTIFICATEX509_DER_OIDCompare(extensionOID, OIDsubjectaltname, sizeof(OIDsubjectaltname)))
+          else if(CIPHERCERTIFICATEX509::CIPHERCERTIFICATEX509_DER_OIDCompare(extensionOID, OIDsubjectaltname, sizeof(OIDsubjectaltname)))
             {
               CIPHERCERTIFICATEX509_DERREADER namesouter(extensionvalue.data, extensionvalue.size);
               CIPHERCERTIFICATEX509_DERITEM   namessequence;
@@ -2997,7 +2119,7 @@ bool CIPHERCERTIFICATEX509::Decode(XBUFFER& certificate)
                     }
                 }
             }
-          else if(CIPHERCERTIFICATEX509_DER_OIDCompare(extensionOID, OIDnameconstraints, sizeof(OIDnameconstraints)))
+          else if(CIPHERCERTIFICATEX509::CIPHERCERTIFICATEX509_DER_OIDCompare(extensionOID, OIDnameconstraints, sizeof(OIDnameconstraints)))
             {
               CIPHERCERTIFICATEX509_DERREADER constraintsouter(extensionvalue.data, extensionvalue.size);
               CIPHERCERTIFICATEX509_DERITEM   constraintssequence;
@@ -3063,7 +2185,7 @@ bool CIPHERCERTIFICATEX509::Decode(XBUFFER& certificate)
                     }
                 }
             }
-          else if(CIPHERCERTIFICATEX509_DER_OIDCompare(extensionOID, OIDauthorityinfoaccess, sizeof(OIDauthorityinfoaccess)))
+          else if(CIPHERCERTIFICATEX509::CIPHERCERTIFICATEX509_DER_OIDCompare(extensionOID, OIDauthorityinfoaccess, sizeof(OIDauthorityinfoaccess)))
             {
               CIPHERCERTIFICATEX509_DERREADER accessouter(extensionvalue.data, extensionvalue.size);
               CIPHERCERTIFICATEX509_DERITEM   accesssequence;
@@ -3100,7 +2222,7 @@ bool CIPHERCERTIFICATEX509::Decode(XBUFFER& certificate)
                   // other access method, or any other GeneralName form, is simply skipped (not an error): AIA can
                   // legally carry entries this class has no use for (e.g. id-ad-ocsp).
                   if(!hascaissuersurl && (accesslocation.tag == 0x86) &&
-                     CIPHERCERTIFICATEX509_DER_OIDCompare(accessmethod, OIDcaissuers, sizeof(OIDcaissuers)))
+                     CIPHERCERTIFICATEX509::CIPHERCERTIFICATEX509_DER_OIDCompare(accessmethod, OIDcaissuers, sizeof(OIDcaissuers)))
                     {
                       for(XDWORD n=0; n<accesslocation.size; n++)
                         {
@@ -3119,7 +2241,7 @@ bool CIPHERCERTIFICATEX509::Decode(XBUFFER& certificate)
                     }
 
                   if(!hasocspurl && (accesslocation.tag == 0x86) &&
-                     CIPHERCERTIFICATEX509_DER_OIDCompare(accessmethod, OIDocsp, sizeof(OIDocsp)))
+                     CIPHERCERTIFICATEX509::CIPHERCERTIFICATEX509_DER_OIDCompare(accessmethod, OIDocsp, sizeof(OIDocsp)))
                     {
                       for(XDWORD n=0; n<accesslocation.size; n++)
                         {
@@ -3456,62 +2578,10 @@ bool CIPHERCERTIFICATEX509::HasUnknownCriticalExtension()
 
 
 /** @cond INTERNAL_FILE_HELPERS */
-/**-------------------------------------------------------------------------------------------------------------------
-* 
-* @brief      Dns constraint match
-* @ingroup    CIPHER
-* 
-* @param[in]  name : Pointer to name.
-* @param[in]  constraint : Pointer to constraint.
-* 
-* @return     bool : true if the operation is successful; otherwise false.
-* 
-* --------------------------------------------------------------------------------------------------------------------*/
-static bool CIPHERCERTIFICATEX509_DNSConstraintMatch(XSTRING* name, XSTRING* constraint)
-{
-  if(!name || !constraint || name->IsEmpty() || constraint->IsEmpty()) return false;
-  XSTRING normalizedname((*name));
-  XSTRING normalizedconstraint((*constraint));
-  normalizedname.ToLowerCase();
-  normalizedconstraint.ToLowerCase();
-
-  XDWORD namelen = normalizedname.GetSize();
-  XDWORD constraintlen = normalizedconstraint.GetSize();
-  bool subdomainsonly = normalizedconstraint.Get()[0] == '.';
-  if(constraintlen > namelen) return false;
-
-  XCHAR* suffix = &normalizedname.Get()[namelen - constraintlen];
-  if(memcmp(suffix, normalizedconstraint.Get(), constraintlen * sizeof(XCHAR))) return false;
-  if(subdomainsonly) return namelen > constraintlen;
-  return (namelen == constraintlen) || (normalizedname.Get()[namelen - constraintlen - 1] == '.');
-}
 /** @endcond */
 
 
 /** @cond INTERNAL_FILE_HELPERS */
-/**-------------------------------------------------------------------------------------------------------------------
-* 
-* @internal
-* 
-* @brief      Ip constraint match
-* @ingroup    CIPHER
-* 
-* @param[in]  address : Pointer to address.
-* @param[in]  constraint : Pointer to constraint.
-* 
-* @return     bool : true if the operation is successful; otherwise false.
-* 
-* --------------------------------------------------------------------------------------------------------------------*/
-static bool CIPHERCERTIFICATEX509_IPConstraintMatch(XBUFFER* address, XBUFFER* constraint)
-{
-  if(!address || !constraint) return false;
-  XDWORD addresssize = address->GetSize();
-  if(((addresssize != 4) && (addresssize != 16)) || (constraint->GetSize() != addresssize * 2)) return false;
-  for(XDWORD c=0; c<addresssize; c++)
-    if((address->Get()[c] & constraint->Get()[addresssize+c]) !=
-       (constraint->Get()[c] & constraint->Get()[addresssize+c])) return false;
-  return true;
-}
 /** @endcond */
 
 
@@ -3547,12 +2617,12 @@ bool CIPHERCERTIFICATEX509::AreNamesPermitted(CIPHERCERTIFICATEX509* certificate
     {
       XSTRING* name = certificate->GetSubjectAlternativeNamesDNS()->Get(n);
       for(XDWORD c=0; c<excludedsubtreesDNS.GetSize(); c++)
-        if(CIPHERCERTIFICATEX509_DNSConstraintMatch(name, excludedsubtreesDNS.Get(c))) return false;
+        if(CIPHERCERTIFICATEX509::CIPHERCERTIFICATEX509_DNSConstraintMatch(name, excludedsubtreesDNS.Get(c))) return false;
       if(!permittedsubtreesDNS.IsEmpty())
         {
           bool permitted = false;
           for(XDWORD c=0; c<permittedsubtreesDNS.GetSize(); c++)
-            if(CIPHERCERTIFICATEX509_DNSConstraintMatch(name, permittedsubtreesDNS.Get(c))) { permitted = true; break; }
+            if(CIPHERCERTIFICATEX509::CIPHERCERTIFICATEX509_DNSConstraintMatch(name, permittedsubtreesDNS.Get(c))) { permitted = true; break; }
           if(!permitted) return false;
         }
     }
@@ -3561,12 +2631,12 @@ bool CIPHERCERTIFICATEX509::AreNamesPermitted(CIPHERCERTIFICATEX509* certificate
     {
       XBUFFER* address = certificate->GetSubjectAlternativeNamesIP()->Get(n);
       for(XDWORD c=0; c<excludedsubtreesIP.GetSize(); c++)
-        if(CIPHERCERTIFICATEX509_IPConstraintMatch(address, excludedsubtreesIP.Get(c))) return false;
+        if(CIPHERCERTIFICATEX509::CIPHERCERTIFICATEX509_IPConstraintMatch(address, excludedsubtreesIP.Get(c))) return false;
       if(!permittedsubtreesIP.IsEmpty())
         {
           bool permitted = false;
           for(XDWORD c=0; c<permittedsubtreesIP.GetSize(); c++)
-            if(CIPHERCERTIFICATEX509_IPConstraintMatch(address, permittedsubtreesIP.Get(c))) { permitted = true; break; }
+            if(CIPHERCERTIFICATEX509::CIPHERCERTIFICATEX509_IPConstraintMatch(address, permittedsubtreesIP.Get(c))) { permitted = true; break; }
           if(!permitted) return false;
         }
     }
@@ -3678,7 +2748,7 @@ bool CIPHERCERTIFICATEX509::IsServerNameValid(XCHAR* servername)
       return false;
     }
 
-  if(CIPHERCERTIFICATEX509_IPAddress(servername, binaryIP))
+  if(CIPHERCERTIFICATEX509::CIPHERCERTIFICATEX509_IPAddress(servername, binaryIP))
     {
       for(XDWORD c=0; c<subjectalternativenamesIP.GetSize(); c++)
         {
@@ -3698,7 +2768,7 @@ bool CIPHERCERTIFICATEX509::IsServerNameValid(XCHAR* servername)
       if(alternative)
         {
           XSTRING pattern((*alternative));
-          if(CIPHERCERTIFICATEX509_DNSName(pattern, servername))
+          if(CIPHERCERTIFICATEX509::CIPHERCERTIFICATEX509_DNSName(pattern, servername))
             {
               return true;
             }
@@ -4048,6 +3118,957 @@ bool CIPHERCERTIFICATEX509::XTraceCertificatedPropertys()
   return true;
 }
 
+
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @brief      Oid compare
+* @ingroup    CIPHER
+* 
+* @param[in]  item : Item value.
+* @param[in]  OID : Pointer to OID.
+* @param[in]  OIDsize : OIDsize value.
+* 
+* @return     bool : true if the operation is successful; otherwise false.
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
+bool CIPHERCERTIFICATEX509::CIPHERCERTIFICATEX509_DER_OIDCompare(CIPHERCERTIFICATEX509_DERITEM& item, const XBYTE* OID, XDWORD OIDsize)
+{
+  if((item.tag != 0x06) || !OID || (item.size != OIDsize))
+    {
+      return false;
+    }
+/** @endcond */
+
+
+  return !memcmp(item.data, OID, OIDsize);
+}
+
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @internal
+* 
+* @brief      Oid to string
+* @ingroup    CIPHER
+* 
+* @param[in]  item : Item value.
+* @param[in]  OID : OID value.
+* 
+* @return     bool : true if the operation is successful; otherwise false.
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
+bool CIPHERCERTIFICATEX509::CIPHERCERTIFICATEX509_DER_OIDToString(CIPHERCERTIFICATEX509_DERITEM& item, XSTRING& OID)
+{
+  XQWORD value;
+  XQWORD second;
+  XDWORD index;
+  XDWORD first;
+
+  if((item.tag != 0x06) || !item.size)
+    {
+      return false;
+    }
+
+  value = 0;
+  index = 0;
+
+  if(item.data[index] == 0x80)
+    {
+      return false;
+    }
+
+  do
+    {
+      if((value >> 57) || (index >= item.size))
+        {
+          return false;
+        }
+
+      value = (value << 7) | (item.data[index] & 0x7F);
+    }
+  while(item.data[index++] & 0x80);
+
+  if(value < 40)
+    {
+      first  = 0;
+      second = value;
+    }
+  else if(value < 80)
+    {
+      first  = 1;
+      second = value - 40;
+    }
+   else
+    {
+      first  = 2;
+      second = value - 80;
+    }
+
+  OID.Format(NL("%d.%llu"), first, second);
+
+  while(index < item.size)
+    {
+      value = 0;
+
+      if(item.data[index] == 0x80)
+        {
+          return false;
+        }
+
+      do
+        {
+          if((value >> 57) || (index >= item.size))
+            {
+              return false;
+            }
+
+          value = (value << 7) | (item.data[index] & 0x7F);
+        }
+      while(item.data[index++] & 0x80);
+
+      OID.AddFormat(NL(".%llu"), value);
+    }
+
+  return true;
+}
+
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @internal
+* 
+* @brief      Algorithm
+* @ingroup    CIPHER
+* 
+* @param[in]  item : Item value.
+* @param[in]  OID : OID value.
+* @param[in]  algorithmparameters : Pointer to algorithmparameters.
+* 
+* @return     bool : true if the operation is successful; otherwise false.
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
+bool CIPHERCERTIFICATEX509::CIPHERCERTIFICATEX509_DER_Algorithm(CIPHERCERTIFICATEX509_DERITEM& item, XSTRING& OID, CIPHERCERTIFICATEX509_DERITEM* algorithmparameters )
+{
+  CIPHERCERTIFICATEX509_DERREADER reader(item.data, item.size);
+  CIPHERCERTIFICATEX509_DERITEM   OIDitem;
+  CIPHERCERTIFICATEX509_DERITEM   parameters;
+
+  if(algorithmparameters)
+    {
+      memset(algorithmparameters, 0, sizeof(CIPHERCERTIFICATEX509_DERITEM));
+    }
+
+  if((item.tag != 0x30) || !reader.Read(OIDitem) || !CIPHERCERTIFICATEX509::CIPHERCERTIFICATEX509_DER_OIDToString(OIDitem, OID))
+    {
+      return false;
+    }
+
+  if(!reader.IsEnd())
+    {
+      if(!reader.Read(parameters) || !reader.IsEnd())
+        {
+          return false;
+        }
+
+      if(algorithmparameters)
+        {
+          (*algorithmparameters) = parameters;
+        }
+       else
+        {
+          if((parameters.tag != 0x05) || parameters.size) return false;
+        }
+    }
+
+  return true;
+}
+
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @internal
+* 
+* @brief      Positive integer
+* @ingroup    CIPHER
+* 
+* @param[in]  item : Item value.
+* @param[in]  value : Value value.
+* 
+* @return     bool : true if the operation is successful; otherwise false.
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
+bool CIPHERCERTIFICATEX509::CIPHERCERTIFICATEX509_DER_PositiveInteger(CIPHERCERTIFICATEX509_DERITEM& item, XDWORD& value)
+{
+  XDWORD index = 0;
+
+  value = 0;
+
+  if((item.tag != 0x02) || !item.size || (item.data[0] & 0x80)) return false;
+
+  if((item.size > 1) && !item.data[0])
+    {
+      if(!(item.data[1] & 0x80)) return false;
+      index = 1;
+    }
+
+  if((item.size - index) > sizeof(XDWORD)) return false;
+
+  while(index < item.size)
+    {
+      value = (value << 8) | item.data[index++];
+    }
+
+  return true;
+}
+
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @internal
+* 
+* @brief      Rsassapss hash
+* @ingroup    CIPHER
+* 
+* @param[in]  item : Item value.
+* @param[in]  hashtype : Hashtype value.
+* 
+* @return     bool : true if the operation is successful; otherwise false.
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
+bool CIPHERCERTIFICATEX509::CIPHERCERTIFICATEX509_DER_RSASSAPSSHash(CIPHERCERTIFICATEX509_DERITEM& item, CIPHERCERTIFICATEX509_RSASSAPSS_HASH_TYPE& hashtype)
+{
+  XSTRING OID;
+
+  hashtype = CIPHERCERTIFICATEX509_RSASSAPSS_HASH_TYPE_UNKNOWN;
+
+  if(!CIPHERCERTIFICATEX509::CIPHERCERTIFICATEX509_DER_Algorithm(item, OID)) return false;
+
+  if(!OID.Compare(NL("2.16.840.1.101.3.4.2.1"), false))
+    {
+      hashtype = CIPHERCERTIFICATEX509_RSASSAPSS_HASH_TYPE_SHA256;
+      return true;
+    }
+
+  if(!OID.Compare(NL("2.16.840.1.101.3.4.2.2"), false))
+    {
+      hashtype = CIPHERCERTIFICATEX509_RSASSAPSS_HASH_TYPE_SHA384;
+      return true;
+    }
+
+  if(!OID.Compare(NL("2.16.840.1.101.3.4.2.3"), false))
+    {
+      hashtype = CIPHERCERTIFICATEX509_RSASSAPSS_HASH_TYPE_SHA512;
+      return true;
+    }
+
+  return false;
+}
+
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @internal
+* 
+* @brief      Rsassapss parameters
+* @ingroup    CIPHER
+* 
+* @param[in]  parameters : Parameters value.
+* @param[in]  hashtype : Hashtype value.
+* @param[in]  saltsize : Saltsize value.
+* 
+* @return     bool : true if the operation is successful; otherwise false.
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
+bool CIPHERCERTIFICATEX509::CIPHERCERTIFICATEX509_DER_RSASSAPSSParameters(CIPHERCERTIFICATEX509_DERITEM& parameters, CIPHERCERTIFICATEX509_RSASSAPSS_HASH_TYPE& hashtype, XDWORD& saltsize)
+{
+  CIPHERCERTIFICATEX509_DERREADER reader(parameters.data, parameters.size);
+  CIPHERCERTIFICATEX509_DERITEM   item;
+  CIPHERCERTIFICATEX509_RSASSAPSS_HASH_TYPE MGFhashtype;
+  bool                            hashpresent    = false;
+  bool                            MGFpresent     = false;
+  bool                            saltpresent    = false;
+  bool                            trailerpresent = false;
+  XBYTE                           lasttag        = 0;
+
+  hashtype    = CIPHERCERTIFICATEX509_RSASSAPSS_HASH_TYPE_UNKNOWN;
+  MGFhashtype = CIPHERCERTIFICATEX509_RSASSAPSS_HASH_TYPE_UNKNOWN;
+  saltsize    = 0;
+
+  if(parameters.tag != 0x30) return false;
+
+  while(!reader.IsEnd())
+    {
+      CIPHERCERTIFICATEX509_DERREADER explicitreader(NULL, 0);
+      CIPHERCERTIFICATEX509_DERITEM   value;
+
+      if(!reader.Read(item)) return false;
+      if((item.tag < 0xA0) || (item.tag > 0xA3) || (item.tag <= lasttag)) return false;
+
+      lasttag = item.tag;
+
+      explicitreader = CIPHERCERTIFICATEX509_DERREADER(item.data, item.size);
+      if(!explicitreader.Read(value) || !explicitreader.IsEnd()) return false;
+
+      switch(item.tag)
+        {
+          case 0xA0 : if(hashpresent || !CIPHERCERTIFICATEX509::CIPHERCERTIFICATEX509_DER_RSASSAPSSHash(value, hashtype)) return false;
+                      hashpresent = true;
+                      break;
+
+          case 0xA1 : { CIPHERCERTIFICATEX509_DERITEM MGFparameters;
+                        XSTRING                        MGFOID;
+
+                        if(MGFpresent || !CIPHERCERTIFICATEX509::CIPHERCERTIFICATEX509_DER_Algorithm(value, MGFOID, &MGFparameters) ||
+                           MGFOID.Compare(NL("1.2.840.113549.1.1.8"), false) ||
+                           !CIPHERCERTIFICATEX509::CIPHERCERTIFICATEX509_DER_RSASSAPSSHash(MGFparameters, MGFhashtype)) return false;
+
+                        MGFpresent = true;
+                      }
+                      break;
+
+          case 0xA2 : if(saltpresent || !CIPHERCERTIFICATEX509::CIPHERCERTIFICATEX509_DER_PositiveInteger(value, saltsize)) return false;
+                      saltpresent = true;
+                      break;
+
+          case 0xA3 : { XDWORD trailerfield;
+
+                        if(trailerpresent || !CIPHERCERTIFICATEX509::CIPHERCERTIFICATEX509_DER_PositiveInteger(value, trailerfield) ||
+                           (trailerfield != 1)) return false;
+
+                        trailerpresent = true;
+                      }
+                      break;
+
+              default : return false;
+        }
+    }
+
+  if(!hashpresent || !MGFpresent || !saltpresent || (hashtype != MGFhashtype)) return false;
+
+  switch(hashtype)
+    {
+      case CIPHERCERTIFICATEX509_RSASSAPSS_HASH_TYPE_SHA256 : return (saltsize == HASHSHA2_256_DIGEST_SIZE);
+      case CIPHERCERTIFICATEX509_RSASSAPSS_HASH_TYPE_SHA384 : return (saltsize == HASHSHA2_384_DIGEST_SIZE);
+      case CIPHERCERTIFICATEX509_RSASSAPSS_HASH_TYPE_SHA512 : return (saltsize == HASHSHA2_512_DIGEST_SIZE);
+                                                      default : break;
+    }
+
+  return false;
+}
+
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @internal
+* 
+* @brief      String
+* @ingroup    CIPHER
+* 
+* @param[in]  item : Item value.
+* @param[in]  string : String value.
+* 
+* @return     bool : true if the operation is successful; otherwise false.
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
+bool CIPHERCERTIFICATEX509::CIPHERCERTIFICATEX509_DER_String(CIPHERCERTIFICATEX509_DERITEM& item, XSTRING& string)
+{
+  string.Empty();
+
+  switch(item.tag)
+    {
+      case 0x0C : return string.ConvertFromUTF8((XBYTE*)item.data, item.size);
+
+      case 0x12 :
+      case 0x13 :
+      case 0x14 :
+      case 0x16 :
+      case 0x1A : for(XDWORD c=0; c<item.size; c++)
+                    {
+                      if(item.data[c] & 0x80)
+                        {
+                          return false;
+                        }
+
+                      string.Add((XCHAR)item.data[c]);
+                    }
+                  return true;
+
+      case 0x1E : if(item.size & 1)
+                    {
+                      return false;
+                    }
+
+                  for(XDWORD c=0; c<item.size; c+=2)
+                    {
+                      string.Add((XCHAR)(((XWORD)item.data[c] << 8) | item.data[c+1]));
+                    }
+                  return true;
+    }
+
+  return false;
+}
+
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @internal
+* 
+* @brief      Name
+* @ingroup    CIPHER
+* 
+* @param[in]  item : Item value.
+* @param[in]  ID : Pointer to ID.
+* 
+* @return     bool : true if the operation is successful; otherwise false.
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
+bool CIPHERCERTIFICATEX509::CIPHERCERTIFICATEX509_DER_Name(CIPHERCERTIFICATEX509_DERITEM& item, CIPHERCERTIFICATEX509_ID* ID)
+{
+  static const XBYTE OIDcountry[]          = { 0x55, 0x04, 0x06 };
+  static const XBYTE OIDorganization[]     = { 0x55, 0x04, 0x0A };
+  static const XBYTE OIDorganizationunit[] = { 0x55, 0x04, 0x0B };
+  static const XBYTE OIDcommonname[]       = { 0x55, 0x04, 0x03 };
+
+  CIPHERCERTIFICATEX509_DERREADER reader(item.data, item.size);
+  CIPHERCERTIFICATEX509_DERITEM   set;
+
+  if((item.tag != 0x30) || !ID)
+    {
+      return false;
+    }
+
+  while(!reader.IsEnd())
+    {
+      CIPHERCERTIFICATEX509_DERREADER setreader(NULL, 0);
+      CIPHERCERTIFICATEX509_DERITEM   attribute;
+
+      if(!reader.Read(set) || (set.tag != 0x31))
+        {
+          return false;
+        }
+
+      setreader = CIPHERCERTIFICATEX509_DERREADER(set.data, set.size);
+
+      while(!setreader.IsEnd())
+        {
+          CIPHERCERTIFICATEX509_DERREADER attributereader(NULL, 0);
+          CIPHERCERTIFICATEX509_DERITEM   OID;
+          CIPHERCERTIFICATEX509_DERITEM   value;
+          XSTRING                        string;
+          XSTRING*                       target = NULL;
+
+          if(!setreader.Read(attribute) || (attribute.tag != 0x30))
+            {
+              return false;
+            }
+
+          attributereader = CIPHERCERTIFICATEX509_DERREADER(attribute.data, attribute.size);
+
+          if(!attributereader.Read(OID) || !attributereader.Read(value) || !attributereader.IsEnd())
+            {
+              return false;
+            }
+
+          if(CIPHERCERTIFICATEX509::CIPHERCERTIFICATEX509_DER_OIDCompare(OID, OIDcountry, sizeof(OIDcountry)))
+            {
+              target = ID->GetCountryName();
+            }
+          else if(CIPHERCERTIFICATEX509::CIPHERCERTIFICATEX509_DER_OIDCompare(OID, OIDorganization, sizeof(OIDorganization)))
+            {
+              target = ID->GetOrganizationName();
+            }
+          else if(CIPHERCERTIFICATEX509::CIPHERCERTIFICATEX509_DER_OIDCompare(OID, OIDorganizationunit, sizeof(OIDorganizationunit)))
+            {
+              target = ID->GetOrganizationalUnitName();
+            }
+          else if(CIPHERCERTIFICATEX509::CIPHERCERTIFICATEX509_DER_OIDCompare(OID, OIDcommonname, sizeof(OIDcommonname)))
+            {
+              target = ID->GetCommonName();
+            }
+
+          if(target)
+            {
+              if(!CIPHERCERTIFICATEX509::CIPHERCERTIFICATEX509_DER_String(value, string) || !target->Set(string))
+                {
+                  return false;
+                }
+            }
+        }
+    }
+
+  return true;
+}
+
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @internal
+* 
+* @brief      Time
+* @ingroup    CIPHER
+* 
+* @param[in]  item : Item value.
+* @param[in]  datetime : Datetime value.
+* 
+* @return     bool : true if the operation is successful; otherwise false.
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
+bool CIPHERCERTIFICATEX509::CIPHERCERTIFICATEX509_DER_Time(CIPHERCERTIFICATEX509_DERITEM& item, XDATETIME& datetime)
+{
+  int     year;
+  int     index;
+  XDWORD  timesize;
+
+  if((item.tag != 0x17) && (item.tag != 0x18))
+    {
+      return false;
+    }
+
+  timesize = (item.tag == 0x17)?13:15;
+  if((item.size != timesize) || (item.data[item.size-1] != 'Z'))
+    {
+      return false;
+    }
+
+  for(XDWORD c=0; c<(item.size-1); c++)
+    {
+      if((item.data[c] < '0') || (item.data[c] > '9'))
+        {
+          return false;
+        }
+    }
+
+  if(item.tag == 0x17)
+    {
+      year  = ((item.data[0] - '0') * 10) + (item.data[1] - '0');
+      year += (year >= 50)?1900:2000;
+      index = 2;
+    }
+   else
+    {
+      year  = ((item.data[0] - '0') * 1000) + ((item.data[1] - '0') * 100);
+      year += ((item.data[2] - '0') * 10) + (item.data[3] - '0');
+      index = 4;
+    }
+
+  datetime.SetYear(year);
+  datetime.SetMonth  (((item.data[index] - '0') * 10) + (item.data[index+1] - '0'));
+  datetime.SetDay    (((item.data[index+2] - '0') * 10) + (item.data[index+3] - '0'));
+  datetime.SetHours  (((item.data[index+4] - '0') * 10) + (item.data[index+5] - '0'));
+  datetime.SetMinutes(((item.data[index+6] - '0') * 10) + (item.data[index+7] - '0'));
+  datetime.SetSeconds(((item.data[index+8] - '0') * 10) + (item.data[index+9] - '0'));
+  datetime.SetMilliSeconds(0);
+  datetime.SetIsLocal(false);
+
+  return datetime.IsValidDate();
+}
+
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @internal
+* 
+* @brief      Hex value
+* @ingroup    CIPHER
+* 
+* @param[in]  character : Character value.
+* 
+* @return     int : Requested value.
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
+int CIPHERCERTIFICATEX509::CIPHERCERTIFICATEX509_HexValue(XCHAR character)
+{
+  if((character >= _C('0')) && (character <= _C('9'))) return character - _C('0');
+  if((character >= _C('a')) && (character <= _C('f'))) return character - _C('a') + 10;
+  if((character >= _C('A')) && (character <= _C('F'))) return character - _C('A') + 10;
+
+  return -1;
+}
+
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @internal
+* 
+* @brief      Ip address
+* @ingroup    CIPHER
+* 
+* @param[in]  address : Pointer to address.
+* @param[in]  binary : Binary value.
+* 
+* @return     bool : true if the operation is successful; otherwise false.
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
+bool CIPHERCERTIFICATEX509::CIPHERCERTIFICATEX509_IPAddress(XCHAR* address, XBUFFER& binary)
+{
+  XSTRING string;
+  XDWORD  size;
+
+  if(!address)
+    {
+      return false;
+    }
+
+  string = address;
+  size   = string.GetSize();
+
+  if(string.FindCharacter(_C(':')) < 0)
+    {
+      XDWORD value = 0;
+      XDWORD count = 0;
+      XDWORD digits = 0;
+
+      for(XDWORD c=0; c<=size; c++)
+        {
+          XCHAR character = (c<size)?string[c]:_C('.');
+
+          if((character >= _C('0')) && (character <= _C('9')))
+            {
+              value = (value * 10) + character - _C('0');
+              digits++;
+
+              if((digits > 3) || (value > 255))
+                {
+                  return false;
+                }
+            }
+          else if(character == _C('.'))
+            {
+              if(!digits || (count >= 4))
+                {
+                  return false;
+                }
+
+              binary.Add((XBYTE)value);
+              count++;
+              value  = 0;
+              digits = 0;
+            }
+          else
+            {
+              return false;
+            }
+        }
+
+      return (count == 4);
+    }
+
+  XWORD groups[8] = { 0, 0, 0, 0, 0, 0, 0, 0 };
+  int   ngroups   = 0;
+  int   compressed = -1;
+  XDWORD position = 0;
+
+  if((size >= 2) && (string[0] == _C(':')) && (string[1] == _C(':')))
+    {
+      compressed = 0;
+      position   = 2;
+    }
+
+  while(position < size)
+    {
+      XDWORD value  = 0;
+      int    digits = 0;
+
+      if(ngroups >= 8)
+        {
+          return false;
+        }
+
+      while((position < size) && (string[position] != _C(':')))
+        {
+          int hexadecimal = CIPHERCERTIFICATEX509::CIPHERCERTIFICATEX509_HexValue(string[position]);
+          if((hexadecimal < 0) || (digits >= 4))
+            {
+              return false;
+            }
+
+          value = (value << 4) | hexadecimal;
+          digits++;
+          position++;
+        }
+
+      if(!digits)
+        {
+          return false;
+        }
+
+      groups[ngroups++] = (XWORD)value;
+
+      if(position < size)
+        {
+          if((position + 1 < size) && (string[position+1] == _C(':')))
+            {
+              if(compressed >= 0)
+                {
+                  return false;
+                }
+
+              compressed = ngroups;
+              position  += 2;
+            }
+           else
+            {
+              position++;
+            }
+        }
+    }
+
+  if(compressed >= 0)
+    {
+      int missing = 8 - ngroups;
+      if(missing < 1)
+        {
+          return false;
+        }
+
+      for(int c=ngroups-1; c>=compressed; c--)
+        {
+          groups[c+missing] = groups[c];
+        }
+
+      for(int c=0; c<missing; c++)
+        {
+          groups[compressed+c] = 0;
+        }
+
+      ngroups = 8;
+    }
+
+  if(ngroups != 8)
+    {
+      return false;
+    }
+
+  for(int c=0; c<8; c++)
+    {
+      binary.Add((XBYTE)(groups[c] >> 8));
+      binary.Add((XBYTE)(groups[c] & 0xFF));
+    }
+
+  return true;
+}
+
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @internal
+* 
+* @brief      Dns name
+* @ingroup    CIPHER
+* 
+* @param[in]  pattern : Pattern value.
+* @param[in]  servername : Pointer to servername.
+* 
+* @return     bool : true if the operation is successful; otherwise false.
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
+bool CIPHERCERTIFICATEX509::CIPHERCERTIFICATEX509_DNSName(XSTRING& pattern, XCHAR* servername)
+{
+  XSTRING hostname;
+  int     dot;
+
+  if(!servername || pattern.IsEmpty())
+    {
+      return false;
+    }
+
+  hostname = servername;
+
+  if(hostname.Character_GetLast() == _C('.')) hostname.DeleteLastCharacter();
+  if(pattern.Character_GetLast()  == _C('.')) pattern.DeleteLastCharacter();
+
+  if(!pattern.Compare(hostname, true))
+    {
+      return true;
+    }
+
+  if((pattern.GetSize() < 3) || (pattern[0] != _C('*')) || (pattern[1] != _C('.')) ||
+     (pattern.FindCharacter(_C('*'), 1) >= 0))
+    {
+      return false;
+    }
+
+  dot = hostname.FindCharacter(_C('.'));
+  if(dot <= 0)
+    {
+      return false;
+    }
+
+  XSTRING hostnamesuffix(&hostname.Get()[dot]);
+  XSTRING patternsuffix(&pattern.Get()[1]);
+
+  return !hostnamesuffix.Compare(patternsuffix, true);
+}
+
+/**-------------------------------------------------------------------------------------------------------------------
+*
+* @fn         bool CIPHERCERTIFICATEX509::CIPHERCERTIFICATEX509_DER_AppendLength(XBUFFER& out, XDWORD length)
+* @brief      Append a DER length
+* @ingroup    CIPHER
+*
+* --------------------------------------------------------------------------------------------------------------------*/
+bool CIPHERCERTIFICATEX509::CIPHERCERTIFICATEX509_DER_AppendLength(XBUFFER& out, XDWORD length)
+{
+  if(length < 0x80) return out.Add((XBYTE)length);
+
+  if(length <= 0xFF)
+    {
+      return out.Add((XBYTE)0x81) && out.Add((XBYTE)length);
+    }
+
+  if(length <= 0xFFFF)
+    {
+      return out.Add((XBYTE)0x82) &&
+             out.Add((XBYTE)((length >> 8) & 0xFF)) &&
+             out.Add((XBYTE)(length & 0xFF));
+    }
+
+  return out.Add((XBYTE)0x83) &&
+         out.Add((XBYTE)((length >> 16) & 0xFF)) &&
+         out.Add((XBYTE)((length >> 8) & 0xFF)) &&
+         out.Add((XBYTE)(length & 0xFF));
+}
+
+/**-------------------------------------------------------------------------------------------------------------------
+*
+* @fn         bool CIPHERCERTIFICATEX509::CIPHERCERTIFICATEX509_DER_AppendTLV(XBUFFER& out, XBYTE tag, XBUFFER& value)
+* @brief      Append a DER TLV
+* @ingroup    CIPHER
+*
+* --------------------------------------------------------------------------------------------------------------------*/
+bool CIPHERCERTIFICATEX509::CIPHERCERTIFICATEX509_DER_AppendTLV(XBUFFER& out, XBYTE tag, XBUFFER& value)
+{
+  return out.Add(tag) && CIPHERCERTIFICATEX509::CIPHERCERTIFICATEX509_DER_AppendLength(out, value.GetSize()) && out.Add(value);
+}
+
+/**-------------------------------------------------------------------------------------------------------------------
+*
+* @fn         bool CIPHERCERTIFICATEX509::CIPHERCERTIFICATEX509_DER_AppendOIDContent(XBUFFER& out, const XBYTE* oid, XDWORD oidsize)
+* @brief      Append a DER OBJECT IDENTIFIER whose content bytes are already BER-packed
+* @ingroup    CIPHER
+*
+* --------------------------------------------------------------------------------------------------------------------*/
+bool CIPHERCERTIFICATEX509::CIPHERCERTIFICATEX509_DER_AppendOIDContent(XBUFFER& out, const XBYTE* oid, XDWORD oidsize)
+{
+  XBUFFER value;
+
+  if(!oid || !oidsize || !value.Add((XBYTE*)oid, oidsize)) return false;
+  return CIPHERCERTIFICATEX509::CIPHERCERTIFICATEX509_DER_AppendTLV(out, 0x06, value);
+}
+
+/**-------------------------------------------------------------------------------------------------------------------
+*
+* @fn         bool CIPHERCERTIFICATEX509::CIPHERCERTIFICATEX509_DER_AppendAlgorithmID(XBUFFER& out, const XBYTE* oid, XDWORD oidsize)
+* @brief      Append AlgorithmIdentifier with absent parameters (ML-DSA / Ed25519 style)
+* @ingroup    CIPHER
+*
+* --------------------------------------------------------------------------------------------------------------------*/
+bool CIPHERCERTIFICATEX509::CIPHERCERTIFICATEX509_DER_AppendAlgorithmID(XBUFFER& out, const XBYTE* oid, XDWORD oidsize)
+{
+  XBUFFER algorithm;
+
+  if(!CIPHERCERTIFICATEX509::CIPHERCERTIFICATEX509_DER_AppendOIDContent(algorithm, oid, oidsize)) return false;
+  return CIPHERCERTIFICATEX509::CIPHERCERTIFICATEX509_DER_AppendTLV(out, 0x30, algorithm);
+}
+
+/**-------------------------------------------------------------------------------------------------------------------
+*
+* @fn         bool CIPHERCERTIFICATEX509::CIPHERCERTIFICATEX509_DER_AppendBITSTRING(XBUFFER& out, XBUFFER& bits)
+* @brief      Append a DER BIT STRING with zero unused bits
+* @ingroup    CIPHER
+*
+* --------------------------------------------------------------------------------------------------------------------*/
+bool CIPHERCERTIFICATEX509::CIPHERCERTIFICATEX509_DER_AppendBITSTRING(XBUFFER& out, XBUFFER& bits)
+{
+  XBUFFER value;
+
+  if(!value.Add((XBYTE)0x00) || !value.Add(bits)) return false;
+  return CIPHERCERTIFICATEX509::CIPHERCERTIFICATEX509_DER_AppendTLV(out, 0x03, value);
+}
+
+/**-------------------------------------------------------------------------------------------------------------------
+*
+* @fn         bool CIPHERCERTIFICATEX509::CIPHERCERTIFICATEX509_DER_AppendUTF8String(XBUFFER& out, XCHAR* text)
+* @brief      Append a DER UTF8String from a GEN XCHAR string (ASCII subset)
+* @ingroup    CIPHER
+*
+* --------------------------------------------------------------------------------------------------------------------*/
+bool CIPHERCERTIFICATEX509::CIPHERCERTIFICATEX509_DER_AppendUTF8String(XBUFFER& out, XCHAR* text)
+{
+  XSTRING string;
+  XBUFFER value;
+  XBUFFER utf8;
+
+  if(!text) return false;
+  string = text;
+  if(!string.ConvertToUTF8(utf8, false) || utf8.IsEmpty()) return false;
+  if(!value.Add(utf8)) return false;
+  return CIPHERCERTIFICATEX509::CIPHERCERTIFICATEX509_DER_AppendTLV(out, 0x0C, value);
+}
+
+/**-------------------------------------------------------------------------------------------------------------------
+*
+* @fn         bool CIPHERCERTIFICATEX509::CIPHERCERTIFICATEX509_DER_AppendCNName(XBUFFER& out, XCHAR* commonname)
+* @brief      Append RDNSequence with a single commonName
+* @ingroup    CIPHER
+*
+* --------------------------------------------------------------------------------------------------------------------*/
+bool CIPHERCERTIFICATEX509::CIPHERCERTIFICATEX509_DER_AppendCNName(XBUFFER& out, XCHAR* commonname)
+{
+  static const XBYTE OIDcommonname[] = { 0x55, 0x04, 0x03 };
+  XBUFFER attribute;
+  XBUFFER rdn;
+  XBUFFER name;
+
+  if(!CIPHERCERTIFICATEX509::CIPHERCERTIFICATEX509_DER_AppendOIDContent(attribute, OIDcommonname, sizeof(OIDcommonname)) ||
+     !CIPHERCERTIFICATEX509::CIPHERCERTIFICATEX509_DER_AppendUTF8String(attribute, commonname)) return false;
+  if(!CIPHERCERTIFICATEX509::CIPHERCERTIFICATEX509_DER_AppendTLV(rdn, 0x30, attribute)) return false;
+  if(!CIPHERCERTIFICATEX509::CIPHERCERTIFICATEX509_DER_AppendTLV(name, 0x31, rdn)) return false;
+  return CIPHERCERTIFICATEX509::CIPHERCERTIFICATEX509_DER_AppendTLV(out, 0x30, name);
+}
+
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @brief      Dns constraint match
+* @ingroup    CIPHER
+* 
+* @param[in]  name : Pointer to name.
+* @param[in]  constraint : Pointer to constraint.
+* 
+* @return     bool : true if the operation is successful; otherwise false.
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
+bool CIPHERCERTIFICATEX509::CIPHERCERTIFICATEX509_DNSConstraintMatch(XSTRING* name, XSTRING* constraint)
+{
+  if(!name || !constraint || name->IsEmpty() || constraint->IsEmpty()) return false;
+  XSTRING normalizedname((*name));
+  XSTRING normalizedconstraint((*constraint));
+  normalizedname.ToLowerCase();
+  normalizedconstraint.ToLowerCase();
+
+  XDWORD namelen = normalizedname.GetSize();
+  XDWORD constraintlen = normalizedconstraint.GetSize();
+  bool subdomainsonly = normalizedconstraint.Get()[0] == '.';
+  if(constraintlen > namelen) return false;
+
+  XCHAR* suffix = &normalizedname.Get()[namelen - constraintlen];
+  if(memcmp(suffix, normalizedconstraint.Get(), constraintlen * sizeof(XCHAR))) return false;
+  if(subdomainsonly) return namelen > constraintlen;
+  return (namelen == constraintlen) || (normalizedname.Get()[namelen - constraintlen - 1] == '.');
+}
+
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @internal
+* 
+* @brief      Ip constraint match
+* @ingroup    CIPHER
+* 
+* @param[in]  address : Pointer to address.
+* @param[in]  constraint : Pointer to constraint.
+* 
+* @return     bool : true if the operation is successful; otherwise false.
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
+bool CIPHERCERTIFICATEX509::CIPHERCERTIFICATEX509_IPConstraintMatch(XBUFFER* address, XBUFFER* constraint)
+{
+  if(!address || !constraint) return false;
+  XDWORD addresssize = address->GetSize();
+  if(((addresssize != 4) && (addresssize != 16)) || (constraint->GetSize() != addresssize * 2)) return false;
+  for(XDWORD c=0; c<addresssize; c++)
+    if((address->Get()[c] & constraint->Get()[addresssize+c]) !=
+       (constraint->Get()[c] & constraint->Get()[addresssize+c])) return false;
+  return true;
+}
 
 /**-------------------------------------------------------------------------------------------------------------------
 * 

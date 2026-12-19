@@ -60,6 +60,11 @@ class MAINPROCLINUX : public MAINPROC
 
   private:
 
+
+    static void Signal_Handler(int sign);
+    static bool Signal_ResolveFunctionName(void* addr, XSTRING& namefunc);
+    static void Signal_PrintfStackTrace(FILE *out, unsigned int max_frames);
+
     void                          Clean                 ();
 };
 

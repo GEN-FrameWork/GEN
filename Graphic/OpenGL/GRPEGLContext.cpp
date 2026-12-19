@@ -69,39 +69,6 @@
 #endif
 
 
-/**-------------------------------------------------------------------------------------------------------------------
-* 
-* @fn         const XCHAR* EGLErrorToString(EGLint err)
-* @brief      Translates an EGL error code to a human-readable string for logging.
-* @ingroup    GRAPHIC
-* 
-* @param[in]  err : Err value.
-* 
-* @return     static const XCHAR* : Pointer to the requested object; NULL if it is not available.
-* 
-* --------------------------------------------------------------------------------------------------------------------*/
-static const XCHAR* EGLErrorToString(EGLint err)
-{
-  switch(err)
-    {
-      case EGL_SUCCESS              : return NL("SUCCESS");
-      case EGL_NOT_INITIALIZED      : return NL("NOT_INITIALIZED");
-      case EGL_BAD_ACCESS           : return NL("BAD_ACCESS");
-      case EGL_BAD_ALLOC            : return NL("BAD_ALLOC");
-      case EGL_BAD_ATTRIBUTE        : return NL("BAD_ATTRIBUTE");
-      case EGL_BAD_CONFIG           : return NL("BAD_CONFIG");
-      case EGL_BAD_CONTEXT          : return NL("BAD_CONTEXT");
-      case EGL_BAD_CURRENT_SURFACE  : return NL("BAD_CURRENT_SURFACE");
-      case EGL_BAD_DISPLAY          : return NL("BAD_DISPLAY");
-      case EGL_BAD_MATCH            : return NL("BAD_MATCH");
-      case EGL_BAD_NATIVE_PIXMAP    : return NL("BAD_NATIVE_PIXMAP");
-      case EGL_BAD_NATIVE_WINDOW    : return NL("BAD_NATIVE_WINDOW");
-      case EGL_BAD_PARAMETER        : return NL("BAD_PARAMETER");
-      case EGL_BAD_SURFACE          : return NL("BAD_SURFACE");
-      case EGL_CONTEXT_LOST         : return NL("CONTEXT_LOST");
-      default                       : return NL("UNKNOWN");
-    }
-}
 
 
 /*---- CLASS MEMBERS -------------------------------------------------------------------------------------------------*/
@@ -188,7 +155,7 @@ bool GRPEGLCONTEXT::ChooseConfig(EGLNativeDisplayType native_display, bool with_
   eglGetError();
   display = eglGetDisplay(EGL_DEFAULT_DISPLAY);
   err     = eglGetError();
-  XTRACE_PRINTCOLOR(XTRACE_COLOR_BLUE, NL("[EGL] (Android) eglGetDisplay(EGL_DEFAULT_DISPLAY) -> %s (err=%s)"), (display != EGL_NO_DISPLAY) ? NL("OK") : NL("NO_DISPLAY"), EGLErrorToString(err));
+  XTRACE_PRINTCOLOR(XTRACE_COLOR_BLUE, NL("[EGL] (Android) eglGetDisplay(EGL_DEFAULT_DISPLAY) -> %s (err=%s)"), (display != EGL_NO_DISPLAY) ? NL("OK") : NL("NO_DISPLAY"), GRPEGLCONTEXT::EGLErrorToString(err));
 
 #else
 
@@ -209,7 +176,7 @@ bool GRPEGLCONTEXT::ChooseConfig(EGLNativeDisplayType native_display, bool with_
           eglGetError();  // clear any previous error
           display = fn(EGL_PLATFORM_X11_KHR, (void*)native_display, NULL);
           err     = eglGetError();
-          XTRACE_PRINTCOLOR(XTRACE_COLOR_BLUE, NL("[EGL] (1) eglGetPlatformDisplay(X11_KHR, native=0x%lx) -> %s (err=%s)"), (long long)(uintptr_t)native_display, (display != EGL_NO_DISPLAY) ? NL("OK") : NL("NO_DISPLAY"), EGLErrorToString(err));
+          XTRACE_PRINTCOLOR(XTRACE_COLOR_BLUE, NL("[EGL] (1) eglGetPlatformDisplay(X11_KHR, native=0x%lx) -> %s (err=%s)"), (long long)(uintptr_t)native_display, (display != EGL_NO_DISPLAY) ? NL("OK") : NL("NO_DISPLAY"), GRPEGLCONTEXT::EGLErrorToString(err));
         }
        else
         {
@@ -238,7 +205,7 @@ bool GRPEGLCONTEXT::ChooseConfig(EGLNativeDisplayType native_display, bool with_
           eglGetError();  // clear any previous error
           display = fn(EGL_PLATFORM_WAYLAND_KHR, (void*)native_display, NULL);
           err     = eglGetError();
-          XTRACE_PRINTCOLOR(XTRACE_COLOR_BLUE, NL("[EGL] (1b) eglGetPlatformDisplay(WAYLAND_KHR, native=0x%lx) -> %s (err=%s)"), (long long)(uintptr_t)native_display, (display != EGL_NO_DISPLAY) ? NL("OK") : NL("NO_DISPLAY"), EGLErrorToString(err));
+          XTRACE_PRINTCOLOR(XTRACE_COLOR_BLUE, NL("[EGL] (1b) eglGetPlatformDisplay(WAYLAND_KHR, native=0x%lx) -> %s (err=%s)"), (long long)(uintptr_t)native_display, (display != EGL_NO_DISPLAY) ? NL("OK") : NL("NO_DISPLAY"), GRPEGLCONTEXT::EGLErrorToString(err));
         }
        else
         {
@@ -260,7 +227,7 @@ bool GRPEGLCONTEXT::ChooseConfig(EGLNativeDisplayType native_display, bool with_
           eglGetError();
           display = fn(EGL_PLATFORM_X11_EXT, (void*)native_display, NULL);
           err     = eglGetError();
-          XTRACE_PRINTCOLOR(XTRACE_COLOR_BLUE, NL("[EGL] (2) eglGetPlatformDisplayEXT(X11_EXT, native=0x%lx) -> %s (err=%s)"), (long long)(uintptr_t)native_display, (display != EGL_NO_DISPLAY) ? NL("OK") : NL("NO_DISPLAY"), EGLErrorToString(err));
+          XTRACE_PRINTCOLOR(XTRACE_COLOR_BLUE, NL("[EGL] (2) eglGetPlatformDisplayEXT(X11_EXT, native=0x%lx) -> %s (err=%s)"), (long long)(uintptr_t)native_display, (display != EGL_NO_DISPLAY) ? NL("OK") : NL("NO_DISPLAY"), GRPEGLCONTEXT::EGLErrorToString(err));
         }
        else
         {
@@ -283,7 +250,7 @@ bool GRPEGLCONTEXT::ChooseConfig(EGLNativeDisplayType native_display, bool with_
           eglGetError();
           display = fn(EGL_PLATFORM_WAYLAND_EXT, (void*)native_display, NULL);
           err     = eglGetError();
-          XTRACE_PRINTCOLOR(XTRACE_COLOR_BLUE, NL("[EGL] (2c) eglGetPlatformDisplayEXT(WAYLAND_EXT, native=0x%lx) -> %s (err=%s)"), (long long)(uintptr_t)native_display, (display != EGL_NO_DISPLAY) ? NL("OK") : NL("NO_DISPLAY"), EGLErrorToString(err));
+          XTRACE_PRINTCOLOR(XTRACE_COLOR_BLUE, NL("[EGL] (2c) eglGetPlatformDisplayEXT(WAYLAND_EXT, native=0x%lx) -> %s (err=%s)"), (long long)(uintptr_t)native_display, (display != EGL_NO_DISPLAY) ? NL("OK") : NL("NO_DISPLAY"), GRPEGLCONTEXT::EGLErrorToString(err));
         }
        else
         {
@@ -300,7 +267,7 @@ bool GRPEGLCONTEXT::ChooseConfig(EGLNativeDisplayType native_display, bool with_
       eglGetError();
       display = eglGetDisplay(native_display);
       err     = eglGetError();
-      XTRACE_PRINTCOLOR(XTRACE_COLOR_BLUE, NL("[EGL] (3) eglGetDisplay(native=0x%lx) -> %s (err=%s)"), (long long)(uintptr_t)native_display, (display != EGL_NO_DISPLAY) ? NL("OK") : NL("NO_DISPLAY"), EGLErrorToString(err));
+      XTRACE_PRINTCOLOR(XTRACE_COLOR_BLUE, NL("[EGL] (3) eglGetDisplay(native=0x%lx) -> %s (err=%s)"), (long long)(uintptr_t)native_display, (display != EGL_NO_DISPLAY) ? NL("OK") : NL("NO_DISPLAY"), GRPEGLCONTEXT::EGLErrorToString(err));
     }
 
   // Attempt 4 - last resort, EGL_DEFAULT_DISPLAY
@@ -309,7 +276,7 @@ bool GRPEGLCONTEXT::ChooseConfig(EGLNativeDisplayType native_display, bool with_
       eglGetError();
       display = eglGetDisplay(EGL_DEFAULT_DISPLAY);
       err     = eglGetError();
-      XTRACE_PRINTCOLOR(XTRACE_COLOR_BLUE, NL("[EGL] (4) eglGetDisplay(EGL_DEFAULT_DISPLAY) -> %s (err=%s)"), (display != EGL_NO_DISPLAY) ? NL("OK") : NL("NO_DISPLAY"), EGLErrorToString(err));
+      XTRACE_PRINTCOLOR(XTRACE_COLOR_BLUE, NL("[EGL] (4) eglGetDisplay(EGL_DEFAULT_DISPLAY) -> %s (err=%s)"), (display != EGL_NO_DISPLAY) ? NL("OK") : NL("NO_DISPLAY"), GRPEGLCONTEXT::EGLErrorToString(err));
     }
 
   // Attempt 5 - ANGLE platform via EGL_EXT_platform_base.
@@ -331,7 +298,7 @@ bool GRPEGLCONTEXT::ChooseConfig(EGLNativeDisplayType native_display, bool with_
           eglGetError();
           display = fn((EGLenum)EGL_PLATFORM_ANGLE_ANGLE, EGL_DEFAULT_DISPLAY, angle_attribs);
           err     = eglGetError();
-          XTRACE_PRINTCOLOR(XTRACE_COLOR_BLUE, NL("[EGL] (5) eglGetPlatformDisplayEXT(ANGLE_ANGLE, type=DEFAULT) -> %s (err=%s)"), (display != EGL_NO_DISPLAY) ? NL("OK") : NL("NO_DISPLAY"), EGLErrorToString(err));
+          XTRACE_PRINTCOLOR(XTRACE_COLOR_BLUE, NL("[EGL] (5) eglGetPlatformDisplayEXT(ANGLE_ANGLE, type=DEFAULT) -> %s (err=%s)"), (display != EGL_NO_DISPLAY) ? NL("OK") : NL("NO_DISPLAY"), GRPEGLCONTEXT::EGLErrorToString(err));
 
           // If DEFAULT didn't work, ask explicitly for the OpenGL backend.
           if(display == EGL_NO_DISPLAY)
@@ -343,7 +310,7 @@ bool GRPEGLCONTEXT::ChooseConfig(EGLNativeDisplayType native_display, bool with_
               eglGetError();
               display = fn((EGLenum)EGL_PLATFORM_ANGLE_ANGLE, EGL_DEFAULT_DISPLAY, angle_attribs_gl);
               err     = eglGetError();
-              XTRACE_PRINTCOLOR(XTRACE_COLOR_BLUE, NL("[EGL] (5b) eglGetPlatformDisplayEXT(ANGLE_ANGLE, type=OPENGL) -> %s (err=%s)"), (display != EGL_NO_DISPLAY) ? NL("OK") : NL("NO_DISPLAY"), EGLErrorToString(err));
+              XTRACE_PRINTCOLOR(XTRACE_COLOR_BLUE, NL("[EGL] (5b) eglGetPlatformDisplayEXT(ANGLE_ANGLE, type=OPENGL) -> %s (err=%s)"), (display != EGL_NO_DISPLAY) ? NL("OK") : NL("NO_DISPLAY"), GRPEGLCONTEXT::EGLErrorToString(err));
             }
         }
     }
@@ -367,7 +334,7 @@ bool GRPEGLCONTEXT::ChooseConfig(EGLNativeDisplayType native_display, bool with_
   EGLint major = 0, minor = 0;
   if(eglInitialize(display, &major, &minor) != EGL_TRUE)
     {
-      XTRACE_PRINTCOLOR(XTRACE_COLOR_RED, NL("[EGL] eglInitialize failed: %s"), EGLErrorToString(eglGetError()));
+      XTRACE_PRINTCOLOR(XTRACE_COLOR_RED, NL("[EGL] eglInitialize failed: %s"), GRPEGLCONTEXT::EGLErrorToString(eglGetError()));
       display = EGL_NO_DISPLAY;
       return false;
     }
@@ -389,13 +356,13 @@ bool GRPEGLCONTEXT::ChooseConfig(EGLNativeDisplayType native_display, bool with_
   EGLint nconfig = 0;
   if(eglChooseConfig(display, config_attribs, &config, 1, &nconfig) != EGL_TRUE || nconfig <= 0)
     {
-      XTRACE_PRINTCOLOR(XTRACE_COLOR_RED, NL("[EGL] eglChooseConfig (ES3) failed: %s"), EGLErrorToString(eglGetError()));
+      XTRACE_PRINTCOLOR(XTRACE_COLOR_RED, NL("[EGL] eglChooseConfig (ES3) failed: %s"), GRPEGLCONTEXT::EGLErrorToString(eglGetError()));
       return false;
     }
 
   if(eglGetConfigAttrib(display, config, EGL_NATIVE_VISUAL_ID, &out_native_visual_id) != EGL_TRUE)
     {
-      XTRACE_PRINTCOLOR(XTRACE_COLOR_RED, NL("[EGL] eglGetConfigAttrib EGL_NATIVE_VISUAL_ID failed: %s"), EGLErrorToString(eglGetError()));
+      XTRACE_PRINTCOLOR(XTRACE_COLOR_RED, NL("[EGL] eglGetConfigAttrib EGL_NATIVE_VISUAL_ID failed: %s"), GRPEGLCONTEXT::EGLErrorToString(eglGetError()));
       return false;
     }
 
@@ -426,14 +393,14 @@ bool GRPEGLCONTEXT::Create(EGLNativeDisplayType native_display, EGLNativeWindowT
 
   if(eglBindAPI(EGL_OPENGL_ES_API) != EGL_TRUE)
     {
-      XTRACE_PRINTCOLOR(XTRACE_COLOR_RED, NL("[EGL] eglBindAPI(EGL_OPENGL_ES_API) failed: %s"), EGLErrorToString(eglGetError()));
+      XTRACE_PRINTCOLOR(XTRACE_COLOR_RED, NL("[EGL] eglBindAPI(EGL_OPENGL_ES_API) failed: %s"), GRPEGLCONTEXT::EGLErrorToString(eglGetError()));
       return false;
     }
 
   surface = eglCreateWindowSurface(display, config, native_window, NULL);
   if(surface == EGL_NO_SURFACE)
     {
-      XTRACE_PRINTCOLOR(XTRACE_COLOR_RED, NL("[EGL] eglCreateWindowSurface failed: %s"), EGLErrorToString(eglGetError()));
+      XTRACE_PRINTCOLOR(XTRACE_COLOR_RED, NL("[EGL] eglCreateWindowSurface failed: %s"), GRPEGLCONTEXT::EGLErrorToString(eglGetError()));
       return false;
     }
 
@@ -441,14 +408,14 @@ bool GRPEGLCONTEXT::Create(EGLNativeDisplayType native_display, EGLNativeWindowT
   context = eglCreateContext(display, config, EGL_NO_CONTEXT, context_attribs_es3);
   if(context == EGL_NO_CONTEXT)
     {
-      XTRACE_PRINTCOLOR(XTRACE_COLOR_BLUE, NL("[EGL] eglCreateContext(ES3) failed (%s); trying ES2 fallback"), EGLErrorToString(eglGetError()));
+      XTRACE_PRINTCOLOR(XTRACE_COLOR_BLUE, NL("[EGL] eglCreateContext(ES3) failed (%s); trying ES2 fallback"), GRPEGLCONTEXT::EGLErrorToString(eglGetError()));
 
       // Fallback to ES2 (should rarely happen on the target platforms but keep it as a safety net)
       const EGLint context_attribs_es2[] = { EGL_CONTEXT_CLIENT_VERSION, 2, EGL_NONE };
       context = eglCreateContext(display, config, EGL_NO_CONTEXT, context_attribs_es2);
       if(context == EGL_NO_CONTEXT)
         {
-          XTRACE_PRINTCOLOR(XTRACE_COLOR_RED, NL("[EGL] eglCreateContext(ES2) fallback failed: %s"), EGLErrorToString(eglGetError()));
+          XTRACE_PRINTCOLOR(XTRACE_COLOR_RED, NL("[EGL] eglCreateContext(ES2) fallback failed: %s"), GRPEGLCONTEXT::EGLErrorToString(eglGetError()));
           eglDestroySurface(display, surface);
           surface = EGL_NO_SURFACE;
           return false;
@@ -495,14 +462,14 @@ bool GRPEGLCONTEXT::RecreateSurface(EGLNativeWindowType native_window)
   surface = eglCreateWindowSurface(display, config, native_window, NULL);
   if(surface == EGL_NO_SURFACE)
     {
-      XTRACE_PRINTCOLOR(XTRACE_COLOR_RED, NL("[EGL] RecreateSurface: eglCreateWindowSurface failed: %s"), EGLErrorToString(eglGetError()));
+      XTRACE_PRINTCOLOR(XTRACE_COLOR_RED, NL("[EGL] RecreateSurface: eglCreateWindowSurface failed: %s"), GRPEGLCONTEXT::EGLErrorToString(eglGetError()));
       isvalid = false;
       return false;
     }
 
   if(eglMakeCurrent(display, surface, surface, context) != EGL_TRUE)
     {
-      XTRACE_PRINTCOLOR(XTRACE_COLOR_RED, NL("[EGL] RecreateSurface: eglMakeCurrent failed: %s"), EGLErrorToString(eglGetError()));
+      XTRACE_PRINTCOLOR(XTRACE_COLOR_RED, NL("[EGL] RecreateSurface: eglMakeCurrent failed: %s"), GRPEGLCONTEXT::EGLErrorToString(eglGetError()));
       return false;
     }
 
@@ -700,6 +667,41 @@ EGLSurface GRPEGLCONTEXT::GetEGLSurface() { return surface; }
 * --------------------------------------------------------------------------------------------------------------------*/
 EGLConfig  GRPEGLCONTEXT::GetEGLConfig()  { return config;  }
 
+
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @fn         const XCHAR* GRPEGLCONTEXT::EGLErrorToString(EGLint err)
+* @brief      Translates an EGL error code to a human-readable string for logging.
+* @ingroup    GRAPHIC
+* 
+* @param[in]  err : Err value.
+* 
+* @return     static const XCHAR* : Pointer to the requested object; NULL if it is not available.
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
+
+const XCHAR* GRPEGLCONTEXT::EGLErrorToString(EGLint err)
+{
+  switch(err)
+    {
+      case EGL_SUCCESS              : return NL("SUCCESS");
+      case EGL_NOT_INITIALIZED      : return NL("NOT_INITIALIZED");
+      case EGL_BAD_ACCESS           : return NL("BAD_ACCESS");
+      case EGL_BAD_ALLOC            : return NL("BAD_ALLOC");
+      case EGL_BAD_ATTRIBUTE        : return NL("BAD_ATTRIBUTE");
+      case EGL_BAD_CONFIG           : return NL("BAD_CONFIG");
+      case EGL_BAD_CONTEXT          : return NL("BAD_CONTEXT");
+      case EGL_BAD_CURRENT_SURFACE  : return NL("BAD_CURRENT_SURFACE");
+      case EGL_BAD_DISPLAY          : return NL("BAD_DISPLAY");
+      case EGL_BAD_MATCH            : return NL("BAD_MATCH");
+      case EGL_BAD_NATIVE_PIXMAP    : return NL("BAD_NATIVE_PIXMAP");
+      case EGL_BAD_NATIVE_WINDOW    : return NL("BAD_NATIVE_WINDOW");
+      case EGL_BAD_PARAMETER        : return NL("BAD_PARAMETER");
+      case EGL_BAD_SURFACE          : return NL("BAD_SURFACE");
+      case EGL_CONTEXT_LOST         : return NL("CONTEXT_LOST");
+      default                       : return NL("UNKNOWN");
+    }
+}
 
 /**-------------------------------------------------------------------------------------------------------------------
 * 

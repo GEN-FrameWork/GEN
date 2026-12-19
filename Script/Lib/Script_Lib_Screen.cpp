@@ -84,55 +84,6 @@ APPFLOWGRAPHICS*   SCRIPT_LIB_SCREEN::appgraphics = NULL;
 
 /*---- LOCAL HELPERS -------------------------------------------------------------------------------------------------*/
 
-/** Prefer the interactive app window when several HWNDs share exe+title substring. */
-static XPROCESS* Script_Lib_Screen_FindBestAppWindow(XVECTOR<XPROCESS*>& applist, XSTRING& appname, XSTRING& windowstitle)
-{
-  XPROCESS* best      = NULL;
-  XQWORD    bestscore = 0;
-
-  for(XDWORD c=0; c<applist.GetSize(); c++)
-    {
-      XPROCESS* proc = applist.Get(c);
-      if(!proc || !proc->GetName() || !proc->GetWindowTitle() || !proc->GetWindowHandle()) continue;
-      if(proc->GetName()->Find(appname, true) == XSTRING_NOTFOUND) continue;
-      if(proc->GetWindowTitle()->Find(windowstitle, true) == XSTRING_NOTFOUND) continue;
-
-      XQWORD score = 1;
-      if(proc->GetWindowRect() && !proc->GetWindowRect()->IsEmpty())
-        {
-          int w = proc->GetWindowRect()->GetWidth();
-          int h = proc->GetWindowRect()->GetHeight();
-          if(w < 0) w = 0;
-          if(h < 0) h = 0;
-          score += (XQWORD)w * (XQWORD)h;
-        }
-
-      if(proc->GetWindowTitle()->Compare(windowstitle, true) == 0) score += 50000ULL;
-
-      #if defined(_WIN32)
-      HWND hwnd = (HWND)proc->GetWindowHandle();
-      if(hwnd && IsWindow(hwnd))
-        {
-          if(IsWindowVisible(hwnd) && !IsIconic(hwnd)) score += 1000000ULL;
-          if(GetWindow(hwnd, GW_OWNER) != NULL) score = (score > 200000ULL) ? (score - 200000ULL) : 0;
-          LONG_PTR exstyle = GetWindowLongPtr(hwnd, GWL_EXSTYLE);
-          if(exstyle & WS_EX_TOOLWINDOW) score = (score > 500000ULL) ? (score - 500000ULL) : 0;
-        }
-       else
-        {
-          continue;
-        }
-      #endif
-
-      if(!best || (score > bestscore))
-        {
-          best      = proc;
-          bestscore = score;
-        }
-    }
-
-  return best;
-}
 
 
 /*---- CLASS MEMBERS -------------------------------------------------------------------------------------------------*/
@@ -295,6 +246,57 @@ void SCRIPT_LIB_SCREEN::SetAppGraphics(APPFLOWGRAPHICS* _appgraphics)
 
 #endif
 
+/** Prefer the interactive app window when several HWNDs share exe+title substring. */
+
+XPROCESS* SCRIPT_LIB_SCREEN::Script_Lib_Screen_FindBestAppWindow(XVECTOR<XPROCESS*>& applist, XSTRING& appname, XSTRING& windowstitle)
+{
+  XPROCESS* best      = NULL;
+  XQWORD    bestscore = 0;
+
+  for(XDWORD c=0; c<applist.GetSize(); c++)
+    {
+      XPROCESS* proc = applist.Get(c);
+      if(!proc || !proc->GetName() || !proc->GetWindowTitle() || !proc->GetWindowHandle()) continue;
+      if(proc->GetName()->Find(appname, true) == XSTRING_NOTFOUND) continue;
+      if(proc->GetWindowTitle()->Find(windowstitle, true) == XSTRING_NOTFOUND) continue;
+
+      XQWORD score = 1;
+      if(proc->GetWindowRect() && !proc->GetWindowRect()->IsEmpty())
+        {
+          int w = proc->GetWindowRect()->GetWidth();
+          int h = proc->GetWindowRect()->GetHeight();
+          if(w < 0) w = 0;
+          if(h < 0) h = 0;
+          score += (XQWORD)w * (XQWORD)h;
+        }
+
+      if(proc->GetWindowTitle()->Compare(windowstitle, true) == 0) score += 50000ULL;
+
+      #if defined(_WIN32)
+      HWND hwnd = (HWND)proc->GetWindowHandle();
+      if(hwnd && IsWindow(hwnd))
+        {
+          if(IsWindowVisible(hwnd) && !IsIconic(hwnd)) score += 1000000ULL;
+          if(GetWindow(hwnd, GW_OWNER) != NULL) score = (score > 200000ULL) ? (score - 200000ULL) : 0;
+          LONG_PTR exstyle = GetWindowLongPtr(hwnd, GWL_EXSTYLE);
+          if(exstyle & WS_EX_TOOLWINDOW) score = (score > 500000ULL) ? (score - 500000ULL) : 0;
+        }
+       else
+        {
+          continue;
+        }
+      #endif
+
+      if(!best || (score > bestscore))
+        {
+          best      = proc;
+          bestscore = score;
+        }
+    }
+
+  return best;
+}
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         void SCRIPT_LIB_SCREEN::Clean()
@@ -356,7 +358,7 @@ bool Script_Lib_Screen_ResolvePos(SCRIPT_LIB* library, SCRIPT* script, XVECTOR<X
     
   if(GEN_XPROCESSMANAGER.Application_GetRunningList(applist, true))
     {
-      XPROCESS* matched = Script_Lib_Screen_FindBestAppWindow(applist, appname, windowstitle);
+      XPROCESS* matched = SCRIPT_LIB_SCREEN::Script_Lib_Screen_FindBestAppWindow(applist, appname, windowstitle);
       if(matched)
         {
           pos.status = SCRIPT_LIB_SCREEN_POSSTATUS_OK;
@@ -783,7 +785,7 @@ void Call_Screen_SetFocus(SCRIPT_LIB* library, SCRIPT* script, XVECTOR<XVARIANT*
   
   if(GEN_XPROCESSMANAGER.Application_GetRunningList(applist, true))
     {
-      XPROCESS* matched = Script_Lib_Screen_FindBestAppWindow(applist, appname, windowstitle);
+      XPROCESS* matched = SCRIPT_LIB_SCREEN::Script_Lib_Screen_FindBestAppWindow(applist, appname, windowstitle);
       if(matched && matched->GetWindowHandle())
         {
           GRPSCREEN* screen = GEN_GRPFACTORY.CreateScreen();
@@ -843,7 +845,7 @@ void Call_Screen_SetPosition(SCRIPT_LIB* library, SCRIPT* script, XVECTOR<XVARIA
   
   if(GEN_XPROCESSMANAGER.Application_GetRunningList(applist, true))
     {
-      XPROCESS* matched = Script_Lib_Screen_FindBestAppWindow(applist, appname, windowstitle);
+      XPROCESS* matched = SCRIPT_LIB_SCREEN::Script_Lib_Screen_FindBestAppWindow(applist, appname, windowstitle);
       if(matched && matched->GetWindowHandle())
         {
           GRPSCREEN* screen = GEN_GRPFACTORY.CreateScreen();
@@ -919,7 +921,7 @@ void Call_Screen_SetGeometry(SCRIPT_LIB* library, SCRIPT* script, XVECTOR<XVARIA
 
   if(GEN_XPROCESSMANAGER.Application_GetRunningList(applist, true))
     {
-      XPROCESS* matched = Script_Lib_Screen_FindBestAppWindow(applist, appname, windowstitle);
+      XPROCESS* matched = SCRIPT_LIB_SCREEN::Script_Lib_Screen_FindBestAppWindow(applist, appname, windowstitle);
       if(matched && matched->GetWindowHandle())
         {
           GRPSCREEN* screen = GEN_GRPFACTORY.CreateScreen();
@@ -997,7 +999,7 @@ void Call_Screen_Resize(SCRIPT_LIB* library, SCRIPT* script, XVECTOR<XVARIANT*>*
   
   if(GEN_XPROCESSMANAGER.Application_GetRunningList(applist, true))
     {
-      XPROCESS* matched = Script_Lib_Screen_FindBestAppWindow(applist, appname, windowstitle);
+      XPROCESS* matched = SCRIPT_LIB_SCREEN::Script_Lib_Screen_FindBestAppWindow(applist, appname, windowstitle);
       if(matched && matched->GetWindowHandle())
         {
           GRPSCREEN* screen = GEN_GRPFACTORY.CreateScreen();
@@ -1055,7 +1057,7 @@ void Call_Screen_Minimize(SCRIPT_LIB* library, SCRIPT* script, XVECTOR<XVARIANT*
   
   if(GEN_XPROCESSMANAGER.Application_GetRunningList(applist, true))
     {
-      XPROCESS* matched = Script_Lib_Screen_FindBestAppWindow(applist, appname, windowstitle);
+      XPROCESS* matched = SCRIPT_LIB_SCREEN::Script_Lib_Screen_FindBestAppWindow(applist, appname, windowstitle);
       if(matched && matched->GetWindowHandle())
         {
           GRPSCREEN* screen = GEN_GRPFACTORY.CreateScreen();
@@ -1113,7 +1115,7 @@ void Call_Screen_Maximize(SCRIPT_LIB* library, SCRIPT* script, XVECTOR<XVARIANT*
   
   if(GEN_XPROCESSMANAGER.Application_GetRunningList(applist, true))
     {
-      XPROCESS* matched = Script_Lib_Screen_FindBestAppWindow(applist, appname, windowstitle);
+      XPROCESS* matched = SCRIPT_LIB_SCREEN::Script_Lib_Screen_FindBestAppWindow(applist, appname, windowstitle);
       if(matched && matched->GetWindowHandle())
         {
           GRPSCREEN* screen = GEN_GRPFACTORY.CreateScreen();

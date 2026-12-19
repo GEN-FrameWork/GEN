@@ -1109,7 +1109,7 @@ bool GRPSCREEN::GetCursorDesktopPosition(int& x, int& y)
 #ifdef GRP_SCREEN_CUSTOMCHROMES_ACTIVE
 
 // Forward declaration: defined later in this file, before UpdateCFGChromesAutoHide.
-static void GRPSCREEN_SetElementVisibleRecursive(UI_ELEMENT* element, bool visible);
+
 
 /**-------------------------------------------------------------------------------------------------------------------
 *
@@ -1219,7 +1219,7 @@ bool GRPSCREEN::LoadCFGChromesLayout()
   UI_ELEMENT* captionelement = cfgchromeslayout->Elements_Get(UI_ELEMENT_CHROMEROLE_CAPTION);
   if(captionelement)
     {
-      GRPSCREEN_SetElementVisibleRecursive(captionelement, cfgchromesautohidevisible);
+      GRPSCREEN::GRPSCREEN_SetElementVisibleRecursive(captionelement, cfgchromesautohidevisible);
     }
 
   // role="language" is optional chrome: only when the app was built with XTRANSLATION_ACTIVE and a
@@ -1234,7 +1234,7 @@ bool GRPSCREEN::LoadCFGChromesLayout()
         show_language = GEN_XTRANSLATION.IsInitialized();
         #endif
 
-        GRPSCREEN_SetElementVisibleRecursive(languageelement, show_language);
+        GRPSCREEN::GRPSCREEN_SetElementVisibleRecursive(languageelement, show_language);
         languageelement->SetActive(show_language);
       }
   }
@@ -1711,66 +1711,8 @@ bool GRPSCREEN::GetCFGChromesCursorPosition(int& uix, int& uiy)
 }
 
 
-/**-------------------------------------------------------------------------------------------------------------------
-* 
-* @fn         void GRPSCREEN_SetElementVisibleRecursive(UI_ELEMENT* element, bool visible)
-* @brief      INTERNAL: sets an element and every one of its compose (child) elements visible/invisible.
-*             UI_ELEMENT::SetVisible() only ever affects the element itself, so hiding just the caption's own
-*             "form" element would leave its icon/title/buttons drawn on their own.
-* @ingroup    GRAPHIC
-* 
-* @param[in]  element : Pointer to element.
-* @param[in]  visible : Visible value.
-* 
-* --------------------------------------------------------------------------------------------------------------------*/
-static void GRPSCREEN_SetElementVisibleRecursive(UI_ELEMENT* element, bool visible)
-{
-  if(!element) return;
-
-  element->SetVisible(visible);
-
-  for(XDWORD c=0; c<element->GetComposeElements()->GetSize(); c++)
-    {
-      GRPSCREEN_SetElementVisibleRecursive(element->GetComposeElements()->Get(c), visible);
-    }
-}
 
 
-/**-------------------------------------------------------------------------------------------------------------------
-*
-* @fn         void GRPSCREEN_ShiftElementXRecursive(UI_ELEMENT* element, double dx)
-* @brief      INTERNAL: shifts an element and every one of its compose (child) elements horizontally by dx.
-*             Child element positions are stored ABSOLUTE (the skin adds the father's position at layout time,
-*             see UI_SKINCANVAS::SetAroundFromSubElements()/CalculePosition()), so moving just the button's own
-*             element would leave its icon/graphic drawn at the old spot.
-* @ingroup    GRAPHIC
-* 
-* @param[in]  element : Pointer to element.
-* @param[in]  dx : Dx value.
-*
-* --------------------------------------------------------------------------------------------------------------------*/
-static void GRPSCREEN_ShiftElementXRecursive(UI_ELEMENT* element, double dx)
-{
-  if(!element) return;
-
-  // Shift the live absolute position used for paint/hit-test.
-  element->SetXPosition(element->GetXPosition() + dx);
-
-  // boundaryline.x may still be an align sentinel (ALIGN_RIGHT = -999998, etc.) from XML xpos="right".
-  // NEVER do boundaryline.x += dx on a sentinel: that destroys xpos="right" and leaves rebuild-area /
-  // CalculePosition / paint geometry disagreeing with GetXPosition — gray rectangle ghosts under each
-  // chrome icon that look like a horizontal scroll while the window grows. Only mirror absolute X
-  // when boundaryline.x is already a resolved non-negative coordinate.
-  if(element->GetBoundaryLine() && (element->GetBoundaryLine()->x >= 0.0))
-    {
-      element->GetBoundaryLine()->x = element->GetXPosition();
-    }
-
-  for(XDWORD c=0; c<element->GetComposeElements()->GetSize(); c++)
-    {
-      GRPSCREEN_ShiftElementXRecursive(element->GetComposeElements()->Get(c), dx);
-    }
-}
 
 
 /**-------------------------------------------------------------------------------------------------------------------
@@ -1808,7 +1750,7 @@ bool GRPSCREEN::UpdateCFGChromesAutoHide()
       if(!cfgchromesautohidevisible)
         {
           cfgchromesautohidevisible = true;
-          GRPSCREEN_SetElementVisibleRecursive(captionelement, true);
+          GRPSCREEN::GRPSCREEN_SetElementVisibleRecursive(captionelement, true);
         }
       return true;
     }
@@ -1879,7 +1821,7 @@ bool GRPSCREEN::UpdateCFGChromesAutoHide()
               if(skin) skin->RestoreOnHide(captionelement);
 
               cfgchromesautohidevisible = false;
-              GRPSCREEN_SetElementVisibleRecursive(captionelement, false);
+              GRPSCREEN::GRPSCREEN_SetElementVisibleRecursive(captionelement, false);
 
               if(skin_canvas) skin_canvas->InvalidateCompositionCaches();
 
@@ -1890,7 +1832,7 @@ bool GRPSCREEN::UpdateCFGChromesAutoHide()
             {
               // SHOW: content redraws first next frame, then chrome Draw_Form re-captures under the bar.
               cfgchromesautohidevisible = true;
-              GRPSCREEN_SetElementVisibleRecursive(captionelement, true);
+              GRPSCREEN::GRPSCREEN_SetElementVisibleRecursive(captionelement, true);
 
               if(skin_canvas) skin_canvas->InvalidateCompositionCaches();
 
@@ -2017,7 +1959,7 @@ bool GRPSCREEN::UpdateCFGChromesButtonsPosition()
               for(int c=0; c<4; c++)
                 {
                   UI_ELEMENT* buttonelement = cfgchromeslayout->Elements_Get(roles[c]);
-                  if(buttonelement) GRPSCREEN_ShiftElementXRecursive(buttonelement, dx);
+                  if(buttonelement) GRPSCREEN::GRPSCREEN_ShiftElementXRecursive(buttonelement, dx);
                 }
               cfgchromesbuttonsshift = shift;
               size_changed = true;
@@ -2485,6 +2427,72 @@ bool GRPSCREEN::SetScreenCanvas(GRP2DCANVAS* screencanvas)
 
   return true;
 }
+
+
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @fn         void GRPSCREEN::GRPSCREEN_SetElementVisibleRecursive(UI_ELEMENT* element, bool visible)
+* @brief      INTERNAL: sets an element and every one of its compose (child) elements visible/invisible.
+*             UI_ELEMENT::SetVisible() only ever affects the element itself, so hiding just the caption's own
+*             "form" element would leave its icon/title/buttons drawn on their own.
+* @ingroup    GRAPHIC
+* 
+* @param[in]  element : Pointer to element.
+* @param[in]  visible : Visible value.
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
+#ifdef GRP_SCREEN_CUSTOMCHROMES_ACTIVE
+
+void GRPSCREEN::GRPSCREEN_SetElementVisibleRecursive(UI_ELEMENT* element, bool visible)
+{
+  if(!element) return;
+
+  element->SetVisible(visible);
+
+  for(XDWORD c=0; c<element->GetComposeElements()->GetSize(); c++)
+    {
+      GRPSCREEN::GRPSCREEN_SetElementVisibleRecursive(element->GetComposeElements()->Get(c), visible);
+    }
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
+*
+* @fn         void GRPSCREEN::GRPSCREEN_ShiftElementXRecursive(UI_ELEMENT* element, double dx)
+* @brief      INTERNAL: shifts an element and every one of its compose (child) elements horizontally by dx.
+*             Child element positions are stored ABSOLUTE (the skin adds the father's position at layout time,
+*             see UI_SKINCANVAS::SetAroundFromSubElements()/CalculePosition()), so moving just the button's own
+*             element would leave its icon/graphic drawn at the old spot.
+* @ingroup    GRAPHIC
+* 
+* @param[in]  element : Pointer to element.
+* @param[in]  dx : Dx value.
+*
+* --------------------------------------------------------------------------------------------------------------------*/
+void GRPSCREEN::GRPSCREEN_ShiftElementXRecursive(UI_ELEMENT* element, double dx)
+{
+  if(!element) return;
+
+  // Shift the live absolute position used for paint/hit-test.
+  element->SetXPosition(element->GetXPosition() + dx);
+
+  // boundaryline.x may still be an align sentinel (ALIGN_RIGHT = -999998, etc.) from XML xpos="right".
+  // NEVER do boundaryline.x += dx on a sentinel: that destroys xpos="right" and leaves rebuild-area /
+  // CalculePosition / paint geometry disagreeing with GetXPosition — gray rectangle ghosts under each
+  // chrome icon that look like a horizontal scroll while the window grows. Only mirror absolute X
+  // when boundaryline.x is already a resolved non-negative coordinate.
+  if(element->GetBoundaryLine() && (element->GetBoundaryLine()->x >= 0.0))
+    {
+      element->GetBoundaryLine()->x = element->GetXPosition();
+    }
+
+  for(XDWORD c=0; c<element->GetComposeElements()->GetSize(); c++)
+    {
+      GRPSCREEN::GRPSCREEN_ShiftElementXRecursive(element->GetComposeElements()->Get(c), dx);
+    }
+}
+
+#endif
 
 
 /**-------------------------------------------------------------------------------------------------------------------

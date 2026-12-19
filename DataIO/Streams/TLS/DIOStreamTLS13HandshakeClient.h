@@ -51,6 +51,7 @@ enum DIOSTREAMTLS13HANDSHAKECLIENT_STATE
   DIOSTREAMTLS13HANDSHAKECLIENT_STATE_SERVERFINISHED_VERIFIED        ,
   DIOSTREAMTLS13HANDSHAKECLIENT_STATE_HANDSHAKE_COMPLETED            ,
   DIOSTREAMTLS13HANDSHAKECLIENT_STATE_ERROR                          ,
+
 };
 
 enum DIOSTREAMTLS13HANDSHAKECLIENT_AUTHENTICATIONERROR
@@ -139,6 +140,11 @@ class DIOSTREAMTLS13HANDSHAKECLIENT
     bool                                    SignatureScheme_IsOffered                        (XWORD signaturescheme);
     bool                                    ApplicationProtocol_IsOffered                    (DIOSTREAMTLS_ALPN_TYPE applicationprotocol);
     bool                                    ApplicationProtocol_IsOffered                    (XBUFFER& applicationprotocol);
+    static bool DIOSTREAMTLS13_HANDSHAKECLIENT_SignatureSchemeOffered(XVECTOR<XWORD>& offered, XWORD scheme);
+    static XWORD DIOSTREAMTLS13_HANDSHAKECLIENT_CertificateSignatureScheme(CIPHERCERTIFICATEX509& certificate);
+    static bool DIOSTREAMTLS13_HANDSHAKECLIENT_CertificateChainCompatible(XVECTOR<XBUFFER*>* chain, XVECTOR<XWORD>& offered);
+    static bool DIOSTREAMTLS13_HANDSHAKECLIENT_CertificateAuthorityCompatible(XVECTOR<XBUFFER*>* chain, XVECTOR<XBUFFER*>& authorities);
+
     void                                    Clean                                            ();
 
     DIOSTREAMTLS13SESSION*                    session;

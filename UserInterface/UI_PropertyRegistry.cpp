@@ -72,53 +72,8 @@ bool UI_PROPERTYREGISTRY::GetAliased(UI_STYLE& style, XCHAR* primarykey, XCHAR* 
 }
 
 
-/**-------------------------------------------------------------------------------------------------------------------
-*
-* @fn         void UI_PROPERTYREGISTRY::NormalizeFontFace(XSTRING& face)
-* @brief      Normalize a font-family / fontface token for catalog lookup (Phase 2)
-* @ingroup    USERINTERFACE
-*
-* @param[in,out] face : Raw CSS/XML value; rewritten to a single unquoted catalog name (may become empty).
-*
-* --------------------------------------------------------------------------------------------------------------------*/
-static void UI_PROPERTYREGISTRY_StripFaceQuotes(XSTRING& face)
-{
-  face.DeleteNoCharacters(XSTRINGCONTEXT_FROM_FIRST);
-  face.DeleteNoCharacters(XSTRINGCONTEXT_TO_END);
-
-  if(face.GetSize() >= 2)
-    {
-      XCHAR q0 = face[0];
-      XCHAR q1 = face[(int)face.GetSize()-1];
-      if((q0 == _C('\"') && q1 == _C('\"')) || (q0 == _C('\'') && q1 == _C('\'')))
-        {
-          face.DeleteCharacters(0, 1);
-          face.DeleteCharactersToEnd((XDWORD)face.GetSize()-1);
-        }
-    }
-
-  face.DeleteNoCharacters(XSTRINGCONTEXT_FROM_FIRST);
-  face.DeleteNoCharacters(XSTRINGCONTEXT_TO_END);
-}
 
 
-static bool UI_PROPERTYREGISTRY_IsCSSGenericFamily(XSTRING& face)
-{
-  if(face.IsEmpty()) return true;
-  if(!face.Compare(NL("serif"), true)) return true;
-  if(!face.Compare(NL("sans-serif"), true)) return true;
-  if(!face.Compare(NL("monospace"), true)) return true;
-  if(!face.Compare(NL("cursive"), true)) return true;
-  if(!face.Compare(NL("fantasy"), true)) return true;
-  if(!face.Compare(NL("system-ui"), true)) return true;
-  if(!face.Compare(NL("ui-sans-serif"), true)) return true;
-  if(!face.Compare(NL("ui-serif"), true)) return true;
-  if(!face.Compare(NL("ui-monospace"), true)) return true;
-  if(!face.Compare(NL("emoji"), true)) return true;
-  if(!face.Compare(NL("math"), true)) return true;
-  if(!face.Compare(NL("fangsong"), true)) return true;
-  return false;
-}
 
 
 /**-------------------------------------------------------------------------------------------------------------------
@@ -158,9 +113,9 @@ XDWORD UI_PROPERTYREGISTRY::ParseFontFamilyStack(XSTRING& raw, XSTRING* outfaces
           start = comma + 1;
         }
 
-      UI_PROPERTYREGISTRY_StripFaceQuotes(token);
+      UI_PROPERTYREGISTRY::UI_PROPERTYREGISTRY_StripFaceQuotes(token);
       if(token.IsEmpty()) continue;
-      if(UI_PROPERTYREGISTRY_IsCSSGenericFamily(token)) continue;
+      if(UI_PROPERTYREGISTRY::UI_PROPERTYREGISTRY_IsCSSGenericFamily(token)) continue;
 
       outfaces[n++] = token;
     }
@@ -580,3 +535,51 @@ bool UI_PROPERTYREGISTRY::ResolveMarginEdges(UI_STYLE& style, bool use_css_trbl,
   out_lrud[3] = down;
   return true;
 }
+
+/**-------------------------------------------------------------------------------------------------------------------
+*
+* @fn         void UI_PROPERTYREGISTRY::NormalizeFontFace(XSTRING& face)
+* @brief      Normalize a font-family / fontface token for catalog lookup (Phase 2)
+* @ingroup    USERINTERFACE
+*
+* @param[in,out] face : Raw CSS/XML value; rewritten to a single unquoted catalog name (may become empty).
+*
+* --------------------------------------------------------------------------------------------------------------------*/
+void UI_PROPERTYREGISTRY::UI_PROPERTYREGISTRY_StripFaceQuotes(XSTRING& face)
+{
+  face.DeleteNoCharacters(XSTRINGCONTEXT_FROM_FIRST);
+  face.DeleteNoCharacters(XSTRINGCONTEXT_TO_END);
+
+  if(face.GetSize() >= 2)
+    {
+      XCHAR q0 = face[0];
+      XCHAR q1 = face[(int)face.GetSize()-1];
+      if((q0 == _C('\"') && q1 == _C('\"')) || (q0 == _C('\'') && q1 == _C('\'')))
+        {
+          face.DeleteCharacters(0, 1);
+          face.DeleteCharactersToEnd((XDWORD)face.GetSize()-1);
+        }
+    }
+
+  face.DeleteNoCharacters(XSTRINGCONTEXT_FROM_FIRST);
+  face.DeleteNoCharacters(XSTRINGCONTEXT_TO_END);
+}
+
+bool UI_PROPERTYREGISTRY::UI_PROPERTYREGISTRY_IsCSSGenericFamily(XSTRING& face)
+{
+  if(face.IsEmpty()) return true;
+  if(!face.Compare(NL("serif"), true)) return true;
+  if(!face.Compare(NL("sans-serif"), true)) return true;
+  if(!face.Compare(NL("monospace"), true)) return true;
+  if(!face.Compare(NL("cursive"), true)) return true;
+  if(!face.Compare(NL("fantasy"), true)) return true;
+  if(!face.Compare(NL("system-ui"), true)) return true;
+  if(!face.Compare(NL("ui-sans-serif"), true)) return true;
+  if(!face.Compare(NL("ui-serif"), true)) return true;
+  if(!face.Compare(NL("ui-monospace"), true)) return true;
+  if(!face.Compare(NL("emoji"), true)) return true;
+  if(!face.Compare(NL("math"), true)) return true;
+  if(!face.Compare(NL("fangsong"), true)) return true;
+  return false;
+}
+

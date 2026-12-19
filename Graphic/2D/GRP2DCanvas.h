@@ -51,6 +51,7 @@ enum GRP2DCANVASTYPE
 {
   GRP2DCANVASTYPE_UNKNOW    =0  ,
   GRP2DCANVASTYPE_AGGLIB        ,
+
 };
 
 #define GRP2DCANVASTYPE_DRAWFRAMERATE_ADJUSTSCREEN  -1.0f
@@ -250,6 +251,10 @@ class GRP2DCANVAS : public GRPPROPERTIES, public GRP2DREBUILDAREAS
     XDWORD                            vectorfont_widthcache_cursor;
 
   private:
+
+    static XDWORD GRP2DCanvas_HashXChars(XCHAR* s);
+    static XDWORD GRP2DCanvas_HashFaceStack(XCHAR** faces, XDWORD nfaces);
+    static int GRP2DCanvas_ResolveStackFace(GRP2DCANVAS* canvas, XCHAR** faces, XDWORD nfaces, XCHAR ch);
 
     void                              Clean                               ();
     GRP2DCANVAS_VECTORFONT_FACE*      VectorFont_FindFace                 (XCHAR* logicalname);

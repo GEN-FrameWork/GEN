@@ -53,6 +53,7 @@ enum DIOSTREAMTLS13HANDSHAKESERVER_STATE
   DIOSTREAMTLS13HANDSHAKESERVER_STATE_WAIT_FINISHED                  ,
   DIOSTREAMTLS13HANDSHAKESERVER_STATE_HANDSHAKE_COMPLETED            ,
   DIOSTREAMTLS13HANDSHAKESERVER_STATE_ERROR                          ,
+
 };
 
 /*---- CLASS ---------------------------------------------------------------------------------------------------------*/
@@ -118,6 +119,14 @@ class DIOSTREAMTLS13HANDSHAKESERVER
     void                                    ApplicationProtocol_Select                       (DIOSTREAMTLS_MSG_EXTENSION_ALPN* offered);
 
     bool                                    SetError                                         (DIOSTREAMTLS_ALERT_DESCRIPTION alertdescription = DIOSTREAMTLS_ALERT_DESCRIPTION_INTERNAL_ERROR, bool sendalert = true);
+    static bool DIOSTREAMTLS13_HANDSHAKESERVER_ServerNameMatch(XSTRING& pattern, XCHAR* servername);
+    static bool DIOSTREAMTLS13_HANDSHAKESERVER_SignatureSchemeOffered(XVECTOR<XWORD>& offered, XWORD scheme);
+    static XWORD DIOSTREAMTLS13_HANDSHAKESERVER_CertificateSignatureScheme(CIPHERCERTIFICATEX509& certificate);
+    static bool DIOSTREAMTLS13_HANDSHAKESERVER_CertificateChainCompatible(XVECTOR<XBUFFER*>* chain, XVECTOR<XWORD>& offered);
+    static bool DIOSTREAMTLS13_HANDSHAKESERVER_OCSPRequest_Parse(XBUFFER* data, bool& requested);
+    static DIOSTREAMTLS_ALERT_DESCRIPTION DIOSTREAMTLS13_HANDSHAKESERVER_CertificateAlert(CIPHERCERTIFICATEX509VALIDATOR_ERROR error);
+    static bool DIOSTREAMTLS13_HANDSHAKESERVER_ExtensionIsEqual(DIOSTREAMTLS_MSG_EXTENSION* first, DIOSTREAMTLS_MSG_EXTENSION* second);
+
     void                                    Clean                                            ();
 
     DIOSTREAMTLS13SESSION*                  session;

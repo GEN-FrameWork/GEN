@@ -35,6 +35,12 @@
 
 #include "DIOCamera.h"
 
+#ifdef THIRDPARTYLIBRARIES_JPEGLIB_ACTIVE
+extern "C" {
+#include "jpeglib.h"
+}
+#endif
+
 
 
 /*---- DEFINES & ENUMS  ----------------------------------------------------------------------------------------------*/
@@ -61,6 +67,11 @@ class DIOCAMERAIP : public DIOCAMERA
 
     bool                    ReadUntil                     (XBUFFER& out, XBYTE* marker, XDWORD markersize, XDWORD maxbytes);
     bool                    DecodeJPEGToRGB24             (XBUFFER& jpeg, DIOCAMERAFRAME& frame);
+
+
+#ifdef THIRDPARTYLIBRARIES_JPEGLIB_ACTIVE
+    static void DIOCAMERAIP_JPEG_error_exit(j_common_ptr cinfo);
+#endif
 
     void                    Clean                         ();
 

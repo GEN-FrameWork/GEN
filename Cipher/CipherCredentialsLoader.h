@@ -45,5 +45,12 @@ class CIPHERCREDENTIALSLOADER
   private:
     static bool                             PEMBlocks_Decode               (XBUFFER& filedata, const char* label, XVECTOR<XBUFFER*>& blocks);
     static bool                             PrivateKeyDER_Decode           (XBUFFER& DER, CIPHERKEYTYPE expectedpublickeytype, CIPHERKEY*& privatekey);
+
+
+    static void CIPHERCREDENTIALSLOADER_StringWipe(XSTRING& string);
+    static bool CIPHERCREDENTIALSLOADER_LegacyHexLine(XBUFFER& filedata, XDWORD requested, XSTRING& line);
+    static bool CIPHERCREDENTIALSLOADER_LegacyPrivateKey(XBUFFER& filedata, CIPHERKEYTYPE expectedpublickeytype, CIPHERKEY*& privatekey);
+    static int CIPHERCREDENTIALSLOADER_Find(XBYTE* data, XDWORD size, const char* marker, XDWORD from);
+    static bool CIPHERCREDENTIALSLOADER_PrivateKeyMatchesPublic(CIPHERKEY* privatekey, CIPHERKEY* publickey);
 };
 

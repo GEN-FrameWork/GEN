@@ -65,6 +65,14 @@ class XLINUXCONSOLE : public XCONSOLE
 
     void                  RawModeEnable         ();
     void                  RawModeDisable        ();
+
+
+    static int XLINUXConsole_XErrorIgnore(Display* /*display*/, XErrorEvent* /*event*/);
+    static bool XLINUXConsole_ActivateWindow(Display* display, Window window);
+    static bool XLINUXConsole_GetWindowPid(Display* display, Window window, pid_t& outpid);
+    static Window XLINUXConsole_FindWindowByPid(Display* display, Window window, pid_t target, int depth);
+    static pid_t XLINUXConsole_GetPpid(pid_t pid);
+    static Window XLINUXConsole_ResolveTerminalWindow(Display* display);
 };
 
 

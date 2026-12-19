@@ -55,23 +55,6 @@
 
 
 
-/**-------------------------------------------------------------------------------------------------------------------
-* 
-* @fn         void DIOStreamTLS_BufferErase(XBUFFER& buffer)
-* @brief      Dio stream tls buffer erase
-* @ingroup    DATAIO
-* 
-* @param[in]  buffer : Buffer value.
-* 
-* --------------------------------------------------------------------------------------------------------------------*/
-static void DIOStreamTLS_BufferErase(XBUFFER& buffer)
-{
-  volatile XBYTE* data = buffer.Get();
-
-  for(XDWORD c=0; c<buffer.GetSize(); c++) data[c] = 0;
-
-  buffer.Delete();
-}
 
 
 
@@ -191,7 +174,7 @@ void DIOSTREAMTLS13KEYSCHEDULE::End()
 {
   if(HKDF)
     {
-      if(HKDF->GetResult()) DIOStreamTLS_BufferErase((*HKDF->GetResult()));
+      if(HKDF->GetResult()) DIOSTREAMTLS13KEYSCHEDULE::DIOStreamTLS_BufferErase((*HKDF->GetResult()));
 
       GEN_DELETE HKDF;
       HKDF = NULL;
@@ -199,22 +182,22 @@ void DIOSTREAMTLS13KEYSCHEDULE::End()
 
   if(hash)
     {
-      if(hash->GetResult()) DIOStreamTLS_BufferErase((*hash->GetResult()));
+      if(hash->GetResult()) DIOSTREAMTLS13KEYSCHEDULE::DIOStreamTLS_BufferErase((*hash->GetResult()));
 
       GEN_DELETE hash;
       hash = NULL;
     }
 
-  DIOStreamTLS_BufferErase(earlysecret);
-  DIOStreamTLS_BufferErase(handshakesecret);
-  DIOStreamTLS_BufferErase(mastersecret);
-  DIOStreamTLS_BufferErase(resumptionsecret);
+  DIOSTREAMTLS13KEYSCHEDULE::DIOStreamTLS_BufferErase(earlysecret);
+  DIOSTREAMTLS13KEYSCHEDULE::DIOStreamTLS_BufferErase(handshakesecret);
+  DIOSTREAMTLS13KEYSCHEDULE::DIOStreamTLS_BufferErase(mastersecret);
+  DIOSTREAMTLS13KEYSCHEDULE::DIOStreamTLS_BufferErase(resumptionsecret);
 
-  DIOStreamTLS_BufferErase(clientearlytrafficsecret);
-  DIOStreamTLS_BufferErase(clienthandshaketrafficsecret);
-  DIOStreamTLS_BufferErase(serverhandshaketrafficsecret);
-  DIOStreamTLS_BufferErase(clientapplicationtrafficsecret);
-  DIOStreamTLS_BufferErase(serverapplicationtrafficsecret);
+  DIOSTREAMTLS13KEYSCHEDULE::DIOStreamTLS_BufferErase(clientearlytrafficsecret);
+  DIOSTREAMTLS13KEYSCHEDULE::DIOStreamTLS_BufferErase(clienthandshaketrafficsecret);
+  DIOSTREAMTLS13KEYSCHEDULE::DIOStreamTLS_BufferErase(serverhandshaketrafficsecret);
+  DIOSTREAMTLS13KEYSCHEDULE::DIOStreamTLS_BufferErase(clientapplicationtrafficsecret);
+  DIOSTREAMTLS13KEYSCHEDULE::DIOStreamTLS_BufferErase(serverapplicationtrafficsecret);
 
   ciphersuite = 0;
   hashsize    = 0;
@@ -544,7 +527,7 @@ bool DIOSTREAMTLS13KEYSCHEDULE::EarlyTrafficSecret_Calculate(XBUFFER& transcript
 {
   if(!isini || !HKDF || (earlysecret.GetSize() != hashsize) || (transcripthash.GetSize() != hashsize)) return false;
 
-  DIOStreamTLS_BufferErase(clientearlytrafficsecret);
+  DIOSTREAMTLS13KEYSCHEDULE::DIOStreamTLS_BufferErase(clientearlytrafficsecret);
   return HKDF->ExpandLabel(earlysecret, DIOSTREAMTLS13KEYSCHEDULE_LABEL_CLIENTEARLY, transcripthash, hashsize, clientearlytrafficsecret);
 }
 
@@ -1060,6 +1043,25 @@ bool DIOSTREAMTLS13KEYSCHEDULE::DeriveEmptySecret(XBUFFER& secret, XCHAR* label,
   return HKDF->ExpandLabel(secret, label, transcripthash, hashsize, derivedsecret);
 }
 
+
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @fn         void DIOSTREAMTLS13KEYSCHEDULE::DIOStreamTLS_BufferErase(XBUFFER& buffer)
+* @brief      Dio stream tls buffer erase
+* @ingroup    DATAIO
+* 
+* @param[in]  buffer : Buffer value.
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
+
+void DIOSTREAMTLS13KEYSCHEDULE::DIOStreamTLS_BufferErase(XBUFFER& buffer)
+{
+  volatile XBYTE* data = buffer.Get();
+
+  for(XDWORD c=0; c<buffer.GetSize(); c++) data[c] = 0;
+
+  buffer.Delete();
+}
 
 /**-------------------------------------------------------------------------------------------------------------------
 *

@@ -39,6 +39,25 @@ enum CIPHERCERTIFICATEX509REVOCATION_RESULT
   CIPHERCERTIFICATEX509REVOCATION_RESULT_GOOD,
   CIPHERCERTIFICATEX509REVOCATION_RESULT_REVOKED,
   CIPHERCERTIFICATEX509REVOCATION_RESULT_UNKNOWN
+
+};
+
+struct CIPHERREV_DER
+{
+  XBYTE tag;
+  const XBYTE* encoded;
+  XDWORD encodedsize;
+  const XBYTE* data;
+  XDWORD size;
+};
+
+enum CIPHERREV_HASH
+{
+  CIPHERREV_HASH_UNKNOWN = 0,
+  CIPHERREV_HASH_SHA1,
+  CIPHERREV_HASH_SHA256,
+  CIPHERREV_HASH_SHA384,
+  CIPHERREV_HASH_SHA512
 };
 
 class CIPHERCERTIFICATEX509REVOCATION
@@ -46,4 +65,25 @@ class CIPHERCERTIFICATEX509REVOCATION
   public:
     static CIPHERCERTIFICATEX509REVOCATION_RESULT ValidateOCSP (XBUFFER& response, CIPHERCERTIFICATEX509& certificate, CIPHERCERTIFICATEX509& issuer);
     static CIPHERCERTIFICATEX509REVOCATION_RESULT ValidateCRL  (XBUFFER& CRL, CIPHERCERTIFICATEX509& certificate, CIPHERCERTIFICATEX509& issuer);
+
+  private:
+
+    static bool CIPHERREV_OID(const CIPHERREV_DER& item, const XBYTE* OID, XDWORD size);
+    static bool CIPHERREV_AlgorithmIdentifier(const CIPHERREV_DER& algorithm, CIPHERREV_DER& OID, CIPHERREV_DER* parameters=NULL);
+    static CIPHERREV_HASH CIPHERREV_HashAlgorithm(const CIPHERREV_DER& algorithm);
+    static bool CIPHERREV_Hash(CIPHERREV_HASH type, const XBYTE* data, XDWORD size, XBUFFER& result);
+    static CIPHERCERTIFICATEX509_ALGORITHM_TYPE CIPHERREV_SignatureAlgorithm(const CIPHERREV_DER& algorithm);
+    static bool CIPHERREV_PSSParameters(const CIPHERREV_DER& algorithm, CIPHERREV_HASH& hashtype, XDWORD& saltsize);
+    static bool CIPHERREV_Verify(const CIPHERREV_DER& TBS, const CIPHERREV_DER& algorithm, const CIPHERREV_DER& bits, CIPHERCERTIFICATEX509& signer);
+    static bool CIPHERREV_Serial(const CIPHERREV_DER& serial);
+    static bool CIPHERREV_SerialEqual(const CIPHERREV_DER& serial, XBUFFER* expected);
+    static bool CIPHERREV_Time(const CIPHERREV_DER& item, XDATETIME& datetime, bool generalizedonly=false);
+    static bool CIPHERREV_Now(XQWORD& now);
+    static bool CIPHERREV_TimeWindow(const CIPHERREV_DER& from, const CIPHERREV_DER* until, XQWORD now, bool generalizedonly);
+    static bool CIPHERREV_Extensions(const CIPHERREV_DER& wrapper);
+    static bool CIPHERREV_CRLEntryExtensions(const CIPHERREV_DER& sequence);
+    static bool CIPHERREV_ResponderMatches(const CIPHERREV_DER& responder, CIPHERCERTIFICATEX509& signer);
+    static bool CIPHERREV_DelegatedAuthorized(CIPHERCERTIFICATEX509& responder, CIPHERCERTIFICATEX509& issuer);
+    static bool CIPHERREV_CertIDMatches(const CIPHERREV_DER& certID, CIPHERCERTIFICATEX509& certificate, CIPHERCERTIFICATEX509& issuer);
+    static bool CIPHERREV_CRLExtensions(const CIPHERREV_DER& wrapper, CIPHERCERTIFICATEX509& issuer);
 };

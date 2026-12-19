@@ -43,6 +43,8 @@
 #include "GRPRect.h"
 #include "GRPScreenCFGChromes.h"
 
+class UI_ELEMENT;
+
 
 
 /*---- DEFINES & ENUMS  ----------------------------------------------------------------------------------------------*/
@@ -60,6 +62,7 @@ enum GRPSCREENTYPE
   GRPSCREENTYPE_LINUX_DISPMAN                       ,
 
   GRPSCREENTYPE_ANDROID
+
 };
 
 
@@ -296,6 +299,11 @@ class GRPSCREEN : public GRPPROPERTIES, public XSUBJECT
     #endif
 
   private:
+
+    #ifdef GRP_SCREEN_CUSTOMCHROMES_ACTIVE
+    static void                           GRPSCREEN_SetElementVisibleRecursive(UI_ELEMENT* element, bool visible);
+    static void                           GRPSCREEN_ShiftElementXRecursive(UI_ELEMENT* element, double dx);
+    #endif
 
     void                                  Clean                         ();
 

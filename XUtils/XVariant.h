@@ -64,6 +64,7 @@ enum XVARIANT_TYPE
   XVARIANT_TYPE_MULTIPLE                        ,
 
   XVARIANT_TYPE_UNKNOWN                               
+
 };
 
 #define XVARIANT_CREATE(vtype, ctype, value)      if(data) Destroy(); \
@@ -174,6 +175,33 @@ class XVARIANT
     void*                           data;
 
   private:
+
+    template<class T>
+    static T                        XVARIANT_GetNumericValue(XVARIANT_TYPE type, const void* data)
+{
+  if(!data)
+    {
+      return (T)0;
+    }
+
+  switch(type)
+    {
+      case XVARIANT_TYPE_BOOLEAN        : return (T)(*(bool*)data);
+      case XVARIANT_TYPE_SHORT          : return (T)(*(short*)data);
+      case XVARIANT_TYPE_WORD           : return (T)(*(XWORD*)data);
+      case XVARIANT_TYPE_INTEGER        : return (T)(*(int*)data);
+      case XVARIANT_TYPE_DWORD          : return (T)(*(XDWORD*)data);
+      case XVARIANT_TYPE_DOUBLEINTEGER  : return (T)(*(long long*)data);
+      case XVARIANT_TYPE_QWORD          : return (T)(*(XQWORD*)data);
+      case XVARIANT_TYPE_FLOAT          : return (T)(*(float*)data);
+      case XVARIANT_TYPE_DOUBLE         : return (T)(*(double*)data);
+      case XVARIANT_TYPE_CHAR           : return (T)(*(char*)data);
+      case XVARIANT_TYPE_XCHAR          : return (T)(*(XCHAR*)data);
+                              default   : break;
+    }
+
+  return (T)0;
+}
 
     void                            Clean                   ();
 };

@@ -79,23 +79,6 @@
 /*---- CLASS MEMBERS -------------------------------------------------------------------------------------------------*/
 
 
-/**-------------------------------------------------------------------------------------------------------------------
-*
-* @fn         static XBUFFER* DIOCOREPROTOCOL_WireContent(XBUFFER* content, XBUFFER& contentresult)
-* @brief      Select the buffer that CreateHeader left ready to send
-* @note       INTERNAL
-* @ingroup    DATAIO
-*
-* --------------------------------------------------------------------------------------------------------------------*/
-static XBUFFER* DIOCOREPROTOCOL_WireContent(XBUFFER* content, XBUFFER& contentresult)
-{
-  if(contentresult.GetSize())
-    {
-      return &contentresult;
-    }
-
-  return content;
-}
 
 
 
@@ -3720,7 +3703,7 @@ bool DIOCOREPROTOCOL_CONNECTION::SendMsg(XUUID* ID_message, DIOCOREPROTOCOL_HEAD
       header->SetMessageType(DIOCOREPROTOCOL_HEADER_MESSAGETYPE_REQUEST);
     }
 
-  XBUFFER* wirecontent = DIOCOREPROTOCOL_WireContent(content, contentresult);
+  XBUFFER* wirecontent = DIOCOREPROTOCOL_CONNECTION::DIOCOREPROTOCOL_WireContent(content, contentresult);
   if(!wirecontent)
     {
       GEN_DELETE header;
@@ -4629,7 +4612,7 @@ bool DIOCOREPROTOCOL_CONNECTION::SendContentChunked(XUUID* ID_message, DIOCOREPR
           break;
         }
 
-      XBUFFER* wirecontent = DIOCOREPROTOCOL_WireContent(part, contentresult);
+      XBUFFER* wirecontent = DIOCOREPROTOCOL_CONNECTION::DIOCOREPROTOCOL_WireContent(part, contentresult);
       if(!wirecontent)
         {
           GEN_DELETE header;
@@ -5183,6 +5166,25 @@ bool DIOCOREPROTOCOL_CONNECTION::FastCipher_CompleteFromPeerKey(XBUFFER& peerpub
   return true;
 }
 
+
+/**-------------------------------------------------------------------------------------------------------------------
+*
+* @fn         static XBUFFER* DIOCOREPROTOCOL_CONNECTION::DIOCOREPROTOCOL_WireContent(XBUFFER* content, XBUFFER& contentresult)
+* @brief      Select the buffer that CreateHeader left ready to send
+* @note       INTERNAL
+* @ingroup    DATAIO
+*
+* --------------------------------------------------------------------------------------------------------------------*/
+
+XBUFFER* DIOCOREPROTOCOL_CONNECTION::DIOCOREPROTOCOL_WireContent(XBUFFER* content, XBUFFER& contentresult)
+{
+  if(contentresult.GetSize())
+    {
+      return &contentresult;
+    }
+
+  return content;
+}
 
 /**-------------------------------------------------------------------------------------------------------------------
 * 

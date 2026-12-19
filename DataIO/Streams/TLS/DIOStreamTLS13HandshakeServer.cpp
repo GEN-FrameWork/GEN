@@ -73,263 +73,18 @@ static const XWORD DIOSTREAMTLS13_HANDSHAKESERVER_EXTENSION_PADDING    = 0x0015;
 static const XWORD DIOSTREAMTLS13_HANDSHAKESERVER_EXTENSION_EARLYDATA  = 0x002A;
 
 
-/**-------------------------------------------------------------------------------------------------------------------
-* 
-* @fn         bool DIOSTREAMTLS13_HANDSHAKESERVER_ServerNameMatch(XSTRING& pattern, XCHAR* servername)
-* @brief      Server name match
-* @ingroup    DATAIO
-* 
-* @param[in]  pattern : Pattern value.
-* @param[in]  servername : Pointer to servername.
-* 
-* @return     bool : true if the operation is successful; otherwise false.
-* 
-* --------------------------------------------------------------------------------------------------------------------*/
-static bool DIOSTREAMTLS13_HANDSHAKESERVER_ServerNameMatch(XSTRING& pattern, XCHAR* servername)
-{
-  XSTRING hostname;
-  int     dot;
-
-  if(!servername || !servername[0] || pattern.IsEmpty()) return false;
-
-  hostname = servername;
-  if(hostname.Character_GetLast() == _C('.')) hostname.DeleteLastCharacter();
-  if(pattern.Character_GetLast()  == _C('.')) pattern.DeleteLastCharacter();
-
-  if(!pattern.Compare(hostname, true)) return true;
-
-  if((pattern.GetSize() < 3) || (pattern[0] != _C('*')) || (pattern[1] != _C('.')) ||
-     (pattern.FindCharacter(_C('*'), 1) >= 0)) return false;
-
-  dot = hostname.FindCharacter(_C('.'));
-  if(dot <= 0) return false;
-
-  XSTRING hostnamesuffix(&hostname.Get()[dot]);
-  XSTRING patternsuffix(&pattern.Get()[1]);
-
-  return !hostnamesuffix.Compare(patternsuffix, true);
-}
 
 
-/**-------------------------------------------------------------------------------------------------------------------
-* 
-* @fn         bool DIOSTREAMTLS13_HANDSHAKESERVER_SignatureSchemeOffered(XVECTOR<XWORD>& offered, XWORD scheme)
-* @brief      Signature scheme offered
-* @ingroup    DATAIO
-* 
-* @param[in]  offered : Offered value.
-* @param[in]  scheme : Scheme value.
-* 
-* @return     bool : true if the operation is successful; otherwise false.
-* 
-* --------------------------------------------------------------------------------------------------------------------*/
-static bool DIOSTREAMTLS13_HANDSHAKESERVER_SignatureSchemeOffered(XVECTOR<XWORD>& offered, XWORD scheme)
-{
-  for(XDWORD c=0; c<offered.GetSize(); c++)
-    {
-      if(offered.Get(c) == scheme) return true;
-    }
-
-  return false;
-}
 
 
-/**-------------------------------------------------------------------------------------------------------------------
-* 
-* @fn         XWORD DIOSTREAMTLS13_HANDSHAKESERVER_CertificateSignatureScheme(CIPHERCERTIFICATEX509& certificate)
-* @brief      Certificate signature scheme
-* @ingroup    DATAIO
-* 
-* @param[in]  certificate : Certificate value.
-* 
-* @return     XWORD : Requested value.
-* 
-* --------------------------------------------------------------------------------------------------------------------*/
-static XWORD DIOSTREAMTLS13_HANDSHAKESERVER_CertificateSignatureScheme(CIPHERCERTIFICATEX509& certificate)
-{
-  switch(certificate.GetAlgorithmType())
-    {
-      case CIPHERCERTIFICATEX509_ALGORITHM_TYPE_SHA256WITHRSAENCRYPTION : return DIOSTREAMTLS_MSG_SIGNATURESCHEME_RSA_PKCS1_SHA256;
-      case CIPHERCERTIFICATEX509_ALGORITHM_TYPE_SHA384WITHRSAENCRYPTION : return DIOSTREAMTLS_MSG_SIGNATURESCHEME_RSA_PKCS1_SHA384;
-      case CIPHERCERTIFICATEX509_ALGORITHM_TYPE_SHA512WITHRSAENCRYPTION : return DIOSTREAMTLS_MSG_SIGNATURESCHEME_RSA_PKCS1_SHA512;
-      case CIPHERCERTIFICATEX509_ALGORITHM_TYPE_ECDSAWITHSHA256         : return DIOSTREAMTLS_MSG_SIGNATURESCHEME_ECDSA_SECP256R1_SHA256;
-      case CIPHERCERTIFICATEX509_ALGORITHM_TYPE_ECDSAWITHSHA384         : return DIOSTREAMTLS_MSG_SIGNATURESCHEME_ECDSA_SECP384R1_SHA384;
-      case CIPHERCERTIFICATEX509_ALGORITHM_TYPE_ECDSAWITHSHA512         : return DIOSTREAMTLS_MSG_SIGNATURESCHEME_ECDSA_SECP521R1_SHA512;
-      case CIPHERCERTIFICATEX509_ALGORITHM_TYPE_ED25519                 : return DIOSTREAMTLS_MSG_SIGNATURESCHEME_ED25519;
-      case CIPHERCERTIFICATEX509_ALGORITHM_TYPE_MLDSA44                 : return DIOSTREAMTLS_MSG_SIGNATURESCHEME_MLDSA44;
-      case CIPHERCERTIFICATEX509_ALGORITHM_TYPE_MLDSA65                 : return DIOSTREAMTLS_MSG_SIGNATURESCHEME_MLDSA65;
-      case CIPHERCERTIFICATEX509_ALGORITHM_TYPE_MLDSA87                 : return DIOSTREAMTLS_MSG_SIGNATURESCHEME_MLDSA87;
-      case CIPHERCERTIFICATEX509_ALGORITHM_TYPE_RSASSAPSS               :
-        {
-          switch(certificate.GetRSASSAPSSHashType())
-            {
-              case CIPHERCERTIFICATEX509_RSASSAPSS_HASH_TYPE_SHA256 : return DIOSTREAMTLS_MSG_SIGNATURESCHEME_RSA_PSS_RSAE_SHA256;
-              case CIPHERCERTIFICATEX509_RSASSAPSS_HASH_TYPE_SHA384 : return DIOSTREAMTLS_MSG_SIGNATURESCHEME_RSA_PSS_RSAE_SHA384;
-              case CIPHERCERTIFICATEX509_RSASSAPSS_HASH_TYPE_SHA512 : return DIOSTREAMTLS_MSG_SIGNATURESCHEME_RSA_PSS_RSAE_SHA512;
-              default                                                : break;
-            }
-        }
-        break;
-
-      default : break;
-    }
-
-  return 0;
-}
 
 
-/**-------------------------------------------------------------------------------------------------------------------
-* 
-* @fn         bool DIOSTREAMTLS13_HANDSHAKESERVER_CertificateChainCompatible(XVECTOR<XBUFFER*>* chain, XVECTOR<XWORD>& offered)
-* @brief      Certificate chain compatible
-* @ingroup    DATAIO
-* 
-* @param[in]  chain : Pointer to chain.
-* @param[in]  offered : Offered value.
-* 
-* @return     bool : true if the operation is successful; otherwise false.
-* 
-* --------------------------------------------------------------------------------------------------------------------*/
-static bool DIOSTREAMTLS13_HANDSHAKESERVER_CertificateChainCompatible(XVECTOR<XBUFFER*>* chain, XVECTOR<XWORD>& offered)
-{
-  if(!chain || chain->IsEmpty() || offered.IsEmpty()) return false;
-
-  for(XDWORD c=0; c<chain->GetSize(); c++)
-    {
-      XBUFFER* certificateDER = chain->Get(c);
-      if(!certificateDER || certificateDER->IsEmpty()) return false;
-
-      CIPHERCERTIFICATEX509 certificate;
-      if(!certificate.Decode((*certificateDER))) return false;
-
-      if(certificate.GetAlgorithmType() == CIPHERCERTIFICATEX509_ALGORITHM_TYPE_RSASSAPSS)
-        {
-          XWORD RSAEscheme = 0;
-          XWORD PSSscheme  = 0;
-
-          switch(certificate.GetRSASSAPSSHashType())
-            {
-              case CIPHERCERTIFICATEX509_RSASSAPSS_HASH_TYPE_SHA256 : RSAEscheme = DIOSTREAMTLS_MSG_SIGNATURESCHEME_RSA_PSS_RSAE_SHA256; PSSscheme = DIOSTREAMTLS_MSG_SIGNATURESCHEME_RSA_PSS_PSS_SHA256; break;
-              case CIPHERCERTIFICATEX509_RSASSAPSS_HASH_TYPE_SHA384 : RSAEscheme = DIOSTREAMTLS_MSG_SIGNATURESCHEME_RSA_PSS_RSAE_SHA384; PSSscheme = DIOSTREAMTLS_MSG_SIGNATURESCHEME_RSA_PSS_PSS_SHA384; break;
-              case CIPHERCERTIFICATEX509_RSASSAPSS_HASH_TYPE_SHA512 : RSAEscheme = DIOSTREAMTLS_MSG_SIGNATURESCHEME_RSA_PSS_RSAE_SHA512; PSSscheme = DIOSTREAMTLS_MSG_SIGNATURESCHEME_RSA_PSS_PSS_SHA512; break;
-              default                                                : return false;
-            }
-
-          if(!DIOSTREAMTLS13_HANDSHAKESERVER_SignatureSchemeOffered(offered, RSAEscheme) &&
-             !DIOSTREAMTLS13_HANDSHAKESERVER_SignatureSchemeOffered(offered, PSSscheme)) return false;
-          continue;
-        }
-
-      XWORD scheme = DIOSTREAMTLS13_HANDSHAKESERVER_CertificateSignatureScheme(certificate);
-      if(!scheme || !DIOSTREAMTLS13_HANDSHAKESERVER_SignatureSchemeOffered(offered, scheme)) return false;
-    }
-
-  return true;
-}
 
 
-/**-------------------------------------------------------------------------------------------------------------------
-* 
-* @fn         bool DIOSTREAMTLS13_HANDSHAKESERVER_OCSPRequest_Parse(XBUFFER* data, bool& requested)
-* @brief      Ocsp request parse
-* @ingroup    DATAIO
-* 
-* @param[in]  data : Pointer to data.
-* @param[in]  requested : Requested value.
-* 
-* @return     bool : true if the operation is successful; otherwise false.
-* 
-* --------------------------------------------------------------------------------------------------------------------*/
-static bool DIOSTREAMTLS13_HANDSHAKESERVER_OCSPRequest_Parse(XBUFFER* data, bool& requested)
-{
-  requested = false;
-  if(!data || data->IsEmpty()) return false;
-
-  // status_type values unknown to this implementation are ignored.  The RFC 6066 OCSP request body is parsed
-  // completely before accepting status_type=ocsp, including both nested length fields.
-  if(data->GetByte(0) != 1) return true;
-  if(data->GetSize() < 5) return false;
-
-  XDWORD responderlistlength = ((XDWORD)data->GetByte(1) << 8) | data->GetByte(2);
-  XDWORD offset              = 3;
-  XDWORD responderlistend    = offset + responderlistlength;
-
-  if((responderlistend + 2) > data->GetSize()) return false;
-
-  while(offset < responderlistend)
-    {
-      if((offset + 2) > responderlistend) return false;
-      XDWORD responderlength = ((XDWORD)data->GetByte(offset) << 8) | data->GetByte(offset+1);
-      offset += 2;
-      if(!responderlength || ((offset + responderlength) > responderlistend)) return false;
-      offset += responderlength;
-    }
-
-  XDWORD requestextensionslength = ((XDWORD)data->GetByte(responderlistend) << 8) |
-                                    data->GetByte(responderlistend+1);
-  if((responderlistend + 2 + requestextensionslength) != data->GetSize()) return false;
-
-  requested = true;
-  return true;
-}
 
 
-/**-------------------------------------------------------------------------------------------------------------------
-* 
-* @fn         DIOSTREAMTLS_ALERT_DESCRIPTION DIOSTREAMTLS13_HANDSHAKESERVER_CertificateAlert(CIPHERCERTIFICATEX509VALIDATOR_ERROR error)
-* @brief      Certificate alert
-* @ingroup    DATAIO
-* 
-* @param[in]  error : Error value.
-* 
-* @return     DIOSTREAMTLS_ALERT_DESCRIPTION : Requested value.
-* 
-* --------------------------------------------------------------------------------------------------------------------*/
-static DIOSTREAMTLS_ALERT_DESCRIPTION DIOSTREAMTLS13_HANDSHAKESERVER_CertificateAlert(CIPHERCERTIFICATEX509VALIDATOR_ERROR error)
-{
-  switch(error)
-    {
-      case CIPHERCERTIFICATEX509VALIDATOR_ERROR_UNTRUSTEDROOT            : return DIOSTREAMTLS_ALERT_DESCRIPTION_UNKNOWN_CA;
-      case CIPHERCERTIFICATEX509VALIDATOR_ERROR_INVALIDDATE              : return DIOSTREAMTLS_ALERT_DESCRIPTION_CERTIFICATE_EXPIRED;
-      case CIPHERCERTIFICATEX509VALIDATOR_ERROR_UNSUPPORTEDALGORITHM     : return DIOSTREAMTLS_ALERT_DESCRIPTION_UNSUPPORTED_CERTIFICATE;
-      case CIPHERCERTIFICATEX509VALIDATOR_ERROR_UNKNOWNCRITICALEXTENSION : return DIOSTREAMTLS_ALERT_DESCRIPTION_UNSUPPORTED_CERTIFICATE;
-      case CIPHERCERTIFICATEX509VALIDATOR_ERROR_WEAKKEY                  : return DIOSTREAMTLS_ALERT_DESCRIPTION_UNSUPPORTED_CERTIFICATE;
-      case CIPHERCERTIFICATEX509VALIDATOR_ERROR_NAMECONSTRAINT           : return DIOSTREAMTLS_ALERT_DESCRIPTION_BAD_CERTIFICATE;
-      case CIPHERCERTIFICATEX509VALIDATOR_ERROR_REVOKED                  : return DIOSTREAMTLS_ALERT_DESCRIPTION_CERTIFICATE_REVOKED;
-      case CIPHERCERTIFICATEX509VALIDATOR_ERROR_REVOCATIONUNKNOWN        : return DIOSTREAMTLS_ALERT_DESCRIPTION_CERTIFICATE_UNKNOWN;
-                                                               default    : return DIOSTREAMTLS_ALERT_DESCRIPTION_BAD_CERTIFICATE;
-    }
-}
 
 
-/**-------------------------------------------------------------------------------------------------------------------
-* 
-* @fn         bool DIOSTREAMTLS13_HANDSHAKESERVER_ExtensionIsEqual(DIOSTREAMTLS_MSG_EXTENSION* first, DIOSTREAMTLS_MSG_EXTENSION* second)
-* @brief      Extension is equal
-* @ingroup    DATAIO
-* 
-* @param[in]  first : Pointer to first.
-* @param[in]  second : Pointer to second.
-* 
-* @return     bool : true if the operation is successful; otherwise false.
-* 
-* --------------------------------------------------------------------------------------------------------------------*/
-static bool DIOSTREAMTLS13_HANDSHAKESERVER_ExtensionIsEqual(DIOSTREAMTLS_MSG_EXTENSION* first, DIOSTREAMTLS_MSG_EXTENSION* second)
-{
-  XBUFFER firstbuffer;
-  XBUFFER secondbuffer;
-
-  if(!first || !second || (first->GetType() != second->GetType()) ||
-     !first->SetToBuffer(firstbuffer, false) || !second->SetToBuffer(secondbuffer, false) ||
-     (firstbuffer.GetSize() != secondbuffer.GetSize()))
-    {
-      return false;
-    }
-
-  if(!firstbuffer.GetSize()) return true;
-
-  return !memcmp(firstbuffer.Get(), secondbuffer.Get(), firstbuffer.GetSize());
-}
 
 
 
@@ -929,7 +684,7 @@ bool DIOSTREAMTLS13HANDSHAKESERVER::ServerCredentials_Select(XCHAR* servername, 
       for(XDWORD s=0; s<config->GetSignatureSchemes()->GetSize(); s++)
         {
           XWORD candidate = config->GetSignatureSchemes()->Get(s);
-          if(!DIOSTREAMTLS13_HANDSHAKESERVER_SignatureSchemeOffered(offeredsignatures, candidate)) continue;
+          if(!DIOSTREAMTLS13HANDSHAKESERVER::DIOSTREAMTLS13_HANDSHAKESERVER_SignatureSchemeOffered(offeredsignatures, candidate)) continue;
 
           if(pass < 2)
             {
@@ -941,7 +696,7 @@ bool DIOSTREAMTLS13HANDSHAKESERVER::ServerCredentials_Select(XCHAR* servername, 
                   XSTRING pattern((*credentials->GetServerName()));
                   bool wildcard = (pattern.FindCharacter(_C('*')) >= 0);
                   if((pass == 0 && wildcard) || (pass == 1 && !wildcard)) continue;
-                  if(!DIOSTREAMTLS13_HANDSHAKESERVER_ServerNameMatch(pattern, servername)) continue;
+                  if(!DIOSTREAMTLS13HANDSHAKESERVER::DIOSTREAMTLS13_HANDSHAKESERVER_ServerNameMatch(pattern, servername)) continue;
 
                   XVECTOR<XBUFFER*>* chain = credentials->GetCertificateChain();
                   if(!chain || chain->IsEmpty() || !credentials->GetPrivateKey()) continue;
@@ -949,7 +704,7 @@ bool DIOSTREAMTLS13HANDSHAKESERVER::ServerCredentials_Select(XCHAR* servername, 
                   CIPHERCERTIFICATEX509 leaf;
                   if(!leaf.Decode((*chain->Get(0))) ||
                      !DIOSTREAMTLSSIGNATURE::IsSupported(candidate, &leaf) ||
-                     !DIOSTREAMTLS13_HANDSHAKESERVER_CertificateChainCompatible(chain, offeredcertificatesignatures)) continue;
+                     !DIOSTREAMTLS13HANDSHAKESERVER::DIOSTREAMTLS13_HANDSHAKESERVER_CertificateChainCompatible(chain, offeredcertificatesignatures)) continue;
 
                   certificatechain     = chain;
                   privatekey            = credentials->GetPrivateKey();
@@ -969,7 +724,7 @@ bool DIOSTREAMTLS13HANDSHAKESERVER::ServerCredentials_Select(XCHAR* servername, 
               CIPHERCERTIFICATEX509 leaf;
               if(!leaf.Decode((*chain->Get(0))) ||
                  !DIOSTREAMTLSSIGNATURE::IsSupported(candidate, &leaf) ||
-                 !DIOSTREAMTLS13_HANDSHAKESERVER_CertificateChainCompatible(chain, offeredcertificatesignatures)) continue;
+                 !DIOSTREAMTLS13HANDSHAKESERVER::DIOSTREAMTLS13_HANDSHAKESERVER_CertificateChainCompatible(chain, offeredcertificatesignatures)) continue;
 
               certificatechain     = chain;
               privatekey            = config->GetLocalPrivateKey();
@@ -1114,7 +869,7 @@ bool DIOSTREAMTLS13HANDSHAKESERVER::ClientHelloRetry_Validate(DIOSTREAMTLS_MSG_H
             }
         }
 
-      if(!firstextension || !DIOSTREAMTLS13_HANDSHAKESERVER_ExtensionIsEqual(firstextension, secondextension)) return false;
+      if(!firstextension || !DIOSTREAMTLS13HANDSHAKESERVER::DIOSTREAMTLS13_HANDSHAKESERVER_ExtensionIsEqual(firstextension, secondextension)) return false;
     }
 
   if(!keysharevalidated) return false;
@@ -1140,7 +895,7 @@ bool DIOSTREAMTLS13HANDSHAKESERVER::ClientHelloRetry_Validate(DIOSTREAMTLS_MSG_H
         {
           DIOSTREAMTLS_MSG_EXTENSION* candidate = clienthello->Extensions_GetAll()->Get(d);
           if(candidate && (candidate->GetType() == firstextension->GetType()) &&
-             DIOSTREAMTLS13_HANDSHAKESERVER_ExtensionIsEqual(firstextension, candidate))
+             DIOSTREAMTLS13HANDSHAKESERVER::DIOSTREAMTLS13_HANDSHAKESERVER_ExtensionIsEqual(firstextension, candidate))
             {
               found = true;
               break;
@@ -1733,7 +1488,7 @@ bool DIOSTREAMTLS13HANDSHAKESERVER::ClientHello_Process(XBUFFER& clienthello, XB
           DIOSTREAMTLS_MSG_EXTENSION_UNKNOWN* OCSPrequest = (DIOSTREAMTLS_MSG_EXTENSION_UNKNOWN*)extension;
           bool                                 OCSPrequested;
 
-          if(statusrequestfound || !DIOSTREAMTLS13_HANDSHAKESERVER_OCSPRequest_Parse(OCSPrequest->GetData(), OCSPrequested))
+          if(statusrequestfound || !DIOSTREAMTLS13HANDSHAKESERVER::DIOSTREAMTLS13_HANDSHAKESERVER_OCSPRequest_Parse(OCSPrequest->GetData(), OCSPrequested))
             {
               return SetError(DIOSTREAMTLS_ALERT_DESCRIPTION_DECODE_ERROR);
             }
@@ -2408,7 +2163,7 @@ bool DIOSTREAMTLS13HANDSHAKESERVER::ClientCertificate_Process(XBUFFER& message)
 
   if(!clientcertificatevalidator.ValidateClientAllPaths(&certificatechain, config->GetClientTrustedRoots()))
     {
-      return SetError(DIOSTREAMTLS13_HANDSHAKESERVER_CertificateAlert(clientcertificatevalidator.GetError()));
+      return SetError(DIOSTREAMTLS13HANDSHAKESERVER::DIOSTREAMTLS13_HANDSHAKESERVER_CertificateAlert(clientcertificatevalidator.GetError()));
     }
 
   DIOSTREAMTLS_MSG_CERTIFICATEENTRY* leafentry = certificate.GetBody()->CertificateList_GetAll()->Get(0);
@@ -2889,6 +2644,258 @@ bool DIOSTREAMTLS13HANDSHAKESERVER::SetError(DIOSTREAMTLS_ALERT_DESCRIPTION aler
   return false;
 }
 
+
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @fn         bool DIOSTREAMTLS13HANDSHAKESERVER::DIOSTREAMTLS13_HANDSHAKESERVER_ServerNameMatch(XSTRING& pattern, XCHAR* servername)
+* @brief      Server name match
+* @ingroup    DATAIO
+* 
+* @param[in]  pattern : Pattern value.
+* @param[in]  servername : Pointer to servername.
+* 
+* @return     bool : true if the operation is successful; otherwise false.
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
+bool DIOSTREAMTLS13HANDSHAKESERVER::DIOSTREAMTLS13_HANDSHAKESERVER_ServerNameMatch(XSTRING& pattern, XCHAR* servername)
+{
+  XSTRING hostname;
+  int     dot;
+
+  if(!servername || !servername[0] || pattern.IsEmpty()) return false;
+
+  hostname = servername;
+  if(hostname.Character_GetLast() == _C('.')) hostname.DeleteLastCharacter();
+  if(pattern.Character_GetLast()  == _C('.')) pattern.DeleteLastCharacter();
+
+  if(!pattern.Compare(hostname, true)) return true;
+
+  if((pattern.GetSize() < 3) || (pattern[0] != _C('*')) || (pattern[1] != _C('.')) ||
+     (pattern.FindCharacter(_C('*'), 1) >= 0)) return false;
+
+  dot = hostname.FindCharacter(_C('.'));
+  if(dot <= 0) return false;
+
+  XSTRING hostnamesuffix(&hostname.Get()[dot]);
+  XSTRING patternsuffix(&pattern.Get()[1]);
+
+  return !hostnamesuffix.Compare(patternsuffix, true);
+}
+
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @fn         bool DIOSTREAMTLS13HANDSHAKESERVER::DIOSTREAMTLS13_HANDSHAKESERVER_SignatureSchemeOffered(XVECTOR<XWORD>& offered, XWORD scheme)
+* @brief      Signature scheme offered
+* @ingroup    DATAIO
+* 
+* @param[in]  offered : Offered value.
+* @param[in]  scheme : Scheme value.
+* 
+* @return     bool : true if the operation is successful; otherwise false.
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
+bool DIOSTREAMTLS13HANDSHAKESERVER::DIOSTREAMTLS13_HANDSHAKESERVER_SignatureSchemeOffered(XVECTOR<XWORD>& offered, XWORD scheme)
+{
+  for(XDWORD c=0; c<offered.GetSize(); c++)
+    {
+      if(offered.Get(c) == scheme) return true;
+    }
+
+  return false;
+}
+
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @fn         XWORD DIOSTREAMTLS13HANDSHAKESERVER::DIOSTREAMTLS13_HANDSHAKESERVER_CertificateSignatureScheme(CIPHERCERTIFICATEX509& certificate)
+* @brief      Certificate signature scheme
+* @ingroup    DATAIO
+* 
+* @param[in]  certificate : Certificate value.
+* 
+* @return     XWORD : Requested value.
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
+XWORD DIOSTREAMTLS13HANDSHAKESERVER::DIOSTREAMTLS13_HANDSHAKESERVER_CertificateSignatureScheme(CIPHERCERTIFICATEX509& certificate)
+{
+  switch(certificate.GetAlgorithmType())
+    {
+      case CIPHERCERTIFICATEX509_ALGORITHM_TYPE_SHA256WITHRSAENCRYPTION : return DIOSTREAMTLS_MSG_SIGNATURESCHEME_RSA_PKCS1_SHA256;
+      case CIPHERCERTIFICATEX509_ALGORITHM_TYPE_SHA384WITHRSAENCRYPTION : return DIOSTREAMTLS_MSG_SIGNATURESCHEME_RSA_PKCS1_SHA384;
+      case CIPHERCERTIFICATEX509_ALGORITHM_TYPE_SHA512WITHRSAENCRYPTION : return DIOSTREAMTLS_MSG_SIGNATURESCHEME_RSA_PKCS1_SHA512;
+      case CIPHERCERTIFICATEX509_ALGORITHM_TYPE_ECDSAWITHSHA256         : return DIOSTREAMTLS_MSG_SIGNATURESCHEME_ECDSA_SECP256R1_SHA256;
+      case CIPHERCERTIFICATEX509_ALGORITHM_TYPE_ECDSAWITHSHA384         : return DIOSTREAMTLS_MSG_SIGNATURESCHEME_ECDSA_SECP384R1_SHA384;
+      case CIPHERCERTIFICATEX509_ALGORITHM_TYPE_ECDSAWITHSHA512         : return DIOSTREAMTLS_MSG_SIGNATURESCHEME_ECDSA_SECP521R1_SHA512;
+      case CIPHERCERTIFICATEX509_ALGORITHM_TYPE_ED25519                 : return DIOSTREAMTLS_MSG_SIGNATURESCHEME_ED25519;
+      case CIPHERCERTIFICATEX509_ALGORITHM_TYPE_MLDSA44                 : return DIOSTREAMTLS_MSG_SIGNATURESCHEME_MLDSA44;
+      case CIPHERCERTIFICATEX509_ALGORITHM_TYPE_MLDSA65                 : return DIOSTREAMTLS_MSG_SIGNATURESCHEME_MLDSA65;
+      case CIPHERCERTIFICATEX509_ALGORITHM_TYPE_MLDSA87                 : return DIOSTREAMTLS_MSG_SIGNATURESCHEME_MLDSA87;
+      case CIPHERCERTIFICATEX509_ALGORITHM_TYPE_RSASSAPSS               :
+        {
+          switch(certificate.GetRSASSAPSSHashType())
+            {
+              case CIPHERCERTIFICATEX509_RSASSAPSS_HASH_TYPE_SHA256 : return DIOSTREAMTLS_MSG_SIGNATURESCHEME_RSA_PSS_RSAE_SHA256;
+              case CIPHERCERTIFICATEX509_RSASSAPSS_HASH_TYPE_SHA384 : return DIOSTREAMTLS_MSG_SIGNATURESCHEME_RSA_PSS_RSAE_SHA384;
+              case CIPHERCERTIFICATEX509_RSASSAPSS_HASH_TYPE_SHA512 : return DIOSTREAMTLS_MSG_SIGNATURESCHEME_RSA_PSS_RSAE_SHA512;
+              default                                                : break;
+            }
+        }
+        break;
+
+      default : break;
+    }
+
+  return 0;
+}
+
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @fn         bool DIOSTREAMTLS13HANDSHAKESERVER::DIOSTREAMTLS13_HANDSHAKESERVER_CertificateChainCompatible(XVECTOR<XBUFFER*>* chain, XVECTOR<XWORD>& offered)
+* @brief      Certificate chain compatible
+* @ingroup    DATAIO
+* 
+* @param[in]  chain : Pointer to chain.
+* @param[in]  offered : Offered value.
+* 
+* @return     bool : true if the operation is successful; otherwise false.
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
+bool DIOSTREAMTLS13HANDSHAKESERVER::DIOSTREAMTLS13_HANDSHAKESERVER_CertificateChainCompatible(XVECTOR<XBUFFER*>* chain, XVECTOR<XWORD>& offered)
+{
+  if(!chain || chain->IsEmpty() || offered.IsEmpty()) return false;
+
+  for(XDWORD c=0; c<chain->GetSize(); c++)
+    {
+      XBUFFER* certificateDER = chain->Get(c);
+      if(!certificateDER || certificateDER->IsEmpty()) return false;
+
+      CIPHERCERTIFICATEX509 certificate;
+      if(!certificate.Decode((*certificateDER))) return false;
+
+      if(certificate.GetAlgorithmType() == CIPHERCERTIFICATEX509_ALGORITHM_TYPE_RSASSAPSS)
+        {
+          XWORD RSAEscheme = 0;
+          XWORD PSSscheme  = 0;
+
+          switch(certificate.GetRSASSAPSSHashType())
+            {
+              case CIPHERCERTIFICATEX509_RSASSAPSS_HASH_TYPE_SHA256 : RSAEscheme = DIOSTREAMTLS_MSG_SIGNATURESCHEME_RSA_PSS_RSAE_SHA256; PSSscheme = DIOSTREAMTLS_MSG_SIGNATURESCHEME_RSA_PSS_PSS_SHA256; break;
+              case CIPHERCERTIFICATEX509_RSASSAPSS_HASH_TYPE_SHA384 : RSAEscheme = DIOSTREAMTLS_MSG_SIGNATURESCHEME_RSA_PSS_RSAE_SHA384; PSSscheme = DIOSTREAMTLS_MSG_SIGNATURESCHEME_RSA_PSS_PSS_SHA384; break;
+              case CIPHERCERTIFICATEX509_RSASSAPSS_HASH_TYPE_SHA512 : RSAEscheme = DIOSTREAMTLS_MSG_SIGNATURESCHEME_RSA_PSS_RSAE_SHA512; PSSscheme = DIOSTREAMTLS_MSG_SIGNATURESCHEME_RSA_PSS_PSS_SHA512; break;
+              default                                                : return false;
+            }
+
+          if(!DIOSTREAMTLS13HANDSHAKESERVER::DIOSTREAMTLS13_HANDSHAKESERVER_SignatureSchemeOffered(offered, RSAEscheme) &&
+             !DIOSTREAMTLS13HANDSHAKESERVER::DIOSTREAMTLS13_HANDSHAKESERVER_SignatureSchemeOffered(offered, PSSscheme)) return false;
+          continue;
+        }
+
+      XWORD scheme = DIOSTREAMTLS13HANDSHAKESERVER::DIOSTREAMTLS13_HANDSHAKESERVER_CertificateSignatureScheme(certificate);
+      if(!scheme || !DIOSTREAMTLS13HANDSHAKESERVER::DIOSTREAMTLS13_HANDSHAKESERVER_SignatureSchemeOffered(offered, scheme)) return false;
+    }
+
+  return true;
+}
+
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @fn         bool DIOSTREAMTLS13HANDSHAKESERVER::DIOSTREAMTLS13_HANDSHAKESERVER_OCSPRequest_Parse(XBUFFER* data, bool& requested)
+* @brief      Ocsp request parse
+* @ingroup    DATAIO
+* 
+* @param[in]  data : Pointer to data.
+* @param[in]  requested : Requested value.
+* 
+* @return     bool : true if the operation is successful; otherwise false.
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
+bool DIOSTREAMTLS13HANDSHAKESERVER::DIOSTREAMTLS13_HANDSHAKESERVER_OCSPRequest_Parse(XBUFFER* data, bool& requested)
+{
+  requested = false;
+  if(!data || data->IsEmpty()) return false;
+
+  // status_type values unknown to this implementation are ignored.  The RFC 6066 OCSP request body is parsed
+  // completely before accepting status_type=ocsp, including both nested length fields.
+  if(data->GetByte(0) != 1) return true;
+  if(data->GetSize() < 5) return false;
+
+  XDWORD responderlistlength = ((XDWORD)data->GetByte(1) << 8) | data->GetByte(2);
+  XDWORD offset              = 3;
+  XDWORD responderlistend    = offset + responderlistlength;
+
+  if((responderlistend + 2) > data->GetSize()) return false;
+
+  while(offset < responderlistend)
+    {
+      if((offset + 2) > responderlistend) return false;
+      XDWORD responderlength = ((XDWORD)data->GetByte(offset) << 8) | data->GetByte(offset+1);
+      offset += 2;
+      if(!responderlength || ((offset + responderlength) > responderlistend)) return false;
+      offset += responderlength;
+    }
+
+  XDWORD requestextensionslength = ((XDWORD)data->GetByte(responderlistend) << 8) |
+                                    data->GetByte(responderlistend+1);
+  if((responderlistend + 2 + requestextensionslength) != data->GetSize()) return false;
+
+  requested = true;
+  return true;
+}
+
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @fn         DIOSTREAMTLS_ALERT_DESCRIPTION DIOSTREAMTLS13HANDSHAKESERVER::DIOSTREAMTLS13_HANDSHAKESERVER_CertificateAlert(CIPHERCERTIFICATEX509VALIDATOR_ERROR error)
+* @brief      Certificate alert
+* @ingroup    DATAIO
+* 
+* @param[in]  error : Error value.
+* 
+* @return     DIOSTREAMTLS_ALERT_DESCRIPTION : Requested value.
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
+DIOSTREAMTLS_ALERT_DESCRIPTION DIOSTREAMTLS13HANDSHAKESERVER::DIOSTREAMTLS13_HANDSHAKESERVER_CertificateAlert(CIPHERCERTIFICATEX509VALIDATOR_ERROR error)
+{
+  switch(error)
+    {
+      case CIPHERCERTIFICATEX509VALIDATOR_ERROR_UNTRUSTEDROOT            : return DIOSTREAMTLS_ALERT_DESCRIPTION_UNKNOWN_CA;
+      case CIPHERCERTIFICATEX509VALIDATOR_ERROR_INVALIDDATE              : return DIOSTREAMTLS_ALERT_DESCRIPTION_CERTIFICATE_EXPIRED;
+      case CIPHERCERTIFICATEX509VALIDATOR_ERROR_UNSUPPORTEDALGORITHM     : return DIOSTREAMTLS_ALERT_DESCRIPTION_UNSUPPORTED_CERTIFICATE;
+      case CIPHERCERTIFICATEX509VALIDATOR_ERROR_UNKNOWNCRITICALEXTENSION : return DIOSTREAMTLS_ALERT_DESCRIPTION_UNSUPPORTED_CERTIFICATE;
+      case CIPHERCERTIFICATEX509VALIDATOR_ERROR_WEAKKEY                  : return DIOSTREAMTLS_ALERT_DESCRIPTION_UNSUPPORTED_CERTIFICATE;
+      case CIPHERCERTIFICATEX509VALIDATOR_ERROR_NAMECONSTRAINT           : return DIOSTREAMTLS_ALERT_DESCRIPTION_BAD_CERTIFICATE;
+      case CIPHERCERTIFICATEX509VALIDATOR_ERROR_REVOKED                  : return DIOSTREAMTLS_ALERT_DESCRIPTION_CERTIFICATE_REVOKED;
+      case CIPHERCERTIFICATEX509VALIDATOR_ERROR_REVOCATIONUNKNOWN        : return DIOSTREAMTLS_ALERT_DESCRIPTION_CERTIFICATE_UNKNOWN;
+                                                               default    : return DIOSTREAMTLS_ALERT_DESCRIPTION_BAD_CERTIFICATE;
+    }
+}
+
+bool DIOSTREAMTLS13HANDSHAKESERVER::DIOSTREAMTLS13_HANDSHAKESERVER_ExtensionIsEqual(DIOSTREAMTLS_MSG_EXTENSION* first, DIOSTREAMTLS_MSG_EXTENSION* second)
+{
+  XBUFFER firstbuffer;
+  XBUFFER secondbuffer;
+
+  if(!first || !second || (first->GetType() != second->GetType()) ||
+     !first->SetToBuffer(firstbuffer, false) || !second->SetToBuffer(secondbuffer, false) ||
+     (firstbuffer.GetSize() != secondbuffer.GetSize()))
+    {
+      return false;
+    }
+
+  if(!firstbuffer.GetSize()) return true;
+
+  return !memcmp(firstbuffer.Get(), secondbuffer.Get(), firstbuffer.GetSize());
+}
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @fn         bool DIOSTREAMTLS13HANDSHAKESERVER::DIOSTREAMTLS13_HANDSHAKESERVER_ExtensionIsEqual(DIOSTREAMTLS_MSG_EXTENSION* first, DIOSTREAMTLS_MSG_EXTENSION* second)
+* @brief      Extension is equal
+* @ingroup    DATAIO
+* 
+* @param[in]  first : Pointer to first.
+* @param[in]  second : Pointer to second.
+* 
+* @return     bool : true if the operation is successful; otherwise false.
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
 
 /**-------------------------------------------------------------------------------------------------------------------
 *

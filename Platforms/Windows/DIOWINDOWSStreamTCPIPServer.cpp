@@ -79,44 +79,6 @@
 /*---- CLASS MEMBERS -------------------------------------------------------------------------------------------------*/
 
 #ifdef DIO_STREAMTLS_ACTIVE
-/**-------------------------------------------------------------------------------------------------------------------
-*
-* @brief      During one accept-slot TLS handshake, flush TX/RX on already-connected peers.
-* @note       Handshake_Server blocks the accept thread; without this, challenge Write stalls
-*             and concurrent CLIENT1/CLIENT2/VIEWER fail Auth (clients-before-server).
-*
-*---------------------------------------------------------------------------------------------------------------------*/
-static void DIOWINDOWSSTREAMTCPIPSERVER_HandshakeSiblingPump(void* context, void* selfstream)
-{
-  DIOWINDOWSSTREAMTCPIPSERVER* diostreamserver = (DIOWINDOWSSTREAMTCPIPSERVER*)context;
-  DIOWINDOWSSTREAMTCPIP*       self            = (DIOWINDOWSSTREAMTCPIP*)selfstream;
-
-  if(!diostreamserver || !diostreamserver->GetMultiSocketStreams())
-    {
-      return;
-    }
-
-  for(XDWORD c=0; c<diostreamserver->GetMultiSocketStreams()->GetSize(); c++)
-    {
-      DIOWINDOWSSTREAMTCPIP* peer = (DIOWINDOWSSTREAMTCPIP*)diostreamserver->GetMultiSocketStreams()->Get(c);
-      if(!peer || (peer == self))
-        {
-          continue;
-        }
-
-      if(!peer->GetServerMultiSocketSession())
-        {
-          continue;
-        }
-
-      if(peer->GetStatus() != DIOSTREAMSTATUS_CONNECTED)
-        {
-          continue;
-        }
-
-      peer->SocketBuffers_Exchange();
-    }
-}
 #endif
 
 
@@ -889,7 +851,7 @@ void DIOWINDOWSSTREAMTCPIPSERVER::ThreadConnection(void* data)
                                                                                                 if(diostream->GetConfig() && diostream->GetConfig()->IsTLS())
                                                                                                   {
                                                                                                     DIOSTREAMTLS<DIOWINDOWSSTREAMTCPIP>* tlsstream = (DIOSTREAMTLS<DIOWINDOWSSTREAMTCPIP>*)diostream;
-                                                                                                    tlsstream->SetHandshakeSiblingPump(DIOWINDOWSSTREAMTCPIPSERVER_HandshakeSiblingPump, diostreamserver);
+                                                                                                    tlsstream->SetHandshakeSiblingPump(DIOWINDOWSSTREAMTCPIPSERVER::DIOWINDOWSSTREAMTCPIPSERVER_HandshakeSiblingPump, diostreamserver);
                                                                                                     tlsok = tlsstream->Handshake_ServerAccepted();
                                                                                                     tlsstream->SetHandshakeSiblingPump(NULL, NULL);
                                                                                                   }
@@ -1117,6 +1079,46 @@ void DIOWINDOWSSTREAMTCPIPSERVER::ThreadConnection(void* data)
     }
 }
 
+
+/**-------------------------------------------------------------------------------------------------------------------
+*
+* @brief      During one accept-slot TLS handshake, flush TX/RX on already-connected peers.
+* @note       Handshake_Server blocks the accept thread; without this, challenge Write stalls
+*             and concurrent CLIENT1/CLIENT2/VIEWER fail Auth (clients-before-server).
+*
+*---------------------------------------------------------------------------------------------------------------------*/
+
+void DIOWINDOWSSTREAMTCPIPSERVER::DIOWINDOWSSTREAMTCPIPSERVER_HandshakeSiblingPump(void* context, void* selfstream)
+{
+  DIOWINDOWSSTREAMTCPIPSERVER* diostreamserver = (DIOWINDOWSSTREAMTCPIPSERVER*)context;
+  DIOWINDOWSSTREAMTCPIP*       self            = (DIOWINDOWSSTREAMTCPIP*)selfstream;
+
+  if(!diostreamserver || !diostreamserver->GetMultiSocketStreams())
+    {
+      return;
+    }
+
+  for(XDWORD c=0; c<diostreamserver->GetMultiSocketStreams()->GetSize(); c++)
+    {
+      DIOWINDOWSSTREAMTCPIP* peer = (DIOWINDOWSSTREAMTCPIP*)diostreamserver->GetMultiSocketStreams()->Get(c);
+      if(!peer || (peer == self))
+        {
+          continue;
+        }
+
+      if(!peer->GetServerMultiSocketSession())
+        {
+          continue;
+        }
+
+      if(peer->GetStatus() != DIOSTREAMSTATUS_CONNECTED)
+        {
+          continue;
+        }
+
+      peer->SocketBuffers_Exchange();
+    }
+}
 
 /**-------------------------------------------------------------------------------------------------------------------
 * 

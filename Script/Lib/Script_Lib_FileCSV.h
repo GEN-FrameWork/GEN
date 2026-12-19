@@ -78,6 +78,11 @@ class SCRIPT_LIB_FILECSV : public SCRIPT_LIB
     bool                  ApplyHeader             (XVECTOR<XSTRING*>* elements);
     bool                  FlushToDisk             ();
 
+
+    static bool ScriptLibFileCSV_VariantToElement(XVARIANT* variant, XSTRING& element);
+    static bool ScriptLibFileCSV_CollectElements(SCRIPT_LIB* library, XVECTOR<XVARIANT*>* params, int startindex, XVECTOR<XSTRING*>* elements);
+    static void ScriptLibFileCSV_DeleteElements(XVECTOR<XSTRING*>* elements);
+
     void                  Clean                   ();
 
     XFILECSV*             filecsv;

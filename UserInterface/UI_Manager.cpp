@@ -2147,71 +2147,13 @@ bool UI_MANAGER::ModalLayer_PadComboMenuRect(GRP2DCANVAS* live, double& rx, doub
 
 // Phosphor-lime / named-green poison signature (live GetBitmap was measured inventing ~18,255,12
 // while GetPixel still saw page charcoal). Used only to reject a bad underlay snapshot.
-static bool UI_Manager_IsComboPoisonLime(GRP2DCOLOR* px)
-{
-  if(!px) return false;
-  GRP2DCOLOR_RGBA8* c = (GRP2DCOLOR_RGBA8*)px;
-  return (c->r <= 40) && (c->g >= 200) && (c->b <= 40) && (c->g > (XBYTE)(c->r + 100));
-}
 
 
-static bool UI_Manager_BitmapHasComboPoisonLime(GRPBITMAP* bmp)
-{
-  if(!bmp) return false;
-  const int bw = (int)bmp->GetWidth();
-  const int bh = (int)bmp->GetHeight();
-  if(bw < 1 || bh < 1) return false;
-
-  const int samples[][2] =
-    {
-      { 0, 0 },
-      { bw - 1, 0 },
-      { 0, bh - 1 },
-      { bw - 1, bh - 1 },
-      { bw / 2, bh / 2 },
-      { bw / 2, 0 },
-      { 0, bh / 2 },
-      { bw / 2, bh - 1 },
-      { bw - 1, bh / 2 }
-    };
-
-  for(size_t i = 0; i < sizeof(samples) / sizeof(samples[0]); i++)
-    {
-      const int sx = samples[i][0];
-      const int sy = samples[i][1];
-      if(sx < 0 || sy < 0 || sx >= bw || sy >= bh) continue;
-      if(UI_Manager_IsComboPoisonLime(bmp->GetPixel(sx, sy))) return true;
-    }
-  return false;
-}
 
 
 // Scoped combo underlay capture via GetBitmap (row memcpy). GetBitmap used to invent phosphor-lime
 // for this overhang when sized from the AGG clip / with uninitialised dest rows — that primitive is
 // now buffer-clamped; keep the lime reject below as a safety net.
-static GRPBITMAP* UI_Manager_CaptureComboRect(GRP2DCANVAS* live, double rx, double ry, double rw, double rh)
-{
-  if(!live) return NULL;
-  if(rw < 1.0 || rh < 1.0) return NULL;
-
-  const int canvas_w = (int)live->GetWidth();
-  const int canvas_h = (int)live->GetHeight();
-  if(canvas_w < 1 || canvas_h < 1) return NULL;
-
-  double x = rx;
-  double y = ry;
-  double w = rw;
-  double h = rh;
-
-  if(x < 0.0) { w += x; x = 0.0; }
-  if(y < 0.0) { h += y; y = 0.0; }
-  if(w < 1.0 || h < 1.0) return NULL;
-  if(x + w > (double)canvas_w) w = (double)canvas_w - x;
-  if(y + h > (double)canvas_h) h = (double)canvas_h - y;
-  if(w < 1.0 || h < 1.0) return NULL;
-
-  return live->GetBitmap(x, y, w, h);
-}
 
 
 /**-------------------------------------------------------------------------------------------------------------------
@@ -2238,13 +2180,13 @@ bool UI_MANAGER::ModalLayer_CaptureComboMenuBackdrop(GRP2DCANVAS* live, double r
   // Full-canvas clip so form overflow:hidden cannot shrink the readable overhang.
   live->SetClipBox(0.0, canvas_h - 1.0, canvas_w - 1.0, 0.0);
 
-  GRPBITMAP* snapped = UI_Manager_CaptureComboRect(live, rx, ry, rw, rh);
+  GRPBITMAP* snapped = UI_MANAGER::UI_Manager_CaptureComboRect(live, rx, ry, rw, rh);
   live->SetClipBox(clip_saved);
 
   if(!snapped) return false;
 
   // Belt-and-suspenders: never install a lime underlay (keep previous snapshot if any).
-  if(UI_Manager_BitmapHasComboPoisonLime(snapped))
+  if(UI_MANAGER::UI_Manager_BitmapHasComboPoisonLime(snapped))
     {
       GRPFACTORY::GetInstance().DeleteBitmap(snapped);
       return false;
@@ -3992,39 +3934,6 @@ bool UI_MANAGER::ForgetPreselectIfUnder(UI_ELEMENT* root)
 }
 
 
-/**-------------------------------------------------------------------------------------------------------------------
-*
-* @fn         bool UI_Element_HoverNeedsRedraw
-* @brief      True when entering/leaving preselect must invalidate the element.
-* @note       INTERNAL / FILE LOCAL. Classic Essential Desktop dock buttons (switch-off, chrome-btn, …)
-*             author no visiblelimit preselect/select chrome and no CSS :hover rules — a MustReDraw on
-*             hover only re-ran Draw_Option and could erase sibling taskbar icons (menu-app) sitting on
-*             the same full-width strip. Skip that redraw when hover has nothing visual to change.
-* @ingroup    USERINTERFACE
-*
-* --------------------------------------------------------------------------------------------------------------------*/
-static bool UI_Element_HoverNeedsRedraw(UI_ELEMENT* element)
-{
-  if(!element) return false;
-  if(element->GetStyleHasStateRules()) return true;
-  if(element->IsTransitioning())       return true;
-
-  UI_ELEMENT_OPTION* opt = dynamic_cast<UI_ELEMENT_OPTION*>(element);
-  if(opt)
-    {
-      XDWORD vl = opt->GetVisibleLimitType();
-      if(vl & (UI_ELEMENT_OPTION_VISIBLE_LIMIT_PRESELECT |
-               UI_ELEMENT_OPTION_VISIBLE_LIMIT_SELECT    |
-               UI_ELEMENT_OPTION_VISIBLE_LIMIT_ACTIVE))
-        {
-          return true;
-        }
-
-      if(opt->GetBackgroundColor() && (opt->GetBackgroundColor()->GetAlpha() > 0)) return true;
-    }
-
-  return false;
-}
 
 
 /**-------------------------------------------------------------------------------------------------------------------
@@ -4048,7 +3957,7 @@ bool UI_MANAGER::ResetPreselect()
 
   // Same gate as PreSelectElement: Essential Desktop dock buttons have no hover chrome —
   // redrawing them on pointer-leave wiped sibling taskbar icons (menu-app) for no benefit.
-  if(UI_Element_HoverNeedsRedraw(leaving)) Elements_SetToRedraw(leaving);
+  if(UI_MANAGER::UI_Element_HoverNeedsRedraw(leaving)) Elements_SetToRedraw(leaving);
 
   preselect_element = NULL; 
 
@@ -9811,7 +9720,7 @@ UI_ELEMENT* UI_MANAGER::PreSelectElement(UI_ELEMENT* element, int x, int y)
               // section-change blank-flash bug under investigation (see Informe_tecnico_GEN_UI_CSS_video.md).
               // Also skip when hover has no visual (no CSS :hover / visiblelimit ring) — Essential Desktop
               // dock icons must not redraw on preselect (that wiped menu-app siblings on the taskbar).
-              if(preselectchanged && UI_Element_HoverNeedsRedraw(element)) Elements_SetToRedraw(element);
+              if(preselectchanged && UI_MANAGER::UI_Element_HoverNeedsRedraw(element)) Elements_SetToRedraw(element);
 
               last_xposition = x;
               last_yposition = y;
@@ -13159,6 +13068,102 @@ void UI_MANAGER::RefreshFlexProgressBarTracks(UI_ELEMENT* element, UI_SKIN* skin
     }
 }
 
+
+/**-------------------------------------------------------------------------------------------------------------------
+*
+* @fn         bool UI_MANAGER::UI_Element_HoverNeedsRedraw
+* @brief      True when entering/leaving preselect must invalidate the element.
+* @note       INTERNAL / FILE LOCAL. Classic Essential Desktop dock buttons (switch-off, chrome-btn, …)
+*             author no visiblelimit preselect/select chrome and no CSS :hover rules — a MustReDraw on
+*             hover only re-ran Draw_Option and could erase sibling taskbar icons (menu-app) sitting on
+*             the same full-width strip. Skip that redraw when hover has nothing visual to change.
+* @ingroup    USERINTERFACE
+*
+* --------------------------------------------------------------------------------------------------------------------*/
+
+bool UI_MANAGER::UI_Manager_IsComboPoisonLime(GRP2DCOLOR* px)
+{
+  if(!px) return false;
+  GRP2DCOLOR_RGBA8* c = (GRP2DCOLOR_RGBA8*)px;
+  return (c->r <= 40) && (c->g >= 200) && (c->b <= 40) && (c->g > (XBYTE)(c->r + 100));
+}
+
+bool UI_MANAGER::UI_Manager_BitmapHasComboPoisonLime(GRPBITMAP* bmp)
+{
+  if(!bmp) return false;
+  const int bw = (int)bmp->GetWidth();
+  const int bh = (int)bmp->GetHeight();
+  if(bw < 1 || bh < 1) return false;
+
+  const int samples[][2] =
+    {
+      { 0, 0 },
+      { bw - 1, 0 },
+      { 0, bh - 1 },
+      { bw - 1, bh - 1 },
+      { bw / 2, bh / 2 },
+      { bw / 2, 0 },
+      { 0, bh / 2 },
+      { bw / 2, bh - 1 },
+      { bw - 1, bh / 2 }
+    };
+
+  for(size_t i = 0; i < sizeof(samples) / sizeof(samples[0]); i++)
+    {
+      const int sx = samples[i][0];
+      const int sy = samples[i][1];
+      if(sx < 0 || sy < 0 || sx >= bw || sy >= bh) continue;
+      if(UI_MANAGER::UI_Manager_IsComboPoisonLime(bmp->GetPixel(sx, sy))) return true;
+    }
+  return false;
+}
+
+GRPBITMAP* UI_MANAGER::UI_Manager_CaptureComboRect(GRP2DCANVAS* live, double rx, double ry, double rw, double rh)
+{
+  if(!live) return NULL;
+  if(rw < 1.0 || rh < 1.0) return NULL;
+
+  const int canvas_w = (int)live->GetWidth();
+  const int canvas_h = (int)live->GetHeight();
+  if(canvas_w < 1 || canvas_h < 1) return NULL;
+
+  double x = rx;
+  double y = ry;
+  double w = rw;
+  double h = rh;
+
+  if(x < 0.0) { w += x; x = 0.0; }
+  if(y < 0.0) { h += y; y = 0.0; }
+  if(w < 1.0 || h < 1.0) return NULL;
+  if(x + w > (double)canvas_w) w = (double)canvas_w - x;
+  if(y + h > (double)canvas_h) h = (double)canvas_h - y;
+  if(w < 1.0 || h < 1.0) return NULL;
+
+  return live->GetBitmap(x, y, w, h);
+}
+
+bool UI_MANAGER::UI_Element_HoverNeedsRedraw(UI_ELEMENT* element)
+{
+  if(!element) return false;
+  if(element->GetStyleHasStateRules()) return true;
+  if(element->IsTransitioning())       return true;
+
+  UI_ELEMENT_OPTION* opt = dynamic_cast<UI_ELEMENT_OPTION*>(element);
+  if(opt)
+    {
+      XDWORD vl = opt->GetVisibleLimitType();
+      if(vl & (UI_ELEMENT_OPTION_VISIBLE_LIMIT_PRESELECT |
+               UI_ELEMENT_OPTION_VISIBLE_LIMIT_SELECT    |
+               UI_ELEMENT_OPTION_VISIBLE_LIMIT_ACTIVE))
+        {
+          return true;
+        }
+
+      if(opt->GetBackgroundColor() && (opt->GetBackgroundColor()->GetAlpha() > 0)) return true;
+    }
+
+  return false;
+}
 
 /**-------------------------------------------------------------------------------------------------------------------
 *

@@ -61,19 +61,8 @@
 
 /*---- CLASS MEMBERS -------------------------------------------------------------------------------------------------*/
 
-static void DIOANDROIDCAMERA_OnDisconnected(void* context, ACameraDevice* device)
-{
-  (void)context;
-  (void)device;
-}
 
 
-static void DIOANDROIDCAMERA_OnError(void* context, ACameraDevice* device, int error)
-{
-  (void)context;
-  (void)device;
-  (void)error;
-}
 
 
 /**-------------------------------------------------------------------------------------------------------------------
@@ -149,8 +138,8 @@ bool DIOANDROIDCAMERA::OpenDevice()
   ACameraDevice_StateCallbacks callbacks;
   memset(&callbacks, 0, sizeof(callbacks));
   callbacks.context        = this;
-  callbacks.onDisconnected = DIOANDROIDCAMERA_OnDisconnected;
-  callbacks.onError        = DIOANDROIDCAMERA_OnError;
+  callbacks.onDisconnected = DIOANDROIDCAMERA::DIOANDROIDCAMERA_OnDisconnected;
+  callbacks.onError        = DIOANDROIDCAMERA::DIOANDROIDCAMERA_OnError;
 
   // Exclusive open: fails if another client already holds the device.
   st = ACameraManager_openCamera(manager, camid, &callbacks, &device);
@@ -260,8 +249,21 @@ bool DIOANDROIDCAMERA::CaptureOneFrame(DIOCAMERAFRAME& frame)
 }
 
 
+void DIOANDROIDCAMERA::DIOANDROIDCAMERA_OnDisconnected(void* context, ACameraDevice* device)
+{
+  (void)context;
+  (void)device;
+}
+
+void DIOANDROIDCAMERA::DIOANDROIDCAMERA_OnError(void* context, ACameraDevice* device, int error)
+{
+  (void)context;
+  (void)device;
+  (void)error;
+}
 /**-------------------------------------------------------------------------------------------------------------------
 * 
+
 * @fn         void DIOANDROIDCAMERA::Clean()
 * @brief      Clean the attributes of the class: Default initialize
 * @note       INTERNAL

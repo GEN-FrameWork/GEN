@@ -45,6 +45,7 @@ enum DIOURL_HOSTTYPE
   DIOURL_HOSTTYPE_DNS,
   DIOURL_HOSTTYPE_IPV4,
   DIOURL_HOSTTYPE_IPV6,
+
 };
 
 /*---- CLASS ---------------------------------------------------------------------------------------------------------*/
@@ -114,6 +115,14 @@ class DIOURL : public XSTRING
     static bool               Host_Canonicalize                (XCHAR* host, XSTRING& canonicalhost, DIOURL_HOSTTYPE& type);
 
   private:
+
+    static bool DIOURL_IsIPv4Range(const XCHAR* host, XDWORD length);
+    static bool DIOURL_IsIPv4(XCHAR* host);
+    static bool DIOURL_IsIPv6(XCHAR* host);
+    static bool DIOURL_IDNACodePointAllowed(XDWORD point, bool first);
+    static XBYTE DIOURL_PunycodeDigit(XDWORD digit);
+    static XDWORD DIOURL_PunycodeAdapt(XDWORD delta, XDWORD points, bool first);
+    static bool DIOURL_PunycodeLabel(XSTRING& label, XSTRING& output);
 
     void                      Clean                             ();
 

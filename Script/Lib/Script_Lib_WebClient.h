@@ -63,6 +63,20 @@ class SCRIPT_LIB_WEBCLIENT : public SCRIPT_LIB
 
   private:
 
+    friend void Call_WebClient_Get(SCRIPT_LIB* library, SCRIPT* script, XVECTOR<XVARIANT*>* params, XVARIANT* returnvalue);
+    friend void Call_WebClient_Post(SCRIPT_LIB* library, SCRIPT* script, XVECTOR<XVARIANT*>* params, XVARIANT* returnvalue);
+    friend void Call_WebClient_GetToFile(SCRIPT_LIB* library, SCRIPT* script, XVECTOR<XVARIANT*>* params, XVARIANT* returnvalue);
+    friend void Call_WebClient_GetBody(SCRIPT_LIB* library, SCRIPT* script, XVECTOR<XVARIANT*>* params, XVARIANT* returnvalue);
+    friend void Call_WebClient_GetStatus(SCRIPT_LIB* library, SCRIPT* script, XVECTOR<XVARIANT*>* params, XVARIANT* returnvalue);
+    friend void Call_WebClient_GetHeader(SCRIPT_LIB* library, SCRIPT* script, XVECTOR<XVARIANT*>* params, XVARIANT* returnvalue);
+    friend void Call_WebClient_GetLastError(SCRIPT_LIB* library, SCRIPT* script, XVECTOR<XVARIANT*>* params, XVARIANT* returnvalue);
+    friend void Call_WebClient_SetLogin(SCRIPT_LIB* library, SCRIPT* script, XVECTOR<XVARIANT*>* params, XVARIANT* returnvalue);
+    friend void Call_WebClient_DoStopHTTPError(SCRIPT_LIB* library, SCRIPT* script, XVECTOR<XVARIANT*>* params, XVARIANT* returnvalue);
+
+    static SCRIPT_LIB_WEBCLIENT* ScriptLibWebClient_AsLib(SCRIPT_LIB* library);
+    static XCHAR* ScriptLibWebClient_OptionalHeader(SCRIPT_LIB* library, XVECTOR<XVARIANT*>* params, int index, XSTRING& storage);
+    static int ScriptLibWebClient_OptionalTimeout(SCRIPT_LIB* library, XVECTOR<XVARIANT*>* params, int index);
+
     void                  Clean                   ();
 
     DIOWEBCLIENT*         webclient;

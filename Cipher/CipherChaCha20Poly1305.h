@@ -60,6 +60,9 @@ class CIPHERCHACHA20POLY1305 : public CIPHER
     static void           Poly1305                     (const XBYTE key[32], const XBYTE* message, XQWORD size, XBYTE tag[16]);
     static bool           CalculateTag                 (const XBYTE key[CIPHERCHACHA20POLY1305_KEYSIZE], const XBYTE nonce[CIPHERCHACHA20POLY1305_NONCESIZE], XBUFFER& additionaldata, const XBYTE* ciphertext, XDWORD size, XBYTE tag[16]);
     bool                  GetRawKey                    (XBYTE key[CIPHERCHACHA20POLY1305_KEYSIZE]);
+
+    static void CIPHERCHACHA20POLY1305_SecureErase(void* data, XDWORD size);
+
     void                  Clean                        ();
 
     bool                  keyisready;

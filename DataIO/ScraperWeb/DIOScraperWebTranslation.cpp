@@ -243,237 +243,14 @@ void DIOTRANSLATION_RESULT::Clean()
 
 
 
-/**-------------------------------------------------------------------------------------------------------------------
-*
-* @fn         static bool DIOSCRAPERWEBTRANSLATION_IsPrintfConversion(XCHAR character)
-* @brief      True if character is a C/C++ printf conversion specifier
-* @ingroup    DATAIO
-*
-* --------------------------------------------------------------------------------------------------------------------*/
-static bool DIOSCRAPERWEBTRANSLATION_IsPrintfConversion(XCHAR character)
-{
-  switch(character)
-    {
-      case _C('d') :
-      case _C('i') :
-      case _C('o') :
-      case _C('u') :
-      case _C('x') :
-      case _C('X') :
-      case _C('e') :
-      case _C('E') :
-      case _C('f') :
-      case _C('F') :
-      case _C('g') :
-      case _C('G') :
-      case _C('a') :
-      case _C('A') :
-      case _C('c') :
-      case _C('s') :
-      case _C('p') :
-      case _C('n') : return true;
-      // '%' is NOT a conversion here: literal percent is only "%%" (handled above).
-      // Treating '%' as conversion after a width wrongly matches "%20%d" as "%20%".
-
-           default  : return false;
-    }
-}
 
 
-/**-------------------------------------------------------------------------------------------------------------------
-*
-* @fn         static int DIOSCRAPERWEBTRANSLATION_GetPrintfFormatLength(XSTRING& text, int start)
-* @brief      Length of a complete printf mask at start, or 0 if not a mask
-* @ingroup    DATAIO
-*
-* --------------------------------------------------------------------------------------------------------------------*/
-static int DIOSCRAPERWEBTRANSLATION_GetPrintfFormatLength(XSTRING& text, int start)
-{
-  int size = (int)text.GetSize();
-  int i;
-
-  if((start < 0) || (start >= size))         return 0;
-  if(text.Get()[start] != _C('%'))          return 0;
-
-  i = start + 1;
-  if(i >= size) return 0;
-
-  // Escaped percent "%%"
-  if(text.Get()[i] == _C('%')) return 2;
-
-  // Flags
-  while(i < size)
-    {
-      XCHAR c = text.Get()[i];
-      if((c == _C('+')) || (c == _C('-')) || (c == _C(' ')) || (c == _C('#')) || (c == _C('0')))
-            i++;
-       else break;
-    }
-
-  // Width
-  if((i < size) && (text.Get()[i] == _C('*')))
-    {
-      i++;
-    }
-   else
-    {
-      while((i < size) && (text.Get()[i] >= _C('0')) && (text.Get()[i] <= _C('9')))
-        {
-          i++;
-        }
-    }
-
-  // Precision
-  if((i < size) && (text.Get()[i] == _C('.')))
-    {
-      i++;
-      if((i < size) && (text.Get()[i] == _C('*')))
-        {
-          i++;
-        }
-       else
-        {
-          while((i < size) && (text.Get()[i] >= _C('0')) && (text.Get()[i] <= _C('9')))
-            {
-              i++;
-            }
-        }
-    }
-
-  // Length modifier
-  if(i < size)
-    {
-      XCHAR c = text.Get()[i];
-
-      if(c == _C('h'))
-        {
-          i++;
-          if((i < size) && (text.Get()[i] == _C('h'))) i++;
-        }
-       else if(c == _C('l'))
-        {
-          i++;
-          if((i < size) && (text.Get()[i] == _C('l'))) i++;
-        }
-       else if((c == _C('L')) || (c == _C('j')) || (c == _C('z')) || (c == _C('t')))
-        {
-          i++;
-        }
-       else if(c == _C('I'))
-        {
-          if(((i + 2) < size) && (text.Get()[i + 1] == _C('3')) && (text.Get()[i + 2] == _C('2')))
-            {
-              i += 3;
-            }
-           else if(((i + 2) < size) && (text.Get()[i + 1] == _C('6')) && (text.Get()[i + 2] == _C('4')))
-            {
-              i += 3;
-            }
-           else
-            {
-              i++;
-            }
-        }
-    }
-
-  if((i < size) && DIOSCRAPERWEBTRANSLATION_IsPrintfConversion(text.Get()[i]))
-    {
-      return (i + 1) - start;
-    }
-
-  return 0;
-}
 
 
-/**-------------------------------------------------------------------------------------------------------------------
-*
-* @fn         static bool DIOSCRAPERWEBTRANSLATION_IsPercentHex(XSTRING& text, int start)
-* @brief      True if text at start is a valid URL "%HH" escape
-* @ingroup    DATAIO
-*
-* --------------------------------------------------------------------------------------------------------------------*/
-static bool DIOSCRAPERWEBTRANSLATION_IsPercentHex(XSTRING& text, int start)
-{
-  if((start + 2) >= (int)text.GetSize()) return false;
-  if(text.Get()[start] != _C('%'))       return false;
-
-  XCHAR h1 = text.Get()[start + 1];
-  XCHAR h2 = text.Get()[start + 2];
-  bool  h1hex = (((h1 >= _C('0')) && (h1 <= _C('9'))) ||
-                 ((h1 >= _C('A')) && (h1 <= _C('F'))) ||
-                 ((h1 >= _C('a')) && (h1 <= _C('f'))));
-  bool  h2hex = (((h2 >= _C('0')) && (h2 <= _C('9'))) ||
-                 ((h2 >= _C('A')) && (h2 <= _C('F'))) ||
-                 ((h2 >= _C('a')) && (h2 <= _C('f'))));
-
-  return (h1hex && h2hex);
-}
 
 
-/**-------------------------------------------------------------------------------------------------------------------
-*
-* @fn         static bool DIOSCRAPERWEBTRANSLATION_IsClassicPrintfConv(XCHAR character)
-* @brief      Classic integer/string printf conversions worth preserving over URL %HH
-* @ingroup    DATAIO
-*
-* --------------------------------------------------------------------------------------------------------------------*/
-static bool DIOSCRAPERWEBTRANSLATION_IsClassicPrintfConv(XCHAR character)
-{
-  switch(character)
-    {
-      case _C('d') :
-      case _C('i') :
-      case _C('o') :
-      case _C('u') :
-      case _C('x') :
-      case _C('X') :
-      case _C('c') :
-      case _C('s') :
-      case _C('p') :
-      case _C('n') : return true;
-           default  : return false;
-    }
-}
 
 
-/**-------------------------------------------------------------------------------------------------------------------
-*
-* @fn         static bool DIOSCRAPERWEBTRANSLATION_ShouldProtectPrintf(XSTRING& text, int start, int len)
-* @brief      Whether a printf mask at start should be shielded from URL decoding
-* @ingroup    DATAIO
-*
-* --------------------------------------------------------------------------------------------------------------------*/
-static bool DIOSCRAPERWEBTRANSLATION_ShouldProtectPrintf(XSTRING& text, int start, int len)
-{
-  if(len <= 0) return false;
-
-  // Pure printf (no "%HH" ambiguity): %s, %d, %.2f, %%...
-  if(!DIOSCRAPERWEBTRANSLATION_IsPercentHex(text, start)) return true;
-
-  // "%2d" / "%2x" / "%2s"... — prefer printf over URL for classic conversions.
-  if(len == 3)
-    {
-      return DIOSCRAPERWEBTRANSLATION_IsClassicPrintfConv(text.Get()[start + 2]);
-    }
-
-  if(len >= 4)
-    {
-      XCHAR after = text.Get()[start + 1];
-
-      // Flagged / zero-padded / precision forms: %08X, %+d, %.2f...
-      if((after == _C('0')) || (after == _C('+')) || (after == _C('-')) ||
-         (after == _C('#')) || (after == _C(' ')) || (after == _C('.')) ||
-         (after == _C('*')))
-        {
-          return true;
-        }
-
-      // "%20of" / "%20at" look like printf "%20o" / "%20a" but are URL "%20" + text.
-      return false;
-    }
-
-  return false;
-}
 
 
 /**-------------------------------------------------------------------------------------------------------------------
@@ -518,87 +295,8 @@ DIOSCRAPERWEBTRANSLATION::~DIOSCRAPERWEBTRANSLATION()
 }
 
 
-/**-------------------------------------------------------------------------------------------------------------------
-*
-* @fn         static int DIOSCRAPERWEBTRANSLATION_HexDigit(XCHAR character)
-* @brief      Hex digit value or -1.
-* @ingroup    DATAIO
-*
-* --------------------------------------------------------------------------------------------------------------------*/
-static int DIOSCRAPERWEBTRANSLATION_HexDigit(XCHAR character)
-{
-  if((character >= _C('0')) && (character <= _C('9'))) return (int)(character - _C('0'));
-  if((character >= _C('a')) && (character <= _C('f'))) return (int)(character - _C('a')) + 10;
-  if((character >= _C('A')) && (character <= _C('F'))) return (int)(character - _C('A')) + 10;
-  return -1;
-}
 
 
-/**-------------------------------------------------------------------------------------------------------------------
-*
-* @fn         static void DIOSCRAPERWEBTRANSLATION_UnescapeJSONString(XSTRING& text)
-* @brief      Decode JSON string escapes (\uXXXX, \n, \t, \", \\, \/) left by raw ExtractBetween scrapers.
-* @ingroup    DATAIO
-*
-* --------------------------------------------------------------------------------------------------------------------*/
-static void DIOSCRAPERWEBTRANSLATION_UnescapeJSONString(XSTRING& text)
-{
-  XSTRING out;
-  XCHAR*  source = text.Get();
-  int     size   = (int)text.GetSize();
-
-  out.Empty();
-  if(!source || (size <= 0)) return;
-
-  for(int c=0; c<size; c++)
-    {
-      if((source[c] != _C('\\')) || ((c + 1) >= size))
-        {
-          out.Add(source[c]);
-          continue;
-        }
-
-      XCHAR escaped = source[++c];
-
-      if(escaped == _C('n'))  { out.Add(_C('\n')); continue; }
-      if(escaped == _C('r'))  { out.Add(_C('\r')); continue; }
-      if(escaped == _C('t'))  { out.Add(_C('\t')); continue; }
-      if((escaped == _C('"')) || (escaped == _C('\\')) || (escaped == _C('/')))
-        {
-          out.Add(escaped);
-          continue;
-        }
-
-      if((escaped == _C('u')) && ((c + 4) < size))
-        {
-          int code  = 0;
-          int hexok = true;
-
-          for(int h=1; h<=4; h++)
-            {
-              int value = DIOSCRAPERWEBTRANSLATION_HexDigit(source[c + h]);
-              if(value < 0)
-                {
-                  hexok = false;
-                  break;
-                }
-              code = (code << 4) | value;
-            }
-
-          if(hexok)
-            {
-              out.Add((XCHAR)code);
-              c += 4;
-              continue;
-            }
-        }
-
-      out.Add(_C('\\'));
-      out.Add(escaped);
-    }
-
-  text = out;
-}
 
 
 /**-------------------------------------------------------------------------------------------------------------------
@@ -620,17 +318,17 @@ bool DIOSCRAPERWEBTRANSLATION::DecodeTranslationText(XSTRING& text)
   if(text.IsEmpty()) return false;
 
   // Google/MyMemory JSON often leaves \u003d for '=' and \" when ExtractBetween is used.
-  DIOSCRAPERWEBTRANSLATION_UnescapeJSONString(text);
+  DIOSCRAPERWEBTRANSLATION::DIOSCRAPERWEBTRANSLATION_UnescapeJSONString(text);
 
   // Protect complete printf masks (%s, %d, %2d, %08X, %%...) before URL decode.
   // Ambiguous cases ("%20of" vs "%20o", "%2d" vs URL 0x2D) resolved by
-  // DIOSCRAPERWEBTRANSLATION_ShouldProtectPrintf.
+  // DIOSCRAPERWEBTRANSLATION::DIOSCRAPERWEBTRANSLATION_ShouldProtectPrintf.
   for(int c = 0; c < (int)text.GetSize(); )
     {
       if(text.Get()[c] == _C('%'))
         {
-          int len = DIOSCRAPERWEBTRANSLATION_GetPrintfFormatLength(text, c);
-          if((len > 0) && DIOSCRAPERWEBTRANSLATION_ShouldProtectPrintf(text, c, len))
+          int len = DIOSCRAPERWEBTRANSLATION::DIOSCRAPERWEBTRANSLATION_GetPrintfFormatLength(text, c);
+          if((len > 0) && DIOSCRAPERWEBTRANSLATION::DIOSCRAPERWEBTRANSLATION_ShouldProtectPrintf(text, c, len))
             {
               XSTRING* mask = GEN_NEW XSTRING();
               XSTRING  token;
@@ -872,6 +570,315 @@ XCHAR* DIOSCRAPERWEBTRANSLATION::GetScriptPath()
   return scriptpath.Get();
 }
 
+
+/**-------------------------------------------------------------------------------------------------------------------
+*
+* @fn         static bool DIOSCRAPERWEBTRANSLATION::DIOSCRAPERWEBTRANSLATION_IsPrintfConversion(XCHAR character)
+* @brief      True if character is a C/C++ printf conversion specifier
+* @ingroup    DATAIO
+*
+* --------------------------------------------------------------------------------------------------------------------*/
+bool DIOSCRAPERWEBTRANSLATION::DIOSCRAPERWEBTRANSLATION_IsPrintfConversion(XCHAR character)
+{
+  switch(character)
+    {
+      case _C('d') :
+      case _C('i') :
+      case _C('o') :
+      case _C('u') :
+      case _C('x') :
+      case _C('X') :
+      case _C('e') :
+      case _C('E') :
+      case _C('f') :
+      case _C('F') :
+      case _C('g') :
+      case _C('G') :
+      case _C('a') :
+      case _C('A') :
+      case _C('c') :
+      case _C('s') :
+      case _C('p') :
+      case _C('n') : return true;
+      // '%' is NOT a conversion here: literal percent is only "%%" (handled above).
+      // Treating '%' as conversion after a width wrongly matches "%20%d" as "%20%".
+
+           default  : return false;
+    }
+}
+
+/**-------------------------------------------------------------------------------------------------------------------
+*
+* @fn         static int DIOSCRAPERWEBTRANSLATION::DIOSCRAPERWEBTRANSLATION_GetPrintfFormatLength(XSTRING& text, int start)
+* @brief      Length of a complete printf mask at start, or 0 if not a mask
+* @ingroup    DATAIO
+*
+* --------------------------------------------------------------------------------------------------------------------*/
+int DIOSCRAPERWEBTRANSLATION::DIOSCRAPERWEBTRANSLATION_GetPrintfFormatLength(XSTRING& text, int start)
+{
+  int size = (int)text.GetSize();
+  int i;
+
+  if((start < 0) || (start >= size))         return 0;
+  if(text.Get()[start] != _C('%'))          return 0;
+
+  i = start + 1;
+  if(i >= size) return 0;
+
+  // Escaped percent "%%"
+  if(text.Get()[i] == _C('%')) return 2;
+
+  // Flags
+  while(i < size)
+    {
+      XCHAR c = text.Get()[i];
+      if((c == _C('+')) || (c == _C('-')) || (c == _C(' ')) || (c == _C('#')) || (c == _C('0')))
+            i++;
+       else break;
+    }
+
+  // Width
+  if((i < size) && (text.Get()[i] == _C('*')))
+    {
+      i++;
+    }
+   else
+    {
+      while((i < size) && (text.Get()[i] >= _C('0')) && (text.Get()[i] <= _C('9')))
+        {
+          i++;
+        }
+    }
+
+  // Precision
+  if((i < size) && (text.Get()[i] == _C('.')))
+    {
+      i++;
+      if((i < size) && (text.Get()[i] == _C('*')))
+        {
+          i++;
+        }
+       else
+        {
+          while((i < size) && (text.Get()[i] >= _C('0')) && (text.Get()[i] <= _C('9')))
+            {
+              i++;
+            }
+        }
+    }
+
+  // Length modifier
+  if(i < size)
+    {
+      XCHAR c = text.Get()[i];
+
+      if(c == _C('h'))
+        {
+          i++;
+          if((i < size) && (text.Get()[i] == _C('h'))) i++;
+        }
+       else if(c == _C('l'))
+        {
+          i++;
+          if((i < size) && (text.Get()[i] == _C('l'))) i++;
+        }
+       else if((c == _C('L')) || (c == _C('j')) || (c == _C('z')) || (c == _C('t')))
+        {
+          i++;
+        }
+       else if(c == _C('I'))
+        {
+          if(((i + 2) < size) && (text.Get()[i + 1] == _C('3')) && (text.Get()[i + 2] == _C('2')))
+            {
+              i += 3;
+            }
+           else if(((i + 2) < size) && (text.Get()[i + 1] == _C('6')) && (text.Get()[i + 2] == _C('4')))
+            {
+              i += 3;
+            }
+           else
+            {
+              i++;
+            }
+        }
+    }
+
+  if((i < size) && DIOSCRAPERWEBTRANSLATION::DIOSCRAPERWEBTRANSLATION_IsPrintfConversion(text.Get()[i]))
+    {
+      return (i + 1) - start;
+    }
+
+  return 0;
+}
+
+/**-------------------------------------------------------------------------------------------------------------------
+*
+* @fn         static bool DIOSCRAPERWEBTRANSLATION::DIOSCRAPERWEBTRANSLATION_IsPercentHex(XSTRING& text, int start)
+* @brief      True if text at start is a valid URL "%HH" escape
+* @ingroup    DATAIO
+*
+* --------------------------------------------------------------------------------------------------------------------*/
+bool DIOSCRAPERWEBTRANSLATION::DIOSCRAPERWEBTRANSLATION_IsPercentHex(XSTRING& text, int start)
+{
+  if((start + 2) >= (int)text.GetSize()) return false;
+  if(text.Get()[start] != _C('%'))       return false;
+
+  XCHAR h1 = text.Get()[start + 1];
+  XCHAR h2 = text.Get()[start + 2];
+  bool  h1hex = (((h1 >= _C('0')) && (h1 <= _C('9'))) ||
+                 ((h1 >= _C('A')) && (h1 <= _C('F'))) ||
+                 ((h1 >= _C('a')) && (h1 <= _C('f'))));
+  bool  h2hex = (((h2 >= _C('0')) && (h2 <= _C('9'))) ||
+                 ((h2 >= _C('A')) && (h2 <= _C('F'))) ||
+                 ((h2 >= _C('a')) && (h2 <= _C('f'))));
+
+  return (h1hex && h2hex);
+}
+
+/**-------------------------------------------------------------------------------------------------------------------
+*
+* @fn         static bool DIOSCRAPERWEBTRANSLATION::DIOSCRAPERWEBTRANSLATION_IsClassicPrintfConv(XCHAR character)
+* @brief      Classic integer/string printf conversions worth preserving over URL %HH
+* @ingroup    DATAIO
+*
+* --------------------------------------------------------------------------------------------------------------------*/
+bool DIOSCRAPERWEBTRANSLATION::DIOSCRAPERWEBTRANSLATION_IsClassicPrintfConv(XCHAR character)
+{
+  switch(character)
+    {
+      case _C('d') :
+      case _C('i') :
+      case _C('o') :
+      case _C('u') :
+      case _C('x') :
+      case _C('X') :
+      case _C('c') :
+      case _C('s') :
+      case _C('p') :
+      case _C('n') : return true;
+           default  : return false;
+    }
+}
+
+/**-------------------------------------------------------------------------------------------------------------------
+*
+* @fn         static bool DIOSCRAPERWEBTRANSLATION::DIOSCRAPERWEBTRANSLATION_ShouldProtectPrintf(XSTRING& text, int start, int len)
+* @brief      Whether a printf mask at start should be shielded from URL decoding
+* @ingroup    DATAIO
+*
+* --------------------------------------------------------------------------------------------------------------------*/
+bool DIOSCRAPERWEBTRANSLATION::DIOSCRAPERWEBTRANSLATION_ShouldProtectPrintf(XSTRING& text, int start, int len)
+{
+  if(len <= 0) return false;
+
+  // Pure printf (no "%HH" ambiguity): %s, %d, %.2f, %%...
+  if(!DIOSCRAPERWEBTRANSLATION::DIOSCRAPERWEBTRANSLATION_IsPercentHex(text, start)) return true;
+
+  // "%2d" / "%2x" / "%2s"... — prefer printf over URL for classic conversions.
+  if(len == 3)
+    {
+      return DIOSCRAPERWEBTRANSLATION::DIOSCRAPERWEBTRANSLATION_IsClassicPrintfConv(text.Get()[start + 2]);
+    }
+
+  if(len >= 4)
+    {
+      XCHAR after = text.Get()[start + 1];
+
+      // Flagged / zero-padded / precision forms: %08X, %+d, %.2f...
+      if((after == _C('0')) || (after == _C('+')) || (after == _C('-')) ||
+         (after == _C('#')) || (after == _C(' ')) || (after == _C('.')) ||
+         (after == _C('*')))
+        {
+          return true;
+        }
+
+      // "%20of" / "%20at" look like printf "%20o" / "%20a" but are URL "%20" + text.
+      return false;
+    }
+
+  return false;
+}
+
+/**-------------------------------------------------------------------------------------------------------------------
+*
+* @fn         static int DIOSCRAPERWEBTRANSLATION::DIOSCRAPERWEBTRANSLATION_HexDigit(XCHAR character)
+* @brief      Hex digit value or -1.
+* @ingroup    DATAIO
+*
+* --------------------------------------------------------------------------------------------------------------------*/
+int DIOSCRAPERWEBTRANSLATION::DIOSCRAPERWEBTRANSLATION_HexDigit(XCHAR character)
+{
+  if((character >= _C('0')) && (character <= _C('9'))) return (int)(character - _C('0'));
+  if((character >= _C('a')) && (character <= _C('f'))) return (int)(character - _C('a')) + 10;
+  if((character >= _C('A')) && (character <= _C('F'))) return (int)(character - _C('A')) + 10;
+  return -1;
+}
+
+void DIOSCRAPERWEBTRANSLATION::DIOSCRAPERWEBTRANSLATION_UnescapeJSONString(XSTRING& text)
+{
+  XSTRING out;
+  XCHAR*  source = text.Get();
+  int     size   = (int)text.GetSize();
+
+  out.Empty();
+  if(!source || (size <= 0)) return;
+
+  for(int c=0; c<size; c++)
+    {
+      if((source[c] != _C('\\')) || ((c + 1) >= size))
+        {
+          out.Add(source[c]);
+          continue;
+        }
+
+      XCHAR escaped = source[++c];
+
+      if(escaped == _C('n'))  { out.Add(_C('\n')); continue; }
+      if(escaped == _C('r'))  { out.Add(_C('\r')); continue; }
+      if(escaped == _C('t'))  { out.Add(_C('\t')); continue; }
+      if((escaped == _C('"')) || (escaped == _C('\\')) || (escaped == _C('/')))
+        {
+          out.Add(escaped);
+          continue;
+        }
+
+      if((escaped == _C('u')) && ((c + 4) < size))
+        {
+          int code  = 0;
+          int hexok = true;
+
+          for(int h=1; h<=4; h++)
+            {
+              int value = DIOSCRAPERWEBTRANSLATION::DIOSCRAPERWEBTRANSLATION_HexDigit(source[c + h]);
+              if(value < 0)
+                {
+                  hexok = false;
+                  break;
+                }
+              code = (code << 4) | value;
+            }
+
+          if(hexok)
+            {
+              out.Add((XCHAR)code);
+              c += 4;
+              continue;
+            }
+        }
+
+      out.Add(_C('\\'));
+      out.Add(escaped);
+    }
+
+  text = out;
+}
+/**-------------------------------------------------------------------------------------------------------------------
+*
+* @fn         static void DIOSCRAPERWEBTRANSLATION::DIOSCRAPERWEBTRANSLATION_UnescapeJSONString(XSTRING& text)
+* @brief      Decode JSON string escapes (\uXXXX, \n, \t, \", \\, \/) left by raw ExtractBetween scrapers.
+* @ingroup    DATAIO
+*
+* --------------------------------------------------------------------------------------------------------------------*/
 
 /**-------------------------------------------------------------------------------------------------------------------
 * 

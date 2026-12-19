@@ -283,11 +283,6 @@ struct DIOCAMERAIP_JPEG_ERROR
   jmp_buf setjmp_buffer;
 };
 
-static void DIOCAMERAIP_JPEG_error_exit(j_common_ptr cinfo)
-{
-  DIOCAMERAIP_JPEG_ERROR* err = (DIOCAMERAIP_JPEG_ERROR*)cinfo->err;
-  longjmp(err->setjmp_buffer, 1);
-}
 #endif
 
 
@@ -309,7 +304,7 @@ bool DIOCAMERAIP::DecodeJPEGToRGB24(XBUFFER& jpeg, DIOCAMERAFRAME& frame)
   struct jpeg_decompress_struct cinfo;
   DIOCAMERAIP_JPEG_ERROR jerr;
   cinfo.err = jpeg_std_error(&jerr.pub);
-  jerr.pub.error_exit = DIOCAMERAIP_JPEG_error_exit;
+  jerr.pub.error_exit = DIOCAMERAIP::DIOCAMERAIP_JPEG_error_exit;
   if(setjmp(jerr.setjmp_buffer))
     {
       jpeg_destroy_decompress(&cinfo);
@@ -353,8 +348,14 @@ bool DIOCAMERAIP::DecodeJPEGToRGB24(XBUFFER& jpeg, DIOCAMERAFRAME& frame)
 }
 
 
+void DIOCAMERAIP::DIOCAMERAIP_JPEG_error_exit(j_common_ptr cinfo)
+{
+  DIOCAMERAIP_JPEG_ERROR* err = (DIOCAMERAIP_JPEG_ERROR*)cinfo->err;
+  longjmp(err->setjmp_buffer, 1);
+}
 /**-------------------------------------------------------------------------------------------------------------------
 * 
+
 * @fn         void DIOCAMERAIP::Clean()
 * @brief      Clean the attributes of the class: Default initialize
 * @note       INTERNAL

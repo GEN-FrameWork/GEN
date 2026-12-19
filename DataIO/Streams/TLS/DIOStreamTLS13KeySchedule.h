@@ -73,6 +73,7 @@ enum DIOSTREAMTLS13KEYSCHEDULE_LEVEL
   DIOSTREAMTLS13KEYSCHEDULE_LEVEL_EARLY                  ,
   DIOSTREAMTLS13KEYSCHEDULE_LEVEL_HANDSHAKE               ,
   DIOSTREAMTLS13KEYSCHEDULE_LEVEL_APPLICATION             ,
+
 };
 
 /*---- CLASS ---------------------------------------------------------------------------------------------------------*/
@@ -130,6 +131,8 @@ class DIOSTREAMTLS13KEYSCHEDULE
 
     bool                                    IsDirectionOfTheClient                            (DIOSTREAMTLSKEYSCHEDULE_DIRECTION direction);
     bool                                    DeriveEmptySecret                                 (XBUFFER& secret, XCHAR* label, XBUFFER& derivedsecret);
+
+    static void DIOStreamTLS_BufferErase(XBUFFER& buffer);
 
     void                                    Clean                                             ();
 

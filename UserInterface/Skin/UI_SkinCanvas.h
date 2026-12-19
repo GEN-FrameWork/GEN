@@ -47,6 +47,7 @@ enum UI_SKINCANVAS_TYPE
 {
   UI_SKINCANVAS_TYPE_UNKNOWN          =  0  ,
   UI_SKINCANVAS_TYPE_FLAT                   ,
+
 };
 
 
@@ -63,9 +64,15 @@ class GRPVIEWPORT;
 class GRP2DCANVAS;
 class GRP2DPATH;
 class UI_LAYOUT;
+class UI_ELEMENT_TEXT;
 class UI_ELEMENT_TEXTBOX;
+class UI_ELEMENT_FORM;
+class UI_ELEMENT_ANIMATION;
+class UI_ELEMENT_CONSOLE;
+class UI_ELEMENT_CONSOLE_LINE;
 class UI_ELEMENT_PROGRESSBAR;
 class UI_PROPERTY_SCROLLEABLE;
+struct GRP2DGRADIENTSTOP;
 
 class UI_SKINCANVAS_REBUILDAREAS : public GRP2DREBUILDAREAS
 {
@@ -276,6 +283,60 @@ class UI_SKINCANVAS : public UI_SKIN, public UI_SKINCANVAS_REBUILDAREAS
 		double														paint_density;
 
 	private:
+
+    static void UI_SkinCanvas_ProgressRadial_AppendArc(GRP2DPATH& path, double cx, double cy, double r, double startdeg, double spandeg, bool& firstpoint);
+    static void DrawScrollPill(GRP2DCANVAS* canvas, double a, double b, double c, double d, double formradius);
+    static void UI_SkinCanvas_ProgressBar_DrawRect(GRP2DCANVAS* canvas, double x1, double y1, double x2, double y2, double radius);
+    static void UI_SkinCanvas_AppendRoundRectPath(GRP2DPATH& path, double minx, double miny, double maxx, double maxy, double r);
+    static bool UI_SkinCanvas_RoundedRectInside(int px, int py, int w, int h, double rTL, double rTR, double rBR, double rBL);
+    static void UI_SkinCanvas_PunchRoundRectCornerTips(GRP2DCANVAS* canvas, GRP2DREBUILDAREA* backdrop, double minx, double miny, double maxx, double maxy, double rTL, double rTR, double rBR, double rBL, const GRP2DCOLOR_RGBA8* parent_override);
+    static bool UI_SkinCanvas_DrawFramedPanelBackground(GRP2DCANVAS* canvas, GRPSCREEN* screen, UI_ELEMENT* element, double x_position, double y_position, double box_w, double box_h);
+    static bool UI_SkinCanvas_DrawFramedLeafBackground(GRP2DCANVAS* canvas, UI_ELEMENT* element, double x_position, double y_position, double box_w, double box_h);
+    static GRPBITMAP* UI_SkinCanvas_BuildSoftShadowBitmap(int shape_w, int shape_h, double rTL, double rTR, double rBR, double rBL, UI_COLOR* shadow_color, int blur_radius);
+    static void UI_SkinCanvas_CompositeSoftShadowBitmap(GRP2DCANVAS* canvas, GRPBITMAP* bitmap, double minx, double miny, int blur_radius);
+    static bool UI_SkinCanvas_DrawSoftShadow_Impl(GRP2DCANVAS* canvas, double minx, double miny, double maxx, double maxy, double rTL, double rTR, double rBR, double rBL, UI_COLOR* shadow_color, int blur_radius);
+    static bool UI_SkinCanvas_DrawSoftShadow(GRP2DCANVAS* canvas, double minx, double miny, double maxx, double maxy, double rTL, double rTR, double rBR, double rBL, UI_COLOR* shadow_color, int blur_radius);
+    static bool UI_SkinCanvas_DrawSoftRingGlow(GRP2DCANVAS* canvas, double cx, double cy, double outer_r, double inner_r, UI_COLOR* shadow_color, int blur_radius);
+    static bool UI_SkinCanvas_DrawSoftShadow_FormCached(GRP2DCANVAS* canvas, UI_ELEMENT_FORM* element_form, double minx, double miny, double maxx, double maxy, double rTL, double rTR, double rBR, double rBL, UI_COLOR* shadow_color, int blur_radius);
+    static void UI_SkinCanvas_MarkSubtreeDirty(UI_ELEMENT* element);
+    static void UI_SkinCanvas_FillRectOpaque(GRP2DCANVAS* canvas, double x, double y, double w, double h, XBYTE r, XBYTE g, XBYTE b);
+    static bool UI_SkinCanvas_IsBackdropPoisonPixel(GRP2DCOLOR* px);
+    static bool UI_SkinCanvas_BitmapHasBackdropPoison(GRPBITMAP* bmp);
+    static void UI_SkinCanvas_FillBitmapOpaque(GRPBITMAP* bmp, XBYTE r, XBYTE g, XBYTE b);
+    static bool UI_SkinCanvas_ResolvePageRGB(UI_LAYOUT* prefer, XBYTE& r, XBYTE& g, XBYTE& b);
+    static void UI_SkinCanvas_DirtyOverlappingLayoutSiblings(UI_ELEMENT* element, double x, double y, double w, double h);
+    static void UI_SkinCanvas_RestoreBackdropIntersection(UI_SKINCANVAS* skin, GRP2DREBUILDAREA* entry, double clip_l, double clip_t, double clip_r, double clip_b);
+    static void UI_SkinCanvas_ProgressBar_DrawGradientRect(GRP2DCANVAS* canvas, double x1, double y1, double x2, double y2, double radius, GRP2DGRADIENTSTOP* stops, double gx1, double gy1, double gx2, double gy2);
+    static double UI_SKINCANVAS_ResolveMaxSize(UI_ELEMENT* element, double fathersize);
+    static double UI_SKINCANVAS_GetWidthStacked(UI_SKIN* skin, GRP2DCANVAS* canvas, XCHAR* string, XCHAR* primaryface = NULL);
+    static bool UI_SKINCANVAS_PrintStacked(UI_SKIN* skin, GRP2DCANVAS* canvas, double x, double y, XCHAR* string, XCHAR* primaryface = NULL);
+    static void UI_SKINCANVAS_WarnUnknownFaceOnce(XCHAR* facename, XCHAR* elementname);
+    static void UI_SKINCANVAS_SelectResolvedFace(UI_SKIN* skin, GRP2DCANVAS* canvas, XCHAR* explicitface, XSTRING* masktext, XCHAR* elementname, XSTRING& previous);
+    static void UI_SKINCANVAS_SelectTextFace(UI_SKIN* skin, GRP2DCANVAS* canvas, UI_ELEMENT_TEXT* element_text, XSTRING& previous);
+    static XDWORD UI_SKINCANVAS_BuildTextFaceStack(UI_SKIN* skin, UI_ELEMENT_TEXT* element_text, XCHAR** outfaces, XDWORD maxfaces, XSTRING& langstorage, XCHAR* primaryface = NULL);
+    static void UI_SKINCANVAS_SelectTextBoxFace(UI_SKIN* skin, GRP2DCANVAS* canvas, UI_ELEMENT_TEXTBOX* element_textbox, XSTRING& previous);
+    static void UI_SKINCANVAS_RestoreTextFace(GRP2DCANVAS* canvas, XSTRING& previous);
+    static void UI_SkinCanvas_GlueRadioButtonImages(UI_ELEMENT_ANIMATION* animation);
+    static void UI_SkinCanvas_SyncChildBoundaryFromAbs(UI_ELEMENT* father, UI_ELEMENT* child);
+    static void UI_SkinCanvas_SyncRadioFlexChildOffsets(UI_ELEMENT* radio);
+    static void UI_SkinCanvas_OpticalNudgeRadioGlyphToText(UI_ELEMENT* radio);
+    static void UI_SkinCanvas_ApplyRadioFlexChildAbs(UI_SKINCANVAS* skin, UI_ELEMENT* radio);
+    static void UI_SkinCanvas_AlignRadioButtonGlyphAndText(UI_SKINCANVAS* skin, UI_ELEMENT* element, bool adjustsizemargin, bool write_boundary);
+    static void UI_SkinCanvas_DistributeRadioGroupPeers(UI_SKINCANVAS* skin, UI_ELEMENT* group);
+    static void UI_SkinCanvas_ShiftSubElementsPosition(UI_ELEMENT* element, double dx, double dy);
+    static void UI_SkinCanvas_ProgressImage_Layout(int allocation, double imgw, double imgh, double textw, double texth, double gap, double& bw, double& bh, double& ox, double& oy, double& tx, double& ty);
+    static void UI_SkinCanvas_ConsolePalette(XBYTE colorindex, int& r, int& g, int& b, int& a, bool light_panel);
+    static XDWORD UI_SkinCanvas_ConsoleWrapEnd(UI_SKIN* skin, GRP2DCANVAS* canvas, XCHAR* text, XDWORD start, XDWORD n, double max_text_w, XCHAR* primaryface = NULL);
+    static XDWORD UI_SkinCanvas_ConsoleMeasureRows(UI_SKIN* skin, GRP2DCANVAS* canvas, UI_ELEMENT_CONSOLE_LINE* line, bool wordwrap, double max_text_w, XCHAR* primaryface = NULL);
+    static double UI_SkinCanvas_ConsoleRowBefore(UI_SKIN* skin, GRP2DCANVAS* canvas, UI_ELEMENT_CONSOLE* console, XDWORD index, bool wordwrap, double max_text_w, XCHAR* face);
+    static XDWORD& UI_SkinCanvas_OverlaySeen(UI_ELEMENT* element);
+    static void UI_SkinCanvas_DirtyConsoleOverlays(UI_ELEMENT* console);
+    static void UI_SkinCanvas_PropertyListClip(GRP2DCANVAS* canvas, XRECT& parent, double left, double top, double right, double bottom);
+    static void UI_SkinCanvas_TreeRect(GRP2DCANVAS* canvas, double x1, double y1, double x2, double y2);
+    static void UI_SkinCanvas_TreeDotsV(GRP2DCANVAS* canvas, double x, double y1, double y2);
+    static void UI_SkinCanvas_TreeDotsH(GRP2DCANVAS* canvas, double y, double x1, double x2);
+    static void UI_SkinCanvas_ContentExtent(UI_ELEMENT* element, bool vx, bool vy, double margin, double& minx, double& maxx, double& miny, double& maxy);
+    static void UI_SkinCanvas_TextObstacle(double x, double ltop, double lbot, const double* ol, const double* orr, const double* ot, const double* ob, int n, double& jumpx, double& aheadleft, double& aheadright);
 
 		void															Clean																		();		
 

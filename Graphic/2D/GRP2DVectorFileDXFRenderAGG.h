@@ -55,6 +55,7 @@ class GRP2DPATH;
 class GRPVECTORFILEDXF;
 class GRPVECTORFILEDXFENTITY;
 class GRPVECTORFILEDXFTEXTSECTIONENTITIES;
+class GRPVECTORFILEDXFVALUE;
 
 /*---- INLINE FUNCTIONS + PROTOTYPES ---------------------------------------------------------------------------------*/
 
@@ -126,6 +127,14 @@ class GRP2DVECTORFILEDXFRENDERAGG
     XCHAR*                          GetLayerName               (GRPVECTORFILEDXFENTITY* entity);
     void                            CleanLayerTable            ();
     GRP2DCOLOR_RGBA8                ColorFromACI               (int aci);
+
+
+    static bool MTextIsArgCode(XCHAR d);
+    static bool MTextIsToggle(XCHAR d);
+    static void MTextDecode(XCHAR* raw, XVECTOR<XSTRING*>& lines);
+    static bool HatchPeekType(XVECTOR<GRPVECTORFILEDXFVALUE*>* values, XDWORD i, XDWORD n, int& outtype);
+    static bool HatchReadValue(XVECTOR<GRPVECTORFILEDXFVALUE*>* values, XDWORD& i, XDWORD n, int code, double& out);
+    static bool HatchReadPoint(XVECTOR<GRPVECTORFILEDXFVALUE*>* values, XDWORD& i, XDWORD n, int codex, int codey, double& x, double& y);
 
     void                            Clean                      ();
 

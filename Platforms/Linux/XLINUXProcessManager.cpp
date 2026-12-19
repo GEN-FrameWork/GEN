@@ -79,234 +79,16 @@
 
 #ifdef LINUX_X11_ACTIVE
 
-static int XLINUXProcessManager_XErrorIgnore(Display* /*display*/, XErrorEvent* /*event*/)
-{
-  return 0;
-}
 
 
-static bool XLINUXProcessManager_GetWindowPid(Display* display, Window window, XDWORD& outpid)
-{
-  outpid = 0;
-  if(!display || !window) return false;
-
-  Atom           atom = XInternAtom(display, "_NET_WM_PID", True);
-  Atom           actualtype = None;
-  int            actualformat = 0;
-  unsigned long  nitems = 0;
-  unsigned long  bytesafter = 0;
-  unsigned char* prop = NULL;
-
-  if(atom == None) return false;
-  if(XGetWindowProperty(display, window, atom, 0, 1, False, XA_CARDINAL, &actualtype, &actualformat, &nitems, &bytesafter, &prop) != Success)
-    {
-      return false;
-    }
-
-  bool ok = false;
-  if(prop && (actualformat == 32) && (nitems >= 1))
-    {
-      outpid = (XDWORD)(*((unsigned long*)prop));
-      ok = (outpid != 0);
-    }
-
-  if(prop) XFree(prop);
-  return ok;
-}
 
 
-static bool XLINUXProcessManager_GetWindowTitle(Display* display, Window window, XSTRING& title)
-{
-  title.Empty();
-  if(!display || !window) return false;
-
-  Atom           utf8 = XInternAtom(display, "UTF8_STRING", True);
-  Atom           netname = XInternAtom(display, "_NET_WM_NAME", True);
-  Atom           actualtype = None;
-  int            actualformat = 0;
-  unsigned long  nitems = 0;
-  unsigned long  bytesafter = 0;
-  unsigned char* prop = NULL;
-
-  if((netname != None) && (utf8 != None))
-    {
-      if(XGetWindowProperty(display, window, netname, 0, 1024, False, utf8, &actualtype, &actualformat, &nitems, &bytesafter, &prop) == Success)
-        {
-          if(prop && (nitems > 0))
-            {
-              title.Set((char*)prop);
-              XFree(prop);
-              if(!title.IsEmpty()) return true;
-            }
-          if(prop) XFree(prop);
-          prop = NULL;
-        }
-    }
-
-  XTextProperty textprop;
-  memset(&textprop, 0, sizeof(textprop));
-  if(XGetWMName(display, window, &textprop) && textprop.value)
-    {
-      title.Set((char*)textprop.value);
-      if(textprop.value) XFree(textprop.value);
-      return !title.IsEmpty();
-    }
-
-  return false;
-}
 
 
-static bool XLINUXProcessManager_GetWindowRect(Display* display, Window window, GRPRECTINT& rect)
-{
-  rect.x1 = 0; rect.y1 = 0; rect.x2 = 0; rect.y2 = 0;
-  if(!display || !window) return false;
-
-  XWindowAttributes attr;
-  memset(&attr, 0, sizeof(attr));
-  if(!XGetWindowAttributes(display, window, &attr)) return false;
-  if((attr.width <= 0) || (attr.height <= 0)) return false;
-
-  Window child = None;
-  int    rootx = 0;
-  int    rooty = 0;
-  if(!XTranslateCoordinates(display, window, DefaultRootWindow(display), 0, 0, &rootx, &rooty, &child))
-    {
-      rootx = attr.x;
-      rooty = attr.y;
-    }
-
-  rect.x1 = rootx;
-  rect.y1 = rooty;
-  rect.x2 = rootx + attr.width;
-  rect.y2 = rooty + attr.height;
-  return !rect.IsEmpty();
-}
 
 
-static void XLINUXProcessManager_CollectWindows(Display* display, Window window, XVECTOR<Window>& windows, int depth)
-{
-  if(!display || !window || (depth > 6)) return;
-
-  XWindowAttributes attr;
-  memset(&attr, 0, sizeof(attr));
-  if(!XGetWindowAttributes(display, window, &attr)) return;
-  if(attr.map_state != IsViewable) return;
-
-  XDWORD pid = 0;
-  XSTRING title;
-  bool haspid = XLINUXProcessManager_GetWindowPid(display, window, pid);
-  bool hastitle = XLINUXProcessManager_GetWindowTitle(display, window, title);
-
-  if(!attr.override_redirect && (haspid || hastitle))
-    {
-      bool already = false;
-      for(XDWORD c=0; c<windows.GetSize(); c++)
-        {
-          if(windows.Get(c) == window) { already = true; break; }
-        }
-      if(!already) windows.Add(window);
-    }
-
-  Window root_ret = None;
-  Window parent = None;
-  Window* children = NULL;
-  unsigned int nchildren = 0;
-  if(!XQueryTree(display, window, &root_ret, &parent, &children, &nchildren)) return;
-
-  for(unsigned int c=0; c<nchildren; c++)
-    {
-      XLINUXProcessManager_CollectWindows(display, children[c], windows, depth + 1);
-    }
-
-  if(children) XFree(children);
-}
 
 
-static bool XLINUXProcessManager_FillFromWindow(Display* display, Window window, XPROCESS& process)
-{
-  XDWORD  pid = 0;
-  XSTRING title;
-  GRPRECTINT rect;
-
-  XLINUXProcessManager_GetWindowPid(display, window, pid);
-  XLINUXProcessManager_GetWindowTitle(display, window, title);
-  if(title.IsEmpty()) return false;
-  if(!XLINUXProcessManager_GetWindowRect(display, window, rect)) return false;
-  // PID optional on some compositors (WSLg); keep 0 and still expose title/handle/rect.
-
-  process.SetID(pid);
-  process.SetWindowHandle((void*)(uintptr_t)window);
-  process.GetWindowTitle()->Set(title.Get());
-  process.GetWindowRect()->CopyFrom(&rect);
-
-  // CaptureContent/GetPosXY operate on the client drawable. Compositor frame extents
-  // (_NET_FRAME_EXTENTS / WSLg DWM chrome) sit OUTSIDE that drawable — adding them here
-  // double-offsets bitmap hits (Windows title/border metrics describe Win32 non-client
-  // area of the same HWND used for capture). Keep 0 for client-space parity.
-  process.SetWindowTitleHeight(0);
-  process.SetWindowBorderWidth(0);
-
-  char linkpath[64];
-  char exepath[PATH_MAX];
-  snprintf(linkpath, sizeof(linkpath), "/proc/%u/exe", (unsigned)pid);
-  ssize_t n = readlink(linkpath, exepath, sizeof(exepath) - 1);
-  if(n > 0)
-    {
-      exepath[n] = 0;
-      process.GetPath()->Set(exepath);
-      XSTRING namefileext;
-      if(process.GetPath()->GetNamefileExt(namefileext) && !namefileext.IsEmpty())
-        {
-          process.GetName()->Set(namefileext.Get());
-        }
-    }
-
-  if(process.GetName()->IsEmpty() && (pid != 0))
-    {
-      char statuspath[64];
-      char line[512];
-      snprintf(statuspath, sizeof(statuspath), "/proc/%u/status", (unsigned)pid);
-      FILE* fp = fopen(statuspath, "r");
-      if(fp)
-        {
-          while(fgets(line, sizeof(line), fp))
-            {
-              if(strncmp(line, "Name:", 5) == 0)
-                {
-                  char* p = line + 5;
-                  while((*p == ' ') || (*p == '\t')) p++;
-                  char* end = p + strlen(p);
-                  while((end > p) && ((end[-1] == '\n') || (end[-1] == '\r') || (end[-1] == ' ') || (end[-1] == '\t'))) end--;
-                  *end = 0;
-                  process.GetName()->Set(p);
-                  break;
-                }
-            }
-          fclose(fp);
-        }
-    }
-
-  if(process.GetName()->IsEmpty())
-    {
-      // WM_CLASS instance name (fallback when PID/exe unavailable).
-      XClassHint hint;
-      memset(&hint, 0, sizeof(hint));
-      if(XGetClassHint(display, window, &hint))
-        {
-          if(hint.res_name) process.GetName()->Set(hint.res_name);
-          if(hint.res_name) XFree(hint.res_name);
-          if(hint.res_class) XFree(hint.res_class);
-        }
-    }
-
-  // Still usable for title-only WaitWindow if caller matches by title with a known app substring.
-  if(process.GetName()->IsEmpty() && !title.IsEmpty())
-    {
-      process.GetName()->Set(title.Get());
-    }
-
-  return !process.GetName()->IsEmpty() && (process.GetWindowHandle() != NULL);
-}
 
 #endif // LINUX_X11_ACTIVE
 
@@ -802,10 +584,10 @@ bool XLINUXPROCESSMANAGER::Application_FindWindowAtPoint(int screenx, int screen
   Display* display = XOpenDisplay(NULL);
   if(!display) return false;
 
-  XErrorHandler previous = XSetErrorHandler(XLINUXProcessManager_XErrorIgnore);
+  XErrorHandler previous = XSetErrorHandler(XLINUXPROCESSMANAGER::XLINUXProcessManager_XErrorIgnore);
 
   XVECTOR<Window> windows;
-  XLINUXProcessManager_CollectWindows(display, DefaultRootWindow(display), windows, 0);
+  XLINUXPROCESSMANAGER::XLINUXProcessManager_CollectWindows(display, DefaultRootWindow(display), windows, 0);
 
   Window best = None;
   int    bestarea = 0;
@@ -814,7 +596,7 @@ bool XLINUXPROCESSMANAGER::Application_FindWindowAtPoint(int screenx, int screen
     {
       Window      window = windows.Get(c);
       GRPRECTINT  rect;
-      if(!XLINUXProcessManager_GetWindowRect(display, window, rect)) continue;
+      if(!XLINUXPROCESSMANAGER::XLINUXProcessManager_GetWindowRect(display, window, rect)) continue;
       if(!rect.IsHit(screenx, screeny)) continue;
 
       int area = (int)rect.GetWidth() * (int)rect.GetHeight();
@@ -832,7 +614,7 @@ bool XLINUXPROCESSMANAGER::Application_FindWindowAtPoint(int screenx, int screen
   if(best != None)
     {
       XPROCESS found;
-      if(XLINUXProcessManager_FillFromWindow(display, best, found))
+      if(XLINUXPROCESSMANAGER::XLINUXProcessManager_FillFromWindow(display, best, found))
         {
           status = outprocess.CopyFrom(found);
         }
@@ -928,10 +710,10 @@ bool XLINUXPROCESSMANAGER::Application_GetRunningList(XVECTOR<XPROCESS*>& applis
   Display* display = XOpenDisplay(NULL);
   if(display)
     {
-      XErrorHandler previous = XSetErrorHandler(XLINUXProcessManager_XErrorIgnore);
+      XErrorHandler previous = XSetErrorHandler(XLINUXPROCESSMANAGER::XLINUXProcessManager_XErrorIgnore);
 
       XVECTOR<Window> windows;
-      XLINUXProcessManager_CollectWindows(display, DefaultRootWindow(display), windows, 0);
+      XLINUXPROCESSMANAGER::XLINUXProcessManager_CollectWindows(display, DefaultRootWindow(display), windows, 0);
 
       // Prefer _NET_CLIENT_LIST when the WM exposes it (stacking order).
       Atom           listatom = XInternAtom(display, "_NET_CLIENT_LIST", True);
@@ -954,7 +736,7 @@ bool XLINUXPROCESSMANAGER::Application_GetRunningList(XVECTOR<XPROCESS*>& applis
       for(XDWORD w=0; w<windows.GetSize(); w++)
         {
           XPROCESS filled;
-          if(!XLINUXProcessManager_FillFromWindow(display, windows.Get(w), filled)) continue;
+          if(!XLINUXPROCESSMANAGER::XLINUXProcessManager_FillFromWindow(display, windows.Get(w), filled)) continue;
 
           XPROCESS* existing = (filled.GetID() != 0) ? Application_GetProcessByID(filled.GetID(), applist) : NULL;
           if(!existing)
@@ -1059,8 +841,232 @@ bool XLINUXPROCESSMANAGER::Application_Terminate(XDWORD processID, XDWORD exitco
 }
 
 
+int XLINUXPROCESSMANAGER::XLINUXProcessManager_XErrorIgnore(Display* /*display*/, XErrorEvent* /*event*/)
+{
+  return 0;
+}
+
+bool XLINUXPROCESSMANAGER::XLINUXProcessManager_GetWindowPid(Display* display, Window window, XDWORD& outpid)
+{
+  outpid = 0;
+  if(!display || !window) return false;
+
+  Atom           atom = XInternAtom(display, "_NET_WM_PID", True);
+  Atom           actualtype = None;
+  int            actualformat = 0;
+  unsigned long  nitems = 0;
+  unsigned long  bytesafter = 0;
+  unsigned char* prop = NULL;
+
+  if(atom == None) return false;
+  if(XGetWindowProperty(display, window, atom, 0, 1, False, XA_CARDINAL, &actualtype, &actualformat, &nitems, &bytesafter, &prop) != Success)
+    {
+      return false;
+    }
+
+  bool ok = false;
+  if(prop && (actualformat == 32) && (nitems >= 1))
+    {
+      outpid = (XDWORD)(*((unsigned long*)prop));
+      ok = (outpid != 0);
+    }
+
+  if(prop) XFree(prop);
+  return ok;
+}
+
+bool XLINUXPROCESSMANAGER::XLINUXProcessManager_GetWindowTitle(Display* display, Window window, XSTRING& title)
+{
+  title.Empty();
+  if(!display || !window) return false;
+
+  Atom           utf8 = XInternAtom(display, "UTF8_STRING", True);
+  Atom           netname = XInternAtom(display, "_NET_WM_NAME", True);
+  Atom           actualtype = None;
+  int            actualformat = 0;
+  unsigned long  nitems = 0;
+  unsigned long  bytesafter = 0;
+  unsigned char* prop = NULL;
+
+  if((netname != None) && (utf8 != None))
+    {
+      if(XGetWindowProperty(display, window, netname, 0, 1024, False, utf8, &actualtype, &actualformat, &nitems, &bytesafter, &prop) == Success)
+        {
+          if(prop && (nitems > 0))
+            {
+              title.Set((char*)prop);
+              XFree(prop);
+              if(!title.IsEmpty()) return true;
+            }
+          if(prop) XFree(prop);
+          prop = NULL;
+        }
+    }
+
+  XTextProperty textprop;
+  memset(&textprop, 0, sizeof(textprop));
+  if(XGetWMName(display, window, &textprop) && textprop.value)
+    {
+      title.Set((char*)textprop.value);
+      if(textprop.value) XFree(textprop.value);
+      return !title.IsEmpty();
+    }
+
+  return false;
+}
+
+bool XLINUXPROCESSMANAGER::XLINUXProcessManager_GetWindowRect(Display* display, Window window, GRPRECTINT& rect)
+{
+  rect.x1 = 0; rect.y1 = 0; rect.x2 = 0; rect.y2 = 0;
+  if(!display || !window) return false;
+
+  XWindowAttributes attr;
+  memset(&attr, 0, sizeof(attr));
+  if(!XGetWindowAttributes(display, window, &attr)) return false;
+  if((attr.width <= 0) || (attr.height <= 0)) return false;
+
+  Window child = None;
+  int    rootx = 0;
+  int    rooty = 0;
+  if(!XTranslateCoordinates(display, window, DefaultRootWindow(display), 0, 0, &rootx, &rooty, &child))
+    {
+      rootx = attr.x;
+      rooty = attr.y;
+    }
+
+  rect.x1 = rootx;
+  rect.y1 = rooty;
+  rect.x2 = rootx + attr.width;
+  rect.y2 = rooty + attr.height;
+  return !rect.IsEmpty();
+}
+
+void XLINUXPROCESSMANAGER::XLINUXProcessManager_CollectWindows(Display* display, Window window, XVECTOR<Window>& windows, int depth)
+{
+  if(!display || !window || (depth > 6)) return;
+
+  XWindowAttributes attr;
+  memset(&attr, 0, sizeof(attr));
+  if(!XGetWindowAttributes(display, window, &attr)) return;
+  if(attr.map_state != IsViewable) return;
+
+  XDWORD pid = 0;
+  XSTRING title;
+  bool haspid = XLINUXPROCESSMANAGER::XLINUXProcessManager_GetWindowPid(display, window, pid);
+  bool hastitle = XLINUXPROCESSMANAGER::XLINUXProcessManager_GetWindowTitle(display, window, title);
+
+  if(!attr.override_redirect && (haspid || hastitle))
+    {
+      bool already = false;
+      for(XDWORD c=0; c<windows.GetSize(); c++)
+        {
+          if(windows.Get(c) == window) { already = true; break; }
+        }
+      if(!already) windows.Add(window);
+    }
+
+  Window root_ret = None;
+  Window parent = None;
+  Window* children = NULL;
+  unsigned int nchildren = 0;
+  if(!XQueryTree(display, window, &root_ret, &parent, &children, &nchildren)) return;
+
+  for(unsigned int c=0; c<nchildren; c++)
+    {
+      XLINUXPROCESSMANAGER::XLINUXProcessManager_CollectWindows(display, children[c], windows, depth + 1);
+    }
+
+  if(children) XFree(children);
+}
+
+bool XLINUXPROCESSMANAGER::XLINUXProcessManager_FillFromWindow(Display* display, Window window, XPROCESS& process)
+{
+  XDWORD  pid = 0;
+  XSTRING title;
+  GRPRECTINT rect;
+
+  XLINUXPROCESSMANAGER::XLINUXProcessManager_GetWindowPid(display, window, pid);
+  XLINUXPROCESSMANAGER::XLINUXProcessManager_GetWindowTitle(display, window, title);
+  if(title.IsEmpty()) return false;
+  if(!XLINUXPROCESSMANAGER::XLINUXProcessManager_GetWindowRect(display, window, rect)) return false;
+  // PID optional on some compositors (WSLg); keep 0 and still expose title/handle/rect.
+
+  process.SetID(pid);
+  process.SetWindowHandle((void*)(uintptr_t)window);
+  process.GetWindowTitle()->Set(title.Get());
+  process.GetWindowRect()->CopyFrom(&rect);
+
+  // CaptureContent/GetPosXY operate on the client drawable. Compositor frame extents
+  // (_NET_FRAME_EXTENTS / WSLg DWM chrome) sit OUTSIDE that drawable — adding them here
+  // double-offsets bitmap hits (Windows title/border metrics describe Win32 non-client
+  // area of the same HWND used for capture). Keep 0 for client-space parity.
+  process.SetWindowTitleHeight(0);
+  process.SetWindowBorderWidth(0);
+
+  char linkpath[64];
+  char exepath[PATH_MAX];
+  snprintf(linkpath, sizeof(linkpath), "/proc/%u/exe", (unsigned)pid);
+  ssize_t n = readlink(linkpath, exepath, sizeof(exepath) - 1);
+  if(n > 0)
+    {
+      exepath[n] = 0;
+      process.GetPath()->Set(exepath);
+      XSTRING namefileext;
+      if(process.GetPath()->GetNamefileExt(namefileext) && !namefileext.IsEmpty())
+        {
+          process.GetName()->Set(namefileext.Get());
+        }
+    }
+
+  if(process.GetName()->IsEmpty() && (pid != 0))
+    {
+      char statuspath[64];
+      char line[512];
+      snprintf(statuspath, sizeof(statuspath), "/proc/%u/status", (unsigned)pid);
+      FILE* fp = fopen(statuspath, "r");
+      if(fp)
+        {
+          while(fgets(line, sizeof(line), fp))
+            {
+              if(strncmp(line, "Name:", 5) == 0)
+                {
+                  char* p = line + 5;
+                  while((*p == ' ') || (*p == '\t')) p++;
+                  char* end = p + strlen(p);
+                  while((end > p) && ((end[-1] == '\n') || (end[-1] == '\r') || (end[-1] == ' ') || (end[-1] == '\t'))) end--;
+                  *end = 0;
+                  process.GetName()->Set(p);
+                  break;
+                }
+            }
+          fclose(fp);
+        }
+    }
+
+  if(process.GetName()->IsEmpty())
+    {
+      // WM_CLASS instance name (fallback when PID/exe unavailable).
+      XClassHint hint;
+      memset(&hint, 0, sizeof(hint));
+      if(XGetClassHint(display, window, &hint))
+        {
+          if(hint.res_name) process.GetName()->Set(hint.res_name);
+          if(hint.res_name) XFree(hint.res_name);
+          if(hint.res_class) XFree(hint.res_class);
+        }
+    }
+
+  // Still usable for title-only WaitWindow if caller matches by title with a known app substring.
+  if(process.GetName()->IsEmpty() && !title.IsEmpty())
+    {
+      process.GetName()->Set(title.Get());
+    }
+
+  return !process.GetName()->IsEmpty() && (process.GetWindowHandle() != NULL);
+}
 /**-------------------------------------------------------------------------------------------------------------------
 * 
+
 * @fn         void XLINUXPROCESSMANAGER::Clean()
 * @brief      Clean the attributes of the class: Default initialize
 * @note       INTERNAL

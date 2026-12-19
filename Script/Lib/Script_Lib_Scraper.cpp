@@ -135,8 +135,13 @@ DIOSCRAPERSCRIPT* SCRIPT_LIB_SCRAPER::GetContext()
 }
 
 
+SCRIPT_LIB_SCRAPER* SCRIPT_LIB_SCRAPER::ScriptLibScraper_AsLib(SCRIPT_LIB* library)
+{
+  return (SCRIPT_LIB_SCRAPER*)library;
+}
 /**-------------------------------------------------------------------------------------------------------------------
 * 
+
 * @fn         void SCRIPT_LIB_SCRAPER::Clean()
 * @brief      Clean
 * @note       INTERNAL
@@ -154,10 +159,6 @@ void SCRIPT_LIB_SCRAPER::Clean()
 /*---- LIBRARY FUNCTIONS ---------------------------------------------------------------------------------------------*/
 
 
-static SCRIPT_LIB_SCRAPER* ScriptLibScraper_AsLib(SCRIPT_LIB* library)
-{
-  return (SCRIPT_LIB_SCRAPER*)library;
-}
 
 
 /**-------------------------------------------------------------------------------------------------------------------
@@ -182,7 +183,7 @@ void Call_Scraper_GetArg(SCRIPT_LIB* library, SCRIPT* script, XVECTOR<XVARIANT*>
       return;
     }
 
-  SCRIPT_LIB_SCRAPER* scraperlib = ScriptLibScraper_AsLib(library);
+  SCRIPT_LIB_SCRAPER* scraperlib = SCRIPT_LIB_SCRAPER::ScriptLibScraper_AsLib(library);
   DIOSCRAPERSCRIPT*   context    = scraperlib ? scraperlib->GetContext() : NULL;
   XSTRING             name;
   XSTRING             value;
@@ -221,7 +222,7 @@ void Call_Scraper_GetArgInt(SCRIPT_LIB* library, SCRIPT* script, XVECTOR<XVARIAN
       return;
     }
 
-  SCRIPT_LIB_SCRAPER* scraperlib = ScriptLibScraper_AsLib(library);
+  SCRIPT_LIB_SCRAPER* scraperlib = SCRIPT_LIB_SCRAPER::ScriptLibScraper_AsLib(library);
   DIOSCRAPERSCRIPT*   context    = scraperlib ? scraperlib->GetContext() : NULL;
   XSTRING             name;
   int                 value = 0;
@@ -259,7 +260,7 @@ void Call_Scraper_SetResult(SCRIPT_LIB* library, SCRIPT* script, XVECTOR<XVARIAN
       return;
     }
 
-  SCRIPT_LIB_SCRAPER* scraperlib = ScriptLibScraper_AsLib(library);
+  SCRIPT_LIB_SCRAPER* scraperlib = SCRIPT_LIB_SCRAPER::ScriptLibScraper_AsLib(library);
   DIOSCRAPERSCRIPT*   context    = scraperlib ? scraperlib->GetContext() : NULL;
   XSTRING             name;
   XSTRING             value;
@@ -305,7 +306,7 @@ void Call_Scraper_GetResult(SCRIPT_LIB* library, SCRIPT* script, XVECTOR<XVARIAN
       return;
     }
 
-  SCRIPT_LIB_SCRAPER* scraperlib = ScriptLibScraper_AsLib(library);
+  SCRIPT_LIB_SCRAPER* scraperlib = SCRIPT_LIB_SCRAPER::ScriptLibScraper_AsLib(library);
   DIOSCRAPERSCRIPT*   context    = scraperlib ? scraperlib->GetContext() : NULL;
   XSTRING             name;
   XSTRING             value;

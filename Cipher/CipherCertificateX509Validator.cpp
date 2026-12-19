@@ -57,102 +57,9 @@
 /*---- CLASS MEMBERS -------------------------------------------------------------------------------------------------*/
 
 
-/**-------------------------------------------------------------------------------------------------------------------
-* 
-* @fn         bool CIPHERCERTIFICATEX509VALIDATOR_IsSelfIssued(CIPHERCERTIFICATEX509* certificate)
-* @brief      Is self issued
-* @ingroup    CIPHER
-* 
-* @param[in]  certificate : Pointer to certificate.
-* 
-* @return     bool : true if the operation is successful; otherwise false.
-* 
-* --------------------------------------------------------------------------------------------------------------------*/
-static bool CIPHERCERTIFICATEX509VALIDATOR_IsSelfIssued(CIPHERCERTIFICATEX509* certificate)
-{
-  return certificate && certificate->GetIssuerData() && certificate->GetSubjectData() &&
-         certificate->GetIssuerData()->Compare((*certificate->GetSubjectData()));
-}
 
-/**-------------------------------------------------------------------------------------------------------------------
-* 
-* @fn         XDWORD CIPHERCERTIFICATEX509VALIDATOR_NonSelfIssuedCABelow(XVECTOR<CIPHERCERTIFICATEX509*>& certificates, XDWORD issuerindex)
-* @brief      Non self issued ca below
-* @ingroup    CIPHER
-* 
-* @param[in]  certificates : Pointer to certificates.
-* @param[in]  issuerindex : Issuerindex value.
-* 
-* @return     XDWORD : Requested value.
-* 
-* --------------------------------------------------------------------------------------------------------------------*/
-static XDWORD CIPHERCERTIFICATEX509VALIDATOR_NonSelfIssuedCABelow(XVECTOR<CIPHERCERTIFICATEX509*>& certificates, XDWORD issuerindex)
-{
-  XDWORD count = 0;
-  XDWORD limit = issuerindex;
-  if(limit > certificates.GetSize()) limit = certificates.GetSize();
 
-  // Index 0 is the end-entity certificate. pathLenConstraint counts only non-self-issued
-  // intermediate CA certificates below the CA carrying the constraint.
-  for(XDWORD c=1; c<limit; c++)
-    {
-      CIPHERCERTIFICATEX509* certificate = certificates.Get(c);
-      if(certificate && certificate->IsCertificateAuthority() &&
-         !CIPHERCERTIFICATEX509VALIDATOR_IsSelfIssued(certificate)) count++;
-    }
 
-  return count;
-}
-
-/**-------------------------------------------------------------------------------------------------------------------
-* 
-* @fn         bool CIPHERCERTIFICATEX509VALIDATOR_IssuerIdentifierMatches(CIPHERCERTIFICATEX509* certificate, CIPHERCERTIFICATEX509* issuer)
-* @brief      Issuer identifier matches
-* @ingroup    CIPHER
-* 
-* @param[in]  certificate : Pointer to certificate.
-* @param[in]  issuer : Pointer to issuer.
-* 
-* @return     bool : true if the operation is successful; otherwise false.
-* 
-* --------------------------------------------------------------------------------------------------------------------*/
-static bool CIPHERCERTIFICATEX509VALIDATOR_IssuerIdentifierMatches(CIPHERCERTIFICATEX509* certificate, CIPHERCERTIFICATEX509* issuer)
-{
-  if(!certificate || !issuer) return false;
-  if(certificate->HasAuthorityKeyIdentifier() && issuer->HasSubjectKeyIdentifier())
-    {
-      XBUFFER* authority = certificate->GetAuthorityKeyIdentifier();
-      XBUFFER* subject   = issuer->GetSubjectKeyIdentifier();
-      if(!authority || !subject || !authority->Compare((*subject))) return false;
-    }
-  return true;
-}
-
-/**-------------------------------------------------------------------------------------------------------------------
-* 
-* @fn         bool CIPHERCERTIFICATEX509VALIDATOR_RootConstraintsPermit(CIPHERCERTIFICATEX509* root, XVECTOR<CIPHERCERTIFICATEX509*>& certificates, bool rootisinchain)
-* @brief      Root constraints permit
-* @ingroup    CIPHER
-* 
-* @param[in]  root : Pointer to root.
-* @param[in]  certificates : Pointer to certificates.
-* @param[in]  rootisinchain : Rootisinchain value.
-* 
-* @return     bool : true if the operation is successful; otherwise false.
-* 
-* --------------------------------------------------------------------------------------------------------------------*/
-static bool CIPHERCERTIFICATEX509VALIDATOR_RootConstraintsPermit(CIPHERCERTIFICATEX509* root, XVECTOR<CIPHERCERTIFICATEX509*>& certificates, bool rootisinchain)
-{
-  if(!root || !root->HasNameConstraints()) return true;
-  XDWORD limit=certificates.GetSize(); if(rootisinchain&&limit) limit--;
-  for(XDWORD c=0;c<limit;c++)
-    {
-      CIPHERCERTIFICATEX509* certificate=certificates.Get(c);
-      if((c>0) && CIPHERCERTIFICATEX509VALIDATOR_IsSelfIssued(certificate)) continue;
-      if(!root->AreNamesPermitted(certificate)) return false;
-    }
-  return true;
-}
 
 /**-------------------------------------------------------------------------------------------------------------------
 * 
@@ -737,7 +644,7 @@ bool CIPHERCERTIFICATEX509VALIDATOR::ValidateInternal(XVECTOR<XBUFFER*>* certifi
         }
 
       if((c > 0) && (certificate->GetBasicConstraintsPathLength() >= 0) &&
-         (CIPHERCERTIFICATEX509VALIDATOR_NonSelfIssuedCABelow(certificates, c) >
+         (CIPHERCERTIFICATEX509VALIDATOR::CIPHERCERTIFICATEX509VALIDATOR_NonSelfIssuedCABelow(certificates, c) >
           (XDWORD)certificate->GetBasicConstraintsPathLength()))
         {
           return SetError(CIPHERCERTIFICATEX509VALIDATOR_ERROR_PATHLENGTH);
@@ -775,7 +682,7 @@ bool CIPHERCERTIFICATEX509VALIDATOR::ValidateInternal(XVECTOR<XBUFFER*>* certifi
       for(XDWORD subjectindex=0; subjectindex<issuerindex; subjectindex++)
         {
           CIPHERCERTIFICATEX509* subject=certificates.Get(subjectindex);
-          if((subjectindex>0) && CIPHERCERTIFICATEX509VALIDATOR_IsSelfIssued(subject)) continue;
+          if((subjectindex>0) && CIPHERCERTIFICATEX509VALIDATOR::CIPHERCERTIFICATEX509VALIDATOR_IsSelfIssued(subject)) continue;
           if(!issuer->AreNamesPermitted(subject))
             return SetError(CIPHERCERTIFICATEX509VALIDATOR_ERROR_NAMECONSTRAINT);
         }
@@ -787,7 +694,7 @@ bool CIPHERCERTIFICATEX509VALIDATOR::ValidateInternal(XVECTOR<XBUFFER*>* certifi
       CIPHERCERTIFICATEX509* issuer      = certificates.Get(c+1);
 
       if(!certificate->GetIssuerData()->Compare((*issuer->GetSubjectData())) ||
-         !CIPHERCERTIFICATEX509VALIDATOR_IssuerIdentifierMatches(certificate, issuer))
+         !CIPHERCERTIFICATEX509VALIDATOR::CIPHERCERTIFICATEX509VALIDATOR_IssuerIdentifierMatches(certificate, issuer))
         {
           return SetError(CIPHERCERTIFICATEX509VALIDATOR_ERROR_INVALIDCA);
         }
@@ -822,7 +729,7 @@ bool CIPHERCERTIFICATEX509VALIDATOR::ValidateInternal(XVECTOR<XBUFFER*>* certifi
 
       if(chainend->GetCertificateData()->Compare((*root->GetCertificateData())))
         {
-          if(!CIPHERCERTIFICATEX509VALIDATOR_RootConstraintsPermit(root, certificates, true))
+          if(!CIPHERCERTIFICATEX509VALIDATOR::CIPHERCERTIFICATEX509VALIDATOR_RootConstraintsPermit(root, certificates, true))
             {
               if(!rooterrorfound) rooterror = CIPHERCERTIFICATEX509VALIDATOR_ERROR_NAMECONSTRAINT;
               rooterrorfound = true;
@@ -837,7 +744,7 @@ bool CIPHERCERTIFICATEX509VALIDATOR::ValidateInternal(XVECTOR<XBUFFER*>* certifi
          (!root->HasKeyUsage() || root->IsKeyUsageCertificateSign()) &&
          IsSamePublicKey(chainend->GetPublicCipherKey(), root->GetPublicCipherKey()))
         {
-          if(!CIPHERCERTIFICATEX509VALIDATOR_RootConstraintsPermit(root, certificates, true))
+          if(!CIPHERCERTIFICATEX509VALIDATOR::CIPHERCERTIFICATEX509VALIDATOR_RootConstraintsPermit(root, certificates, true))
             {
               if(!rooterrorfound) rooterror = CIPHERCERTIFICATEX509VALIDATOR_ERROR_NAMECONSTRAINT;
               rooterrorfound = true;
@@ -848,7 +755,7 @@ bool CIPHERCERTIFICATEX509VALIDATOR::ValidateInternal(XVECTOR<XBUFFER*>* certifi
         }
 
       if(!chainend->GetIssuerData()->Compare((*root->GetSubjectData())) ||
-         !CIPHERCERTIFICATEX509VALIDATOR_IssuerIdentifierMatches(chainend, root))
+         !CIPHERCERTIFICATEX509VALIDATOR::CIPHERCERTIFICATEX509VALIDATOR_IssuerIdentifierMatches(chainend, root))
         {
           continue;
         }
@@ -862,7 +769,7 @@ bool CIPHERCERTIFICATEX509VALIDATOR::ValidateInternal(XVECTOR<XBUFFER*>* certifi
         }
 
       if((root->GetBasicConstraintsPathLength() >= 0) &&
-         (CIPHERCERTIFICATEX509VALIDATOR_NonSelfIssuedCABelow(certificates, certificates.GetSize()) >
+         (CIPHERCERTIFICATEX509VALIDATOR::CIPHERCERTIFICATEX509VALIDATOR_NonSelfIssuedCABelow(certificates, certificates.GetSize()) >
           (XDWORD)root->GetBasicConstraintsPathLength()))
         {
           if(!rooterrorfound) rooterror = CIPHERCERTIFICATEX509VALIDATOR_ERROR_PATHLENGTH;
@@ -879,7 +786,7 @@ bool CIPHERCERTIFICATEX509VALIDATOR::ValidateInternal(XVECTOR<XBUFFER*>* certifi
 
       if(chainend->VerifySignature(root->GetPublicCipherKey()))
         {
-          if(!CIPHERCERTIFICATEX509VALIDATOR_RootConstraintsPermit(root, certificates, false))
+          if(!CIPHERCERTIFICATEX509VALIDATOR::CIPHERCERTIFICATEX509VALIDATOR_RootConstraintsPermit(root, certificates, false))
             {
               if(!rooterrorfound) rooterror = CIPHERCERTIFICATEX509VALIDATOR_ERROR_NAMECONSTRAINT;
               rooterrorfound = true;
@@ -1119,6 +1026,103 @@ bool CIPHERCERTIFICATEX509VALIDATOR::SetError(CIPHERCERTIFICATEX509VALIDATOR_ERR
   return false;
 }
 
+
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @fn         bool CIPHERCERTIFICATEX509VALIDATOR::CIPHERCERTIFICATEX509VALIDATOR_IsSelfIssued(CIPHERCERTIFICATEX509* certificate)
+* @brief      Is self issued
+* @ingroup    CIPHER
+* 
+* @param[in]  certificate : Pointer to certificate.
+* 
+* @return     bool : true if the operation is successful; otherwise false.
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
+bool CIPHERCERTIFICATEX509VALIDATOR::CIPHERCERTIFICATEX509VALIDATOR_IsSelfIssued(CIPHERCERTIFICATEX509* certificate)
+{
+  return certificate && certificate->GetIssuerData() && certificate->GetSubjectData() &&
+         certificate->GetIssuerData()->Compare((*certificate->GetSubjectData()));
+}
+
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @fn         XDWORD CIPHERCERTIFICATEX509VALIDATOR::CIPHERCERTIFICATEX509VALIDATOR_NonSelfIssuedCABelow(XVECTOR<CIPHERCERTIFICATEX509*>& certificates, XDWORD issuerindex)
+* @brief      Non self issued ca below
+* @ingroup    CIPHER
+* 
+* @param[in]  certificates : Pointer to certificates.
+* @param[in]  issuerindex : Issuerindex value.
+* 
+* @return     XDWORD : Requested value.
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
+XDWORD CIPHERCERTIFICATEX509VALIDATOR::CIPHERCERTIFICATEX509VALIDATOR_NonSelfIssuedCABelow(XVECTOR<CIPHERCERTIFICATEX509*>& certificates, XDWORD issuerindex)
+{
+  XDWORD count = 0;
+  XDWORD limit = issuerindex;
+  if(limit > certificates.GetSize()) limit = certificates.GetSize();
+
+  // Index 0 is the end-entity certificate. pathLenConstraint counts only non-self-issued
+  // intermediate CA certificates below the CA carrying the constraint.
+  for(XDWORD c=1; c<limit; c++)
+    {
+      CIPHERCERTIFICATEX509* certificate = certificates.Get(c);
+      if(certificate && certificate->IsCertificateAuthority() &&
+         !CIPHERCERTIFICATEX509VALIDATOR::CIPHERCERTIFICATEX509VALIDATOR_IsSelfIssued(certificate)) count++;
+    }
+
+  return count;
+}
+
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @fn         bool CIPHERCERTIFICATEX509VALIDATOR::CIPHERCERTIFICATEX509VALIDATOR_IssuerIdentifierMatches(CIPHERCERTIFICATEX509* certificate, CIPHERCERTIFICATEX509* issuer)
+* @brief      Issuer identifier matches
+* @ingroup    CIPHER
+* 
+* @param[in]  certificate : Pointer to certificate.
+* @param[in]  issuer : Pointer to issuer.
+* 
+* @return     bool : true if the operation is successful; otherwise false.
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
+bool CIPHERCERTIFICATEX509VALIDATOR::CIPHERCERTIFICATEX509VALIDATOR_IssuerIdentifierMatches(CIPHERCERTIFICATEX509* certificate, CIPHERCERTIFICATEX509* issuer)
+{
+  if(!certificate || !issuer) return false;
+  if(certificate->HasAuthorityKeyIdentifier() && issuer->HasSubjectKeyIdentifier())
+    {
+      XBUFFER* authority = certificate->GetAuthorityKeyIdentifier();
+      XBUFFER* subject   = issuer->GetSubjectKeyIdentifier();
+      if(!authority || !subject || !authority->Compare((*subject))) return false;
+    }
+  return true;
+}
+
+bool CIPHERCERTIFICATEX509VALIDATOR::CIPHERCERTIFICATEX509VALIDATOR_RootConstraintsPermit(CIPHERCERTIFICATEX509* root, XVECTOR<CIPHERCERTIFICATEX509*>& certificates, bool rootisinchain)
+{
+  if(!root || !root->HasNameConstraints()) return true;
+  XDWORD limit=certificates.GetSize(); if(rootisinchain&&limit) limit--;
+  for(XDWORD c=0;c<limit;c++)
+    {
+      CIPHERCERTIFICATEX509* certificate=certificates.Get(c);
+      if((c>0) && CIPHERCERTIFICATEX509VALIDATOR::CIPHERCERTIFICATEX509VALIDATOR_IsSelfIssued(certificate)) continue;
+      if(!root->AreNamesPermitted(certificate)) return false;
+    }
+  return true;
+}
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @fn         bool CIPHERCERTIFICATEX509VALIDATOR::CIPHERCERTIFICATEX509VALIDATOR_RootConstraintsPermit(CIPHERCERTIFICATEX509* root, XVECTOR<CIPHERCERTIFICATEX509*>& certificates, bool rootisinchain)
+* @brief      Root constraints permit
+* @ingroup    CIPHER
+* 
+* @param[in]  root : Pointer to root.
+* @param[in]  certificates : Pointer to certificates.
+* @param[in]  rootisinchain : Rootisinchain value.
+* 
+* @return     bool : true if the operation is successful; otherwise false.
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
 
 /**-------------------------------------------------------------------------------------------------------------------
 *

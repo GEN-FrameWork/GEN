@@ -126,6 +126,9 @@ class DIOCAMERAMOTIONDETECT : public XSUBJECT
     XQWORD                  last_analysis_ms;
     XQWORD                  last_trigger_ms;
     XQWORD                  enabled_since_ms;
+    bool                    has_last_analysis;
+    bool                    has_last_trigger;
+    bool                    has_enabled_since;
 
     XBUFFER                 prev_gray;
     XDWORD                  prev_w;

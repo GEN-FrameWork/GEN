@@ -65,6 +65,7 @@ enum DIOCOREPROTOCOL_CONNECTION_XFSMEVENTS
   DIOCOREPROTOCOL_CONNECTION_XFSMEVENT_DISCONNECTED             ,
 
   DIOCOREPROTOCOL_CONNECTION_LASTEVENT
+
 };
 
 
@@ -409,6 +410,8 @@ class DIOCOREPROTOCOL_CONNECTION : public XFSMACHINE, public XSUBJECT
     void                                  ContinueAfterKeyExchange              ();
     bool                                  FastCipher_BeginKeyExchange           ();
     bool                                  FastCipher_CompleteFromPeerKey        (XBUFFER& peerpublic);
+
+    static XBUFFER* DIOCOREPROTOCOL_WireContent(XBUFFER* content, XBUFFER& contentresult);
 
     void                                  Clean                                 ();    
     

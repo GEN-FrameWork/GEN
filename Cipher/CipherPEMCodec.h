@@ -35,6 +35,7 @@
 #include "XVector.h"
 #include "XMPInteger.h"
 #include "CipherKey.h"
+#include "Hash.h"
 
 /*---- DEFINES & ENUMS  ----------------------------------------------------------------------------------------------*/
 
@@ -64,6 +65,18 @@ class CIPHERPEMCODEC
     static bool              DER_ReadLength                    (XBYTE* data, XDWORD size, XDWORD& index, XDWORD& length);
     static bool              DER_ReadTagLength                 (XBYTE* data, XDWORD size, XDWORD& index, XBYTE& tag, XDWORD& valueoffset, XDWORD& valuelength);
     static bool              DER_ReadInteger                   (XBYTE* data, XDWORD size, XDWORD& index, XMPINTEGER& value);
+
+
+  private:
+
+    static bool CIPHERPEMCODEC_IntegerToDWORD(XBYTE* data, XDWORD size, XDWORD& value);
+    static bool CIPHERPEMCODEC_PBKDF2(XBUFFER& password, XBUFFER& salt, XDWORD iterations, HASHTYPE hashtype, XDWORD keysize, XSECUREBUFFER& key);
+    static bool CIPHERPEMCODEC_DERLength(XBUFFER& output, XDWORD length);
+    static bool CIPHERPEMCODEC_DERWrap(XBYTE tag, XBUFFER& content, XBUFFER& output);
+    static bool CIPHERPEMCODEC_PKCS12SafeContents(XBUFFER& safe, XSTRING& password, XVECTOR<XBUFFER*>& certificates, XSECUREBUFFER& privatekeyinfo);
+    static HASH* CIPHERPEMCODEC_HashCreate(HASHTYPE type);
+    static bool CIPHERPEMCODEC_PKCS12KDF(XSTRING& password, XBYTE id, XBUFFER& salt, XDWORD iterations, HASHTYPE type, XDWORD outputsize, XSECUREBUFFER& output);
+    static bool CIPHERPEMCODEC_PKCS12MACVerify(XBYTE* authsafe, XDWORD authsafesize, XBYTE* data, XDWORD size, XSTRING& password);
 };
 
 

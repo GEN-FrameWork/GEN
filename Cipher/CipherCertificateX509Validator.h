@@ -48,6 +48,7 @@ enum CIPHERCERTIFICATEX509VALIDATOR_PURPOSE
 {
   CIPHERCERTIFICATEX509VALIDATOR_PURPOSE_SERVER_AUTH = 0 ,
   CIPHERCERTIFICATEX509VALIDATOR_PURPOSE_CLIENT_AUTH     ,
+
 };
 
 enum CIPHERCERTIFICATEX509VALIDATOR_ERROR
@@ -129,6 +130,11 @@ class CIPHERCERTIFICATEX509VALIDATOR
     bool                                    IsSignatureAlgorithmSupported             (CIPHERCERTIFICATEX509* certificate);
     bool                                    IsSamePublicKey                           (CIPHERKEY* key1, CIPHERKEY* key2);
     bool                                    SetError                                  (CIPHERCERTIFICATEX509VALIDATOR_ERROR error);
+    static bool CIPHERCERTIFICATEX509VALIDATOR_IsSelfIssued(CIPHERCERTIFICATEX509* certificate);
+    static XDWORD CIPHERCERTIFICATEX509VALIDATOR_NonSelfIssuedCABelow(XVECTOR<CIPHERCERTIFICATEX509*>& certificates, XDWORD issuerindex);
+    static bool CIPHERCERTIFICATEX509VALIDATOR_IssuerIdentifierMatches(CIPHERCERTIFICATEX509* certificate, CIPHERCERTIFICATEX509* issuer);
+    static bool CIPHERCERTIFICATEX509VALIDATOR_RootConstraintsPermit(CIPHERCERTIFICATEX509* root, XVECTOR<CIPHERCERTIFICATEX509*>& certificates, bool rootisinchain);
+
     void                                    Clean                                     ();
 
     CIPHERCERTIFICATEX509VALIDATOR_ERROR    error;

@@ -61,58 +61,9 @@
 static const XBYTE CIPHERPEMCODEC_OID_RSAENCRYPTION[] = { 0x2A, 0x86, 0x48, 0x86, 0xF7, 0x0D, 0x01, 0x01, 0x01 };
 static const XBYTE CIPHERPEMCODEC_OID_ECPUBLICKEY[]   = { 0x2A, 0x86, 0x48, 0xCE, 0x3D, 0x02, 0x01 };
 static const XBYTE CIPHERPEMCODEC_OID_ED25519[]       = { 0x2B, 0x65, 0x70 };
-// FIPS 204 / RFC 9881: id-ml-dsa-44/65/87 (2.16.840.1.101.3.4.3.17/18/19)
 static const XBYTE CIPHERPEMCODEC_OID_MLDSA44[]       = { 0x60, 0x86, 0x48, 0x01, 0x65, 0x03, 0x04, 0x03, 0x11 };
 static const XBYTE CIPHERPEMCODEC_OID_MLDSA65[]       = { 0x60, 0x86, 0x48, 0x01, 0x65, 0x03, 0x04, 0x03, 0x12 };
 static const XBYTE CIPHERPEMCODEC_OID_MLDSA87[]       = { 0x60, 0x86, 0x48, 0x01, 0x65, 0x03, 0x04, 0x03, 0x13 };
-
-
-
-/*---- CLASS MEMBERS -------------------------------------------------------------------------------------------------*/
-
-
-/**-------------------------------------------------------------------------------------------------------------------
-*
-* @fn         bool CIPHERPEMCODEC::DER_ReadLength(XBYTE* data, XDWORD size, XDWORD& index, XDWORD& length)
-* @brief      Read a DER length (short or long form) at data[index], advancing index past it.
-* @note       INTERNAL. index/size are absolute offsets into data (size is an exclusive upper bound, not
-*             necessarily the whole buffer's size -- this lets callers bound a read to a single nested SEQUENCE).
-* @ingroup    CIPHER
-* 
-* @param[in]  data : Pointer to data.
-* @param[in]  size : Size value.
-* @param[in]  index : Index value.
-* @param[in]  length : Length value.
-*
-* @return     bool : true if the operation is successful; otherwise false.
-*
-* --------------------------------------------------------------------------------------------------------------------*/
-bool CIPHERPEMCODEC::DER_ReadLength(XBYTE* data, XDWORD size, XDWORD& index, XDWORD& length)
-{
-  XBYTE value;
-
-  length = 0;
-
-  if(!data || (index >= size)) return false;
-
-  value = data[index++];
-  if(!(value & 0x80))
-    {
-      length = value;
-      return (length <= (size - index));
-    }
-
-  XDWORD nbytes = value & 0x7F;
-  if(!nbytes || (nbytes > sizeof(XDWORD)) || (nbytes > (size - index))) return false;
-
-  for(XDWORD c=0; c<nbytes; c++)
-    {
-      if(length > (0xFFFFFFFFUL >> 8)) return false;
-      length = (length << 8) | data[index++];
-    }
-
-  return (length <= (size - index));
-}
 
 
 /**-------------------------------------------------------------------------------------------------------------------
@@ -138,7 +89,7 @@ bool CIPHERPEMCODEC::DER_ReadTagLength(XBYTE* data, XDWORD size, XDWORD& index, 
 
   tag = data[index++];
 
-  if(!DER_ReadLength(data, size, index, valuelength)) return false;
+  if(!CIPHERPEMCODEC::DER_ReadLength(data, size, index, valuelength)) return false;
 
   valueoffset = index;
   index += valuelength;
@@ -175,6 +126,8 @@ bool CIPHERPEMCODEC::DER_ReadInteger(XBYTE* data, XDWORD size, XDWORD& index, XM
 }
 
 
+
+
 /**-------------------------------------------------------------------------------------------------------------------
 *
 * @fn         bool CIPHERPEMCODEC::IsPEM(XBUFFER& filedata)
@@ -208,6 +161,7 @@ bool CIPHERPEMCODEC::IsPEM(XBUFFER& filedata)
 
   return true;
 }
+
 
 
 /**-------------------------------------------------------------------------------------------------------------------
@@ -506,101 +460,9 @@ bool CIPHERPEMCODEC::PKCS8PrivateKey_Decode(XBUFFER& der, bool& isrsa, bool& ise
 }
 
 
-/**-------------------------------------------------------------------------------------------------------------------
-* 
-* @fn         bool CIPHERPEMCODEC_IntegerToDWORD(XBYTE* data, XDWORD size, XDWORD& value)
-* @brief      Integer to dword
-* @ingroup    CIPHER
-* 
-* @param[in]  data : Pointer to data.
-* @param[in]  size : Size value.
-* @param[in]  value : Value value.
-* 
-* @return     bool : true if the operation is successful; otherwise false.
-* 
-* --------------------------------------------------------------------------------------------------------------------*/
-static bool CIPHERPEMCODEC_IntegerToDWORD(XBYTE* data, XDWORD size, XDWORD& value)
-{
-  value = 0;
-  if(!data || !size || (size > 4) || (data[0] & 0x80)) return false;
-  for(XDWORD c=0; c<size; c++) value = (value << 8) | data[c];
-  return true;
-}
 
-static bool CIPHERPEMCODEC_PKCS12KDF(XSTRING& password, XBYTE id, XBUFFER& salt, XDWORD iterations, HASHTYPE type, XDWORD outputsize, XSECUREBUFFER& output);
 
-/**-------------------------------------------------------------------------------------------------------------------
-* 
-* @fn         bool CIPHERPEMCODEC_PBKDF2(XBUFFER& password, XBUFFER& salt, XDWORD iterations, HASHTYPE hashtype, XDWORD keysize, XSECUREBUFFER& key)
-* @brief      Pbkdf2
-* @ingroup    CIPHER
-* 
-* @param[in]  password : Password value.
-* @param[in]  salt : Salt value.
-* @param[in]  iterations : Iterations value.
-* @param[in]  hashtype : Hashtype value.
-* @param[in]  keysize : Keysize value.
-* @param[in]  key : Key value.
-* 
-* @return     bool : true if the operation is successful; otherwise false.
-* 
-* --------------------------------------------------------------------------------------------------------------------*/
-static bool CIPHERPEMCODEC_PBKDF2(XBUFFER& password, XBUFFER& salt, XDWORD iterations, HASHTYPE hashtype, XDWORD keysize, XSECUREBUFFER& key)
-{
-  key.SecureDelete();
-  if(!iterations || !keysize) return false;
 
-  XDWORD block = 1;
-  while(key.GetSize() < keysize)
-    {
-      HASH* hash = NULL;
-      switch(hashtype)
-        {
-          case HASHTYPE_SHA1   : hash = GEN_NEW HASHSHA1(); break;
-          case HASHTYPE_SHA256 : hash = GEN_NEW HASHSHA2(HASHSHA2TYPE_256); break;
-          case HASHTYPE_SHA384 : hash = GEN_NEW HASHSHA2(HASHSHA2TYPE_384); break;
-          case HASHTYPE_SHA512 : hash = GEN_NEW HASHSHA2(HASHSHA2TYPE_512); break;
-                       default : return false;
-        }
-
-      HASHHMAC hmac(hash);
-      XBUFFER input;
-      XSECUREBUFFER U;
-      XSECUREBUFFER T;
-      XBYTE counter[4] = { (XBYTE)(block >> 24), (XBYTE)(block >> 16), (XBYTE)(block >> 8), (XBYTE)block };
-      bool status = input.Add(salt) && input.Add(counter, sizeof(counter)) && hmac.SetKey(password) && hmac.Do(input) &&
-                    U.Add((*hmac.GetResult())) && T.Add(U);
-
-      for(XDWORD c=1; status && c<iterations; c++)
-        {
-          hmac.ResetResult();
-          status = hmac.Do(U);
-          if(status)
-            {
-              XBUFFER* digest = hmac.GetResult();
-              if(!digest || (digest->GetSize() != T.GetSize())) status = false;
-              else
-                {
-                  U.SecureDelete();
-                  U.Add((*digest));
-                  for(XDWORD n=0; n<T.GetSize(); n++) T.Get()[n] ^= U.Get()[n];
-                }
-            }
-        }
-
-      if(status)
-        {
-          XDWORD remaining = keysize - key.GetSize();
-          status = key.Add(T.Get(), remaining<T.GetSize()?remaining:T.GetSize());
-        }
-
-      U.SecureDelete(); T.SecureDelete(); input.SecureDelete();
-      GEN_DELETE hash;
-      if(!status) { key.SecureDelete(); return false; }
-      block++;
-    }
-  return true;
-}
 
 /**-------------------------------------------------------------------------------------------------------------------
 * 
@@ -644,10 +506,10 @@ bool CIPHERPEMCODEC::PKCS8EncryptedPrivateKey_Decode(XBUFFER& der, XSTRING& pass
       XDWORD li=paramoff,liend=paramoff+paramlen,saltoff=0,saltlen=0,iteroff=0,iterlen=0,iterations=0;
       if(!DER_ReadTagLength(data, liend, li, tag, saltoff, saltlen)||tag!=0x04||!saltlen||
          !DER_ReadTagLength(data, liend, li, tag, iteroff, iterlen)||tag!=0x02||li!=liend||
-         !CIPHERPEMCODEC_IntegerToDWORD(data+iteroff, iterlen, iterations)||!iterations)return false;
+         !CIPHERPEMCODEC::CIPHERPEMCODEC_IntegerToDWORD(data+iteroff, iterlen, iterations)||!iterations)return false;
       XBUFFER salt;salt.Add(data+saltoff, saltlen);XSECUREBUFFER keybytes;XSECUREBUFFER ivbytes;
-      bool status=CIPHERPEMCODEC_PKCS12KDF(password, 1, salt, iterations, HASHTYPE_SHA1, 24, keybytes)&&
-                  CIPHERPEMCODEC_PKCS12KDF(password, 2, salt, iterations, HASHTYPE_SHA1, 8, ivbytes);
+      bool status=CIPHERPEMCODEC::CIPHERPEMCODEC_PKCS12KDF(password, 1, salt, iterations, HASHTYPE_SHA1, 24, keybytes)&&
+                  CIPHERPEMCODEC::CIPHERPEMCODEC_PKCS12KDF(password, 2, salt, iterations, HASHTYPE_SHA1, 8, ivbytes);
       if(status)
         {
           CIPHERKEYSYMMETRICAL key;CIPHER3DES cipher;status=key.Set(keybytes)&&cipher.SetKey(&key)&&cipher.SetInitVector(ivbytes);
@@ -671,13 +533,13 @@ bool CIPHERPEMCODEC::PKCS8EncryptedPrivateKey_Decode(XBUFFER& der, XSTRING& pass
   if(!DER_ReadTagLength(data, kpiend, kpi, tag, saltoff, saltlen) || tag!=0x04 || !saltlen ||
      !DER_ReadTagLength(data, kpiend, kpi, tag, iteroff, iterlen) || tag!=0x02) return false;
   XDWORD iterations=0,keylength=0;
-  if(!CIPHERPEMCODEC_IntegerToDWORD(data+iteroff, iterlen, iterations) || !iterations) return false;
+  if(!CIPHERPEMCODEC::CIPHERPEMCODEC_IntegerToDWORD(data+iteroff, iterlen, iterations) || !iterations) return false;
   HASHTYPE hashtype=HASHTYPE_SHA1;
   if(kpi<kpiend)
     {
       XDWORD save=kpi,vo=0,vl=0;
       if(!DER_ReadTagLength(data, kpiend, kpi, tag, vo, vl)) return false;
-      if(tag==0x02) { if(!CIPHERPEMCODEC_IntegerToDWORD(data+vo, vl, keylength)) return false; }
+      if(tag==0x02) { if(!CIPHERPEMCODEC::CIPHERPEMCODEC_IntegerToDWORD(data+vo, vl, keylength)) return false; }
       else kpi=save;
     }
   if(kpi<kpiend)
@@ -707,7 +569,7 @@ bool CIPHERPEMCODEC::PKCS8EncryptedPrivateKey_Decode(XBUFFER& der, XSTRING& pass
   for(XDWORD c=0;c<password.GetSize();c++) { if(password.Get()[c]>0x7F) return false; passwordbytes.Add((XBYTE)password.Get()[c]); }
   salt.Add(data+saltoff, saltlen); iv.Add(data+ivoff, ivlen);
   XSECUREBUFFER derivedkey;
-  bool status=CIPHERPEMCODEC_PBKDF2(passwordbytes, salt, iterations, hashtype, aeskeysize, derivedkey);
+  bool status=CIPHERPEMCODEC::CIPHERPEMCODEC_PBKDF2(passwordbytes, salt, iterations, hashtype, aeskeysize, derivedkey);
   if(status)
     {
       CIPHERKEYSYMMETRICAL key; CIPHERAES aes;
@@ -766,9 +628,216 @@ bool CIPHERPEMCODEC::PKCS7Certificates_Decode(XBUFFER& der, XVECTOR<XBUFFER*>& c
   return !certificates.IsEmpty();
 }
 
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
-* @fn         bool CIPHERPEMCODEC_DERLength(XBUFFER& output, XDWORD length)
+* @fn         bool CIPHERPEMCODEC::PKCS12_Decode(XBUFFER& der, XSTRING& password, XVECTOR<XBUFFER*>& certificates, XSECUREBUFFER& privatekeyinfo)
+* @brief      Decode
+* @ingroup    CIPHER
+* 
+* @param[in]  der : Der value.
+* @param[in]  password : Password value.
+* @param[in]  certificates : Pointer to certificates.
+* @param[in]  privatekeyinfo : Privatekeyinfo value.
+* 
+* @return     bool : true if the operation is successful; otherwise false.
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
+bool CIPHERPEMCODEC::PKCS12_Decode(XBUFFER& der, XSTRING& password, XVECTOR<XBUFFER*>& certificates, XSECUREBUFFER& privatekeyinfo)
+{
+  static const XBYTE OIDDATA[]={0x2A,0x86,0x48,0x86,0xF7,0x0D,0x01,0x07,0x01};
+  static const XBYTE OIDENCRYPTEDDATA[]={0x2A,0x86,0x48,0x86,0xF7,0x0D,0x01,0x07,0x06};
+  certificates.DeleteContents();certificates.DeleteAll();privatekeyinfo.SecureDelete();
+  XBYTE* data=der.Get();XDWORD size=der.GetSize(),i=0,o=0,l=0;XBYTE tag=0;
+  if(!DER_ReadTagLength(data, size, i, tag, o, l)||tag!=0x30||i!=size)return false;XDWORD p=o,pend=o+l,vo=0,vl=0;
+  if(!DER_ReadTagLength(data, pend, p, tag, vo, vl)||tag!=0x02||vl!=1||data[vo]!=3)return false;
+  XDWORD cio=0,cil=0;if(!DER_ReadTagLength(data, pend, p, tag, cio, cil)||tag!=0x30)return false;
+  XDWORD ci=cio,ciend=cio+cil,oido=0,oidl=0,co=0,cl=0;
+  if(!DER_ReadTagLength(data, ciend, ci, tag, oido, oidl)||tag!=0x06||oidl!=sizeof(OIDDATA)||memcmp(data+oido, OIDDATA, oidl)||
+     !DER_ReadTagLength(data, ciend, ci, tag, co, cl)||tag!=0xA0||ci!=ciend)return false;
+  XDWORD ex=co,exend=co+cl,aso=0,asl=0;if(!DER_ReadTagLength(data, exend, ex, tag, aso, asl)||tag!=0x04||ex!=exend)return false;
+  if(p>=pend)return false;XDWORD macstart=p,macvalueo=0,macvaluel=0;
+  if(!DER_ReadTagLength(data, pend, p, tag, macvalueo, macvaluel)||tag!=0x30||p!=pend||
+     !CIPHERPEMCODEC::CIPHERPEMCODEC_PKCS12MACVerify(data+aso, asl, data+macstart, p-macstart, password))return false;
+  XBYTE* asdata=data+aso;XDWORD asi=0,asseqo=0,asseql=0;if(!DER_ReadTagLength(asdata, asl, asi, tag, asseqo, asseql)||tag!=0x30||asi!=asl)return false;
+  XDWORD aci=asseqo,aciend=asseqo+asseql;
+  while(aci<aciend)
+    {
+      XDWORD itemo=0,iteml=0;if(!DER_ReadTagLength(asdata, aciend, aci, tag, itemo, iteml)||tag!=0x30)goto error;
+      XDWORD ii=itemo,iiend=itemo+iteml,ioido=0,ioidl=0,ico=0,icl=0;
+      if(!DER_ReadTagLength(asdata, iiend, ii, tag, ioido, ioidl)||tag!=0x06||!DER_ReadTagLength(asdata, iiend, ii, tag, ico, icl)||tag!=0xA0)goto error;
+      XSECUREBUFFER safe;
+      if(ioidl==sizeof(OIDDATA)&&!memcmp(asdata+ioido, OIDDATA, ioidl))
+        { XDWORD di=ico,diend=ico+icl,doff=0,dlen=0;if(!DER_ReadTagLength(asdata, diend, di, tag, doff, dlen)||tag!=0x04||di!=diend||!safe.Add(asdata+doff, dlen))goto error; }
+      else if(ioidl==sizeof(OIDENCRYPTEDDATA)&&!memcmp(asdata+ioido, OIDENCRYPTEDDATA, ioidl))
+        {
+          XDWORD ei=ico,eiend=ico+icl,eso=0,esl=0;if(!DER_ReadTagLength(asdata, eiend, ei, tag, eso, esl)||tag!=0x30||ei!=eiend)goto error;
+          XDWORD ed=eso,edend=eso+esl,tmpo=0,tmpl=0,ecio=0,ecil=0;if(!DER_ReadTagLength(asdata, edend, ed, tag, tmpo, tmpl)||tag!=0x02||!DER_ReadTagLength(asdata, edend, ed, tag, ecio, ecil)||tag!=0x30)goto error;
+          XDWORD eci=ecio,eciend=ecio+ecil,ctoid=0,ctoidl=0,algo=0,algl=0,enco=0,encl=0,algstart=0;
+          if(!DER_ReadTagLength(asdata, eciend, eci, tag, ctoid, ctoidl)||tag!=0x06||ctoidl!=sizeof(OIDDATA)||memcmp(asdata+ctoid, OIDDATA, ctoidl))goto error;
+          algstart=eci;if(!DER_ReadTagLength(asdata, eciend, eci, tag, algo, algl)||tag!=0x30||!DER_ReadTagLength(asdata, eciend, eci, tag, enco, encl)||tag!=0x80)goto error;
+          XBUFFER algencoded;algencoded.Add(asdata+algstart, eci-algstart-encl-2); // rebuilt below if long-form made subtraction ambiguous
+          algencoded.Delete(); XDWORD algcursor=algstart,ignoreo=0,ignorel=0; DER_ReadTagLength(asdata, eciend, algcursor, tag, ignoreo, ignorel); algencoded.Add(asdata+algstart, algcursor-algstart);
+          XBUFFER encbytes;encbytes.Add(asdata+enco, encl);XBUFFER octet,body,wrapped;CIPHERPEMCODEC::CIPHERPEMCODEC_DERWrap(0x04, encbytes, octet);body.Add(algencoded);body.Add(octet);CIPHERPEMCODEC::CIPHERPEMCODEC_DERWrap(0x30, body, wrapped);
+          if(!PKCS8EncryptedPrivateKey_Decode(wrapped, password, safe))goto error;
+        }
+      else goto error;
+      if(!CIPHERPEMCODEC::CIPHERPEMCODEC_PKCS12SafeContents(safe, password, certificates, privatekeyinfo))goto error;
+      safe.SecureDelete();
+    }
+  if(certificates.IsEmpty()||privatekeyinfo.IsEmpty())goto error;
+  return true;
+error:
+  certificates.DeleteContents();certificates.DeleteAll();privatekeyinfo.SecureDelete();return false;
+}
+
+
+
+
+
+/*---- CLASS MEMBERS -------------------------------------------------------------------------------------------------*/
+
+
+/**-------------------------------------------------------------------------------------------------------------------
+*
+* @fn         bool CIPHERPEMCODEC::DER_ReadLength(XBYTE* data, XDWORD size, XDWORD& index, XDWORD& length)
+* @brief      Read a DER length (short or long form) at data[index], advancing index past it.
+* @note       INTERNAL. index/size are absolute offsets into data (size is an exclusive upper bound, not
+*             necessarily the whole buffer's size -- this lets callers bound a read to a single nested SEQUENCE).
+* @ingroup    CIPHER
+* 
+* @param[in]  data : Pointer to data.
+* @param[in]  size : Size value.
+* @param[in]  index : Index value.
+* @param[in]  length : Length value.
+*
+* @return     bool : true if the operation is successful; otherwise false.
+*
+* --------------------------------------------------------------------------------------------------------------------*/
+bool CIPHERPEMCODEC::DER_ReadLength(XBYTE* data, XDWORD size, XDWORD& index, XDWORD& length)
+{
+  XBYTE value;
+
+  length = 0;
+
+  if(!data || (index >= size)) return false;
+
+  value = data[index++];
+  if(!(value & 0x80))
+    {
+      length = value;
+      return (length <= (size - index));
+    }
+
+  XDWORD nbytes = value & 0x7F;
+  if(!nbytes || (nbytes > sizeof(XDWORD)) || (nbytes > (size - index))) return false;
+
+  for(XDWORD c=0; c<nbytes; c++)
+    {
+      if(length > (0xFFFFFFFFUL >> 8)) return false;
+      length = (length << 8) | data[index++];
+    }
+
+  return (length <= (size - index));
+}
+
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @fn         bool CIPHERPEMCODEC::CIPHERPEMCODEC_IntegerToDWORD(XBYTE* data, XDWORD size, XDWORD& value)
+* @brief      Integer to dword
+* @ingroup    CIPHER
+* 
+* @param[in]  data : Pointer to data.
+* @param[in]  size : Size value.
+* @param[in]  value : Value value.
+* 
+* @return     bool : true if the operation is successful; otherwise false.
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
+bool CIPHERPEMCODEC::CIPHERPEMCODEC_IntegerToDWORD(XBYTE* data, XDWORD size, XDWORD& value)
+{
+  value = 0;
+  if(!data || !size || (size > 4) || (data[0] & 0x80)) return false;
+  for(XDWORD c=0; c<size; c++) value = (value << 8) | data[c];
+  return true;
+}
+
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @fn         bool CIPHERPEMCODEC::CIPHERPEMCODEC_PBKDF2(XBUFFER& password, XBUFFER& salt, XDWORD iterations, HASHTYPE hashtype, XDWORD keysize, XSECUREBUFFER& key)
+* @brief      Pbkdf2
+* @ingroup    CIPHER
+* 
+* @param[in]  password : Password value.
+* @param[in]  salt : Salt value.
+* @param[in]  iterations : Iterations value.
+* @param[in]  hashtype : Hashtype value.
+* @param[in]  keysize : Keysize value.
+* @param[in]  key : Key value.
+* 
+* @return     bool : true if the operation is successful; otherwise false.
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
+bool CIPHERPEMCODEC::CIPHERPEMCODEC_PBKDF2(XBUFFER& password, XBUFFER& salt, XDWORD iterations, HASHTYPE hashtype, XDWORD keysize, XSECUREBUFFER& key)
+{
+  key.SecureDelete();
+  if(!iterations || !keysize) return false;
+
+  XDWORD block = 1;
+  while(key.GetSize() < keysize)
+    {
+      HASH* hash = NULL;
+      switch(hashtype)
+        {
+          case HASHTYPE_SHA1   : hash = GEN_NEW HASHSHA1(); break;
+          case HASHTYPE_SHA256 : hash = GEN_NEW HASHSHA2(HASHSHA2TYPE_256); break;
+          case HASHTYPE_SHA384 : hash = GEN_NEW HASHSHA2(HASHSHA2TYPE_384); break;
+          case HASHTYPE_SHA512 : hash = GEN_NEW HASHSHA2(HASHSHA2TYPE_512); break;
+                       default : return false;
+        }
+
+      HASHHMAC hmac(hash);
+      XBUFFER input;
+      XSECUREBUFFER U;
+      XSECUREBUFFER T;
+      XBYTE counter[4] = { (XBYTE)(block >> 24), (XBYTE)(block >> 16), (XBYTE)(block >> 8), (XBYTE)block };
+      bool status = input.Add(salt) && input.Add(counter, sizeof(counter)) && hmac.SetKey(password) && hmac.Do(input) &&
+                    U.Add((*hmac.GetResult())) && T.Add(U);
+
+      for(XDWORD c=1; status && c<iterations; c++)
+        {
+          hmac.ResetResult();
+          status = hmac.Do(U);
+          if(status)
+            {
+              XBUFFER* digest = hmac.GetResult();
+              if(!digest || (digest->GetSize() != T.GetSize())) status = false;
+              else
+                {
+                  U.SecureDelete();
+                  U.Add((*digest));
+                  for(XDWORD n=0; n<T.GetSize(); n++) T.Get()[n] ^= U.Get()[n];
+                }
+            }
+        }
+
+      if(status)
+        {
+          XDWORD remaining = keysize - key.GetSize();
+          status = key.Add(T.Get(), remaining<T.GetSize()?remaining:T.GetSize());
+        }
+
+      U.SecureDelete(); T.SecureDelete(); input.SecureDelete();
+      GEN_DELETE hash;
+      if(!status) { key.SecureDelete(); return false; }
+      block++;
+    }
+  return true;
+}
+
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @fn         bool CIPHERPEMCODEC::CIPHERPEMCODEC_DERLength(XBUFFER& output, XDWORD length)
 * @brief      Der length
 * @ingroup    CIPHER
 * 
@@ -778,15 +847,16 @@ bool CIPHERPEMCODEC::PKCS7Certificates_Decode(XBUFFER& der, XVECTOR<XBUFFER*>& c
 * @return     bool : true if the operation is successful; otherwise false.
 * 
 * --------------------------------------------------------------------------------------------------------------------*/
-static bool CIPHERPEMCODEC_DERLength(XBUFFER& output, XDWORD length)
+bool CIPHERPEMCODEC::CIPHERPEMCODEC_DERLength(XBUFFER& output, XDWORD length)
 {
   if(length<128) return output.Add((XBYTE)length);
   XBYTE bytes[4]; XDWORD n=0,value=length; while(value){bytes[3-n++]=(XBYTE)value;value>>=8;}
   if(!output.Add((XBYTE)(0x80|n)))return false; return output.Add(bytes+4-n, n);
 }
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
-* @fn         bool CIPHERPEMCODEC_DERWrap(XBYTE tag, XBUFFER& content, XBUFFER& output)
+* @fn         bool CIPHERPEMCODEC::CIPHERPEMCODEC_DERWrap(XBYTE tag, XBUFFER& content, XBUFFER& output)
 * @brief      Der wrap
 * @ingroup    CIPHER
 * 
@@ -797,13 +867,14 @@ static bool CIPHERPEMCODEC_DERLength(XBUFFER& output, XDWORD length)
 * @return     bool : true if the operation is successful; otherwise false.
 * 
 * --------------------------------------------------------------------------------------------------------------------*/
-static bool CIPHERPEMCODEC_DERWrap(XBYTE tag, XBUFFER& content, XBUFFER& output)
+bool CIPHERPEMCODEC::CIPHERPEMCODEC_DERWrap(XBYTE tag, XBUFFER& content, XBUFFER& output)
 {
-  return output.Add(tag)&&CIPHERPEMCODEC_DERLength(output, content.GetSize())&&output.Add(content);
+  return output.Add(tag)&&CIPHERPEMCODEC::CIPHERPEMCODEC_DERLength(output, content.GetSize())&&output.Add(content);
 }
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
-* @fn         bool CIPHERPEMCODEC_PKCS12SafeContents(XBUFFER& safe, XSTRING& password, XVECTOR<XBUFFER*>& certificates, XSECUREBUFFER& privatekeyinfo)
+* @fn         bool CIPHERPEMCODEC::CIPHERPEMCODEC_PKCS12SafeContents(XBUFFER& safe, XSTRING& password, XVECTOR<XBUFFER*>& certificates, XSECUREBUFFER& privatekeyinfo)
 * @brief      Pkcs12 safe contents
 * @ingroup    CIPHER
 * 
@@ -815,7 +886,7 @@ static bool CIPHERPEMCODEC_DERWrap(XBYTE tag, XBUFFER& content, XBUFFER& output)
 * @return     bool : true if the operation is successful; otherwise false.
 * 
 * --------------------------------------------------------------------------------------------------------------------*/
-static bool CIPHERPEMCODEC_PKCS12SafeContents(XBUFFER& safe, XSTRING& password, XVECTOR<XBUFFER*>& certificates, XSECUREBUFFER& privatekeyinfo)
+bool CIPHERPEMCODEC::CIPHERPEMCODEC_PKCS12SafeContents(XBUFFER& safe, XSTRING& password, XVECTOR<XBUFFER*>& certificates, XSECUREBUFFER& privatekeyinfo)
 {
   static const XBYTE OIDKEYBAG[]={0x2A,0x86,0x48,0x86,0xF7,0x0D,0x01,0x0C,0x0A,0x01,0x01};
   static const XBYTE OIDSHROUDED[]={0x2A,0x86,0x48,0x86,0xF7,0x0D,0x01,0x0C,0x0A,0x01,0x02};
@@ -852,7 +923,7 @@ static bool CIPHERPEMCODEC_PKCS12SafeContents(XBUFFER& safe, XSTRING& password, 
 
 /**-------------------------------------------------------------------------------------------------------------------
 * 
-* @fn         HASH* CIPHERPEMCODEC_HashCreate(HASHTYPE type)
+* @fn         HASH* CIPHERPEMCODEC::CIPHERPEMCODEC_HashCreate(HASHTYPE type)
 * @brief      Hash create
 * @ingroup    CIPHER
 * 
@@ -861,7 +932,7 @@ static bool CIPHERPEMCODEC_PKCS12SafeContents(XBUFFER& safe, XSTRING& password, 
 * @return     HASH* : Pointer to the requested object; NULL if it is not available.
 * 
 * --------------------------------------------------------------------------------------------------------------------*/
-static HASH* CIPHERPEMCODEC_HashCreate(HASHTYPE type)
+HASH* CIPHERPEMCODEC::CIPHERPEMCODEC_HashCreate(HASHTYPE type)
 {
   switch(type)
     {
@@ -875,7 +946,7 @@ static HASH* CIPHERPEMCODEC_HashCreate(HASHTYPE type)
 
 /**-------------------------------------------------------------------------------------------------------------------
 * 
-* @fn         bool CIPHERPEMCODEC_PKCS12KDF(XSTRING& password, XBYTE id, XBUFFER& salt, XDWORD iterations, HASHTYPE type, XDWORD outputsize, XSECUREBUFFER& output)
+* @fn         bool CIPHERPEMCODEC::CIPHERPEMCODEC_PKCS12KDF(XSTRING& password, XBYTE id, XBUFFER& salt, XDWORD iterations, HASHTYPE type, XDWORD outputsize, XSECUREBUFFER& output)
 * @brief      Pkcs12 kdf
 * @ingroup    CIPHER
 * 
@@ -890,9 +961,9 @@ static HASH* CIPHERPEMCODEC_HashCreate(HASHTYPE type)
 * @return     bool : true if the operation is successful; otherwise false.
 * 
 * --------------------------------------------------------------------------------------------------------------------*/
-static bool CIPHERPEMCODEC_PKCS12KDF(XSTRING& password, XBYTE id, XBUFFER& salt, XDWORD iterations, HASHTYPE type, XDWORD outputsize, XSECUREBUFFER& output)
+bool CIPHERPEMCODEC::CIPHERPEMCODEC_PKCS12KDF(XSTRING& password, XBYTE id, XBUFFER& salt, XDWORD iterations, HASHTYPE type, XDWORD outputsize, XSECUREBUFFER& output)
 {
-  output.SecureDelete(); HASH* hash=CIPHERPEMCODEC_HashCreate(type); if(!hash||!iterations||!outputsize){if(hash)GEN_DELETE hash;return false;}
+  output.SecureDelete(); HASH* hash=CIPHERPEMCODEC::CIPHERPEMCODEC_HashCreate(type); if(!hash||!iterations||!outputsize){if(hash)GEN_DELETE hash;return false;}
   XDWORD u=(XDWORD)hash->GetDefaultSize(); XDWORD v=(type==HASHTYPE_SHA384||type==HASHTYPE_SHA512)?128:64;
   XSECUREBUFFER passwordbytes;
   for(XDWORD c=0;c<password.GetSize();c++){XDWORD ch=(XDWORD)password.Get()[c];if(ch>0xFFFF){GEN_DELETE hash;return false;}passwordbytes.Add((XBYTE)(ch>>8));passwordbytes.Add((XBYTE)ch);}
@@ -915,7 +986,7 @@ static bool CIPHERPEMCODEC_PKCS12KDF(XSTRING& password, XBYTE id, XBUFFER& salt,
 
 /**-------------------------------------------------------------------------------------------------------------------
 * 
-* @fn         bool CIPHERPEMCODEC_PKCS12MACVerify(XBYTE* authsafe, XDWORD authsafesize, XBYTE* data, XDWORD size, XSTRING& password)
+* @fn         bool CIPHERPEMCODEC::CIPHERPEMCODEC_PKCS12MACVerify(XBYTE* authsafe, XDWORD authsafesize, XBYTE* data, XDWORD size, XSTRING& password)
 * @brief      Pkcs12 mac verify
 * @ingroup    CIPHER
 * 
@@ -928,7 +999,7 @@ static bool CIPHERPEMCODEC_PKCS12KDF(XSTRING& password, XBYTE id, XBUFFER& salt,
 * @return     bool : true if the operation is successful; otherwise false.
 * 
 * --------------------------------------------------------------------------------------------------------------------*/
-static bool CIPHERPEMCODEC_PKCS12MACVerify(XBYTE* authsafe, XDWORD authsafesize, XBYTE* data, XDWORD size, XSTRING& password)
+bool CIPHERPEMCODEC::CIPHERPEMCODEC_PKCS12MACVerify(XBYTE* authsafe, XDWORD authsafesize, XBYTE* data, XDWORD size, XSTRING& password)
 {
   static const XBYTE SHA1OID[]={0x2B,0x0E,0x03,0x02,0x1A};
   static const XBYTE SHA256OID[]={0x60,0x86,0x48,0x01,0x65,0x03,0x04,0x02,0x01};
@@ -938,7 +1009,7 @@ static bool CIPHERPEMCODEC_PKCS12MACVerify(XBYTE* authsafe, XDWORD authsafesize,
   XDWORD mi=o,miend=o+l,dio=0,dil=0,salto=0,saltl=0,iterations=1;
   if(!CIPHERPEMCODEC::DER_ReadTagLength(data, miend, mi, tag, dio, dil)||tag!=0x30||
      !CIPHERPEMCODEC::DER_ReadTagLength(data, miend, mi, tag, salto, saltl)||tag!=0x04||!saltl)return false;
-  if(mi<miend){XDWORD ito=0,itl=0;if(!CIPHERPEMCODEC::DER_ReadTagLength(data, miend, mi, tag, ito, itl)||tag!=0x02||!CIPHERPEMCODEC_IntegerToDWORD(data+ito, itl, iterations)||!iterations)return false;}if(mi!=miend)return false;
+  if(mi<miend){XDWORD ito=0,itl=0;if(!CIPHERPEMCODEC::DER_ReadTagLength(data, miend, mi, tag, ito, itl)||tag!=0x02||!CIPHERPEMCODEC::CIPHERPEMCODEC_IntegerToDWORD(data+ito, itl, iterations)||!iterations)return false;}if(mi!=miend)return false;
   XDWORD di=dio,diend=dio+dil,aio=0,ail=0,digesto=0,digestl=0;if(!CIPHERPEMCODEC::DER_ReadTagLength(data, diend, di, tag, aio, ail)||tag!=0x30||
      !CIPHERPEMCODEC::DER_ReadTagLength(data, diend, di, tag, digesto, digestl)||tag!=0x04||di!=diend)return false;
   XDWORD ai=aio,aiend=aio+ail,oido=0,oidl=0;if(!CIPHERPEMCODEC::DER_ReadTagLength(data, aiend, ai, tag, oido, oidl)||tag!=0x06)return false;
@@ -946,70 +1017,9 @@ static bool CIPHERPEMCODEC_PKCS12MACVerify(XBYTE* authsafe, XDWORD authsafesize,
   else if(oidl==sizeof(SHA256OID)&&!memcmp(data+oido, SHA256OID, oidl))type=HASHTYPE_SHA256;
   else if(oidl==sizeof(SHA384OID)&&!memcmp(data+oido, SHA384OID, oidl))type=HASHTYPE_SHA384;
   else if(oidl==sizeof(SHA512OID)&&!memcmp(data+oido, SHA512OID, oidl))type=HASHTYPE_SHA512;else return false;
-  HASH* hash=CIPHERPEMCODEC_HashCreate(type);if(!hash)return false;XBUFFER salt;salt.Add(data+salto, saltl);XSECUREBUFFER key;
-  bool status=CIPHERPEMCODEC_PKCS12KDF(password, 3, salt, iterations, type, (XDWORD)hash->GetDefaultSize(), key);
+  HASH* hash=CIPHERPEMCODEC::CIPHERPEMCODEC_HashCreate(type);if(!hash)return false;XBUFFER salt;salt.Add(data+salto, saltl);XSECUREBUFFER key;
+  bool status=CIPHERPEMCODEC::CIPHERPEMCODEC_PKCS12KDF(password, 3, salt, iterations, type, (XDWORD)hash->GetDefaultSize(), key);
   if(status){HASHHMAC hmac(hash);status=hmac.SetKey(key)&&hmac.Do(authsafe, authsafesize)&&hmac.GetResult()->GetSize()==digestl&&CIPHER::CompareConstantTime(hmac.GetResult()->Get(), data+digesto, digestl);}
   key.SecureDelete();GEN_DELETE hash;return status;
 }
 
-/**-------------------------------------------------------------------------------------------------------------------
-* 
-* @fn         bool CIPHERPEMCODEC::PKCS12_Decode(XBUFFER& der, XSTRING& password, XVECTOR<XBUFFER*>& certificates, XSECUREBUFFER& privatekeyinfo)
-* @brief      Decode
-* @ingroup    CIPHER
-* 
-* @param[in]  der : Der value.
-* @param[in]  password : Password value.
-* @param[in]  certificates : Pointer to certificates.
-* @param[in]  privatekeyinfo : Privatekeyinfo value.
-* 
-* @return     bool : true if the operation is successful; otherwise false.
-* 
-* --------------------------------------------------------------------------------------------------------------------*/
-bool CIPHERPEMCODEC::PKCS12_Decode(XBUFFER& der, XSTRING& password, XVECTOR<XBUFFER*>& certificates, XSECUREBUFFER& privatekeyinfo)
-{
-  static const XBYTE OIDDATA[]={0x2A,0x86,0x48,0x86,0xF7,0x0D,0x01,0x07,0x01};
-  static const XBYTE OIDENCRYPTEDDATA[]={0x2A,0x86,0x48,0x86,0xF7,0x0D,0x01,0x07,0x06};
-  certificates.DeleteContents();certificates.DeleteAll();privatekeyinfo.SecureDelete();
-  XBYTE* data=der.Get();XDWORD size=der.GetSize(),i=0,o=0,l=0;XBYTE tag=0;
-  if(!DER_ReadTagLength(data, size, i, tag, o, l)||tag!=0x30||i!=size)return false;XDWORD p=o,pend=o+l,vo=0,vl=0;
-  if(!DER_ReadTagLength(data, pend, p, tag, vo, vl)||tag!=0x02||vl!=1||data[vo]!=3)return false;
-  XDWORD cio=0,cil=0;if(!DER_ReadTagLength(data, pend, p, tag, cio, cil)||tag!=0x30)return false;
-  XDWORD ci=cio,ciend=cio+cil,oido=0,oidl=0,co=0,cl=0;
-  if(!DER_ReadTagLength(data, ciend, ci, tag, oido, oidl)||tag!=0x06||oidl!=sizeof(OIDDATA)||memcmp(data+oido, OIDDATA, oidl)||
-     !DER_ReadTagLength(data, ciend, ci, tag, co, cl)||tag!=0xA0||ci!=ciend)return false;
-  XDWORD ex=co,exend=co+cl,aso=0,asl=0;if(!DER_ReadTagLength(data, exend, ex, tag, aso, asl)||tag!=0x04||ex!=exend)return false;
-  if(p>=pend)return false;XDWORD macstart=p,macvalueo=0,macvaluel=0;
-  if(!DER_ReadTagLength(data, pend, p, tag, macvalueo, macvaluel)||tag!=0x30||p!=pend||
-     !CIPHERPEMCODEC_PKCS12MACVerify(data+aso, asl, data+macstart, p-macstart, password))return false;
-  XBYTE* asdata=data+aso;XDWORD asi=0,asseqo=0,asseql=0;if(!DER_ReadTagLength(asdata, asl, asi, tag, asseqo, asseql)||tag!=0x30||asi!=asl)return false;
-  XDWORD aci=asseqo,aciend=asseqo+asseql;
-  while(aci<aciend)
-    {
-      XDWORD itemo=0,iteml=0;if(!DER_ReadTagLength(asdata, aciend, aci, tag, itemo, iteml)||tag!=0x30)goto error;
-      XDWORD ii=itemo,iiend=itemo+iteml,ioido=0,ioidl=0,ico=0,icl=0;
-      if(!DER_ReadTagLength(asdata, iiend, ii, tag, ioido, ioidl)||tag!=0x06||!DER_ReadTagLength(asdata, iiend, ii, tag, ico, icl)||tag!=0xA0)goto error;
-      XSECUREBUFFER safe;
-      if(ioidl==sizeof(OIDDATA)&&!memcmp(asdata+ioido, OIDDATA, ioidl))
-        { XDWORD di=ico,diend=ico+icl,doff=0,dlen=0;if(!DER_ReadTagLength(asdata, diend, di, tag, doff, dlen)||tag!=0x04||di!=diend||!safe.Add(asdata+doff, dlen))goto error; }
-      else if(ioidl==sizeof(OIDENCRYPTEDDATA)&&!memcmp(asdata+ioido, OIDENCRYPTEDDATA, ioidl))
-        {
-          XDWORD ei=ico,eiend=ico+icl,eso=0,esl=0;if(!DER_ReadTagLength(asdata, eiend, ei, tag, eso, esl)||tag!=0x30||ei!=eiend)goto error;
-          XDWORD ed=eso,edend=eso+esl,tmpo=0,tmpl=0,ecio=0,ecil=0;if(!DER_ReadTagLength(asdata, edend, ed, tag, tmpo, tmpl)||tag!=0x02||!DER_ReadTagLength(asdata, edend, ed, tag, ecio, ecil)||tag!=0x30)goto error;
-          XDWORD eci=ecio,eciend=ecio+ecil,ctoid=0,ctoidl=0,algo=0,algl=0,enco=0,encl=0,algstart=0;
-          if(!DER_ReadTagLength(asdata, eciend, eci, tag, ctoid, ctoidl)||tag!=0x06||ctoidl!=sizeof(OIDDATA)||memcmp(asdata+ctoid, OIDDATA, ctoidl))goto error;
-          algstart=eci;if(!DER_ReadTagLength(asdata, eciend, eci, tag, algo, algl)||tag!=0x30||!DER_ReadTagLength(asdata, eciend, eci, tag, enco, encl)||tag!=0x80)goto error;
-          XBUFFER algencoded;algencoded.Add(asdata+algstart, eci-algstart-encl-2); // rebuilt below if long-form made subtraction ambiguous
-          algencoded.Delete(); XDWORD algcursor=algstart,ignoreo=0,ignorel=0; DER_ReadTagLength(asdata, eciend, algcursor, tag, ignoreo, ignorel); algencoded.Add(asdata+algstart, algcursor-algstart);
-          XBUFFER encbytes;encbytes.Add(asdata+enco, encl);XBUFFER octet,body,wrapped;CIPHERPEMCODEC_DERWrap(0x04, encbytes, octet);body.Add(algencoded);body.Add(octet);CIPHERPEMCODEC_DERWrap(0x30, body, wrapped);
-          if(!PKCS8EncryptedPrivateKey_Decode(wrapped, password, safe))goto error;
-        }
-      else goto error;
-      if(!CIPHERPEMCODEC_PKCS12SafeContents(safe, password, certificates, privatekeyinfo))goto error;
-      safe.SecureDelete();
-    }
-  if(certificates.IsEmpty()||privatekeyinfo.IsEmpty())goto error;
-  return true;
-error:
-  certificates.DeleteContents();certificates.DeleteAll();privatekeyinfo.SecureDelete();return false;
-}

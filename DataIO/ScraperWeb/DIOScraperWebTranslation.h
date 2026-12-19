@@ -67,6 +67,7 @@ class DIOTRANSLATION_RESULT : public DIOSCRAPERWEBCACHE_RESULT
 
   private:
 
+
     void                    Clean                             ();
 
     XSTRING                 sourcelanguage;
@@ -92,6 +93,14 @@ class DIOSCRAPERWEBTRANSLATION
   private:
 
     bool                    DecodeTranslationText             (XSTRING& text);
+    static bool DIOSCRAPERWEBTRANSLATION_IsPrintfConversion(XCHAR character);
+    static int DIOSCRAPERWEBTRANSLATION_GetPrintfFormatLength(XSTRING& text, int start);
+    static bool DIOSCRAPERWEBTRANSLATION_IsPercentHex(XSTRING& text, int start);
+    static bool DIOSCRAPERWEBTRANSLATION_IsClassicPrintfConv(XCHAR character);
+    static bool DIOSCRAPERWEBTRANSLATION_ShouldProtectPrintf(XSTRING& text, int start, int len);
+    static int DIOSCRAPERWEBTRANSLATION_HexDigit(XCHAR character);
+    static void DIOSCRAPERWEBTRANSLATION_UnescapeJSONString(XSTRING& text);
+
     void                    Clean                             ();
 
     DIOSCRAPERWEBCACHE*     cache;

@@ -33,6 +33,7 @@
 #include "XMPInteger.h"
 
 #include "Cipher.h"
+#include "Hash.h"
 
 
 
@@ -55,6 +56,8 @@
 /*---- CLASS ---------------------------------------------------------------------------------------------------------*/
 
 class HASH;
+class CIPHERECDSA_POINT;
+class CIPHERECDSA_RFC6979;
 
 class CIPHERECDSA : public CIPHER
 {
@@ -77,10 +80,36 @@ class CIPHERECDSA : public CIPHER
 
   private:
 
+    friend class CIPHERECDSA_RFC6979;
+
     bool                            Parameters_Set                    ();
     bool                            PublicKey_Check                   ();
     bool                            Signature_Decode                  (XBUFFER& signature, XMPINTEGER& R, XMPINTEGER& S);
     bool                            Signature_Encode                  (XMPINTEGER& R, XMPINTEGER& S, XBUFFER& signature);
+
+
+    static bool CIPHERECDSA_ModularMultiplication(XMPINTEGER& result, XMPINTEGER& value1, XMPINTEGER& value2, XMPINTEGER& modulus);
+    static bool CIPHERECDSA_ModularMultiplication(XMPINTEGER& result, XMPINTEGER& value, int integer, XMPINTEGER& modulus);
+    static bool CIPHERECDSA_ModularAddition(XMPINTEGER& result, XMPINTEGER& value1, XMPINTEGER& value2, XMPINTEGER& modulus);
+    static bool CIPHERECDSA_ModularSubtraction(XMPINTEGER& result, XMPINTEGER& value1, XMPINTEGER& value2, XMPINTEGER& modulus);
+    static bool CIPHERECDSA_PointSet(CIPHERECDSA_POINT& point, XMPINTEGER& X, XMPINTEGER& Y);
+    static bool CIPHERECDSA_PointDouble(CIPHERECDSA_POINT& point, XMPINTEGER& prime);
+    static bool CIPHERECDSA_PointAddAffine(CIPHERECDSA_POINT& point, XMPINTEGER& affineX, XMPINTEGER& affineY, XMPINTEGER& prime);
+    static bool CIPHERECDSA_PointCopy(CIPHERECDSA_POINT& destination, CIPHERECDSA_POINT& source);
+    static bool CIPHERECDSA_IntegerSelect(XMPINTEGER& result, XMPINTEGER& value0, XMPINTEGER& value1, XBYTE select1, XDWORD fixedlimbs);
+    static bool CIPHERECDSA_PointSelect(CIPHERECDSA_POINT& result, CIPHERECDSA_POINT& point0, CIPHERECDSA_POINT& point1, XBYTE select1, XDWORD fixedlimbs);
+    static bool CIPHERECDSA_PointMultiplyFixed(CIPHERECDSA_POINT& point, XMPINTEGER& scalar, XMPINTEGER& affineX, XMPINTEGER& affineY, XMPINTEGER& prime, XDWORD scalarbits, XDWORD fieldbits);
+    static bool CIPHERECDSA_PointMultiplySecret(CIPHERECDSA_POINT& point, XMPINTEGER& scalar, XMPINTEGER& affineX, XMPINTEGER& affineY, XMPINTEGER& prime, XMPINTEGER& order, XDWORD curvebits);
+    static bool CIPHERECDSA_ModularInversePrime(XMPINTEGER& result, XMPINTEGER& value, XMPINTEGER& modulus);
+    static bool CIPHERECDSA_PointToAffine(CIPHERECDSA_POINT& point, XMPINTEGER& affineX, XMPINTEGER& affineY, XMPINTEGER& prime);
+    static bool CIPHERECDSA_PointCheck(XMPINTEGER& X, XMPINTEGER& Y, XMPINTEGER& prime, XMPINTEGER& coefficientA, XMPINTEGER& coefficientB);
+    static bool CIPHERECDSA_DERLength(XBYTE* data, XDWORD size, XDWORD& index, XDWORD& length);
+    static bool CIPHERECDSA_DERInteger(XBYTE* data, XDWORD size, XDWORD& index, XMPINTEGER& integer, XMPINTEGER& order, XDWORD maxsize);
+    static CIPHERKEYTYPE CIPHERECDSA_ExpectedKeyType(CIPHERTYPE curvetype);
+    static HASHTYPE CIPHERECDSA_RequiredHashType(CIPHERTYPE curvetype);
+    static CIPHERKEYTYPE CIPHERECDSA_ExpectedPrivateKeyType(CIPHERTYPE curvetype);
+    static bool CIPHERECDSA_DERIntegerEncode(XMPINTEGER& value, XDWORD maxsize, XBUFFER& output);
+    static bool CIPHERECDSA_HMAC(HASH* hash, XBUFFER& key, XBUFFER& input, XSECUREBUFFER& output);
 
     void                            Clean                             ();
 

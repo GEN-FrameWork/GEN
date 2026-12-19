@@ -112,6 +112,7 @@ bool DIOCAMERAMOTIONDETECT::SetEnabled(bool enabled)
       consecutive_hits   = 0;
       last_triggered     = false;
       enabled_since_ms   = 0;
+      has_enabled_since  = false;
     }
    else
     {
@@ -124,8 +125,14 @@ bool DIOCAMERAMOTIONDETECT::SetEnabled(bool enabled)
       last_score         = 0.0f;
       last_triggered     = false;
       last_analysis_ms   = 0;
+      has_last_analysis  = false;
       enabled_since_ms   = 0;
-      if(EnsureTimer()) enabled_since_ms = timer->GetMeasureMilliSeconds();
+      has_enabled_since  = false;
+      if(EnsureTimer())
+        {
+          enabled_since_ms  = timer->GetMeasureMilliSeconds();
+          has_enabled_since = true;
+        }
     }
   return true;
 }
@@ -346,13 +353,14 @@ bool DIOCAMERAMOTIONDETECT::ProcessFrame(DIOCAMERAFRAME& frame)
 
   const XQWORD now = timer->GetMeasureMilliSeconds();
 
-  if(analysis_interval_ms && last_analysis_ms &&
+  if(analysis_interval_ms && has_last_analysis &&
      (now - last_analysis_ms) < (XQWORD)analysis_interval_ms)
     {
       return false;
     }
 
-  last_analysis_ms = now;
+  last_analysis_ms  = now;
+  has_last_analysis = true;
 
   XBUFFER gray;
   XDWORD  gw = 0;
@@ -364,7 +372,7 @@ bool DIOCAMERAMOTIONDETECT::ProcessFrame(DIOCAMERAFRAME& frame)
   if(!cur) return false;
 
   // During startup ignore, only refresh the reference (AF / exposure settle).
-  if(startup_ignore_ms && enabled_since_ms &&
+  if(startup_ignore_ms && has_enabled_since &&
      (now - enabled_since_ms) < (XQWORD)startup_ignore_ms)
     {
       prev_gray.Empty();
@@ -415,7 +423,7 @@ bool DIOCAMERAMOTIONDETECT::ProcessFrame(DIOCAMERAFRAME& frame)
 
   if(consecutive_hits < min_consecutive) return false;
 
-  if(cooldown_ms && last_trigger_ms &&
+  if(cooldown_ms && has_last_trigger &&
      (now - last_trigger_ms) < (XQWORD)cooldown_ms)
     {
       return false;
@@ -423,6 +431,7 @@ bool DIOCAMERAMOTIONDETECT::ProcessFrame(DIOCAMERAFRAME& frame)
 
   consecutive_hits = 0;
   last_trigger_ms  = now;
+  has_last_trigger = true;
   last_triggered   = true;
 
   PostMotionEvent(last_score, &frame);
@@ -470,8 +479,9 @@ void DIOCAMERAMOTIONDETECT::Reset()
   consecutive_hits = 0;
   last_score       = 0.0f;
   last_triggered   = false;
-  last_analysis_ms = 0;
-  // Keep last_trigger_ms so cooldown still applies across Reset after a fire.
+  last_analysis_ms  = 0;
+  has_last_analysis = false;
+  // Keep last_trigger_ms and has_last_trigger so cooldown still applies across Reset after a fire.
 }
 
 
@@ -595,10 +605,13 @@ void DIOCAMERAMOTIONDETECT::Clean()
   startup_ignore_ms    = DIOCAMERAMOTIONDETECT_DEFAULT_STARTUP_IGNORE_MS;
   min_consecutive      = DIOCAMERAMOTIONDETECT_DEFAULT_MIN_CONSECUTIVE;
 
-  timer            = NULL;
-  last_analysis_ms = 0;
-  last_trigger_ms  = 0;
-  enabled_since_ms = 0;
+  timer              = NULL;
+  last_analysis_ms   = 0;
+  last_trigger_ms    = 0;
+  enabled_since_ms   = 0;
+  has_last_analysis  = false;
+  has_last_trigger   = false;
+  has_enabled_since  = false;
 
   prev_w           = 0;
   prev_h           = 0;

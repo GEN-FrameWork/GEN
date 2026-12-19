@@ -49,6 +49,7 @@ enum DIOSTREAMTLS_CLIENTAUTHENTICATION_MODE
   DIOSTREAMTLS_CLIENTAUTHENTICATION_MODE_NONE = 0 ,
   DIOSTREAMTLS_CLIENTAUTHENTICATION_MODE_OPTIONAL ,
   DIOSTREAMTLS_CLIENTAUTHENTICATION_MODE_REQUIRED ,
+
 };
 
 
@@ -392,9 +393,27 @@ class DIOSTREAMTLSCONFIG  : public DIOSTREAMTCPIPCONFIG
 
   private:
 
+    friend class DIOSTREAMTLS13SESSIONTICKET;
+
     bool                    Credentials_Validate              (XVECTOR<XBUFFER*>* certificatechain, CIPHERKEY* privatekey);
     bool                    CryptographicPolicy_Validate      ();
     bool                    MemoryPolicy_Validate             ();
+    static bool DIOSTREAMTLSCONFIG_IsCipherSuiteSupported(XWORD ciphersuite);
+    static bool DIOSTREAMTLSCONFIG_IsTLS12CipherSuiteSupported(XWORD ciphersuite);
+    static bool DIOSTREAMTLSCONFIG_IsSupportedGroupSupported(XWORD group);
+    static bool DIOSTREAMTLSCONFIG_IsHybridPQCGroup(XWORD group);
+    static bool DIOSTREAMTLSCONFIG_IsSignatureSchemeSupported(XWORD scheme, bool certificate);
+    static bool DIOSTREAMTLSCONFIG_ServerNameMatch(XSTRING& pattern, XCHAR* servername);
+    static bool DIOSTREAMTLSCONFIG_AddUInt16BE(XBUFFER& buffer, XWORD value);
+    static bool DIOSTREAMTLSCONFIG_AddUInt32BE(XBUFFER& buffer, XDWORD value);
+    static bool DIOSTREAMTLSCONFIG_AddUInt64BE(XBUFFER& buffer, XQWORD value);
+    static bool DIOSTREAMTLSCONFIG_GetUInt16BE(XBUFFER& buffer, XDWORD& position, XWORD& value);
+    static bool DIOSTREAMTLSCONFIG_GetUInt32BE(XBUFFER& buffer, XDWORD& position, XDWORD& value);
+    static bool DIOSTREAMTLSCONFIG_GetUInt64BE(XBUFFER& buffer, XDWORD& position, XQWORD& value);
+    static void DIOSTREAMTLSCONFIG_SecureZero(void* data, XDWORD size);
+    static XQWORD DIOSTREAMTLSCONFIG_CurrentEpoch();
+    static bool DIOSTREAMTLSCONFIG_ALPNFromType(DIOSTREAMTLS_ALPN_TYPE type, XBUFFER& protocol);
+
     void                    Clean                             ();
 
     XWORD                   minversion;

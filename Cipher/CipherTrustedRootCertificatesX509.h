@@ -69,6 +69,11 @@ class CIPHERTRUSTPROVIDERX509
     XDWORD                maximumcertificatesize;
     XDWORD                maximumtotalsize;
     XDWORD                totalsize;
+
+
+    static bool CIPHERTRUSTPROVIDERX509_LoadFile(CIPHERTRUSTPROVIDERX509* provider, const char* path, bool remove = false);
+    static bool CIPHERTRUSTPROVIDERX509_LoadDirectory(CIPHERTRUSTPROVIDERX509* provider, const char* directorypath, bool remove = false);
+    static bool CIPHERTRUSTPROVIDERX509_LoadDirectoryList(CIPHERTRUSTPROVIDERX509* provider, const char* paths);
 };
 
 class CIPHERTRUSTPROVIDERX509GEN : public CIPHERTRUSTPROVIDERX509

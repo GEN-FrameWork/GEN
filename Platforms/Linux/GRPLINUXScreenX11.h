@@ -95,6 +95,9 @@ typedef struct
    long            inputMode;
    unsigned long   status;
 
+
+  private:
+
 } HITNS;
 
 class GRP2DCANVAS;
@@ -223,6 +226,8 @@ class GRPLINUXSCREENX11 : public GRPSCREEN
     int                                   GetByteOrder                      ();
 
     static int                            ErrorHandler                      (Display* display, XErrorEvent* errorevent);
+
+    static bool IsRunningOnWSL();
 
     void                                  Clean                             ();
 };

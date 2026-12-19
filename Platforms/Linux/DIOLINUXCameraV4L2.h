@@ -35,6 +35,12 @@
 
 #include "DIOCameraUSB.h"
 
+#ifdef THIRDPARTYLIBRARIES_JPEGLIB_ACTIVE
+extern "C" {
+#include "jpeglib.h"
+}
+#endif
+
 
 
 /*---- DEFINES & ENUMS  ----------------------------------------------------------------------------------------------*/
@@ -73,6 +79,11 @@ class DIOLINUXCAMERAV4L2 : public DIOCAMERAUSB
     bool                    SetCaptureFPS                 (XDWORD fps);
     bool                    YUY2ToRGB24                   (XBYTE* src, XDWORD width, XDWORD height, XDWORD bytesperline, XBUFFER& dst);
     bool                    MJPEGToRGB24                  (XBYTE* src, XDWORD size, DIOCAMERAFRAME& frame);
+
+
+#ifdef THIRDPARTYLIBRARIES_JPEGLIB_ACTIVE
+    static void DIOLINUXCAMERAV4L2_JPEG_error_exit(j_common_ptr cinfo);
+#endif
 
     void                    Clean                         ();
 

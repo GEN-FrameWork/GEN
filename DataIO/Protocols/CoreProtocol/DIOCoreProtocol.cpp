@@ -849,46 +849,6 @@ XDWORD DIOCOREPROTOCOL::SendMsg(DIOCOREPROTOCOL_HEADER* header, XBUFFER& content
 }
 
 
-/**-------------------------------------------------------------------------------------------------------------------
-* 
-* @fn         XDWORD DIOCOREPROTOCOL::ReceivedMsg(DIOCOREPROTOCOL_HEADER& header, XBUFFER& content)
-* @brief      Received msg
-* @ingroup    DATAIO
-* 
-* @param[in]  header : Header value.
-* @param[in]  content : Content value.
-* 
-* @return     XDWORD : Requested value.
-* 
-* --------------------------------------------------------------------------------------------------------------------*/
-static bool DIOCOREPROTOCOL_CopyReadBufferBytes(XBUFFER* readbuffer, XBUFFER& dest, XDWORD nbytes)
-{
-  dest.Empty();
-
-  if(!readbuffer || !nbytes)
-    {
-      return false;
-    }
-
-  // GetSize() takes the buffer mutex, and that mutex is not recursive.
-  // Lock first, then copy. The socket thread only appends, so a length
-  // sampled before this call stays inside the locked buffer.
-  bool locked = readbuffer->SetBlocked(true);
-  XBYTE* data = readbuffer->Get();
-  bool   status = false;
-
-  if(data)
-    {
-      status = dest.Add(data, nbytes);
-    }
-
-  if(locked)
-    {
-      readbuffer->SetBlocked(false);
-    }
-
-  return status;
-}
 
 
 XDWORD DIOCOREPROTOCOL::ReceivedMsg(DIOCOREPROTOCOL_HEADER& header, XBUFFER& content)
@@ -935,7 +895,7 @@ XDWORD DIOCOREPROTOCOL::ReceivedMsg(DIOCOREPROTOCOL_HEADER& header, XBUFFER& con
       XDWORD                              probebody   = 0;
       XDWORD                              framesize   = 0;
 
-      if(!DIOCOREPROTOCOL_CopyReadBufferBytes(readbuffer, probe, window))
+      if(!DIOCOREPROTOCOL::DIOCOREPROTOCOL_CopyReadBufferBytes(readbuffer, probe, window))
         {
           return 0;
         }
@@ -948,7 +908,7 @@ XDWORD DIOCOREPROTOCOL::ReceivedMsg(DIOCOREPROTOCOL_HEADER& header, XBUFFER& con
             }
 
           available = readbuffer->GetSize();
-          if(!DIOCOREPROTOCOL_CopyReadBufferBytes(readbuffer, probe, available))
+          if(!DIOCOREPROTOCOL::DIOCOREPROTOCOL_CopyReadBufferBytes(readbuffer, probe, available))
             {
               return 0;
             }
@@ -974,7 +934,7 @@ XDWORD DIOCOREPROTOCOL::ReceivedMsg(DIOCOREPROTOCOL_HEADER& header, XBUFFER& con
           return 0;
         }
 
-      if(!DIOCOREPROTOCOL_CopyReadBufferBytes(readbuffer, dataread, framesize))
+      if(!DIOCOREPROTOCOL::DIOCOREPROTOCOL_CopyReadBufferBytes(readbuffer, dataread, framesize))
         {
           return 0;
         }
@@ -2247,6 +2207,48 @@ bool DIOCOREPROTOCOL::CompressContent(DIOCOREPROTOCOL_HEADER* header, XBUFFER& c
   return status;
 }
 
+
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @fn         XDWORD DIOCOREPROTOCOL::ReceivedMsg(DIOCOREPROTOCOL_HEADER& header, XBUFFER& content)
+* @brief      Received msg
+* @ingroup    DATAIO
+* 
+* @param[in]  header : Header value.
+* @param[in]  content : Content value.
+* 
+* @return     XDWORD : Requested value.
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
+
+bool DIOCOREPROTOCOL::DIOCOREPROTOCOL_CopyReadBufferBytes(XBUFFER* readbuffer, XBUFFER& dest, XDWORD nbytes)
+{
+  dest.Empty();
+
+  if(!readbuffer || !nbytes)
+    {
+      return false;
+    }
+
+  // GetSize() takes the buffer mutex, and that mutex is not recursive.
+  // Lock first, then copy. The socket thread only appends, so a length
+  // sampled before this call stays inside the locked buffer.
+  bool locked = readbuffer->SetBlocked(true);
+  XBYTE* data = readbuffer->Get();
+  bool   status = false;
+
+  if(data)
+    {
+      status = dest.Add(data, nbytes);
+    }
+
+  if(locked)
+    {
+      readbuffer->SetBlocked(false);
+    }
+
+  return status;
+}
 
 /**-------------------------------------------------------------------------------------------------------------------
 * 

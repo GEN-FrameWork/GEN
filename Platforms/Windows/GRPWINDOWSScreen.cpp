@@ -92,74 +92,8 @@
 // prints "ACCESS VIOLATION" and the app can exit through the normal path.
 // Helpers stay free of C++ objects with destructors (MSVC SEH rule).
 // ---------------------------------------------------------------------------
-static int GRPWINDOWS_BlitGLES_SEHFilter(unsigned int code)
-{
-  switch(code)
-    {
-      case EXCEPTION_ACCESS_VIOLATION         :
-      case EXCEPTION_IN_PAGE_ERROR            :
-      case EXCEPTION_ILLEGAL_INSTRUCTION      :
-      case EXCEPTION_PRIV_INSTRUCTION         :
-      case EXCEPTION_INT_DIVIDE_BY_ZERO       :
-      case EXCEPTION_STACK_OVERFLOW           :
-        return EXCEPTION_EXECUTE_HANDLER;
 
-      default :
-        return EXCEPTION_CONTINUE_SEARCH;
-    }
-}
 
-static bool GRPWINDOWS_BlitGLES_CreateAndBlankSafe(GRPWINDOWSBLITGLES* blitgles, GRPWINDOWSSCREEN* screen, unsigned int* sehcode)
-{
-  if(sehcode) *sehcode = 0;
-  if(!blitgles || !screen) return false;
-
-  volatile int ok = 0;
-
-  __try
-    {
-      if(blitgles->Create(screen))
-        {
-          blitgles->PresentBlankFrame();
-          blitgles->PresentBlankFrame();
-          ok = 1;
-        }
-    }
-  __except(GRPWINDOWS_BlitGLES_SEHFilter(GetExceptionCode()))
-    {
-      if(sehcode) *sehcode = GetExceptionCode();
-      ok = 0;
-    }
-
-  return (ok != 0);
-}
-
-static void GRPWINDOWS_BlitGLES_DeleteSafe(GRPWINDOWSBLITGLES*& blitgles)
-{
-  if(!blitgles) return;
-
-  GRPWINDOWSBLITGLES* local = blitgles;
-  blitgles = NULL;
-
-  volatile int destroyed = 0;
-
-  __try
-    {
-      local->Destroy();
-      destroyed = 1;
-    }
-  __except(GRPWINDOWS_BlitGLES_SEHFilter(GetExceptionCode()))
-    {
-      destroyed = 0;
-    }
-
-  if(!destroyed)
-    {
-      local->AbandonWithoutDriver();
-    }
-
-  GEN_DELETE local;
-}
 #endif // GRP_OPENGL_ACTIVE
 
 
@@ -2334,7 +2268,7 @@ bool GRPWINDOWSSCREEN::Create_Window(bool show)
               // (Education / locked-down machines) instead of returning a clean EGL error.
               {
                 unsigned int sehcode = 0;
-                if(!GRPWINDOWS_BlitGLES_CreateAndBlankSafe(blitgles, this, &sehcode))
+                if(!GRPWINDOWSSCREEN::GRPWINDOWS_BlitGLES_CreateAndBlankSafe(blitgles, this, &sehcode))
                   {
                     if(sehcode)
                       {
@@ -2345,7 +2279,7 @@ bool GRPWINDOWSSCREEN::Create_Window(bool show)
                         XTRACE_PRINTCOLOR(XTRACE_COLOR_RED, NL("[Screen Windows] BlitGLES create failed (OpenGL ES / ANGLE unavailable)."));
                       }
 
-                    GRPWINDOWS_BlitGLES_DeleteSafe(blitgles);
+                    GRPWINDOWSSCREEN::GRPWINDOWS_BlitGLES_DeleteSafe(blitgles);
 
                     #ifdef GRP_OPENGL_REQUIRED
                     return false;
@@ -2792,8 +2726,77 @@ LRESULT CALLBACK GRPWINDOWSSCREEN::BaseWndProc(HWND hwnd, UINT msg, WPARAM wpara
 }
 
 
+int GRPWINDOWSSCREEN::GRPWINDOWS_BlitGLES_SEHFilter(unsigned int code)
+{
+  switch(code)
+    {
+      case EXCEPTION_ACCESS_VIOLATION         :
+      case EXCEPTION_IN_PAGE_ERROR            :
+      case EXCEPTION_ILLEGAL_INSTRUCTION      :
+      case EXCEPTION_PRIV_INSTRUCTION         :
+      case EXCEPTION_INT_DIVIDE_BY_ZERO       :
+      case EXCEPTION_STACK_OVERFLOW           :
+        return EXCEPTION_EXECUTE_HANDLER;
+
+      default :
+        return EXCEPTION_CONTINUE_SEARCH;
+    }
+}
+
+bool GRPWINDOWSSCREEN::GRPWINDOWS_BlitGLES_CreateAndBlankSafe(GRPWINDOWSBLITGLES* blitgles, GRPWINDOWSSCREEN* screen, unsigned int* sehcode)
+{
+  if(sehcode) *sehcode = 0;
+  if(!blitgles || !screen) return false;
+
+  volatile int ok = 0;
+
+  __try
+    {
+      if(blitgles->Create(screen))
+        {
+          blitgles->PresentBlankFrame();
+          blitgles->PresentBlankFrame();
+          ok = 1;
+        }
+    }
+  __except(GRPWINDOWSSCREEN::GRPWINDOWS_BlitGLES_SEHFilter(GetExceptionCode()))
+    {
+      if(sehcode) *sehcode = GetExceptionCode();
+      ok = 0;
+    }
+
+  return (ok != 0);
+}
+
+void GRPWINDOWSSCREEN::GRPWINDOWS_BlitGLES_DeleteSafe(GRPWINDOWSBLITGLES*& blitgles)
+{
+  if(!blitgles) return;
+
+  GRPWINDOWSBLITGLES* local = blitgles;
+  blitgles = NULL;
+
+  volatile int destroyed = 0;
+
+  __try
+    {
+      local->Destroy();
+      destroyed = 1;
+    }
+  __except(GRPWINDOWSSCREEN::GRPWINDOWS_BlitGLES_SEHFilter(GetExceptionCode()))
+    {
+      destroyed = 0;
+    }
+
+  if(!destroyed)
+    {
+      local->AbandonWithoutDriver();
+    }
+
+  GEN_DELETE local;
+}
 /**-------------------------------------------------------------------------------------------------------------------
 * 
+
 * @fn         void GRPWINDOWSSCREEN::Clean()
 * @brief      Clean the attributes of the class: Default initialize
 * @note       INTERNAL

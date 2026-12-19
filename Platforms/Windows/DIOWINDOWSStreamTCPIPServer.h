@@ -53,6 +53,7 @@ enum DIOWINDOWSTCPIPSERVERFSMEVENTS
   DIOWINDOWSTCPIPSERVERFSMEVENT_DISCONNECTING           ,
 
   DIOWINDOWSTCPIPSERVER_LASTEVENT
+
 };
 
 enum DIOWINDOWSTCPIPSERVERFSMSTATES
@@ -95,6 +96,8 @@ class DIOWINDOWSSTREAMTCPIPSERVER: public DIOSTREAMTCPIPSERVER, public XFSMACHIN
     bool                                GetHandleServer                         (DIOSTREAMTCPIP* diostream);
     
     static void                         ThreadConnection                        (void* data);
+
+    static void DIOWINDOWSSTREAMTCPIPSERVER_HandshakeSiblingPump(void* context, void* selfstream);
 
     void                                Clean                                   ();
 

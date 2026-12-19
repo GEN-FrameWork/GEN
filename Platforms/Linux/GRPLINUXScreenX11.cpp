@@ -83,29 +83,6 @@
 /*---- CLASS MEMBERS -------------------------------------------------------------------------------------------------*/
 
 
-/**-------------------------------------------------------------------------------------------------------------------
-* 
-* @fn         bool IsRunningOnWSL()
-* @brief      Detect WSL/WSLg at runtime by reading /proc/version.
-* @ingroup    PLATFORM_LINUX
-* 
-* @return     static bool : Requested value.
-* 
-* --------------------------------------------------------------------------------------------------------------------*/
-static bool IsRunningOnWSL()
-{
-  FILE* f = fopen("/proc/version", "r");
-  if(!f) return false;
-
-  char buf[512];
-  size_t n = fread(buf, 1, sizeof(buf)-1, f);
-
-  fclose(f);
-
-  buf[n] = '\0';
-
-  return (strstr(buf, "microsoft") != NULL || strstr(buf, "Microsoft") != NULL || strstr(buf, "WSL") != NULL);
-}
 
 
 
@@ -233,7 +210,7 @@ bool GRPLINUXSCREENX11::Update(GRP2DCANVAS* canvas)
       return false;
     }
 
-  if(!IsRunningOnWSL())
+  if(!GRPLINUXSCREENX11::IsRunningOnWSL())
     {
       // Keep the stored window position (GetPositionX()/GetPositionY()) in sync with the window's REAL
       // position on the desktop. There is no ConfigureNotify handling on this backend, so without this the
@@ -587,7 +564,7 @@ bool GRPLINUXSCREENX11::Get_Position(int& x, int& y)
 
   // On WSLg the translated origin is unreliable (compositor-side phantom frame offsets, the very reason
   // Set_Position() needs its ancestor-walk workaround there), so keep using the stored value.
-  if(IsRunningOnWSL())
+  if(GRPLINUXSCREENX11::IsRunningOnWSL())
     {
       return false;
     }
@@ -630,7 +607,7 @@ bool GRPLINUXSCREENX11::Set_Position(int x, int y)
 
   SetPosition(x, y);
 
-  if(!IsRunningOnWSL())
+  if(!GRPLINUXSCREENX11::IsRunningOnWSL())
     {
       // Native, ICCCM-compliant WM (KWin, Mutter, Xfwm...): a managed top-level window moves itself by issuing
       // the request on ITS OWN window; the WM intercepts it (SubstructureRedirect on the frame) and repositions
@@ -868,7 +845,7 @@ bool GRPLINUXSCREENX11::SystemMove()
 
   // WSLg: Set_Position()'s ancestor-walk workaround exists precisely because that compositor does not behave
   // like a normal WM here. Do not add a second, differently-broken path on top of it.
-  if(IsRunningOnWSL())
+  if(GRPLINUXSCREENX11::IsRunningOnWSL())
     {
       return false;
     }
@@ -2108,7 +2085,7 @@ bool GRPLINUXSCREENX11::Create_Window(bool show)
 
   bool opengl_visual_ok = false;
 
-  if(IsRunningOnWSL())
+  if(GRPLINUXSCREENX11::IsRunningOnWSL())
     {
       #ifdef GRP_OPENGL_REQUIRED
       XTRACE_PRINTCOLOR(XTRACE_COLOR_RED, NL("[Screen X11] WSL detected; OpenGL ES required but EGL->X11 SHM unsupported — aborting"));
@@ -2873,6 +2850,31 @@ int GRPLINUXSCREENX11::ErrorHandler(Display* display, XErrorEvent* errorevent)
   return 0; 
 }
 
+
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @fn         bool GRPLINUXSCREENX11::IsRunningOnWSL()
+* @brief      Detect WSL/WSLg at runtime by reading /proc/version.
+* @ingroup    PLATFORM_LINUX
+* 
+* @return     static bool : Requested value.
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
+
+bool GRPLINUXSCREENX11::IsRunningOnWSL()
+{
+  FILE* f = fopen("/proc/version", "r");
+  if(!f) return false;
+
+  char buf[512];
+  size_t n = fread(buf, 1, sizeof(buf)-1, f);
+
+  fclose(f);
+
+  buf[n] = '\0';
+
+  return (strstr(buf, "microsoft") != NULL || strstr(buf, "Microsoft") != NULL || strstr(buf, "WSL") != NULL);
+}
 
 /**-------------------------------------------------------------------------------------------------------------------
 * 

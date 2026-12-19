@@ -92,6 +92,12 @@ class UI_PROPERTYREGISTRY
     static bool                    ParseBoxShadow               (XSTRING& raw, double& outoffsetx, double& outoffsety, double& outblur, XSTRING& outcolor);
 
     static bool                    ResolveMarginEdges           (UI_STYLE& style, bool use_css_trbl, bool apply_longhands, double out_lrud[4], UI_LENGTH_CONTEXT* lengthctx = NULL);
+
+
+  private:
+
+    static void UI_PROPERTYREGISTRY_StripFaceQuotes(XSTRING& face);
+    static bool UI_PROPERTYREGISTRY_IsCSSGenericFamily(XSTRING& face);
 };
 
 

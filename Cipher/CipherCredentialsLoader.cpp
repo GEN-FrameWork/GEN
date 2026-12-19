@@ -88,188 +88,15 @@ void CIPHERCREDENTIALSLOADER::PrivateKey_Delete(CIPHERKEY*& privatekey)
 }
 
 /** @cond INTERNAL_FILE_HELPERS */
-/**-------------------------------------------------------------------------------------------------------------------
-* 
-* @brief      String wipe
-* @ingroup    CIPHER
-* 
-* @param[in]  string : String value.
-* 
-* --------------------------------------------------------------------------------------------------------------------*/
-static void CIPHERCREDENTIALSLOADER_StringWipe(XSTRING& string)
-{
-  if(string.Get())
-    {
-      volatile XCHAR* data=string.Get();
-      for(XDWORD c=0;c<string.GetSize();c++) data[c]=0;
-    }
-  string.Empty();
-}
 /** @endcond */
 
 /** @cond INTERNAL_FILE_HELPERS */
-/**-------------------------------------------------------------------------------------------------------------------
-* 
-* @internal
-* 
-* @brief      Legacy hex line
-* @ingroup    CIPHER
-* 
-* @param[in]  filedata : Filedata value.
-* @param[in]  requested : Requested value.
-* @param[in]  line : Line value.
-* 
-* @return     bool : true if the operation is successful; otherwise false.
-* 
-* --------------------------------------------------------------------------------------------------------------------*/
-static bool CIPHERCREDENTIALSLOADER_LegacyHexLine(XBUFFER& filedata, XDWORD requested, XSTRING& line)
-{
-  line.Empty();
-  XDWORD ordinal=0;
-  XDWORD start=0;
-
-  for(XDWORD end=0; end<=filedata.GetSize(); end++)
-    {
-      bool separator=(end==filedata.GetSize()) || filedata.GetByte(end)=='\r' || filedata.GetByte(end)=='\n';
-      if(!separator) continue;
-
-      XDWORD first=start;
-      XDWORD last=end;
-      while(first<last && (filedata.GetByte(first)==' ' || filedata.GetByte(first)=='\t')) first++;
-      while(last>first && (filedata.GetByte(last-1)==' ' || filedata.GetByte(last-1)=='\t')) last--;
-
-      if(first<last)
-        {
-          if(ordinal==requested)
-            {
-              for(XDWORD c=first;c<last;c++)
-                {
-                  XBYTE value=filedata.GetByte(c);
-                  bool hexadecimal=((value>='0')&&(value<='9')) || ((value>='a')&&(value<='f')) || ((value>='A')&&(value<='F'));
-                  if(!hexadecimal || !line.Add((XCHAR)value))
-                    {
-                      CIPHERCREDENTIALSLOADER_StringWipe(line);
-                      return false;
-                    }
-                }
-              return !line.IsEmpty();
-            }
-          ordinal++;
-        }
-
-      while((end+1)<filedata.GetSize() &&
-            (filedata.GetByte(end+1)=='\r' || filedata.GetByte(end+1)=='\n')) end++;
-      start=end+1;
-    }
-
-  return false;
-}
 /** @endcond */
 
 /** @cond INTERNAL_FILE_HELPERS */
-/**-------------------------------------------------------------------------------------------------------------------
-* 
-* @internal
-* 
-* @brief      Legacy private key
-* @ingroup    CIPHER
-* 
-* @param[in]  filedata : Filedata value.
-* @param[in]  expectedpublickeytype : Expectedpublickeytype value.
-* @param[in]  privatekey : Pointer to privatekey.
-* 
-* @return     bool : true if the operation is successful; otherwise false.
-* 
-* --------------------------------------------------------------------------------------------------------------------*/
-static bool CIPHERCREDENTIALSLOADER_LegacyPrivateKey(XBUFFER& filedata, CIPHERKEYTYPE expectedpublickeytype, CIPHERKEY*& privatekey)
-{
-  XSTRING first,second,third,extra;
-  bool status=false;
-
-  if(expectedpublickeytype==CIPHERKEYTYPE_RSA_PUBLIC)
-    {
-#ifndef CIPHER_ASYMMETRIC_RSA_ACTIVE
-      return false;
-#else
-      if(CIPHERCREDENTIALSLOADER_LegacyHexLine(filedata, 0, first) &&
-         CIPHERCREDENTIALSLOADER_LegacyHexLine(filedata, 1, second) &&
-         CIPHERCREDENTIALSLOADER_LegacyHexLine(filedata, 2, third) &&
-         !CIPHERCREDENTIALSLOADER_LegacyHexLine(filedata, 3, extra))
-        {
-          XMPINTEGER p,q,d;
-          if(p.SetFromString(16, first) && q.SetFromString(16, second) && d.SetFromString(16, third))
-            {
-              CIPHERKEYPRIVATERSA* key=GEN_NEW CIPHERKEYPRIVATERSA();
-              if(key && key->Set(p, q, d)) { privatekey=key; status=true; }
-              else if(key) GEN_DELETE key;
-            }
-        }
-#endif
-    }
-  else
-    {
-      CIPHERKEYTYPE privatetype=CIPHERKEYTYPE_UNKNOWN;
-      XDWORD coordinatesize=0;
-      switch(expectedpublickeytype)
-        {
-          case CIPHERKEYTYPE_ECDSA_SECP256R1_PUBLIC: privatetype=CIPHERKEYTYPE_ECDSA_SECP256R1_PRIVATE; coordinatesize=CIPHERECDSA_P256_COORDINATE_SIZE; break;
-          case CIPHERKEYTYPE_ECDSA_SECP384R1_PUBLIC: privatetype=CIPHERKEYTYPE_ECDSA_SECP384R1_PRIVATE; coordinatesize=CIPHERECDSA_P384_COORDINATE_SIZE; break;
-          case CIPHERKEYTYPE_ECDSA_SECP521R1_PUBLIC: privatetype=CIPHERKEYTYPE_ECDSA_SECP521R1_PRIVATE; coordinatesize=CIPHERECDSA_P521_COORDINATE_SIZE; break;
-                                                   default: break;
-        }
-
-      if(coordinatesize && CIPHERCREDENTIALSLOADER_LegacyHexLine(filedata, 0, first) &&
-         !CIPHERCREDENTIALSLOADER_LegacyHexLine(filedata, 1, extra))
-        {
-          XMPINTEGER scalar;
-          XBYTE value[CIPHERECDSA_MAXCOORDINATE_SIZE];
-          memset(value, 0, sizeof(value));
-          if(scalar.SetFromString(16, first) && scalar.ExportToBinary(value, coordinatesize))
-            {
-              CIPHERKEYECDSA* key=GEN_NEW CIPHERKEYECDSA();
-              if(key)
-                {
-                  key->SetType(privatetype);
-                  if(key->Set(value, coordinatesize)) { privatekey=key; status=true; }
-                  else GEN_DELETE key;
-                }
-            }
-          volatile XBYTE* wipe=value;
-          for(XDWORD c=0;c<sizeof(value);c++) wipe[c]=0;
-        }
-    }
-
-  CIPHERCREDENTIALSLOADER_StringWipe(first);
-  CIPHERCREDENTIALSLOADER_StringWipe(second);
-  CIPHERCREDENTIALSLOADER_StringWipe(third);
-  CIPHERCREDENTIALSLOADER_StringWipe(extra);
-  return status;
-}
 /** @endcond */
 
 /** @cond INTERNAL_FILE_HELPERS */
-/**-------------------------------------------------------------------------------------------------------------------
-* 
-* @internal
-* 
-* @brief      Find
-* @ingroup    CIPHER
-* 
-* @param[in]  data : Pointer to data.
-* @param[in]  size : Size value.
-* @param[in]  marker : Pointer to marker.
-* @param[in]  from : From value.
-* 
-* @return     int : Requested value.
-* 
-* --------------------------------------------------------------------------------------------------------------------*/
-static int CIPHERCREDENTIALSLOADER_Find(XBYTE* data, XDWORD size, const char* marker, XDWORD from)
-{
-  XDWORD markersize=(XDWORD)strlen(marker);
-  if(!data || !markersize || markersize>size) return -1;
-  for(XDWORD c=from;c+markersize<=size;c++) if(!memcmp(data+c, marker, markersize)) return (int)c;
-  return -1;
-}
 /** @endcond */
 
 
@@ -295,10 +122,10 @@ bool CIPHERCREDENTIALSLOADER::PEMBlocks_Decode(XBUFFER& filedata, const char* la
   XDWORD cursor=0;
   while(cursor<filedata.GetSize())
     {
-      int b=CIPHERCREDENTIALSLOADER_Find(filedata.Get(), filedata.GetSize(), begin, cursor);
+      int b=CIPHERCREDENTIALSLOADER::CIPHERCREDENTIALSLOADER_Find(filedata.Get(), filedata.GetSize(), begin, cursor);
       if(b<0) break;
       XDWORD bodystart=(XDWORD)b+(XDWORD)strlen(begin);
-      int e=CIPHERCREDENTIALSLOADER_Find(filedata.Get(), filedata.GetSize(), end, bodystart);
+      int e=CIPHERCREDENTIALSLOADER::CIPHERCREDENTIALSLOADER_Find(filedata.Get(), filedata.GetSize(), end, bodystart);
       if(e<0) { Certificates_Delete(blocks); return false; }
       XSTRING base64;
       for(XDWORD c=bodystart;c<(XDWORD)e;c++)
@@ -543,6 +370,304 @@ bool CIPHERCREDENTIALSLOADER::PrivateKeyDER_Decode(XBUFFER& DER, CIPHERKEYTYPE e
 
 
 /** @cond INTERNAL_FILE_HELPERS */
+/** @endcond */
+
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @brief      Private key load
+* @ingroup    CIPHER
+* 
+* @param[in]  filedata : Filedata value.
+* @param[in]  password : Pointer to password.
+* @param[in]  expectedpublickeytype : Expectedpublickeytype value.
+* @param[in]  privatekey : Pointer to privatekey.
+* 
+* @return     bool : true if the operation is successful; otherwise false.
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
+bool CIPHERCREDENTIALSLOADER::PrivateKey_Load(XBUFFER& filedata, XCHAR* password, CIPHERKEYTYPE expectedpublickeytype, CIPHERKEY*& privatekey)
+{
+  PrivateKey_Delete(privatekey);
+  XVECTOR<XBUFFER*> blocks;
+  XSECUREBUFFER decrypted;
+  bool encrypted=false;
+  bool status=PEMBlocks_Decode(filedata, "ENCRYPTED PRIVATE KEY", blocks);
+  if(status) encrypted=true;
+  if(!status) status=PEMBlocks_Decode(filedata, "PRIVATE KEY", blocks);
+  if(!status) status=PEMBlocks_Decode(filedata, "RSA PRIVATE KEY", blocks);
+  if(!status) status=PEMBlocks_Decode(filedata, "EC PRIVATE KEY", blocks);
+
+  XBUFFER* DER=NULL;
+  if(status && blocks.GetSize()==1) DER=blocks.Get(0);
+  else if(!status && !CIPHERPEMCODEC::IsPEM(filedata)) { DER=&filedata; status=true; }
+  else status=false;
+
+  if(status && encrypted)
+    {
+      XSTRING secret; if(password) secret.Set(password);
+      status=password && CIPHERPEMCODEC::PKCS8EncryptedPrivateKey_Decode((*DER), secret, decrypted);
+      if(secret.Get()) { volatile XCHAR* wipe=secret.Get(); for(XDWORD c=0;c<secret.GetSize();c++) wipe[c]=0; } secret.Empty();
+      DER=&decrypted;
+    }
+  else if(!CIPHERPEMCODEC::IsPEM(filedata) && password)
+    {
+      XSTRING secret(password);
+      if(CIPHERPEMCODEC::PKCS8EncryptedPrivateKey_Decode(filedata, secret, decrypted)) { DER=&decrypted; status=true; }
+      if(secret.Get()) { volatile XCHAR* wipe=secret.Get(); for(XDWORD c=0;c<secret.GetSize();c++) wipe[c]=0; } secret.Empty();
+    }
+
+  if(status && DER)
+    {
+      status=PrivateKeyDER_Decode((*DER), expectedpublickeytype, privatekey);
+      if(!status && (DER==&filedata)) status=CIPHERCREDENTIALSLOADER::CIPHERCREDENTIALSLOADER_LegacyPrivateKey(filedata, expectedpublickeytype, privatekey);
+    }
+  for(XDWORD c=0;c<blocks.GetSize();c++) if(blocks.Get(c)) blocks.Get(c)->SecureDelete();
+  blocks.DeleteContents(); blocks.DeleteAll(); decrypted.SecureDelete();
+  return status;
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @brief      Credentials load
+* @ingroup    CIPHER
+* 
+* @param[in]  certificatedata : Certificatedata value.
+* @param[in]  privatekeydata : Privatekeydata value.
+* @param[in]  password : Pointer to password.
+* @param[in]  certificatechain : Pointer to certificatechain.
+* @param[in]  privatekey : Pointer to privatekey.
+* 
+* @return     bool : true if the operation is successful; otherwise false.
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
+bool CIPHERCREDENTIALSLOADER::Credentials_Load(XBUFFER& certificatedata, XBUFFER& privatekeydata, XCHAR* password, XVECTOR<XBUFFER*>& certificatechain, CIPHERKEY*& privatekey)
+{
+  Certificates_Delete(certificatechain); PrivateKey_Delete(privatekey);
+
+  XSTRING secret; if(password) secret.Set(password);
+  XSECUREBUFFER pfxprivatekey;
+  if(CIPHERPEMCODEC::PKCS12_Decode(privatekeydata, secret, certificatechain, pfxprivatekey) ||
+     ((&certificatedata!=&privatekeydata) && CIPHERPEMCODEC::PKCS12_Decode(certificatedata, secret, certificatechain, pfxprivatekey)))
+    {
+      bool loaded=false;
+      XDWORD leafindex=0;
+
+      for(XDWORD c=0; c<certificatechain.GetSize() && !loaded; c++)
+        {
+          XBUFFER* certificateder=certificatechain.Get(c);
+          CIPHERCERTIFICATEX509 certificate;
+          CIPHERKEY* publickey=NULL;
+
+          if(!certificateder || !certificate.Decode((*certificateder))) continue;
+          publickey=certificate.GetPublicCipherKey();
+          if(!publickey) continue;
+
+          if(PrivateKeyDER_Decode(pfxprivatekey, publickey->GetType(), privatekey) &&
+             CIPHERCREDENTIALSLOADER::CIPHERCREDENTIALSLOADER_PrivateKeyMatchesPublic(privatekey, publickey))
+            {
+              loaded=true;
+              leafindex=c;
+            }
+        }
+
+      if(loaded && leafindex) loaded=certificatechain.Swap(0, leafindex);
+
+      pfxprivatekey.SecureDelete();
+      if(secret.Get()){volatile XCHAR* wipe=secret.Get();for(XDWORD c=0;c<secret.GetSize();c++)wipe[c]=0;} secret.Empty();
+      if(loaded) return true;
+      Certificates_Delete(certificatechain); PrivateKey_Delete(privatekey);
+      return false;
+    }
+  pfxprivatekey.SecureDelete();
+  if(secret.Get()){volatile XCHAR* wipe=secret.Get();for(XDWORD c=0;c<secret.GetSize();c++)wipe[c]=0;} secret.Empty();
+
+  if(!Certificates_Load(certificatedata, certificatechain)) return false;
+  CIPHERCERTIFICATEX509 leaf;
+  if(!certificatechain.Get(0) || !leaf.Decode((*certificatechain.Get(0))) || !leaf.GetPublicCipherKey() ||
+     !PrivateKey_Load(privatekeydata, password, leaf.GetPublicCipherKey()->GetType(), privatekey) ||
+     !CIPHERCREDENTIALSLOADER::CIPHERCREDENTIALSLOADER_PrivateKeyMatchesPublic(privatekey, leaf.GetPublicCipherKey()))
+    { Certificates_Delete(certificatechain); PrivateKey_Delete(privatekey); return false; }
+  return true;
+}
+
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @brief      String wipe
+* @ingroup    CIPHER
+* 
+* @param[in]  string : String value.
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
+void CIPHERCREDENTIALSLOADER::CIPHERCREDENTIALSLOADER_StringWipe(XSTRING& string)
+{
+  if(string.Get())
+    {
+      volatile XCHAR* data=string.Get();
+      for(XDWORD c=0;c<string.GetSize();c++) data[c]=0;
+    }
+  string.Empty();
+}
+
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @internal
+* 
+* @brief      Legacy hex line
+* @ingroup    CIPHER
+* 
+* @param[in]  filedata : Filedata value.
+* @param[in]  requested : Requested value.
+* @param[in]  line : Line value.
+* 
+* @return     bool : true if the operation is successful; otherwise false.
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
+bool CIPHERCREDENTIALSLOADER::CIPHERCREDENTIALSLOADER_LegacyHexLine(XBUFFER& filedata, XDWORD requested, XSTRING& line)
+{
+  line.Empty();
+  XDWORD ordinal=0;
+  XDWORD start=0;
+
+  for(XDWORD end=0; end<=filedata.GetSize(); end++)
+    {
+      bool separator=(end==filedata.GetSize()) || filedata.GetByte(end)=='\r' || filedata.GetByte(end)=='\n';
+      if(!separator) continue;
+
+      XDWORD first=start;
+      XDWORD last=end;
+      while(first<last && (filedata.GetByte(first)==' ' || filedata.GetByte(first)=='\t')) first++;
+      while(last>first && (filedata.GetByte(last-1)==' ' || filedata.GetByte(last-1)=='\t')) last--;
+
+      if(first<last)
+        {
+          if(ordinal==requested)
+            {
+              for(XDWORD c=first;c<last;c++)
+                {
+                  XBYTE value=filedata.GetByte(c);
+                  bool hexadecimal=((value>='0')&&(value<='9')) || ((value>='a')&&(value<='f')) || ((value>='A')&&(value<='F'));
+                  if(!hexadecimal || !line.Add((XCHAR)value))
+                    {
+                      CIPHERCREDENTIALSLOADER::CIPHERCREDENTIALSLOADER_StringWipe(line);
+                      return false;
+                    }
+                }
+              return !line.IsEmpty();
+            }
+          ordinal++;
+        }
+
+      while((end+1)<filedata.GetSize() &&
+            (filedata.GetByte(end+1)=='\r' || filedata.GetByte(end+1)=='\n')) end++;
+      start=end+1;
+    }
+
+  return false;
+}
+
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @internal
+* 
+* @brief      Legacy private key
+* @ingroup    CIPHER
+* 
+* @param[in]  filedata : Filedata value.
+* @param[in]  expectedpublickeytype : Expectedpublickeytype value.
+* @param[in]  privatekey : Pointer to privatekey.
+* 
+* @return     bool : true if the operation is successful; otherwise false.
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
+bool CIPHERCREDENTIALSLOADER::CIPHERCREDENTIALSLOADER_LegacyPrivateKey(XBUFFER& filedata, CIPHERKEYTYPE expectedpublickeytype, CIPHERKEY*& privatekey)
+{
+  XSTRING first,second,third,extra;
+  bool status=false;
+
+  if(expectedpublickeytype==CIPHERKEYTYPE_RSA_PUBLIC)
+    {
+#ifndef CIPHER_ASYMMETRIC_RSA_ACTIVE
+      return false;
+#else
+      if(CIPHERCREDENTIALSLOADER::CIPHERCREDENTIALSLOADER_LegacyHexLine(filedata, 0, first) &&
+         CIPHERCREDENTIALSLOADER::CIPHERCREDENTIALSLOADER_LegacyHexLine(filedata, 1, second) &&
+         CIPHERCREDENTIALSLOADER::CIPHERCREDENTIALSLOADER_LegacyHexLine(filedata, 2, third) &&
+         !CIPHERCREDENTIALSLOADER::CIPHERCREDENTIALSLOADER_LegacyHexLine(filedata, 3, extra))
+        {
+          XMPINTEGER p,q,d;
+          if(p.SetFromString(16, first) && q.SetFromString(16, second) && d.SetFromString(16, third))
+            {
+              CIPHERKEYPRIVATERSA* key=GEN_NEW CIPHERKEYPRIVATERSA();
+              if(key && key->Set(p, q, d)) { privatekey=key; status=true; }
+              else if(key) GEN_DELETE key;
+            }
+        }
+#endif
+    }
+  else
+    {
+      CIPHERKEYTYPE privatetype=CIPHERKEYTYPE_UNKNOWN;
+      XDWORD coordinatesize=0;
+      switch(expectedpublickeytype)
+        {
+          case CIPHERKEYTYPE_ECDSA_SECP256R1_PUBLIC: privatetype=CIPHERKEYTYPE_ECDSA_SECP256R1_PRIVATE; coordinatesize=CIPHERECDSA_P256_COORDINATE_SIZE; break;
+          case CIPHERKEYTYPE_ECDSA_SECP384R1_PUBLIC: privatetype=CIPHERKEYTYPE_ECDSA_SECP384R1_PRIVATE; coordinatesize=CIPHERECDSA_P384_COORDINATE_SIZE; break;
+          case CIPHERKEYTYPE_ECDSA_SECP521R1_PUBLIC: privatetype=CIPHERKEYTYPE_ECDSA_SECP521R1_PRIVATE; coordinatesize=CIPHERECDSA_P521_COORDINATE_SIZE; break;
+                                                   default: break;
+        }
+
+      if(coordinatesize && CIPHERCREDENTIALSLOADER::CIPHERCREDENTIALSLOADER_LegacyHexLine(filedata, 0, first) &&
+         !CIPHERCREDENTIALSLOADER::CIPHERCREDENTIALSLOADER_LegacyHexLine(filedata, 1, extra))
+        {
+          XMPINTEGER scalar;
+          XBYTE value[CIPHERECDSA_MAXCOORDINATE_SIZE];
+          memset(value, 0, sizeof(value));
+          if(scalar.SetFromString(16, first) && scalar.ExportToBinary(value, coordinatesize))
+            {
+              CIPHERKEYECDSA* key=GEN_NEW CIPHERKEYECDSA();
+              if(key)
+                {
+                  key->SetType(privatetype);
+                  if(key->Set(value, coordinatesize)) { privatekey=key; status=true; }
+                  else GEN_DELETE key;
+                }
+            }
+          volatile XBYTE* wipe=value;
+          for(XDWORD c=0;c<sizeof(value);c++) wipe[c]=0;
+        }
+    }
+
+  CIPHERCREDENTIALSLOADER::CIPHERCREDENTIALSLOADER_StringWipe(first);
+  CIPHERCREDENTIALSLOADER::CIPHERCREDENTIALSLOADER_StringWipe(second);
+  CIPHERCREDENTIALSLOADER::CIPHERCREDENTIALSLOADER_StringWipe(third);
+  CIPHERCREDENTIALSLOADER::CIPHERCREDENTIALSLOADER_StringWipe(extra);
+  return status;
+}
+
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @internal
+* 
+* @brief      Find
+* @ingroup    CIPHER
+* 
+* @param[in]  data : Pointer to data.
+* @param[in]  size : Size value.
+* @param[in]  marker : Pointer to marker.
+* @param[in]  from : From value.
+* 
+* @return     int : Requested value.
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
+int CIPHERCREDENTIALSLOADER::CIPHERCREDENTIALSLOADER_Find(XBYTE* data, XDWORD size, const char* marker, XDWORD from)
+{
+  XDWORD markersize=(XDWORD)strlen(marker);
+  if(!data || !markersize || markersize>size) return -1;
+  for(XDWORD c=from;c+markersize<=size;c++) if(!memcmp(data+c, marker, markersize)) return (int)c;
+  return -1;
+}
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @brief      Private key matches public
@@ -554,7 +679,7 @@ bool CIPHERCREDENTIALSLOADER::PrivateKeyDER_Decode(XBUFFER& DER, CIPHERKEYTYPE e
 * @return     bool : true if the operation is successful; otherwise false.
 * 
 * --------------------------------------------------------------------------------------------------------------------*/
-static bool CIPHERCREDENTIALSLOADER_PrivateKeyMatchesPublic(CIPHERKEY* privatekey, CIPHERKEY* publickey)
+bool CIPHERCREDENTIALSLOADER::CIPHERCREDENTIALSLOADER_PrivateKeyMatchesPublic(CIPHERKEY* privatekey, CIPHERKEY* publickey)
 {
   if(!privatekey || !publickey) return false;
 
@@ -661,123 +786,4 @@ static bool CIPHERCREDENTIALSLOADER_PrivateKeyMatchesPublic(CIPHERKEY* privateke
 
   return false;
 }
-/** @endcond */
 
-/**-------------------------------------------------------------------------------------------------------------------
-* 
-* @brief      Private key load
-* @ingroup    CIPHER
-* 
-* @param[in]  filedata : Filedata value.
-* @param[in]  password : Pointer to password.
-* @param[in]  expectedpublickeytype : Expectedpublickeytype value.
-* @param[in]  privatekey : Pointer to privatekey.
-* 
-* @return     bool : true if the operation is successful; otherwise false.
-* 
-* --------------------------------------------------------------------------------------------------------------------*/
-bool CIPHERCREDENTIALSLOADER::PrivateKey_Load(XBUFFER& filedata, XCHAR* password, CIPHERKEYTYPE expectedpublickeytype, CIPHERKEY*& privatekey)
-{
-  PrivateKey_Delete(privatekey);
-  XVECTOR<XBUFFER*> blocks;
-  XSECUREBUFFER decrypted;
-  bool encrypted=false;
-  bool status=PEMBlocks_Decode(filedata, "ENCRYPTED PRIVATE KEY", blocks);
-  if(status) encrypted=true;
-  if(!status) status=PEMBlocks_Decode(filedata, "PRIVATE KEY", blocks);
-  if(!status) status=PEMBlocks_Decode(filedata, "RSA PRIVATE KEY", blocks);
-  if(!status) status=PEMBlocks_Decode(filedata, "EC PRIVATE KEY", blocks);
-
-  XBUFFER* DER=NULL;
-  if(status && blocks.GetSize()==1) DER=blocks.Get(0);
-  else if(!status && !CIPHERPEMCODEC::IsPEM(filedata)) { DER=&filedata; status=true; }
-  else status=false;
-
-  if(status && encrypted)
-    {
-      XSTRING secret; if(password) secret.Set(password);
-      status=password && CIPHERPEMCODEC::PKCS8EncryptedPrivateKey_Decode((*DER), secret, decrypted);
-      if(secret.Get()) { volatile XCHAR* wipe=secret.Get(); for(XDWORD c=0;c<secret.GetSize();c++) wipe[c]=0; } secret.Empty();
-      DER=&decrypted;
-    }
-  else if(!CIPHERPEMCODEC::IsPEM(filedata) && password)
-    {
-      XSTRING secret(password);
-      if(CIPHERPEMCODEC::PKCS8EncryptedPrivateKey_Decode(filedata, secret, decrypted)) { DER=&decrypted; status=true; }
-      if(secret.Get()) { volatile XCHAR* wipe=secret.Get(); for(XDWORD c=0;c<secret.GetSize();c++) wipe[c]=0; } secret.Empty();
-    }
-
-  if(status && DER)
-    {
-      status=PrivateKeyDER_Decode((*DER), expectedpublickeytype, privatekey);
-      if(!status && (DER==&filedata)) status=CIPHERCREDENTIALSLOADER_LegacyPrivateKey(filedata, expectedpublickeytype, privatekey);
-    }
-  for(XDWORD c=0;c<blocks.GetSize();c++) if(blocks.Get(c)) blocks.Get(c)->SecureDelete();
-  blocks.DeleteContents(); blocks.DeleteAll(); decrypted.SecureDelete();
-  return status;
-}
-
-
-/**-------------------------------------------------------------------------------------------------------------------
-* 
-* @brief      Credentials load
-* @ingroup    CIPHER
-* 
-* @param[in]  certificatedata : Certificatedata value.
-* @param[in]  privatekeydata : Privatekeydata value.
-* @param[in]  password : Pointer to password.
-* @param[in]  certificatechain : Pointer to certificatechain.
-* @param[in]  privatekey : Pointer to privatekey.
-* 
-* @return     bool : true if the operation is successful; otherwise false.
-* 
-* --------------------------------------------------------------------------------------------------------------------*/
-bool CIPHERCREDENTIALSLOADER::Credentials_Load(XBUFFER& certificatedata, XBUFFER& privatekeydata, XCHAR* password, XVECTOR<XBUFFER*>& certificatechain, CIPHERKEY*& privatekey)
-{
-  Certificates_Delete(certificatechain); PrivateKey_Delete(privatekey);
-
-  XSTRING secret; if(password) secret.Set(password);
-  XSECUREBUFFER pfxprivatekey;
-  if(CIPHERPEMCODEC::PKCS12_Decode(privatekeydata, secret, certificatechain, pfxprivatekey) ||
-     ((&certificatedata!=&privatekeydata) && CIPHERPEMCODEC::PKCS12_Decode(certificatedata, secret, certificatechain, pfxprivatekey)))
-    {
-      bool loaded=false;
-      XDWORD leafindex=0;
-
-      for(XDWORD c=0; c<certificatechain.GetSize() && !loaded; c++)
-        {
-          XBUFFER* certificateder=certificatechain.Get(c);
-          CIPHERCERTIFICATEX509 certificate;
-          CIPHERKEY* publickey=NULL;
-
-          if(!certificateder || !certificate.Decode((*certificateder))) continue;
-          publickey=certificate.GetPublicCipherKey();
-          if(!publickey) continue;
-
-          if(PrivateKeyDER_Decode(pfxprivatekey, publickey->GetType(), privatekey) &&
-             CIPHERCREDENTIALSLOADER_PrivateKeyMatchesPublic(privatekey, publickey))
-            {
-              loaded=true;
-              leafindex=c;
-            }
-        }
-
-      if(loaded && leafindex) loaded=certificatechain.Swap(0, leafindex);
-
-      pfxprivatekey.SecureDelete();
-      if(secret.Get()){volatile XCHAR* wipe=secret.Get();for(XDWORD c=0;c<secret.GetSize();c++)wipe[c]=0;} secret.Empty();
-      if(loaded) return true;
-      Certificates_Delete(certificatechain); PrivateKey_Delete(privatekey);
-      return false;
-    }
-  pfxprivatekey.SecureDelete();
-  if(secret.Get()){volatile XCHAR* wipe=secret.Get();for(XDWORD c=0;c<secret.GetSize();c++)wipe[c]=0;} secret.Empty();
-
-  if(!Certificates_Load(certificatedata, certificatechain)) return false;
-  CIPHERCERTIFICATEX509 leaf;
-  if(!certificatechain.Get(0) || !leaf.Decode((*certificatechain.Get(0))) || !leaf.GetPublicCipherKey() ||
-     !PrivateKey_Load(privatekeydata, password, leaf.GetPublicCipherKey()->GetType(), privatekey) ||
-     !CIPHERCREDENTIALSLOADER_PrivateKeyMatchesPublic(privatekey, leaf.GetPublicCipherKey()))
-    { Certificates_Delete(certificatechain); PrivateKey_Delete(privatekey); return false; }
-  return true;
-}

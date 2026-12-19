@@ -76,11 +76,6 @@ struct DIOLINUXCAMERAV4L2_JPEG_ERROR
   jmp_buf               setjmp_buffer;
 };
 
-static void DIOLINUXCAMERAV4L2_JPEG_error_exit(j_common_ptr cinfo)
-{
-  DIOLINUXCAMERAV4L2_JPEG_ERROR* err = (DIOLINUXCAMERAV4L2_JPEG_ERROR*)cinfo->err;
-  longjmp(err->setjmp_buffer, 1);
-}
 #endif
 
 
@@ -921,7 +916,7 @@ bool DIOLINUXCAMERAV4L2::MJPEGToRGB24(XBYTE* src, XDWORD size, DIOCAMERAFRAME& f
   struct jpeg_decompress_struct cinfo;
   DIOLINUXCAMERAV4L2_JPEG_ERROR jerr;
   cinfo.err = jpeg_std_error(&jerr.pub);
-  jerr.pub.error_exit = DIOLINUXCAMERAV4L2_JPEG_error_exit;
+  jerr.pub.error_exit = DIOLINUXCAMERAV4L2::DIOLINUXCAMERAV4L2_JPEG_error_exit;
   if(setjmp(jerr.setjmp_buffer))
     {
       jpeg_destroy_decompress(&cinfo);
@@ -974,8 +969,14 @@ bool DIOLINUXCAMERAV4L2::MJPEGToRGB24(XBYTE* src, XDWORD size, DIOCAMERAFRAME& f
 }
 
 
+void DIOLINUXCAMERAV4L2::DIOLINUXCAMERAV4L2_JPEG_error_exit(j_common_ptr cinfo)
+{
+  DIOLINUXCAMERAV4L2_JPEG_ERROR* err = (DIOLINUXCAMERAV4L2_JPEG_ERROR*)cinfo->err;
+  longjmp(err->setjmp_buffer, 1);
+}
 /**-------------------------------------------------------------------------------------------------------------------
 * 
+
 * @fn         void DIOLINUXCAMERAV4L2::Clean()
 * @brief      Clean the attributes of the class: Default initialize
 * @note       INTERNAL

@@ -89,6 +89,9 @@ class DIOSTREAMTLSRECORD
     bool                                    CalculateNonce                                    (DIOSTREAMTLSKEYSCHEDULE_DIRECTION direction, XBUFFER& nonce);
     bool                                    Protect_OneRecord                                 (DIOSTREAMTLS_CONTENTTYPE contenttype, XBYTE* plain, XWORD size, XBUFFER& records);
 
+
+    static void DIOStreamTLS_BufferErase(XBUFFER& buffer);
+
     void                                    Clean                                             ();
 
     DIOSTREAMTLS13KEYSCHEDULE*                keyschedule;

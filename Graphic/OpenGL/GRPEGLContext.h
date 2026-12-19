@@ -36,6 +36,7 @@
 #include <EGL/eglext.h>
 
 #include "XBase.h"
+#include "XString.h"
 
 /*---- DEFINES & ENUMS  ----------------------------------------------------------------------------------------------*/
 
@@ -82,6 +83,9 @@ class GRPEGLCONTEXT
     EGLConfig                             config;
     EGLint                                client_version;
     bool                                  isvalid;
+
+
+    static const XCHAR* EGLErrorToString(EGLint err);
 
     void                                  Clean                                 ();
 };

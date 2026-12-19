@@ -46,6 +46,7 @@ enum SCRIPT_LIB_SCREEN_POSSTATUS
   SCRIPT_LIB_SCREEN_POSSTATUS_OK            = 0 ,
   SCRIPT_LIB_SCREEN_POSSTATUS_NOTFOUND          ,
   SCRIPT_LIB_SCREEN_POSSTATUS_BMPNOTFOUND
+
 };
 
 #define SCRIPT_SET_LIB_APPFLOWGRAPHICS(script, appgraphics)     { SCRIPT_LIB_SCREEN* lib = (SCRIPT_LIB_SCREEN*)script->GetLibrary(SCRIPT_LIB_NAME_SCREEN); \
@@ -63,6 +64,7 @@ class XVARIANT;
 class SCRIPT;
 class GRPBITMAP; 
 class APPFLOWGRAPHICS;
+class XPROCESS;
 
 struct SCRIPT_LIB_SCREEN_POS
 {
@@ -103,6 +105,16 @@ class SCRIPT_LIB_SCREEN : public SCRIPT_LIB
     #endif
 
   private:
+
+    friend bool Script_Lib_Screen_ResolvePos(SCRIPT_LIB* library, SCRIPT* script, XVECTOR<XVARIANT*>* params, SCRIPT_LIB_SCREEN_POS& pos, XDWORD ntrailingouts);
+    friend void Call_Screen_SetFocus(SCRIPT_LIB* library, SCRIPT* script, XVECTOR<XVARIANT*>* params, XVARIANT* returnvalue);
+    friend void Call_Screen_SetPosition(SCRIPT_LIB* library, SCRIPT* script, XVECTOR<XVARIANT*>* params, XVARIANT* returnvalue);
+    friend void Call_Screen_SetGeometry(SCRIPT_LIB* library, SCRIPT* script, XVECTOR<XVARIANT*>* params, XVARIANT* returnvalue);
+    friend void Call_Screen_Resize(SCRIPT_LIB* library, SCRIPT* script, XVECTOR<XVARIANT*>* params, XVARIANT* returnvalue);
+    friend void Call_Screen_Minimize(SCRIPT_LIB* library, SCRIPT* script, XVECTOR<XVARIANT*>* params, XVARIANT* returnvalue);
+    friend void Call_Screen_Maximize(SCRIPT_LIB* library, SCRIPT* script, XVECTOR<XVARIANT*>* params, XVARIANT* returnvalue);
+
+    static XPROCESS* Script_Lib_Screen_FindBestAppWindow(XVECTOR<XPROCESS*>& applist, XSTRING& appname, XSTRING& windowstitle);
 
     void                  Clean                                 ();
 

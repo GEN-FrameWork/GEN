@@ -93,6 +93,11 @@ class DIOSTREAMTLS12KEYSCHEDULE
 
   private:
 
+    friend class DIOSTREAMTLS12SECUREBUFFER;
+    friend class DIOSTREAMTLS12SECUREHMAC;
+
+    static void DIOStreamTLS12_BufferErase(XBUFFER& buffer);
+
     void                                    Clean                                             ();
 
     bool                                    PHash                                             (XBUFFER& secret, XBUFFER& seed, XDWORD outputsize, XBUFFER& output);

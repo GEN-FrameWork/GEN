@@ -63,19 +63,6 @@ jmethodID ANDROIDJNI::FindClassMethod;
 /*---- CLASS MEMBERS -------------------------------------------------------------------------------------------------*/
 
 
-/**-------------------------------------------------------------------------------------------------------------------
-* 
-* @fn         void JavaEnvDestructor(void*)
-* @brief      Thread-local key destructor: detaches the calling thread's JNIEnv when the thread ends
-* @ingroup    PLATFORM_ANDROID
-*
-* @param[in]  (unnamed) : Unused, required by the pthread_key_create() destructor signature.
-*
-* --------------------------------------------------------------------------------------------------------------------*/
-static void JavaEnvDestructor(void*)
-{
-  ANDROIDJNI::DetachJNIEnv();
-}
 
 
 /**-------------------------------------------------------------------------------------------------------------------
@@ -127,7 +114,7 @@ JNIEnv* ANDROIDJNI::GetJNIEnv()
   static XDWORD threadslot = 0;
   if(!threadslot)
     {
-      pthread_key_create((pthread_key_t*)&threadslot, &JavaEnvDestructor);
+      pthread_key_create((pthread_key_t*)&threadslot, &ANDROIDJNI::JavaEnvDestructor);
     }
 
   JNIEnv* env = NULL;
@@ -311,3 +298,17 @@ bool ANDROIDJNI::CheckJavaException()
 }
 
 
+
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @fn         void ANDROIDJNI::JavaEnvDestructor(void*)
+* @brief      Thread-local key destructor: detaches the calling thread's JNIEnv when the thread ends
+* @ingroup    PLATFORM_ANDROID
+*
+* @param[in]  (unnamed) : Unused, required by the pthread_key_create() destructor signature.
+*
+* --------------------------------------------------------------------------------------------------------------------*/
+void ANDROIDJNI::JavaEnvDestructor(void*)
+{
+  ANDROIDJNI::DetachJNIEnv();
+}

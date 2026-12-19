@@ -42,6 +42,7 @@ enum DIOCOREPROTOCOL_SERIALIZATIONFORMAT
   DIOCOREPROTOCOL_SERIALIZATIONFORMAT_BINARY        ,
   DIOCOREPROTOCOL_SERIALIZATIONFORMAT_MSGPACK       ,
   DIOCOREPROTOCOL_SERIALIZATIONFORMAT_XML
+
 };
 
 #define DIOCOREPROTOCOL_SERIALIZATIONFORMAT_STRING_JSON       NL("json")
@@ -82,6 +83,8 @@ class DIOCOREPROTOCOL_SERIALIZATION
     static bool                       SkipXMLSpecial              (XSTRING& text, int& index);
     static bool                       FindXMLRootEnd              (XSTRING& text, int& endinclusive);
     static void                       TrimXMLValues               (XFILEXMLELEMENT* element);
+
+    static bool FindJSONObjectEndBytes(XBUFFER& instream, int& endinclusive);
 };
 
 

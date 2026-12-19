@@ -57,64 +57,6 @@
 
 
 
-/*---- INTERNAL FUNCTIONS --------------------------------------------------------------------------------------------*/
-
-
-/**-------------------------------------------------------------------------------------------------------------------
-*
-* @fn         template<class T> static T XVARIANT_GetNumericValue(XVARIANT_TYPE type, const void* data)
-* @brief      Get the stored numeric value converted to T, taking into account the real stored type.
-*             (FIX: the old cast operators did a blind *(T*)data reinterpret, reading out of bounds when the
-*             stored type was smaller than T -> e.g. XQWORD extracted from a JSON number stored as int).
-* @ingroup    XUTILS
-*
-* @param[in]  type : Real type stored in the variant.
-* @param[in]  data : Pointer to the stored data.
-*
-* @return     T : Requested value (0 if data is NULL or the type is not numeric).
-*
-* --------------------------------------------------------------------------------------------------------------------*/
-template<class T>
-/**-------------------------------------------------------------------------------------------------------------------
-* 
-* @fn         T XVARIANT_GetNumericValue(XVARIANT_TYPE type, const void* data)
-* @brief      Get numeric value
-* @ingroup    XUTILS
-* 
-* @param[in]  type : Type value.
-* @param[in]  data : Pointer to data.
-* 
-* @return     T : Requested value.
-* 
-* --------------------------------------------------------------------------------------------------------------------*/
-static T XVARIANT_GetNumericValue(XVARIANT_TYPE type, const void* data)
-{
-  if(!data)
-    {
-      return (T)0;
-    }
-
-  switch(type)
-    {
-      case XVARIANT_TYPE_BOOLEAN        : return (T)(*(bool*)data);
-      case XVARIANT_TYPE_SHORT          : return (T)(*(short*)data);
-      case XVARIANT_TYPE_WORD           : return (T)(*(XWORD*)data);
-      case XVARIANT_TYPE_INTEGER        : return (T)(*(int*)data);
-      case XVARIANT_TYPE_DWORD          : return (T)(*(XDWORD*)data);
-      case XVARIANT_TYPE_DOUBLEINTEGER  : return (T)(*(long long*)data);
-      case XVARIANT_TYPE_QWORD          : return (T)(*(XQWORD*)data);
-      case XVARIANT_TYPE_FLOAT          : return (T)(*(float*)data);
-      case XVARIANT_TYPE_DOUBLE         : return (T)(*(double*)data);
-      case XVARIANT_TYPE_CHAR           : return (T)(*(char*)data);
-      case XVARIANT_TYPE_XCHAR          : return (T)(*(XCHAR*)data);
-                              default   : break;
-    }
-
-  return (T)0;
-}
-
-
-
 /*---- CLASS MEMBERS -------------------------------------------------------------------------------------------------*/
 
 
@@ -835,7 +777,7 @@ const XVARIANT& XVARIANT::operator = (const XVARIANT& value)
 * --------------------------------------------------------------------------------------------------------------------*/
 XVARIANT::operator bool() const
 {
-  return XVARIANT_GetNumericValue<bool>(type, data);
+  return XVARIANT::XVARIANT_GetNumericValue<bool>(type, data);
 }
 
 
@@ -850,7 +792,7 @@ XVARIANT::operator bool() const
 * --------------------------------------------------------------------------------------------------------------------*/
 XVARIANT::operator short() const
 {
-  return XVARIANT_GetNumericValue<short>(type, data);
+  return XVARIANT::XVARIANT_GetNumericValue<short>(type, data);
 }
 
 
@@ -865,7 +807,7 @@ XVARIANT::operator short() const
 * --------------------------------------------------------------------------------------------------------------------*/
 XVARIANT::operator XWORD() const
 {
-  return XVARIANT_GetNumericValue<XWORD>(type, data);
+  return XVARIANT::XVARIANT_GetNumericValue<XWORD>(type, data);
 }
 
 
@@ -880,7 +822,7 @@ XVARIANT::operator XWORD() const
 * --------------------------------------------------------------------------------------------------------------------*/
 XVARIANT::operator int() const
 {
-  return XVARIANT_GetNumericValue<int>(type, data);
+  return XVARIANT::XVARIANT_GetNumericValue<int>(type, data);
 }
 
 
@@ -895,7 +837,7 @@ XVARIANT::operator int() const
 * --------------------------------------------------------------------------------------------------------------------*/
 XVARIANT::operator XDWORD() const
 {
-  return XVARIANT_GetNumericValue<XDWORD>(type, data);
+  return XVARIANT::XVARIANT_GetNumericValue<XDWORD>(type, data);
 }
 
 
@@ -910,7 +852,7 @@ XVARIANT::operator XDWORD() const
 * --------------------------------------------------------------------------------------------------------------------*/
 XVARIANT::operator long long() const
 {
-  return XVARIANT_GetNumericValue<long long>(type, data);
+  return XVARIANT::XVARIANT_GetNumericValue<long long>(type, data);
 }
 
 
@@ -925,7 +867,7 @@ XVARIANT::operator long long() const
 * --------------------------------------------------------------------------------------------------------------------*/
 XVARIANT::operator XQWORD() const
 {
-  return XVARIANT_GetNumericValue<XQWORD>(type, data);
+  return XVARIANT::XVARIANT_GetNumericValue<XQWORD>(type, data);
 }
 
 
@@ -940,7 +882,7 @@ XVARIANT::operator XQWORD() const
 * --------------------------------------------------------------------------------------------------------------------*/
 XVARIANT::operator float() const
 {
-  return XVARIANT_GetNumericValue<float>(type, data);
+  return XVARIANT::XVARIANT_GetNumericValue<float>(type, data);
 }
 
 
@@ -955,7 +897,7 @@ XVARIANT::operator float() const
 * --------------------------------------------------------------------------------------------------------------------*/
 XVARIANT::operator double() const
 {
-  return XVARIANT_GetNumericValue<double>(type, data);
+  return XVARIANT::XVARIANT_GetNumericValue<double>(type, data);
 }
 
 
@@ -970,7 +912,7 @@ XVARIANT::operator double() const
 * --------------------------------------------------------------------------------------------------------------------*/
 XVARIANT::operator char() const
 {
-  return XVARIANT_GetNumericValue<char>(type, data);
+  return XVARIANT::XVARIANT_GetNumericValue<char>(type, data);
 }
 
 
@@ -1000,7 +942,7 @@ XVARIANT::operator char*() const
 * --------------------------------------------------------------------------------------------------------------------*/
 XVARIANT::operator XCHAR() const
 {
-  return XVARIANT_GetNumericValue<XCHAR>(type, data);
+  return XVARIANT::XVARIANT_GetNumericValue<XCHAR>(type, data);
 }
 
 

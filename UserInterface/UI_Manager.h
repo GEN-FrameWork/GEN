@@ -70,6 +70,7 @@ enum UI_MANAGER_EDITTEXT_SEL_GRANULARITY
   UI_MANAGER_EDITTEXT_SEL_GRANULARITY_CHAR = 0 ,
   UI_MANAGER_EDITTEXT_SEL_GRANULARITY_WORD     ,
   UI_MANAGER_EDITTEXT_SEL_GRANULARITY_ALL
+
 };
 
 /*---- CLASS ---------------------------------------------------------------------------------------------------------*/
@@ -388,6 +389,11 @@ class UI_MANAGER : public XOBSERVER, public XSUBJECT
     void                            HandleEvent_UI                            (UI_XEVENT* event);
     void                            HandleEvent                               (XEVENT* xevent);
     
+    static bool UI_Manager_IsComboPoisonLime(GRP2DCOLOR* px);
+    static bool UI_Manager_BitmapHasComboPoisonLime(GRPBITMAP* bmp);
+    static GRPBITMAP* UI_Manager_CaptureComboRect(GRP2DCANVAS* live, double rx, double ry, double rw, double rh);
+    static bool UI_Element_HoverNeedsRedraw(UI_ELEMENT* element);
+
     void                            Clean                                     ();   
 
     void                            ModalLayer_Release                        ();

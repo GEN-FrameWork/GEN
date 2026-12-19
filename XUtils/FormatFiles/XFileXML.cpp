@@ -1231,48 +1231,8 @@ bool XFILEXML::EncodeAllLines(bool istabulatedline)
 }
 
 
-/**-------------------------------------------------------------------------------------------------------------------
-*
-* @fn         bool XFILEXML_IsCommentOpen(XSTRING& string)
-* @brief      True when the accumulated text is exactly the comment opening delimiter.
-* @note       INTERNAL / FILE LOCAL
-* @ingroup    XUTILS
-*
-* @param[in]  string : Text accumulated so far by DecodeAllLines().
-*
-* @return     bool : true if the buffer is the four characters that open a comment.
-*
-* --------------------------------------------------------------------------------------------------------------------*/
-static bool XFILEXML_IsCommentOpen(XSTRING& string)
-{
-  if(string.GetSize() != 4) return false;
-
-  return (!string.Compare(NL("<!--"))) ? true : false;
-}
 
 
-/**-------------------------------------------------------------------------------------------------------------------
-*
-* @fn         bool XFILEXML_IsCommentClose(XSTRING& string)
-* @brief      True when the accumulated text already ends with the comment closing delimiter.
-* @note       INTERNAL / FILE LOCAL
-* @ingroup    XUTILS
-*
-* @param[in]  string : Text accumulated so far by DecodeAllLines().
-*
-* @return     bool : true if the buffer ends with the three characters that close a comment.
-*
-* --------------------------------------------------------------------------------------------------------------------*/
-static bool XFILEXML_IsCommentClose(XSTRING& string)
-{
-  XDWORD size = string.GetSize();
-
-  if(size < 7) return false;                                            // "<!---->" is the shortest legal comment
-
-  return ((string[(int)size-3] == _C('-')) &&
-          (string[(int)size-2] == _C('-')) &&
-          (string[(int)size-1] == _C('>'))) ? true : false;
-}
 
 
 /**-------------------------------------------------------------------------------------------------------------------
@@ -1319,7 +1279,7 @@ bool XFILEXML::DecodeAllLines()
             {
               string += letter;
 
-              if(XFILEXML_IsCommentClose(string))
+              if(XFILEXML::XFILEXML_IsCommentClose(string))
                 {
                   DecodeLine(string, true);                              // typed as COMMENT by DecodeLine()
                   string.Empty();
@@ -1372,7 +1332,7 @@ bool XFILEXML::DecodeAllLines()
 
           // A comment opens only outside CDATA. Checked after the append so the four delimiter characters are
           // already in the buffer; "<!DOCTYPE" and "<![CDATA[" differ by their third character and are unaffected.
-          if((!cdata) && XFILEXML_IsCommentOpen(string)) comment = true;
+          if((!cdata) && XFILEXML::XFILEXML_IsCommentOpen(string)) comment = true;
         }
 
       c++;
@@ -2166,6 +2126,48 @@ bool XFILEXML::EncodeElements(bool istabulatedline, XFILEXMLELEMENT* element)
   return true;
 }
 
+
+/**-------------------------------------------------------------------------------------------------------------------
+*
+* @fn         bool XFILEXML::XFILEXML_IsCommentOpen(XSTRING& string)
+* @brief      True when the accumulated text is exactly the comment opening delimiter.
+* @note       INTERNAL / FILE LOCAL
+* @ingroup    XUTILS
+*
+* @param[in]  string : Text accumulated so far by DecodeAllLines().
+*
+* @return     bool : true if the buffer is the four characters that open a comment.
+*
+* --------------------------------------------------------------------------------------------------------------------*/
+bool XFILEXML::XFILEXML_IsCommentOpen(XSTRING& string)
+{
+  if(string.GetSize() != 4) return false;
+
+  return (!string.Compare(NL("<!--"))) ? true : false;
+}
+
+bool XFILEXML::XFILEXML_IsCommentClose(XSTRING& string)
+{
+  XDWORD size = string.GetSize();
+
+  if(size < 7) return false;                                            // "<!---->" is the shortest legal comment
+
+  return ((string[(int)size-3] == _C('-')) &&
+          (string[(int)size-2] == _C('-')) &&
+          (string[(int)size-1] == _C('>'))) ? true : false;
+}
+/**-------------------------------------------------------------------------------------------------------------------
+*
+* @fn         bool XFILEXML::XFILEXML_IsCommentClose(XSTRING& string)
+* @brief      True when the accumulated text already ends with the comment closing delimiter.
+* @note       INTERNAL / FILE LOCAL
+* @ingroup    XUTILS
+*
+* @param[in]  string : Text accumulated so far by DecodeAllLines().
+*
+* @return     bool : true if the buffer ends with the three characters that close a comment.
+*
+* --------------------------------------------------------------------------------------------------------------------*/
 
 /**-------------------------------------------------------------------------------------------------------------------
 * 

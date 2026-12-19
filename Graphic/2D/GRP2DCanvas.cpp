@@ -1340,40 +1340,8 @@ bool GRP2DCANVAS::VectorFont_HasChar(XDWORD codepoint)
 }
 
 
-/**-------------------------------------------------------------------------------------------------------------------
-*
-* @fn         static XDWORD GRP2DCanvas_HashXChars(XCHAR* s)
-* @brief      djb2 hash for cache keys (GEN-wide typography helpers).
-* @ingroup    GRAPHIC
-*
-*---------------------------------------------------------------------------------------------------------------------*/
-static XDWORD GRP2DCanvas_HashXChars(XCHAR* s)
-{
-  XDWORD h = 5381;
-  if(!s) return h;
-  while(*s) { h = ((h << 5) + h) + (XDWORD)(*s); s++; }
-  return h;
-}
 
 
-/**-------------------------------------------------------------------------------------------------------------------
-*
-* @fn         static XDWORD GRP2DCanvas_HashFaceStack(XCHAR** faces, XDWORD nfaces)
-* @brief      Hash ordered face-name stack for GetWidthStack cache keys.
-* @ingroup    GRAPHIC
-*
-*---------------------------------------------------------------------------------------------------------------------*/
-static XDWORD GRP2DCanvas_HashFaceStack(XCHAR** faces, XDWORD nfaces)
-{
-  XDWORD h = 5381;
-  if(!faces) return h;
-  for(XDWORD i=0; i<nfaces; i++)
-    {
-      h = ((h << 5) + h) + (XDWORD)i;
-      h ^= GRP2DCanvas_HashXChars(faces[i]);
-    }
-  return h;
-}
 
 
 /**-------------------------------------------------------------------------------------------------------------------
@@ -1434,33 +1402,6 @@ void GRP2DCANVAS::VectorFont_WidthCache_Store(XDWORD texthash, XDWORD faceshash,
 }
 
 
-/**-------------------------------------------------------------------------------------------------------------------
-*
-* @fn         static int GRP2DCanvas_ResolveStackFace(...)
-* @brief      Pick stack face for one codepoint (Latin front→back, other scripts back→front).
-* @return     Face index, or -1 to use VECTORFONT_DEFAULT fallback.
-* @ingroup    GRAPHIC
-*
-*---------------------------------------------------------------------------------------------------------------------*/
-static int GRP2DCanvas_ResolveStackFace(GRP2DCANVAS* canvas, XCHAR** faces, XDWORD nfaces, XCHAR ch)
-{
-  if(!canvas || !faces || !nfaces) return -1;
-
-  bool space = ((ch == _C(' ')) || (ch == _C('\t')) || (ch == _C('\n')) || (ch == _C('\r')));
-  bool latin = space || ((ch >= 0x20) && (ch <= 0x7E));
-
-  for(XDWORD step=0; step<nfaces; step++)
-    {
-      XDWORD f = latin ? step : (nfaces - 1 - step);
-      XCHAR* face = faces[f];
-      if(!face || !face[0]) continue;
-      if(!canvas->VectorFont_Select(face)) continue;
-      if(!space && !canvas->VectorFont_HasChar((XDWORD)ch)) continue;
-      return (int)f;
-    }
-
-  return -1;
-}
 
 
 /**-------------------------------------------------------------------------------------------------------------------
@@ -1478,8 +1419,8 @@ double GRP2DCANVAS::VectorFont_GetWidthStack(XCHAR** faces, XDWORD nfaces, XCHAR
   if(!string) return 0.0;
   if(!faces || !nfaces) return VectorFont_GetWidth(string);
 
-  XDWORD texthash  = GRP2DCanvas_HashXChars(string);
-  XDWORD faceshash = GRP2DCanvas_HashFaceStack(faces, nfaces);
+  XDWORD texthash  = GRP2DCANVAS::GRP2DCanvas_HashXChars(string);
+  XDWORD faceshash = GRP2DCANVAS::GRP2DCanvas_HashFaceStack(faces, nfaces);
   XDWORD sizehash  = (XDWORD)(vectorfont_config.GetHeight() * 64.0) ^ ((XDWORD)(vectorfont_config.GetWidth() * 64.0) << 1);
   double cached    = 0.0;
   if(VectorFont_WidthCache_Lookup(texthash, faceshash, sizehash, cached)) return cached;
@@ -1498,12 +1439,12 @@ double GRP2DCANVAS::VectorFont_GetWidthStack(XCHAR** faces, XDWORD nfaces, XCHAR
   while(i < n)
     {
       XCHAR ch = text.Get()[i];
-      int   face_i = GRP2DCanvas_ResolveStackFace(this, faces, nfaces, ch);
+      int   face_i = GRP2DCANVAS::GRP2DCanvas_ResolveStackFace(this, faces, nfaces, ch);
 
       XDWORD j = i + 1;
       while(j < n)
         {
-          if(GRP2DCanvas_ResolveStackFace(this, faces, nfaces, text.Get()[j]) != face_i) break;
+          if(GRP2DCANVAS::GRP2DCanvas_ResolveStackFace(this, faces, nfaces, text.Get()[j]) != face_i) break;
           j++;
         }
 
@@ -1556,12 +1497,12 @@ bool GRP2DCANVAS::VectorFont_PrintStack(double x, double y, XCHAR** faces, XDWOR
   while(i < n)
     {
       XCHAR ch = text.Get()[i];
-      int   face_i = GRP2DCanvas_ResolveStackFace(this, faces, nfaces, ch);
+      int   face_i = GRP2DCANVAS::GRP2DCanvas_ResolveStackFace(this, faces, nfaces, ch);
 
       XDWORD j = i + 1;
       while(j < n)
         {
-          if(GRP2DCanvas_ResolveStackFace(this, faces, nfaces, text.Get()[j]) != face_i) break;
+          if(GRP2DCANVAS::GRP2DCanvas_ResolveStackFace(this, faces, nfaces, text.Get()[j]) != face_i) break;
           j++;
         }
 
@@ -1831,6 +1772,68 @@ bool GRP2DCANVAS::DrawFramerate(GRPSCREEN* screen, double x, double y)
   return false;
 }
 
+
+/**-------------------------------------------------------------------------------------------------------------------
+*
+* @fn         static XDWORD GRP2DCANVAS::GRP2DCanvas_HashXChars(XCHAR* s)
+* @brief      djb2 hash for cache keys (GEN-wide typography helpers).
+* @ingroup    GRAPHIC
+*
+*---------------------------------------------------------------------------------------------------------------------*/
+XDWORD GRP2DCANVAS::GRP2DCanvas_HashXChars(XCHAR* s)
+{
+  XDWORD h = 5381;
+  if(!s) return h;
+  while(*s) { h = ((h << 5) + h) + (XDWORD)(*s); s++; }
+  return h;
+}
+
+/**-------------------------------------------------------------------------------------------------------------------
+*
+* @fn         static XDWORD GRP2DCANVAS::GRP2DCanvas_HashFaceStack(XCHAR** faces, XDWORD nfaces)
+* @brief      Hash ordered face-name stack for GetWidthStack cache keys.
+* @ingroup    GRAPHIC
+*
+*---------------------------------------------------------------------------------------------------------------------*/
+XDWORD GRP2DCANVAS::GRP2DCanvas_HashFaceStack(XCHAR** faces, XDWORD nfaces)
+{
+  XDWORD h = 5381;
+  if(!faces) return h;
+  for(XDWORD i=0; i<nfaces; i++)
+    {
+      h = ((h << 5) + h) + (XDWORD)i;
+      h ^= GRP2DCANVAS::GRP2DCanvas_HashXChars(faces[i]);
+    }
+  return h;
+}
+
+int GRP2DCANVAS::GRP2DCanvas_ResolveStackFace(GRP2DCANVAS* canvas, XCHAR** faces, XDWORD nfaces, XCHAR ch)
+{
+  if(!canvas || !faces || !nfaces) return -1;
+
+  bool space = ((ch == _C(' ')) || (ch == _C('\t')) || (ch == _C('\n')) || (ch == _C('\r')));
+  bool latin = space || ((ch >= 0x20) && (ch <= 0x7E));
+
+  for(XDWORD step=0; step<nfaces; step++)
+    {
+      XDWORD f = latin ? step : (nfaces - 1 - step);
+      XCHAR* face = faces[f];
+      if(!face || !face[0]) continue;
+      if(!canvas->VectorFont_Select(face)) continue;
+      if(!space && !canvas->VectorFont_HasChar((XDWORD)ch)) continue;
+      return (int)f;
+    }
+
+  return -1;
+}
+/**-------------------------------------------------------------------------------------------------------------------
+*
+* @fn         static int GRP2DCANVAS::GRP2DCanvas_ResolveStackFace(...)
+* @brief      Pick stack face for one codepoint (Latin front→back, other scripts back→front).
+* @return     Face index, or -1 to use VECTORFONT_DEFAULT fallback.
+* @ingroup    GRAPHIC
+*
+*---------------------------------------------------------------------------------------------------------------------*/
 
 /**-------------------------------------------------------------------------------------------------------------------
 * 

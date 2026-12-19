@@ -193,32 +193,12 @@ bool SCRIPT_LIB_WEBCLIENT::BodyBufferToString(XSTRING& out)
 }
 
 
-/**-------------------------------------------------------------------------------------------------------------------
-* 
-* @fn         void SCRIPT_LIB_WEBCLIENT::Clean()
-* @brief      Clean the attributes of the class: Default initialize
-* @note       INTERNAL
-* @ingroup    SCRIPT
-* 
-* --------------------------------------------------------------------------------------------------------------------*/
-void SCRIPT_LIB_WEBCLIENT::Clean()
-{
-  webclient = NULL;
-}
-
-
-
-
-/*---- LIBRARY FUNCTIONS ---------------------------------------------------------------------------------------------*/
-
-
-static SCRIPT_LIB_WEBCLIENT* ScriptLibWebClient_AsLib(SCRIPT_LIB* library)
+SCRIPT_LIB_WEBCLIENT* SCRIPT_LIB_WEBCLIENT::ScriptLibWebClient_AsLib(SCRIPT_LIB* library)
 {
   return (SCRIPT_LIB_WEBCLIENT*)library;
 }
 
-
-static XCHAR* ScriptLibWebClient_OptionalHeader(SCRIPT_LIB* library, XVECTOR<XVARIANT*>* params, int index, XSTRING& storage)
+XCHAR* SCRIPT_LIB_WEBCLIENT::ScriptLibWebClient_OptionalHeader(SCRIPT_LIB* library, XVECTOR<XVARIANT*>* params, int index, XSTRING& storage)
 {
   storage.Empty();
 
@@ -240,8 +220,7 @@ static XCHAR* ScriptLibWebClient_OptionalHeader(SCRIPT_LIB* library, XVECTOR<XVA
   return storage.Get();
 }
 
-
-static int ScriptLibWebClient_OptionalTimeout(SCRIPT_LIB* library, XVECTOR<XVARIANT*>* params, int index)
+int SCRIPT_LIB_WEBCLIENT::ScriptLibWebClient_OptionalTimeout(SCRIPT_LIB* library, XVECTOR<XVARIANT*>* params, int index)
 {
   int timeout = DIOWEBCLIENT_TIMEOUT;
 
@@ -255,6 +234,30 @@ static int ScriptLibWebClient_OptionalTimeout(SCRIPT_LIB* library, XVECTOR<XVARI
 
   return timeout;
 }
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+
+* @fn         void SCRIPT_LIB_WEBCLIENT::Clean()
+* @brief      Clean the attributes of the class: Default initialize
+* @note       INTERNAL
+* @ingroup    SCRIPT
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
+void SCRIPT_LIB_WEBCLIENT::Clean()
+{
+  webclient = NULL;
+}
+
+
+
+
+/*---- LIBRARY FUNCTIONS ---------------------------------------------------------------------------------------------*/
+
+
+
+
+
+
 
 
 /**-------------------------------------------------------------------------------------------------------------------
@@ -283,7 +286,7 @@ void Call_WebClient_Get(SCRIPT_LIB* library, SCRIPT* script, XVECTOR<XVARIANT*>*
       return;
     }
 
-  SCRIPT_LIB_WEBCLIENT* weblib = ScriptLibWebClient_AsLib(library);
+  SCRIPT_LIB_WEBCLIENT* weblib = SCRIPT_LIB_WEBCLIENT::ScriptLibWebClient_AsLib(library);
   DIOWEBCLIENT*         client = weblib ? weblib->GetWebClient() : NULL;
   XSTRING               url;
   XSTRING               headers;
@@ -301,8 +304,8 @@ void Call_WebClient_Get(SCRIPT_LIB* library, SCRIPT* script, XVECTOR<XVARIANT*>*
       return;
     }
 
-  addheader = ScriptLibWebClient_OptionalHeader(library, params, 1, headers);
-  timeout   = ScriptLibWebClient_OptionalTimeout(library, params, 2);
+  addheader = SCRIPT_LIB_WEBCLIENT::ScriptLibWebClient_OptionalHeader(library, params, 1, headers);
+  timeout   = SCRIPT_LIB_WEBCLIENT::ScriptLibWebClient_OptionalTimeout(library, params, 2);
 
   weblib->GetLastBodyBuffer()->Delete();
   status = client->Get(url.Get(), (*weblib->GetLastBodyBuffer()), addheader, timeout, NULL);
@@ -334,7 +337,7 @@ void Call_WebClient_Post(SCRIPT_LIB* library, SCRIPT* script, XVECTOR<XVARIANT*>
       return;
     }
 
-  SCRIPT_LIB_WEBCLIENT* weblib = ScriptLibWebClient_AsLib(library);
+  SCRIPT_LIB_WEBCLIENT* weblib = SCRIPT_LIB_WEBCLIENT::ScriptLibWebClient_AsLib(library);
   DIOWEBCLIENT*         client = weblib ? weblib->GetWebClient() : NULL;
   XSTRING               url;
   XSTRING               body;
@@ -365,8 +368,8 @@ void Call_WebClient_Post(SCRIPT_LIB* library, SCRIPT* script, XVECTOR<XVARIANT*>
       postptr = &postdata;
     }
 
-  addheader = ScriptLibWebClient_OptionalHeader(library, params, 2, headers);
-  timeout   = ScriptLibWebClient_OptionalTimeout(library, params, 3);
+  addheader = SCRIPT_LIB_WEBCLIENT::ScriptLibWebClient_OptionalHeader(library, params, 2, headers);
+  timeout   = SCRIPT_LIB_WEBCLIENT::ScriptLibWebClient_OptionalTimeout(library, params, 3);
 
   weblib->GetLastBodyBuffer()->Delete();
   status = client->Post(url.Get(), (*weblib->GetLastBodyBuffer()), postptr, addheader, timeout, NULL);
@@ -398,7 +401,7 @@ void Call_WebClient_GetToFile(SCRIPT_LIB* library, SCRIPT* script, XVECTOR<XVARI
       return;
     }
 
-  SCRIPT_LIB_WEBCLIENT* weblib = ScriptLibWebClient_AsLib(library);
+  SCRIPT_LIB_WEBCLIENT* weblib = SCRIPT_LIB_WEBCLIENT::ScriptLibWebClient_AsLib(library);
   DIOWEBCLIENT*         client = weblib ? weblib->GetWebClient() : NULL;
   XSTRING               url;
   XSTRING               pathstr;
@@ -425,8 +428,8 @@ void Call_WebClient_GetToFile(SCRIPT_LIB* library, SCRIPT* script, XVECTOR<XVARI
 
   path = pathstr.Get();
 
-  addheader = ScriptLibWebClient_OptionalHeader(library, params, 2, headers);
-  timeout   = ScriptLibWebClient_OptionalTimeout(library, params, 3);
+  addheader = SCRIPT_LIB_WEBCLIENT::ScriptLibWebClient_OptionalHeader(library, params, 2, headers);
+  timeout   = SCRIPT_LIB_WEBCLIENT::ScriptLibWebClient_OptionalTimeout(library, params, 3);
 
   weblib->GetLastBodyBuffer()->Delete();
   status = client->Get(url.Get(), path, addheader, timeout, NULL);
@@ -451,7 +454,7 @@ void Call_WebClient_GetBody(SCRIPT_LIB* library, SCRIPT* script, XVECTOR<XVARIAN
 
   returnvalue->Set();
 
-  SCRIPT_LIB_WEBCLIENT* weblib = ScriptLibWebClient_AsLib(library);
+  SCRIPT_LIB_WEBCLIENT* weblib = SCRIPT_LIB_WEBCLIENT::ScriptLibWebClient_AsLib(library);
   XSTRING               body;
 
   if(weblib)
@@ -480,7 +483,7 @@ void Call_WebClient_GetStatus(SCRIPT_LIB* library, SCRIPT* script, XVECTOR<XVARI
   returnvalue->Set();
   (*returnvalue) = 0;
 
-  SCRIPT_LIB_WEBCLIENT* weblib = ScriptLibWebClient_AsLib(library);
+  SCRIPT_LIB_WEBCLIENT* weblib = SCRIPT_LIB_WEBCLIENT::ScriptLibWebClient_AsLib(library);
   DIOWEBCLIENT*         client = weblib ? weblib->GetWebClient() : NULL;
 
   if(client && client->GetHeader())
@@ -512,7 +515,7 @@ void Call_WebClient_GetHeader(SCRIPT_LIB* library, SCRIPT* script, XVECTOR<XVARI
       return;
     }
 
-  SCRIPT_LIB_WEBCLIENT* weblib = ScriptLibWebClient_AsLib(library);
+  SCRIPT_LIB_WEBCLIENT* weblib = SCRIPT_LIB_WEBCLIENT::ScriptLibWebClient_AsLib(library);
   DIOWEBCLIENT*         client = weblib ? weblib->GetWebClient() : NULL;
   XSTRING               name;
   XSTRING               value;
@@ -553,7 +556,7 @@ void Call_WebClient_GetLastError(SCRIPT_LIB* library, SCRIPT* script, XVECTOR<XV
   returnvalue->Set();
   (*returnvalue) = (int)DIOWEBCLIENT_ERROR_NONE;
 
-  SCRIPT_LIB_WEBCLIENT*          weblib = ScriptLibWebClient_AsLib(library);
+  SCRIPT_LIB_WEBCLIENT*          weblib = SCRIPT_LIB_WEBCLIENT::ScriptLibWebClient_AsLib(library);
   DIOWEBCLIENT*                  client = weblib ? weblib->GetWebClient() : NULL;
   DIOWEBCLIENT_OPERATIONERROR*   operror = client ? client->GetLastOperationError() : NULL;
 
@@ -587,7 +590,7 @@ void Call_WebClient_SetLogin(SCRIPT_LIB* library, SCRIPT* script, XVECTOR<XVARIA
       return;
     }
 
-  SCRIPT_LIB_WEBCLIENT* weblib = ScriptLibWebClient_AsLib(library);
+  SCRIPT_LIB_WEBCLIENT* weblib = SCRIPT_LIB_WEBCLIENT::ScriptLibWebClient_AsLib(library);
   DIOWEBCLIENT*         client = weblib ? weblib->GetWebClient() : NULL;
   XSTRING               user;
   XSTRING               password;
@@ -637,7 +640,7 @@ void Call_WebClient_DoStopHTTPError(SCRIPT_LIB* library, SCRIPT* script, XVECTOR
       return;
     }
 
-  SCRIPT_LIB_WEBCLIENT* weblib = ScriptLibWebClient_AsLib(library);
+  SCRIPT_LIB_WEBCLIENT* weblib = SCRIPT_LIB_WEBCLIENT::ScriptLibWebClient_AsLib(library);
   DIOWEBCLIENT*         client = weblib ? weblib->GetWebClient() : NULL;
   bool                  activate = true;
 

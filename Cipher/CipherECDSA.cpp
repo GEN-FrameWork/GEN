@@ -81,804 +81,48 @@ class CIPHERECDSA_POINT
 /*---- INTERNAL FUNCTIONS --------------------------------------------------------------------------------------------*/
 
 
-/**-------------------------------------------------------------------------------------------------------------------
-* 
-* @fn         bool CIPHERECDSA_ModularMultiplication(XMPINTEGER& result, XMPINTEGER& value1, XMPINTEGER& value2, XMPINTEGER& modulus)
-* @brief      Modular multiplication
-* @ingroup    CIPHER
-* 
-* @param[out] result : Result value.
-* @param[in]  value1 : Value1 value.
-* @param[in]  value2 : Value2 value.
-* @param[in]  modulus : Modulus value.
-* 
-* @return     bool : true if the operation is successful; otherwise false.
-* 
-* --------------------------------------------------------------------------------------------------------------------*/
-static bool CIPHERECDSA_ModularMultiplication(XMPINTEGER& result, XMPINTEGER& value1, XMPINTEGER& value2, XMPINTEGER& modulus)
-{
-  XMPINTEGER multiplication;
-
-  if(!multiplication.Multiplication(&value1, &value2)) return false;
-
-  return result.Module(&result, &multiplication, &modulus);
-}
-
-
-/**-------------------------------------------------------------------------------------------------------------------
-* 
-* @fn         bool CIPHERECDSA_ModularMultiplication(XMPINTEGER& result, XMPINTEGER& value, int integer, XMPINTEGER& modulus)
-* @brief      Modular multiplication
-* @ingroup    CIPHER
-* 
-* @param[out] result : Result value.
-* @param[in]  value : Value value.
-* @param[in]  integer : Integer value.
-* @param[in]  modulus : Modulus value.
-* 
-* @return     bool : true if the operation is successful; otherwise false.
-* 
-* --------------------------------------------------------------------------------------------------------------------*/
-static bool CIPHERECDSA_ModularMultiplication(XMPINTEGER& result, XMPINTEGER& value, int integer, XMPINTEGER& modulus)
-{
-  XMPINTEGER multiplication;
-
-  if(!multiplication.Multiplication(&value, integer)) return false;
-
-  return result.Module(&result, &multiplication, &modulus);
-}
-
-
-/**-------------------------------------------------------------------------------------------------------------------
-* 
-* @fn         bool CIPHERECDSA_ModularAddition(XMPINTEGER& result, XMPINTEGER& value1, XMPINTEGER& value2, XMPINTEGER& modulus)
-* @brief      Modular addition
-* @ingroup    CIPHER
-* 
-* @param[out] result : Result value.
-* @param[in]  value1 : Value1 value.
-* @param[in]  value2 : Value2 value.
-* @param[in]  modulus : Modulus value.
-* 
-* @return     bool : true if the operation is successful; otherwise false.
-* 
-* --------------------------------------------------------------------------------------------------------------------*/
-static bool CIPHERECDSA_ModularAddition(XMPINTEGER& result, XMPINTEGER& value1, XMPINTEGER& value2, XMPINTEGER& modulus)
-{
-  XMPINTEGER addition;
-
-  if(!addition.AdditionSigned(&value1, &value2)) return false;
-
-  return result.Module(&result, &addition, &modulus);
-}
-
-
-/**-------------------------------------------------------------------------------------------------------------------
-* 
-* @fn         bool CIPHERECDSA_ModularSubtraction(XMPINTEGER& result, XMPINTEGER& value1, XMPINTEGER& value2, XMPINTEGER& modulus)
-* @brief      Modular subtraction
-* @ingroup    CIPHER
-* 
-* @param[out] result : Result value.
-* @param[in]  value1 : Value1 value.
-* @param[in]  value2 : Value2 value.
-* @param[in]  modulus : Modulus value.
-* 
-* @return     bool : true if the operation is successful; otherwise false.
-* 
-* --------------------------------------------------------------------------------------------------------------------*/
-static bool CIPHERECDSA_ModularSubtraction(XMPINTEGER& result, XMPINTEGER& value1, XMPINTEGER& value2, XMPINTEGER& modulus)
-{
-  XMPINTEGER subtraction;
-
-  if(!subtraction.SubtractionSigned(&value1, &value2)) return false;
-
-  return result.Module(&result, &subtraction, &modulus);
-}
-
-
-/**-------------------------------------------------------------------------------------------------------------------
-* 
-* @fn         bool CIPHERECDSA_PointSet(CIPHERECDSA_POINT& point, XMPINTEGER& X, XMPINTEGER& Y)
-* @brief      Point set
-* @ingroup    CIPHER
-* 
-* @param[in]  point : Point value.
-* @param[in]  X : X value.
-* @param[in]  Y : Y value.
-* 
-* @return     bool : true if the operation is successful; otherwise false.
-* 
-* --------------------------------------------------------------------------------------------------------------------*/
-static bool CIPHERECDSA_PointSet(CIPHERECDSA_POINT& point, XMPINTEGER& X, XMPINTEGER& Y)
-{
-  if(!point.X.CopyFrom(&X) || !point.Y.CopyFrom(&Y) || !point.Z.LeftSet(1)) return false;
-
-  point.isinfinity = false;
-
-  return true;
-}
-
-
-/**-------------------------------------------------------------------------------------------------------------------
-* 
-* @fn         bool CIPHERECDSA_PointDouble(CIPHERECDSA_POINT& point, XMPINTEGER& prime)
-* @brief      Point double
-* @ingroup    CIPHER
-* 
-* @param[in]  point : Point value.
-* @param[in]  prime : Prime value.
-* 
-* @return     bool : true if the operation is successful; otherwise false.
-* 
-* --------------------------------------------------------------------------------------------------------------------*/
-static bool CIPHERECDSA_PointDouble(CIPHERECDSA_POINT& point, XMPINTEGER& prime)
-{
-  XMPINTEGER delta;
-  XMPINTEGER gamma;
-  XMPINTEGER beta;
-  XMPINTEGER alpha;
-  XMPINTEGER gamma2;
-  XMPINTEGER temporary1;
-  XMPINTEGER temporary2;
-  XMPINTEGER X3;
-  XMPINTEGER Y3;
-  XMPINTEGER Z3;
-
-  if(point.isinfinity) return true;
-
-  if(!point.Y.CompareSignedValues(0))
-    {
-      point.isinfinity = true;
-      return true;
-    }
-
-  if(!CIPHERECDSA_ModularMultiplication(delta, point.Z, point.Z, prime) ||
-     !CIPHERECDSA_ModularMultiplication(gamma, point.Y, point.Y, prime) ||
-     !CIPHERECDSA_ModularMultiplication(beta, point.X, gamma, prime) ||
-     !CIPHERECDSA_ModularSubtraction(temporary1, point.X, delta, prime) ||
-     !CIPHERECDSA_ModularAddition(temporary2, point.X, delta, prime) ||
-     !CIPHERECDSA_ModularMultiplication(alpha, temporary1, temporary2, prime) ||
-     !CIPHERECDSA_ModularMultiplication(alpha, alpha, 3, prime) ||
-     !CIPHERECDSA_ModularMultiplication(X3, alpha, alpha, prime) ||
-     !CIPHERECDSA_ModularMultiplication(temporary1, beta, 8, prime) ||
-     !CIPHERECDSA_ModularSubtraction(X3, X3, temporary1, prime) ||
-     !CIPHERECDSA_ModularMultiplication(gamma2, gamma, gamma, prime) ||
-     !CIPHERECDSA_ModularMultiplication(temporary1, beta, 4, prime) ||
-     !CIPHERECDSA_ModularSubtraction(temporary1, temporary1, X3, prime) ||
-     !CIPHERECDSA_ModularMultiplication(Y3, alpha, temporary1, prime) ||
-     !CIPHERECDSA_ModularMultiplication(temporary2, gamma2, 8, prime) ||
-     !CIPHERECDSA_ModularSubtraction(Y3, Y3, temporary2, prime) ||
-     !CIPHERECDSA_ModularAddition(temporary1, point.Y, point.Z, prime) ||
-     !CIPHERECDSA_ModularMultiplication(Z3, temporary1, temporary1, prime) ||
-     !CIPHERECDSA_ModularSubtraction(Z3, Z3, gamma, prime) ||
-     !CIPHERECDSA_ModularSubtraction(Z3, Z3, delta, prime))
-    {
-      return false;
-    }
-
-  if(!point.X.CopyFrom(&X3) || !point.Y.CopyFrom(&Y3) || !point.Z.CopyFrom(&Z3)) return false;
-
-  return true;
-}
-
-
-/**-------------------------------------------------------------------------------------------------------------------
-* 
-* @fn         bool CIPHERECDSA_PointAddAffine(CIPHERECDSA_POINT& point, XMPINTEGER& affineX, XMPINTEGER& affineY, XMPINTEGER& prime)
-* @brief      Point add affine
-* @ingroup    CIPHER
-* 
-* @param[in]  point : Point value.
-* @param[in]  affineX : AffineX value.
-* @param[in]  affineY : AffineY value.
-* @param[in]  prime : Prime value.
-* 
-* @return     bool : true if the operation is successful; otherwise false.
-* 
-* --------------------------------------------------------------------------------------------------------------------*/
-static bool CIPHERECDSA_PointAddAffine(CIPHERECDSA_POINT& point, XMPINTEGER& affineX, XMPINTEGER& affineY, XMPINTEGER& prime)
-{
-  XMPINTEGER Z2;
-  XMPINTEGER Z3temporary;
-  XMPINTEGER U2;
-  XMPINTEGER S2;
-  XMPINTEGER H;
-  XMPINTEGER R;
-  XMPINTEGER HH;
-  XMPINTEGER HHH;
-  XMPINTEGER V;
-  XMPINTEGER temporary;
-  XMPINTEGER X3;
-  XMPINTEGER Y3;
-  XMPINTEGER pointZ3;
-
-  if(point.isinfinity) return CIPHERECDSA_PointSet(point, affineX, affineY);
-
-  if(!CIPHERECDSA_ModularMultiplication(Z2, point.Z, point.Z, prime) ||
-     !CIPHERECDSA_ModularMultiplication(U2, affineX, Z2, prime) ||
-     !CIPHERECDSA_ModularMultiplication(Z3temporary, Z2, point.Z, prime) ||
-     !CIPHERECDSA_ModularMultiplication(S2, affineY, Z3temporary, prime) ||
-     !CIPHERECDSA_ModularSubtraction(H, U2, point.X, prime) ||
-     !CIPHERECDSA_ModularSubtraction(R, S2, point.Y, prime))
-    {
-      return false;
-    }
-
-  if(!H.CompareSignedValues(0))
-    {
-      if(!R.CompareSignedValues(0)) return CIPHERECDSA_PointDouble(point, prime);
-
-      point.isinfinity = true;
-      return true;
-    }
-
-  if(!CIPHERECDSA_ModularMultiplication(HH, H, H, prime) ||
-     !CIPHERECDSA_ModularMultiplication(HHH, H, HH, prime) ||
-     !CIPHERECDSA_ModularMultiplication(V, point.X, HH, prime) ||
-     !CIPHERECDSA_ModularMultiplication(X3, R, R, prime) ||
-     !CIPHERECDSA_ModularSubtraction(X3, X3, HHH, prime) ||
-     !CIPHERECDSA_ModularMultiplication(temporary, V, 2, prime) ||
-     !CIPHERECDSA_ModularSubtraction(X3, X3, temporary, prime) ||
-     !CIPHERECDSA_ModularSubtraction(temporary, V, X3, prime) ||
-     !CIPHERECDSA_ModularMultiplication(Y3, R, temporary, prime) ||
-     !CIPHERECDSA_ModularMultiplication(temporary, point.Y, HHH, prime) ||
-     !CIPHERECDSA_ModularSubtraction(Y3, Y3, temporary, prime) ||
-     !CIPHERECDSA_ModularMultiplication(pointZ3, point.Z, H, prime))
-    {
-      return false;
-    }
-
-  if(!point.X.CopyFrom(&X3) || !point.Y.CopyFrom(&Y3) || !point.Z.CopyFrom(&pointZ3)) return false;
-
-  return true;
-}
-
-
-/**-------------------------------------------------------------------------------------------------------------------
-* 
-* @fn         bool CIPHERECDSA_PointCopy(CIPHERECDSA_POINT& destination, CIPHERECDSA_POINT& source)
-* @brief      Point copy
-* @ingroup    CIPHER
-* 
-* @param[in]  destination : Destination value.
-* @param[in]  source : Source value.
-* 
-* @return     bool : true if the operation is successful; otherwise false.
-* 
-* --------------------------------------------------------------------------------------------------------------------*/
-static bool CIPHERECDSA_PointCopy(CIPHERECDSA_POINT& destination, CIPHERECDSA_POINT& source)
-{
-  if(!destination.X.CopyFrom(&source.X) || !destination.Y.CopyFrom(&source.Y) ||
-     !destination.Z.CopyFrom(&source.Z)) return false;
-
-  destination.isinfinity = source.isinfinity;
-
-  return true;
-}
-
-
-/**-------------------------------------------------------------------------------------------------------------------
-* 
-* @fn         bool CIPHERECDSA_IntegerSelect(XMPINTEGER& result, XMPINTEGER& value0, XMPINTEGER& value1, XBYTE select1, XDWORD fixedlimbs)
-* @brief      Integer select
-* @ingroup    CIPHER
-* 
-* @param[out] result : Result value.
-* @param[in]  value0 : Value0 value.
-* @param[in]  value1 : Value1 value.
-* @param[in]  select1 : Select1 value.
-* @param[in]  fixedlimbs : Fixedlimbs value.
-* 
-* @return     bool : true if the operation is successful; otherwise false.
-* 
-* --------------------------------------------------------------------------------------------------------------------*/
-static bool CIPHERECDSA_IntegerSelect(XMPINTEGER& result, XMPINTEGER& value0, XMPINTEGER& value1, XBYTE select1, XDWORD fixedlimbs)
-{
-  if(!fixedlimbs || !value0.Grow(fixedlimbs) || !value1.Grow(fixedlimbs) || !result.Grow(fixedlimbs)) return false;
-
-  XLIMB mask = (XLIMB)0 - (XLIMB)(select1 & 1);
-
-  for(XDWORD c=0; c<fixedlimbs; c++)
-    {
-      result.GetLimbs()[c] = (value0.GetLimbs()[c] & ~mask) | (value1.GetLimbs()[c] & mask);
-    }
-
-  result.SetSign(1);
-
-  return true;
-}
-
-
-/**-------------------------------------------------------------------------------------------------------------------
-* 
-* @fn         bool CIPHERECDSA_PointSelect(CIPHERECDSA_POINT& result, CIPHERECDSA_POINT& point0, CIPHERECDSA_POINT& point1, XBYTE select1, XDWORD fixedlimbs)
-* @brief      Point select
-* @ingroup    CIPHER
-* 
-* @param[out] result : Result value.
-* @param[in]  point0 : Point0 value.
-* @param[in]  point1 : Point1 value.
-* @param[in]  select1 : Select1 value.
-* @param[in]  fixedlimbs : Fixedlimbs value.
-* 
-* @return     bool : true if the operation is successful; otherwise false.
-* 
-* --------------------------------------------------------------------------------------------------------------------*/
-static bool CIPHERECDSA_PointSelect(CIPHERECDSA_POINT& result, CIPHERECDSA_POINT& point0, CIPHERECDSA_POINT& point1, XBYTE select1, XDWORD fixedlimbs)
-{
-  if(!CIPHERECDSA_IntegerSelect(result.X, point0.X, point1.X, select1, fixedlimbs) ||
-     !CIPHERECDSA_IntegerSelect(result.Y, point0.Y, point1.Y, select1, fixedlimbs) ||
-     !CIPHERECDSA_IntegerSelect(result.Z, point0.Z, point1.Z, select1, fixedlimbs)) return false;
-
-  XDWORD mask       = (XDWORD)0 - (XDWORD)(select1 & 1);
-  XDWORD infinity0  = point0.isinfinity?1:0;
-  XDWORD infinity1  = point1.isinfinity?1:0;
-  result.isinfinity = ((infinity0 & ~mask) | (infinity1 & mask))?true:false;
-
-  return true;
-}
-
-
-/**-------------------------------------------------------------------------------------------------------------------
-* 
-* @fn         bool CIPHERECDSA_PointMultiplyFixed(CIPHERECDSA_POINT& point, XMPINTEGER& scalar, XMPINTEGER& affineX, XMPINTEGER& affineY, XMPINTEGER& prime, XDWORD scalarbits, XDWORD fieldbits)
-* @brief      Point multiply fixed
-* @ingroup    CIPHER
-* 
-* @param[in]  point : Point value.
-* @param[in]  scalar : Scalar value.
-* @param[in]  affineX : AffineX value.
-* @param[in]  affineY : AffineY value.
-* @param[in]  prime : Prime value.
-* @param[in]  scalarbits : Scalarbits value.
-* @param[in]  fieldbits : Fieldbits value.
-* 
-* @return     bool : true if the operation is successful; otherwise false.
-* 
-* --------------------------------------------------------------------------------------------------------------------*/
-static bool CIPHERECDSA_PointMultiplyFixed(CIPHERECDSA_POINT& point, XMPINTEGER& scalar, XMPINTEGER& affineX, XMPINTEGER& affineY, XMPINTEGER& prime, XDWORD scalarbits, XDWORD fieldbits)
-{
-  XDWORD fixedlimbs = XMPINTEGER_BITSTOLIMBS(fieldbits);
-
-  point.isinfinity = true;
-
-  for(int bit=(int)scalarbits-1; bit>=0; bit--)
-    {
-      CIPHERECDSA_POINT doubled;
-      CIPHERECDSA_POINT added;
-
-      if(!CIPHERECDSA_PointCopy(doubled, point) || !CIPHERECDSA_PointDouble(doubled, prime) ||
-         !CIPHERECDSA_PointCopy(added, doubled) || !CIPHERECDSA_PointAddAffine(added, affineX, affineY, prime) ||
-         !CIPHERECDSA_PointSelect(point, doubled, added, (XBYTE)scalar.GetBit(bit), fixedlimbs)) return false;
-    }
-
-  return !point.isinfinity;
-}
-
-
-/**-------------------------------------------------------------------------------------------------------------------
-* 
-* @fn         bool CIPHERECDSA_PointMultiplySecret(CIPHERECDSA_POINT& point, XMPINTEGER& scalar, XMPINTEGER& affineX, XMPINTEGER& affineY, XMPINTEGER& prime, XMPINTEGER& order, XDWORD curvebits)
-* @brief      Point multiply secret
-* @ingroup    CIPHER
-* 
-* @param[in]  point : Point value.
-* @param[in]  scalar : Scalar value.
-* @param[in]  affineX : AffineX value.
-* @param[in]  affineY : AffineY value.
-* @param[in]  prime : Prime value.
-* @param[in]  order : Order value.
-* @param[in]  curvebits : Curvebits value.
-* 
-* @return     bool : true if the operation is successful; otherwise false.
-* 
-* --------------------------------------------------------------------------------------------------------------------*/
-static bool CIPHERECDSA_PointMultiplySecret(CIPHERECDSA_POINT& point, XMPINTEGER& scalar, XMPINTEGER& affineX, XMPINTEGER& affineY, XMPINTEGER& prime, XMPINTEGER& order, XDWORD curvebits)
-{
-  const XDWORD blindbytes = 8;
-  XBYTE         blindbuffer[blindbytes];
-  XMPINTEGER    blind;
-  XMPINTEGER    multiple;
-  XMPINTEGER    blindedscalar;
-  XRAND*        xrand;
-  bool          blinded = false;
-
-  memset(blindbuffer, 0, sizeof(blindbuffer));
-
-  xrand = GEN_XFACTORY.CreateRand();
-  if(xrand)
-    {
-      if(xrand->IsCryptographicallySecure() && xrand->Ini() && xrand->Generate(blindbuffer, sizeof(blindbuffer)))
-        {
-          // Keep a full-width non-zero blind. The point result is unchanged because order*G is infinity.
-          blindbuffer[0] |= 0x80;
-
-          blinded = blind.ImportFromBinary(blindbuffer, sizeof(blindbuffer)) &&
-                    multiple.Multiplication(&order, &blind) &&
-                    blindedscalar.AdditionSigned(&multiple, &scalar);
-        }
-
-      GEN_XFACTORY.DeleteRand(xrand);
-    }
-
-  volatile XBYTE* secureblind = blindbuffer;
-  for(XDWORD c=0; c<sizeof(blindbuffer); c++) secureblind[c] = 0;
-
-  if(blinded)
-    {
-      bool status = CIPHERECDSA_PointMultiplyFixed(point, blindedscalar, affineX, affineY, prime, curvebits + (blindbytes * 8), curvebits);
-      return status;
-    }
-
-  // A fixed operation schedule remains preferable if a caller uses Cipher without an available platform RNG.
-  bool status = CIPHERECDSA_PointMultiplyFixed(point, scalar, affineX, affineY, prime, curvebits, curvebits);
-  return status;
-}
-
-
-/**-------------------------------------------------------------------------------------------------------------------
-* 
-* @fn         bool CIPHERECDSA_ModularInversePrime(XMPINTEGER& result, XMPINTEGER& value, XMPINTEGER& modulus)
-* @brief      Modular inverse prime
-* @ingroup    CIPHER
-* 
-* @param[out] result : Result value.
-* @param[in]  value : Value value.
-* @param[in]  modulus : Modulus value.
-* 
-* @return     bool : true if the operation is successful; otherwise false.
-* 
-* --------------------------------------------------------------------------------------------------------------------*/
-static bool CIPHERECDSA_ModularInversePrime(XMPINTEGER& result, XMPINTEGER& value, XMPINTEGER& modulus)
-{
-  XMPINTEGER exponent;
-  XMPINTEGER accumulator;
-  XMPINTEGER square;
-  XMPINTEGER product;
-
-  if((modulus.CompareSignedValues(2) <= 0) || !exponent.SubtractionSigned(&modulus, 2) ||
-     !accumulator.LeftSet(1)) return false;
-
-  for(int bit=exponent.GetMSB()-1; bit>=0; bit--)
-    {
-      if(!CIPHERECDSA_ModularMultiplication(square, accumulator, accumulator, modulus)) return false;
-
-      if(exponent.GetBit(bit))
-        {
-          if(!CIPHERECDSA_ModularMultiplication(product, square, value, modulus) ||
-             !accumulator.CopyFrom(&product)) return false;
-        }
-       else
-        {
-          if(!accumulator.CopyFrom(&square)) return false;
-        }
-    }
-
-  return result.CopyFrom(&accumulator);
-}
-
-
-/**-------------------------------------------------------------------------------------------------------------------
-* 
-* @fn         bool CIPHERECDSA_PointToAffine(CIPHERECDSA_POINT& point, XMPINTEGER& affineX, XMPINTEGER& affineY, XMPINTEGER& prime)
-* @brief      Point to affine
-* @ingroup    CIPHER
-* 
-* @param[in]  point : Point value.
-* @param[in]  affineX : AffineX value.
-* @param[in]  affineY : AffineY value.
-* @param[in]  prime : Prime value.
-* 
-* @return     bool : true if the operation is successful; otherwise false.
-* 
-* --------------------------------------------------------------------------------------------------------------------*/
-static bool CIPHERECDSA_PointToAffine(CIPHERECDSA_POINT& point, XMPINTEGER& affineX, XMPINTEGER& affineY, XMPINTEGER& prime)
-{
-  XMPINTEGER inverseZ;
-  XMPINTEGER inverseZ2;
-  XMPINTEGER inverseZ3;
-
-  if(point.isinfinity || !point.Z.CompareSignedValues(0) ||
-     !CIPHERECDSA_ModularInversePrime(inverseZ, point.Z, prime) ||
-     !CIPHERECDSA_ModularMultiplication(inverseZ2, inverseZ, inverseZ, prime) ||
-     !CIPHERECDSA_ModularMultiplication(inverseZ3, inverseZ2, inverseZ, prime) ||
-     !CIPHERECDSA_ModularMultiplication(affineX, point.X, inverseZ2, prime) ||
-     !CIPHERECDSA_ModularMultiplication(affineY, point.Y, inverseZ3, prime))
-    {
-      return false;
-    }
-
-  return true;
-}
-
-
-/**-------------------------------------------------------------------------------------------------------------------
-* 
-* @fn         bool CIPHERECDSA_PointCheck(XMPINTEGER& X, XMPINTEGER& Y, XMPINTEGER& prime, XMPINTEGER& coefficientA, XMPINTEGER& coefficientB)
-* @brief      Point check
-* @ingroup    CIPHER
-* 
-* @param[in]  X : X value.
-* @param[in]  Y : Y value.
-* @param[in]  prime : Prime value.
-* @param[in]  coefficientA : CoefficientA value.
-* @param[in]  coefficientB : CoefficientB value.
-* 
-* @return     bool : true if the operation is successful; otherwise false.
-* 
-* --------------------------------------------------------------------------------------------------------------------*/
-static bool CIPHERECDSA_PointCheck(XMPINTEGER& X, XMPINTEGER& Y, XMPINTEGER& prime, XMPINTEGER& coefficientA, XMPINTEGER& coefficientB)
-{
-  XMPINTEGER left;
-  XMPINTEGER X2;
-  XMPINTEGER X3;
-  XMPINTEGER AX;
-  XMPINTEGER right;
-
-  if((X.CompareSignedValues(prime) >= 0) || (Y.CompareSignedValues(prime) >= 0) ||
-     !CIPHERECDSA_ModularMultiplication(left, Y, Y, prime) ||
-     !CIPHERECDSA_ModularMultiplication(X2, X, X, prime) ||
-     !CIPHERECDSA_ModularMultiplication(X3, X2, X, prime) ||
-     !CIPHERECDSA_ModularMultiplication(AX, coefficientA, X, prime) ||
-     !CIPHERECDSA_ModularAddition(right, X3, AX, prime) ||
-     !CIPHERECDSA_ModularAddition(right, right, coefficientB, prime))
-    {
-      return false;
-    }
-
-  return !left.CompareSignedValues(right);
-}
-
-
-/**-------------------------------------------------------------------------------------------------------------------
-* 
-* @fn         bool CIPHERECDSA_DERLength(XBYTE* data, XDWORD size, XDWORD& index, XDWORD& length)
-* @brief      Der length
-* @ingroup    CIPHER
-* 
-* @param[in]  data : Pointer to data.
-* @param[in]  size : Size value.
-* @param[in]  index : Index value.
-* @param[in]  length : Length value.
-* 
-* @return     bool : true if the operation is successful; otherwise false.
-* 
-* --------------------------------------------------------------------------------------------------------------------*/
-static bool CIPHERECDSA_DERLength(XBYTE* data, XDWORD size, XDWORD& index, XDWORD& length)
-{
-  XBYTE value;
-
-  length = 0;
-
-  if(!data || (index >= size)) return false;
-
-  value = data[index++];
-  if(!(value & 0x80))
-    {
-      length = value;
-      return (length <= (size - index));
-    }
-
-  XDWORD nbytes = value & 0x7F;
-  if(!nbytes || (nbytes > sizeof(XDWORD)) || (nbytes > (size - index)) || !data[index]) return false;
-
-  for(XDWORD c=0; c<nbytes; c++)
-    {
-      if(length > (0xFFFFFFFFUL >> 8)) return false;
-      length = (length << 8) | data[index++];
-    }
-
-  if(length < 0x80) return false;
-
-  return (length <= (size - index));
-}
-
-
-/**-------------------------------------------------------------------------------------------------------------------
-* 
-* @fn         bool CIPHERECDSA_DERInteger(XBYTE* data, XDWORD size, XDWORD& index, XMPINTEGER& integer, XMPINTEGER& order, XDWORD maxsize)
-* @brief      Der integer
-* @ingroup    CIPHER
-* 
-* @param[in]  data : Pointer to data.
-* @param[in]  size : Size value.
-* @param[in]  index : Index value.
-* @param[in]  integer : Integer value.
-* @param[in]  order : Order value.
-* @param[in]  maxsize : Maxsize value.
-* 
-* @return     bool : true if the operation is successful; otherwise false.
-* 
-* --------------------------------------------------------------------------------------------------------------------*/
-static bool CIPHERECDSA_DERInteger(XBYTE* data, XDWORD size, XDWORD& index, XMPINTEGER& integer, XMPINTEGER& order, XDWORD maxsize)
-{
-  XDWORD length;
-  XDWORD offset;
-
-  if(!data || (index >= size) || (data[index++] != 0x02) ||
-     !CIPHERECDSA_DERLength(data, size, index, length) || !length || (data[index] & 0x80))
-    {
-      return false;
-    }
-
-  offset = index;
-  if((length > 1) && !data[offset])
-    {
-      if(!(data[offset+1] & 0x80)) return false;
-
-      offset++;
-      length--;
-    }
-
-  if(!length || (length > maxsize) ||
-     !integer.ImportFromBinary(&data[offset], length) ||
-     (integer.CompareSignedValues(0) <= 0) || (integer.CompareSignedValues(order) >= 0))
-    {
-      return false;
-    }
-
-  index += ((offset - index) + length);
-
-  return true;
-}
-
-
-/**-------------------------------------------------------------------------------------------------------------------
-*
-* @fn         CIPHERKEYTYPE CIPHERECDSA_ExpectedKeyType(CIPHERTYPE curvetype)
-* @brief      Curve-selection helper: map the CIPHERTYPE the constructor was given to the matching public-key type
-*             (CIPHERKEYECDSA::GetType()) and the required TLS hash algorithm (RFC 8446 4.2.3 curve/hash pairing), so
-*             the rest of the class never has to special-case a curve outside of Parameters_Set().
-* @ingroup    CIPHER
-*
-* @param[in]  curvetype : Curve type to resolve.
-*
-* @return     CIPHERKEYTYPE : Requested value.
-*
-* --------------------------------------------------------------------------------------------------------------------*/
-static CIPHERKEYTYPE CIPHERECDSA_ExpectedKeyType(CIPHERTYPE curvetype)
-{
-  switch(curvetype)
-    {
-      case CIPHERTYPE_ECDSA_SECP256R1 : return CIPHERKEYTYPE_ECDSA_SECP256R1_PUBLIC;
-      case CIPHERTYPE_ECDSA_SECP384R1 : return CIPHERKEYTYPE_ECDSA_SECP384R1_PUBLIC;
-      case CIPHERTYPE_ECDSA_SECP521R1 : return CIPHERKEYTYPE_ECDSA_SECP521R1_PUBLIC;
-                                default : break;
-    }
-
-  return CIPHERKEYTYPE_UNKNOWN;
-}
-
-
-/**-------------------------------------------------------------------------------------------------------------------
-* 
-* @fn         HASHTYPE CIPHERECDSA_RequiredHashType(CIPHERTYPE curvetype)
-* @brief      Required hash type
-* @ingroup    CIPHER
-* 
-* @param[in]  curvetype : Curvetype value.
-* 
-* @return     HASHTYPE : Requested value.
-* 
-* --------------------------------------------------------------------------------------------------------------------*/
-static HASHTYPE CIPHERECDSA_RequiredHashType(CIPHERTYPE curvetype)
-{
-  switch(curvetype)
-    {
-      case CIPHERTYPE_ECDSA_SECP256R1 : return HASHTYPE_SHA256;
-      case CIPHERTYPE_ECDSA_SECP384R1 : return HASHTYPE_SHA384;
-      case CIPHERTYPE_ECDSA_SECP521R1 : return HASHTYPE_SHA512;
-                                default : break;
-    }
-
-  return HASHTYPE_NONE;
-}
-
-
-/**-------------------------------------------------------------------------------------------------------------------
-* 
-* @fn         CIPHERKEYTYPE CIPHERECDSA_ExpectedPrivateKeyType(CIPHERTYPE curvetype)
-* @brief      Expected private key type
-* @ingroup    CIPHER
-* 
-* @param[in]  curvetype : Curvetype value.
-* 
-* @return     CIPHERKEYTYPE : Requested value.
-* 
-* --------------------------------------------------------------------------------------------------------------------*/
-static CIPHERKEYTYPE CIPHERECDSA_ExpectedPrivateKeyType(CIPHERTYPE curvetype)
-{
-  switch(curvetype)
-    {
-      case CIPHERTYPE_ECDSA_SECP256R1 : return CIPHERKEYTYPE_ECDSA_SECP256R1_PRIVATE;
-      case CIPHERTYPE_ECDSA_SECP384R1 : return CIPHERKEYTYPE_ECDSA_SECP384R1_PRIVATE;
-      case CIPHERTYPE_ECDSA_SECP521R1 : return CIPHERKEYTYPE_ECDSA_SECP521R1_PRIVATE;
-                                default : break;
-    }
-
-  return CIPHERKEYTYPE_UNKNOWN;
-}
-
-
-/**-------------------------------------------------------------------------------------------------------------------
-*
-* @fn         bool CIPHERECDSA_DERIntegerEncode(XMPINTEGER& value, XDWORD maxsize, XBUFFER& output)
-* @brief      Encode one XMPINTEGER as a minimal, non-negative DER INTEGER (tag 0x02): strip leading zero bytes down
-*             to a single byte, then prepend one 0x00 pad byte if the remaining high bit is set (otherwise the value
-*             would decode as negative). maxsize bounds the fixed-size export used to obtain the big-endian bytes
-*             (coordinatesize is always enough: both R and S are reduced mod order, and order fits in coordinatesize
-*             bytes for every curve here).
-* @ingroup    CIPHER
-*
-* @param[in]  value : Big integer value to encode.
-* @param[in]  maxsize : Fixed-size export length, in bytes, used to obtain the big-endian representation of value.
-* @param[out] output : Buffer receiving the encoded DER INTEGER (appended).
-*
-* @return     bool : true if the operation is successful; otherwise false.
-*
-* --------------------------------------------------------------------------------------------------------------------*/
-static bool CIPHERECDSA_DERIntegerEncode(XMPINTEGER& value, XDWORD maxsize, XBUFFER& output)
-{
-  XBYTE  buffer[CIPHERECDSA_MAXCOORDINATE_SIZE];
-  XDWORD index = 0;
-  XDWORD length;
-  bool   padzero;
-
-  if(!maxsize || (maxsize > sizeof(buffer)) || !value.ExportToBinary(buffer, maxsize)) return false;
-
-  while((index < (maxsize - 1)) && !buffer[index]) index++;
-
-  length  = maxsize - index;
-  padzero = (buffer[index] & 0x80)?true:false;
-
-  XDWORD fulllength = length + (padzero?1:0);
-
-  if(!output.Add((XBYTE)0x02)) return false;
-
-  if(fulllength < 0x80)
-    {
-      if(!output.Add((XBYTE)fulllength)) return false;
-    }
-   else
-    {
-      // Not reached by any curve supported today (worst case is P-521: 66 bytes + 1 pad byte = 67 < 0x80), kept
-      // for correctness if a larger curve is ever added.
-      if(!output.Add((XBYTE)0x81) || !output.Add((XBYTE)fulllength)) return false;
-    }
-
-  if(padzero && !output.Add((XBYTE)0x00)) return false;
-
-  return output.Add(&buffer[index], length);
-}
-
-
-/**-------------------------------------------------------------------------------------------------------------------
-* 
-* @fn         bool CIPHERECDSA_HMAC(HASH* hash, XBUFFER& key, XBUFFER& input, XSECUREBUFFER& output)
-* @brief      Hmac
-* @ingroup    CIPHER
-* 
-* @param[in]  hash : Pointer to hash.
-* @param[in]  key : Key value.
-* @param[in]  input : Input value.
-* @param[out] output : Output value.
-* 
-* @return     bool : true if the operation is successful; otherwise false.
-* 
-* --------------------------------------------------------------------------------------------------------------------*/
-static bool CIPHERECDSA_HMAC(HASH* hash, XBUFFER& key, XBUFFER& input, XSECUREBUFFER& output)
-{
-  HASHHMAC      hmac(hash);
-  XSECUREBUFFER temporary;
-
-  if(!hash || !hmac.SetKey(key) || !hmac.ResetResult() || !hmac.Do(input) ||
-     !hmac.GetResult() || hmac.GetResult()->IsEmpty() || !temporary.Add((*hmac.GetResult()))) return false;
-
-  output.SecureDelete();
-
-  return output.Add(temporary);
-}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 class CIPHERECDSA_RFC6979
@@ -954,11 +198,11 @@ class CIPHERECDSA_RFC6979
         memset(V.Get(), 0x01, hashsize);
 
         if(!input.Add(V) || !input.Add((XBYTE)0x00) || !input.Add(seed) ||
-           !CIPHERECDSA_HMAC(hash, K, input, K) || !CIPHERECDSA_HMAC(hash, K, V, V)) return false;
+           !CIPHERECDSA::CIPHERECDSA_HMAC(hash, K, input, K) || !CIPHERECDSA::CIPHERECDSA_HMAC(hash, K, V, V)) return false;
 
         input.SecureDelete();
         if(!input.Add(V) || !input.Add((XBYTE)0x01) || !input.Add(seed) ||
-           !CIPHERECDSA_HMAC(hash, K, input, K) || !CIPHERECDSA_HMAC(hash, K, V, V)) return false;
+           !CIPHERECDSA::CIPHERECDSA_HMAC(hash, K, input, K) || !CIPHERECDSA::CIPHERECDSA_HMAC(hash, K, V, V)) return false;
 
         return true;
       }
@@ -987,7 +231,7 @@ class CIPHERECDSA_RFC6979
 
             while(T.GetSize() < coordinatesize)
               {
-                if(!CIPHERECDSA_HMAC(hash, K, V, V) || !T.Add(V)) return false;
+                if(!CIPHERECDSA::CIPHERECDSA_HMAC(hash, K, V, V) || !T.Add(V)) return false;
               }
 
             if(!candidate.ImportFromBinary(T.Get(), coordinatesize)) return false;
@@ -1017,7 +261,7 @@ class CIPHERECDSA_RFC6979
         XSECUREBUFFER input;
 
         if(!hash || !input.Add(V) || !input.Add((XBYTE)0x00) ||
-           !CIPHERECDSA_HMAC(hash, K, input, K) || !CIPHERECDSA_HMAC(hash, K, V, V)) return false;
+           !CIPHERECDSA::CIPHERECDSA_HMAC(hash, K, input, K) || !CIPHERECDSA::CIPHERECDSA_HMAC(hash, K, V, V)) return false;
 
         return true;
       }
@@ -1094,7 +338,7 @@ bool CIPHERECDSA::SetKey(CIPHERKEY* key, bool integritycheck)
   // per key part (mirrors CIPHERRSA::SetKey(), where SetKey(RSA_PUBLIC) then SetKey(RSA_PRIVATE) accumulate into
   // the same context instead of each call starting over), so DIOSTREAMTLSSIGNATURE::Sign() can do
   // ECDSA.SetKey(publickey, true) && ECDSA.SetKey(privatekey, true) the same way it already does for CIPHERRSA.
-  if(key->GetType() == CIPHERECDSA_ExpectedPrivateKeyType(GetType()))
+  if(key->GetType() == CIPHERECDSA::CIPHERECDSA_ExpectedPrivateKeyType(GetType()))
     {
       haveprivatekey = false;
 
@@ -1116,8 +360,8 @@ bool CIPHERECDSA::SetKey(CIPHERKEY* key, bool integritycheck)
           XMPINTEGER        affineX;
           XMPINTEGER        affineY;
 
-          if(!CIPHERECDSA_PointMultiplySecret(point, privatekeyD, generatorX, generatorY, prime, order, curvebits) ||
-             !CIPHERECDSA_PointToAffine(point, affineX, affineY, prime) ||
+          if(!CIPHERECDSA::CIPHERECDSA_PointMultiplySecret(point, privatekeyD, generatorX, generatorY, prime, order, curvebits) ||
+             !CIPHERECDSA::CIPHERECDSA_PointToAffine(point, affineX, affineY, prime) ||
              affineX.CompareSignedValues(publickeyX) || affineY.CompareSignedValues(publickeyY))
             {
               return false;
@@ -1132,7 +376,7 @@ bool CIPHERECDSA::SetKey(CIPHERKEY* key, bool integritycheck)
   // Public key branch (unchanged behaviour).
   havepublickey = false;
 
-  if(key->GetType() != CIPHERECDSA_ExpectedKeyType(GetType())) return false;
+  if(key->GetType() != CIPHERECDSA::CIPHERECDSA_ExpectedKeyType(GetType())) return false;
 
   ECDSAkey = (CIPHERKEYECDSA*)key;
   keydata  = ECDSAkey->Get();
@@ -1187,11 +431,11 @@ bool CIPHERECDSA::Verify(XBYTE* input, XDWORD size, XBUFFER& signature, HASH* ha
   CIPHERECDSA_POINT point;
 
   if(!havepublickey || !input || !size || signature.IsEmpty() || !hash ||
-     (hash->GetType() != CIPHERECDSA_RequiredHashType(GetType())) || !Signature_Decode(signature, R, S) ||
+     (hash->GetType() != CIPHERECDSA::CIPHERECDSA_RequiredHashType(GetType())) || !Signature_Decode(signature, R, S) ||
      !hash->ResetResult() || !hash->Do(input, size) || !hash->GetResult() ||
      !hash->GetResult()->GetSize() || (hash->GetResult()->GetSize() > coordinatesize) ||
      !digest.ImportFromBinary(hash->GetResult()->Get(), hash->GetResult()->GetSize()) ||
-     !CIPHERECDSA_ModularInversePrime(inverseS, S, order) ||
+     !CIPHERECDSA::CIPHERECDSA_ModularInversePrime(inverseS, S, order) ||
      !multiplication.Multiplication(&digest, &inverseS) || !U1.Module(&U1, &multiplication, &order) ||
      !multiplication.Multiplication(&R, &inverseS) || !U2.Module(&U2, &multiplication, &order))
     {
@@ -1200,16 +444,16 @@ bool CIPHERECDSA::Verify(XBYTE* input, XDWORD size, XBUFFER& signature, HASH* ha
 
   for(int bit=(int)curvebits-1; bit>=0; bit--)
     {
-      if(!CIPHERECDSA_PointDouble(point, prime)) return false;
+      if(!CIPHERECDSA::CIPHERECDSA_PointDouble(point, prime)) return false;
 
-      if(U1.GetBit(bit) && !CIPHERECDSA_PointAddAffine(point, generatorX, generatorY, prime)) return false;
-      if(U2.GetBit(bit) && !CIPHERECDSA_PointAddAffine(point, publickeyX, publickeyY, prime)) return false;
+      if(U1.GetBit(bit) && !CIPHERECDSA::CIPHERECDSA_PointAddAffine(point, generatorX, generatorY, prime)) return false;
+      if(U2.GetBit(bit) && !CIPHERECDSA::CIPHERECDSA_PointAddAffine(point, publickeyX, publickeyY, prime)) return false;
     }
 
   if(point.isinfinity || !point.Z.CompareSignedValues(0) ||
-     !CIPHERECDSA_ModularInversePrime(inverseZ, point.Z, prime) ||
-     !CIPHERECDSA_ModularMultiplication(inverseZ2, inverseZ, inverseZ, prime) ||
-     !CIPHERECDSA_ModularMultiplication(affineX, point.X, inverseZ2, prime) ||
+     !CIPHERECDSA::CIPHERECDSA_ModularInversePrime(inverseZ, point.Z, prime) ||
+     !CIPHERECDSA::CIPHERECDSA_ModularMultiplication(inverseZ2, inverseZ, inverseZ, prime) ||
+     !CIPHERECDSA::CIPHERECDSA_ModularMultiplication(affineX, point.X, inverseZ2, prime) ||
      !verification.Module(&verification, &affineX, &order))
     {
       return false;
@@ -1277,7 +521,7 @@ bool CIPHERECDSA::Sign(XBYTE* input, XDWORD size, HASH* hash)
   result->Delete();
 
   if(!haveprivatekey || !input || !size || !hash ||
-     (hash->GetType() != CIPHERECDSA_RequiredHashType(GetType())) ||
+     (hash->GetType() != CIPHERECDSA::CIPHERECDSA_RequiredHashType(GetType())) ||
      !hash->ResetResult() || !hash->Do(input, size) || !hash->GetResult() ||
      !hash->GetResult()->GetSize() || (hash->GetResult()->GetSize() > coordinatesize) ||
      !digestbytes.Add((*hash->GetResult())) ||
@@ -1292,8 +536,8 @@ bool CIPHERECDSA::Sign(XBYTE* input, XDWORD size, HASH* hash)
   for(int attempt=0; attempt<128; attempt++)
     {
       if(!deterministicnonce.Next(k) ||
-         !CIPHERECDSA_PointMultiplySecret(point, k, generatorX, generatorY, prime, order, curvebits) ||
-         !CIPHERECDSA_PointToAffine(point, affineX, affineY, prime) ||
+         !CIPHERECDSA::CIPHERECDSA_PointMultiplySecret(point, k, generatorX, generatorY, prime, order, curvebits) ||
+         !CIPHERECDSA::CIPHERECDSA_PointToAffine(point, affineX, affineY, prime) ||
          !R.Module(&R, &affineX, &order)) break;
 
       if(!R.CompareSignedValues(0))
@@ -1302,10 +546,10 @@ bool CIPHERECDSA::Sign(XBYTE* input, XDWORD size, HASH* hash)
           continue;
         }
 
-      if(!CIPHERECDSA_ModularInversePrime(inverseK, k, order) ||
-         !CIPHERECDSA_ModularMultiplication(rd, R, privatekeyD, order) ||
-         !CIPHERECDSA_ModularAddition(sum, digest, rd, order) ||
-         !CIPHERECDSA_ModularMultiplication(S, inverseK, sum, order)) break;
+      if(!CIPHERECDSA::CIPHERECDSA_ModularInversePrime(inverseK, k, order) ||
+         !CIPHERECDSA::CIPHERECDSA_ModularMultiplication(rd, R, privatekeyD, order) ||
+         !CIPHERECDSA::CIPHERECDSA_ModularAddition(sum, digest, rd, order) ||
+         !CIPHERECDSA::CIPHERECDSA_ModularMultiplication(S, inverseK, sum, order)) break;
 
       if(!S.CompareSignedValues(0))
         {
@@ -1406,8 +650,8 @@ bool CIPHERECDSA::KeyPair_Create(XBUFFER& privatekey, XBUFFER& publickey)
 
   if(status)
     {
-      status = CIPHERECDSA_PointMultiplySecret(point, scalar, generatorX, generatorY, prime, order, curvebits) &&
-               CIPHERECDSA_PointToAffine(point, affineX, affineY, prime) &&
+      status = CIPHERECDSA::CIPHERECDSA_PointMultiplySecret(point, scalar, generatorX, generatorY, prime, order, curvebits) &&
+               CIPHERECDSA::CIPHERECDSA_PointToAffine(point, affineX, affineY, prime) &&
                privatekey.Add(scalarbuffer, coordinatesize) &&
                publickey.Add((XBYTE)0x04) &&
                affineX.ExportToBinary(coordinate, coordinatesize) &&
@@ -1465,13 +709,13 @@ bool CIPHERECDSA::SharedSecret_Create(XBUFFER& privatekey, XBUFFER& publickey, X
      (scalar.CompareSignedValues(0) <= 0) || (scalar.CompareSignedValues(order) >= 0) ||
      !peerX.ImportFromBinary(&publickey.Get()[1], coordinatesize) ||
      !peerY.ImportFromBinary(&publickey.Get()[1 + coordinatesize], coordinatesize) ||
-     !CIPHERECDSA_PointCheck(peerX, peerY, prime, coefficientA, coefficientB))
+     !CIPHERECDSA::CIPHERECDSA_PointCheck(peerX, peerY, prime, coefficientA, coefficientB))
     {
       return false;
     }
 
-  status = CIPHERECDSA_PointMultiplySecret(point, scalar, peerX, peerY, prime, order, curvebits) &&
-           CIPHERECDSA_PointToAffine(point, affineX, affineY, prime) &&
+  status = CIPHERECDSA::CIPHERECDSA_PointMultiplySecret(point, scalar, peerX, peerY, prime, order, curvebits) &&
+           CIPHERECDSA::CIPHERECDSA_PointToAffine(point, affineX, affineY, prime) &&
            affineX.ExportToBinary(secret, coordinatesize) &&
            sharedsecret.Add(secret, coordinatesize);
 
@@ -1507,7 +751,7 @@ bool CIPHERECDSA::PublicKey_Check(XBUFFER& publickey)
       return false;
     }
 
-  return CIPHERECDSA_PointCheck(X, Y, prime, coefficientA, coefficientB);
+  return CIPHERECDSA::CIPHERECDSA_PointCheck(X, Y, prime, coefficientA, coefficientB);
 }
 
 
@@ -1588,7 +832,7 @@ bool CIPHERECDSA::Parameters_Set()
 * --------------------------------------------------------------------------------------------------------------------*/
 bool CIPHERECDSA::PublicKey_Check()
 {
-  return CIPHERECDSA_PointCheck(publickeyX, publickeyY, prime, coefficientA, coefficientB);
+  return CIPHERECDSA::CIPHERECDSA_PointCheck(publickeyX, publickeyY, prime, coefficientA, coefficientB);
 }
 
 
@@ -1614,9 +858,9 @@ bool CIPHERECDSA::Signature_Decode(XBUFFER& signature, XMPINTEGER& R, XMPINTEGER
   XDWORD sequencelength;
 
   if(!data || !size || (data[index++] != 0x30) ||
-     !CIPHERECDSA_DERLength(data, size, index, sequencelength) || (sequencelength != (size - index)) ||
-     !CIPHERECDSA_DERInteger(data, size, index, R, order, coordinatesize) ||
-     !CIPHERECDSA_DERInteger(data, size, index, S, order, coordinatesize))
+     !CIPHERECDSA::CIPHERECDSA_DERLength(data, size, index, sequencelength) || (sequencelength != (size - index)) ||
+     !CIPHERECDSA::CIPHERECDSA_DERInteger(data, size, index, R, order, coordinatesize) ||
+     !CIPHERECDSA::CIPHERECDSA_DERInteger(data, size, index, S, order, coordinatesize))
     {
       return false;
     }
@@ -1646,8 +890,8 @@ bool CIPHERECDSA::Signature_Encode(XMPINTEGER& R, XMPINTEGER& S, XBUFFER& signat
 
   signature.Delete();
 
-  if(!CIPHERECDSA_DERIntegerEncode(R, coordinatesize, content) ||
-     !CIPHERECDSA_DERIntegerEncode(S, coordinatesize, content))
+  if(!CIPHERECDSA::CIPHERECDSA_DERIntegerEncode(R, coordinatesize, content) ||
+     !CIPHERECDSA::CIPHERECDSA_DERIntegerEncode(S, coordinatesize, content))
     {
       return false;
     }
@@ -1671,6 +915,784 @@ bool CIPHERECDSA::Signature_Encode(XMPINTEGER& R, XMPINTEGER& S, XBUFFER& signat
   return signature.Add(content);
 }
 
+
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @fn         bool CIPHERECDSA::CIPHERECDSA_ModularMultiplication(XMPINTEGER& result, XMPINTEGER& value1, XMPINTEGER& value2, XMPINTEGER& modulus)
+* @brief      Modular multiplication
+* @ingroup    CIPHER
+* 
+* @param[out] result : Result value.
+* @param[in]  value1 : Value1 value.
+* @param[in]  value2 : Value2 value.
+* @param[in]  modulus : Modulus value.
+* 
+* @return     bool : true if the operation is successful; otherwise false.
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
+bool CIPHERECDSA::CIPHERECDSA_ModularMultiplication(XMPINTEGER& result, XMPINTEGER& value1, XMPINTEGER& value2, XMPINTEGER& modulus)
+{
+  XMPINTEGER multiplication;
+
+  if(!multiplication.Multiplication(&value1, &value2)) return false;
+
+  return result.Module(&result, &multiplication, &modulus);
+}
+
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @fn         bool CIPHERECDSA::CIPHERECDSA_ModularMultiplication(XMPINTEGER& result, XMPINTEGER& value, int integer, XMPINTEGER& modulus)
+* @brief      Modular multiplication
+* @ingroup    CIPHER
+* 
+* @param[out] result : Result value.
+* @param[in]  value : Value value.
+* @param[in]  integer : Integer value.
+* @param[in]  modulus : Modulus value.
+* 
+* @return     bool : true if the operation is successful; otherwise false.
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
+bool CIPHERECDSA::CIPHERECDSA_ModularMultiplication(XMPINTEGER& result, XMPINTEGER& value, int integer, XMPINTEGER& modulus)
+{
+  XMPINTEGER multiplication;
+
+  if(!multiplication.Multiplication(&value, integer)) return false;
+
+  return result.Module(&result, &multiplication, &modulus);
+}
+
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @fn         bool CIPHERECDSA::CIPHERECDSA_ModularAddition(XMPINTEGER& result, XMPINTEGER& value1, XMPINTEGER& value2, XMPINTEGER& modulus)
+* @brief      Modular addition
+* @ingroup    CIPHER
+* 
+* @param[out] result : Result value.
+* @param[in]  value1 : Value1 value.
+* @param[in]  value2 : Value2 value.
+* @param[in]  modulus : Modulus value.
+* 
+* @return     bool : true if the operation is successful; otherwise false.
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
+bool CIPHERECDSA::CIPHERECDSA_ModularAddition(XMPINTEGER& result, XMPINTEGER& value1, XMPINTEGER& value2, XMPINTEGER& modulus)
+{
+  XMPINTEGER addition;
+
+  if(!addition.AdditionSigned(&value1, &value2)) return false;
+
+  return result.Module(&result, &addition, &modulus);
+}
+
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @fn         bool CIPHERECDSA::CIPHERECDSA_ModularSubtraction(XMPINTEGER& result, XMPINTEGER& value1, XMPINTEGER& value2, XMPINTEGER& modulus)
+* @brief      Modular subtraction
+* @ingroup    CIPHER
+* 
+* @param[out] result : Result value.
+* @param[in]  value1 : Value1 value.
+* @param[in]  value2 : Value2 value.
+* @param[in]  modulus : Modulus value.
+* 
+* @return     bool : true if the operation is successful; otherwise false.
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
+bool CIPHERECDSA::CIPHERECDSA_ModularSubtraction(XMPINTEGER& result, XMPINTEGER& value1, XMPINTEGER& value2, XMPINTEGER& modulus)
+{
+  XMPINTEGER subtraction;
+
+  if(!subtraction.SubtractionSigned(&value1, &value2)) return false;
+
+  return result.Module(&result, &subtraction, &modulus);
+}
+
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @fn         bool CIPHERECDSA::CIPHERECDSA_PointSet(CIPHERECDSA_POINT& point, XMPINTEGER& X, XMPINTEGER& Y)
+* @brief      Point set
+* @ingroup    CIPHER
+* 
+* @param[in]  point : Point value.
+* @param[in]  X : X value.
+* @param[in]  Y : Y value.
+* 
+* @return     bool : true if the operation is successful; otherwise false.
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
+bool CIPHERECDSA::CIPHERECDSA_PointSet(CIPHERECDSA_POINT& point, XMPINTEGER& X, XMPINTEGER& Y)
+{
+  if(!point.X.CopyFrom(&X) || !point.Y.CopyFrom(&Y) || !point.Z.LeftSet(1)) return false;
+
+  point.isinfinity = false;
+
+  return true;
+}
+
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @fn         bool CIPHERECDSA::CIPHERECDSA_PointDouble(CIPHERECDSA_POINT& point, XMPINTEGER& prime)
+* @brief      Point double
+* @ingroup    CIPHER
+* 
+* @param[in]  point : Point value.
+* @param[in]  prime : Prime value.
+* 
+* @return     bool : true if the operation is successful; otherwise false.
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
+bool CIPHERECDSA::CIPHERECDSA_PointDouble(CIPHERECDSA_POINT& point, XMPINTEGER& prime)
+{
+  XMPINTEGER delta;
+  XMPINTEGER gamma;
+  XMPINTEGER beta;
+  XMPINTEGER alpha;
+  XMPINTEGER gamma2;
+  XMPINTEGER temporary1;
+  XMPINTEGER temporary2;
+  XMPINTEGER X3;
+  XMPINTEGER Y3;
+  XMPINTEGER Z3;
+
+  if(point.isinfinity) return true;
+
+  if(!point.Y.CompareSignedValues(0))
+    {
+      point.isinfinity = true;
+      return true;
+    }
+
+  if(!CIPHERECDSA::CIPHERECDSA_ModularMultiplication(delta, point.Z, point.Z, prime) ||
+     !CIPHERECDSA::CIPHERECDSA_ModularMultiplication(gamma, point.Y, point.Y, prime) ||
+     !CIPHERECDSA::CIPHERECDSA_ModularMultiplication(beta, point.X, gamma, prime) ||
+     !CIPHERECDSA::CIPHERECDSA_ModularSubtraction(temporary1, point.X, delta, prime) ||
+     !CIPHERECDSA::CIPHERECDSA_ModularAddition(temporary2, point.X, delta, prime) ||
+     !CIPHERECDSA::CIPHERECDSA_ModularMultiplication(alpha, temporary1, temporary2, prime) ||
+     !CIPHERECDSA::CIPHERECDSA_ModularMultiplication(alpha, alpha, 3, prime) ||
+     !CIPHERECDSA::CIPHERECDSA_ModularMultiplication(X3, alpha, alpha, prime) ||
+     !CIPHERECDSA::CIPHERECDSA_ModularMultiplication(temporary1, beta, 8, prime) ||
+     !CIPHERECDSA::CIPHERECDSA_ModularSubtraction(X3, X3, temporary1, prime) ||
+     !CIPHERECDSA::CIPHERECDSA_ModularMultiplication(gamma2, gamma, gamma, prime) ||
+     !CIPHERECDSA::CIPHERECDSA_ModularMultiplication(temporary1, beta, 4, prime) ||
+     !CIPHERECDSA::CIPHERECDSA_ModularSubtraction(temporary1, temporary1, X3, prime) ||
+     !CIPHERECDSA::CIPHERECDSA_ModularMultiplication(Y3, alpha, temporary1, prime) ||
+     !CIPHERECDSA::CIPHERECDSA_ModularMultiplication(temporary2, gamma2, 8, prime) ||
+     !CIPHERECDSA::CIPHERECDSA_ModularSubtraction(Y3, Y3, temporary2, prime) ||
+     !CIPHERECDSA::CIPHERECDSA_ModularAddition(temporary1, point.Y, point.Z, prime) ||
+     !CIPHERECDSA::CIPHERECDSA_ModularMultiplication(Z3, temporary1, temporary1, prime) ||
+     !CIPHERECDSA::CIPHERECDSA_ModularSubtraction(Z3, Z3, gamma, prime) ||
+     !CIPHERECDSA::CIPHERECDSA_ModularSubtraction(Z3, Z3, delta, prime))
+    {
+      return false;
+    }
+
+  if(!point.X.CopyFrom(&X3) || !point.Y.CopyFrom(&Y3) || !point.Z.CopyFrom(&Z3)) return false;
+
+  return true;
+}
+
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @fn         bool CIPHERECDSA::CIPHERECDSA_PointAddAffine(CIPHERECDSA_POINT& point, XMPINTEGER& affineX, XMPINTEGER& affineY, XMPINTEGER& prime)
+* @brief      Point add affine
+* @ingroup    CIPHER
+* 
+* @param[in]  point : Point value.
+* @param[in]  affineX : AffineX value.
+* @param[in]  affineY : AffineY value.
+* @param[in]  prime : Prime value.
+* 
+* @return     bool : true if the operation is successful; otherwise false.
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
+bool CIPHERECDSA::CIPHERECDSA_PointAddAffine(CIPHERECDSA_POINT& point, XMPINTEGER& affineX, XMPINTEGER& affineY, XMPINTEGER& prime)
+{
+  XMPINTEGER Z2;
+  XMPINTEGER Z3temporary;
+  XMPINTEGER U2;
+  XMPINTEGER S2;
+  XMPINTEGER H;
+  XMPINTEGER R;
+  XMPINTEGER HH;
+  XMPINTEGER HHH;
+  XMPINTEGER V;
+  XMPINTEGER temporary;
+  XMPINTEGER X3;
+  XMPINTEGER Y3;
+  XMPINTEGER pointZ3;
+
+  if(point.isinfinity) return CIPHERECDSA::CIPHERECDSA_PointSet(point, affineX, affineY);
+
+  if(!CIPHERECDSA::CIPHERECDSA_ModularMultiplication(Z2, point.Z, point.Z, prime) ||
+     !CIPHERECDSA::CIPHERECDSA_ModularMultiplication(U2, affineX, Z2, prime) ||
+     !CIPHERECDSA::CIPHERECDSA_ModularMultiplication(Z3temporary, Z2, point.Z, prime) ||
+     !CIPHERECDSA::CIPHERECDSA_ModularMultiplication(S2, affineY, Z3temporary, prime) ||
+     !CIPHERECDSA::CIPHERECDSA_ModularSubtraction(H, U2, point.X, prime) ||
+     !CIPHERECDSA::CIPHERECDSA_ModularSubtraction(R, S2, point.Y, prime))
+    {
+      return false;
+    }
+
+  if(!H.CompareSignedValues(0))
+    {
+      if(!R.CompareSignedValues(0)) return CIPHERECDSA::CIPHERECDSA_PointDouble(point, prime);
+
+      point.isinfinity = true;
+      return true;
+    }
+
+  if(!CIPHERECDSA::CIPHERECDSA_ModularMultiplication(HH, H, H, prime) ||
+     !CIPHERECDSA::CIPHERECDSA_ModularMultiplication(HHH, H, HH, prime) ||
+     !CIPHERECDSA::CIPHERECDSA_ModularMultiplication(V, point.X, HH, prime) ||
+     !CIPHERECDSA::CIPHERECDSA_ModularMultiplication(X3, R, R, prime) ||
+     !CIPHERECDSA::CIPHERECDSA_ModularSubtraction(X3, X3, HHH, prime) ||
+     !CIPHERECDSA::CIPHERECDSA_ModularMultiplication(temporary, V, 2, prime) ||
+     !CIPHERECDSA::CIPHERECDSA_ModularSubtraction(X3, X3, temporary, prime) ||
+     !CIPHERECDSA::CIPHERECDSA_ModularSubtraction(temporary, V, X3, prime) ||
+     !CIPHERECDSA::CIPHERECDSA_ModularMultiplication(Y3, R, temporary, prime) ||
+     !CIPHERECDSA::CIPHERECDSA_ModularMultiplication(temporary, point.Y, HHH, prime) ||
+     !CIPHERECDSA::CIPHERECDSA_ModularSubtraction(Y3, Y3, temporary, prime) ||
+     !CIPHERECDSA::CIPHERECDSA_ModularMultiplication(pointZ3, point.Z, H, prime))
+    {
+      return false;
+    }
+
+  if(!point.X.CopyFrom(&X3) || !point.Y.CopyFrom(&Y3) || !point.Z.CopyFrom(&pointZ3)) return false;
+
+  return true;
+}
+
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @fn         bool CIPHERECDSA::CIPHERECDSA_PointCopy(CIPHERECDSA_POINT& destination, CIPHERECDSA_POINT& source)
+* @brief      Point copy
+* @ingroup    CIPHER
+* 
+* @param[in]  destination : Destination value.
+* @param[in]  source : Source value.
+* 
+* @return     bool : true if the operation is successful; otherwise false.
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
+bool CIPHERECDSA::CIPHERECDSA_PointCopy(CIPHERECDSA_POINT& destination, CIPHERECDSA_POINT& source)
+{
+  if(!destination.X.CopyFrom(&source.X) || !destination.Y.CopyFrom(&source.Y) ||
+     !destination.Z.CopyFrom(&source.Z)) return false;
+
+  destination.isinfinity = source.isinfinity;
+
+  return true;
+}
+
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @fn         bool CIPHERECDSA::CIPHERECDSA_IntegerSelect(XMPINTEGER& result, XMPINTEGER& value0, XMPINTEGER& value1, XBYTE select1, XDWORD fixedlimbs)
+* @brief      Integer select
+* @ingroup    CIPHER
+* 
+* @param[out] result : Result value.
+* @param[in]  value0 : Value0 value.
+* @param[in]  value1 : Value1 value.
+* @param[in]  select1 : Select1 value.
+* @param[in]  fixedlimbs : Fixedlimbs value.
+* 
+* @return     bool : true if the operation is successful; otherwise false.
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
+bool CIPHERECDSA::CIPHERECDSA_IntegerSelect(XMPINTEGER& result, XMPINTEGER& value0, XMPINTEGER& value1, XBYTE select1, XDWORD fixedlimbs)
+{
+  if(!fixedlimbs || !value0.Grow(fixedlimbs) || !value1.Grow(fixedlimbs) || !result.Grow(fixedlimbs)) return false;
+
+  XLIMB mask = (XLIMB)0 - (XLIMB)(select1 & 1);
+
+  for(XDWORD c=0; c<fixedlimbs; c++)
+    {
+      result.GetLimbs()[c] = (value0.GetLimbs()[c] & ~mask) | (value1.GetLimbs()[c] & mask);
+    }
+
+  result.SetSign(1);
+
+  return true;
+}
+
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @fn         bool CIPHERECDSA::CIPHERECDSA_PointSelect(CIPHERECDSA_POINT& result, CIPHERECDSA_POINT& point0, CIPHERECDSA_POINT& point1, XBYTE select1, XDWORD fixedlimbs)
+* @brief      Point select
+* @ingroup    CIPHER
+* 
+* @param[out] result : Result value.
+* @param[in]  point0 : Point0 value.
+* @param[in]  point1 : Point1 value.
+* @param[in]  select1 : Select1 value.
+* @param[in]  fixedlimbs : Fixedlimbs value.
+* 
+* @return     bool : true if the operation is successful; otherwise false.
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
+bool CIPHERECDSA::CIPHERECDSA_PointSelect(CIPHERECDSA_POINT& result, CIPHERECDSA_POINT& point0, CIPHERECDSA_POINT& point1, XBYTE select1, XDWORD fixedlimbs)
+{
+  if(!CIPHERECDSA::CIPHERECDSA_IntegerSelect(result.X, point0.X, point1.X, select1, fixedlimbs) ||
+     !CIPHERECDSA::CIPHERECDSA_IntegerSelect(result.Y, point0.Y, point1.Y, select1, fixedlimbs) ||
+     !CIPHERECDSA::CIPHERECDSA_IntegerSelect(result.Z, point0.Z, point1.Z, select1, fixedlimbs)) return false;
+
+  XDWORD mask       = (XDWORD)0 - (XDWORD)(select1 & 1);
+  XDWORD infinity0  = point0.isinfinity?1:0;
+  XDWORD infinity1  = point1.isinfinity?1:0;
+  result.isinfinity = ((infinity0 & ~mask) | (infinity1 & mask))?true:false;
+
+  return true;
+}
+
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @fn         bool CIPHERECDSA::CIPHERECDSA_PointMultiplyFixed(CIPHERECDSA_POINT& point, XMPINTEGER& scalar, XMPINTEGER& affineX, XMPINTEGER& affineY, XMPINTEGER& prime, XDWORD scalarbits, XDWORD fieldbits)
+* @brief      Point multiply fixed
+* @ingroup    CIPHER
+* 
+* @param[in]  point : Point value.
+* @param[in]  scalar : Scalar value.
+* @param[in]  affineX : AffineX value.
+* @param[in]  affineY : AffineY value.
+* @param[in]  prime : Prime value.
+* @param[in]  scalarbits : Scalarbits value.
+* @param[in]  fieldbits : Fieldbits value.
+* 
+* @return     bool : true if the operation is successful; otherwise false.
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
+bool CIPHERECDSA::CIPHERECDSA_PointMultiplyFixed(CIPHERECDSA_POINT& point, XMPINTEGER& scalar, XMPINTEGER& affineX, XMPINTEGER& affineY, XMPINTEGER& prime, XDWORD scalarbits, XDWORD fieldbits)
+{
+  XDWORD fixedlimbs = XMPINTEGER_BITSTOLIMBS(fieldbits);
+
+  point.isinfinity = true;
+
+  for(int bit=(int)scalarbits-1; bit>=0; bit--)
+    {
+      CIPHERECDSA_POINT doubled;
+      CIPHERECDSA_POINT added;
+
+      if(!CIPHERECDSA::CIPHERECDSA_PointCopy(doubled, point) || !CIPHERECDSA::CIPHERECDSA_PointDouble(doubled, prime) ||
+         !CIPHERECDSA::CIPHERECDSA_PointCopy(added, doubled) || !CIPHERECDSA::CIPHERECDSA_PointAddAffine(added, affineX, affineY, prime) ||
+         !CIPHERECDSA::CIPHERECDSA_PointSelect(point, doubled, added, (XBYTE)scalar.GetBit(bit), fixedlimbs)) return false;
+    }
+
+  return !point.isinfinity;
+}
+
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @fn         bool CIPHERECDSA::CIPHERECDSA_PointMultiplySecret(CIPHERECDSA_POINT& point, XMPINTEGER& scalar, XMPINTEGER& affineX, XMPINTEGER& affineY, XMPINTEGER& prime, XMPINTEGER& order, XDWORD curvebits)
+* @brief      Point multiply secret
+* @ingroup    CIPHER
+* 
+* @param[in]  point : Point value.
+* @param[in]  scalar : Scalar value.
+* @param[in]  affineX : AffineX value.
+* @param[in]  affineY : AffineY value.
+* @param[in]  prime : Prime value.
+* @param[in]  order : Order value.
+* @param[in]  curvebits : Curvebits value.
+* 
+* @return     bool : true if the operation is successful; otherwise false.
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
+bool CIPHERECDSA::CIPHERECDSA_PointMultiplySecret(CIPHERECDSA_POINT& point, XMPINTEGER& scalar, XMPINTEGER& affineX, XMPINTEGER& affineY, XMPINTEGER& prime, XMPINTEGER& order, XDWORD curvebits)
+{
+  const XDWORD blindbytes = 8;
+  XBYTE         blindbuffer[blindbytes];
+  XMPINTEGER    blind;
+  XMPINTEGER    multiple;
+  XMPINTEGER    blindedscalar;
+  XRAND*        xrand;
+  bool          blinded = false;
+
+  memset(blindbuffer, 0, sizeof(blindbuffer));
+
+  xrand = GEN_XFACTORY.CreateRand();
+  if(xrand)
+    {
+      if(xrand->IsCryptographicallySecure() && xrand->Ini() && xrand->Generate(blindbuffer, sizeof(blindbuffer)))
+        {
+          // Keep a full-width non-zero blind. The point result is unchanged because order*G is infinity.
+          blindbuffer[0] |= 0x80;
+
+          blinded = blind.ImportFromBinary(blindbuffer, sizeof(blindbuffer)) &&
+                    multiple.Multiplication(&order, &blind) &&
+                    blindedscalar.AdditionSigned(&multiple, &scalar);
+        }
+
+      GEN_XFACTORY.DeleteRand(xrand);
+    }
+
+  volatile XBYTE* secureblind = blindbuffer;
+  for(XDWORD c=0; c<sizeof(blindbuffer); c++) secureblind[c] = 0;
+
+  if(blinded)
+    {
+      bool status = CIPHERECDSA::CIPHERECDSA_PointMultiplyFixed(point, blindedscalar, affineX, affineY, prime, curvebits + (blindbytes * 8), curvebits);
+      return status;
+    }
+
+  // A fixed operation schedule remains preferable if a caller uses Cipher without an available platform RNG.
+  bool status = CIPHERECDSA::CIPHERECDSA_PointMultiplyFixed(point, scalar, affineX, affineY, prime, curvebits, curvebits);
+  return status;
+}
+
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @fn         bool CIPHERECDSA::CIPHERECDSA_ModularInversePrime(XMPINTEGER& result, XMPINTEGER& value, XMPINTEGER& modulus)
+* @brief      Modular inverse prime
+* @ingroup    CIPHER
+* 
+* @param[out] result : Result value.
+* @param[in]  value : Value value.
+* @param[in]  modulus : Modulus value.
+* 
+* @return     bool : true if the operation is successful; otherwise false.
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
+bool CIPHERECDSA::CIPHERECDSA_ModularInversePrime(XMPINTEGER& result, XMPINTEGER& value, XMPINTEGER& modulus)
+{
+  XMPINTEGER exponent;
+  XMPINTEGER accumulator;
+  XMPINTEGER square;
+  XMPINTEGER product;
+
+  if((modulus.CompareSignedValues(2) <= 0) || !exponent.SubtractionSigned(&modulus, 2) ||
+     !accumulator.LeftSet(1)) return false;
+
+  for(int bit=exponent.GetMSB()-1; bit>=0; bit--)
+    {
+      if(!CIPHERECDSA::CIPHERECDSA_ModularMultiplication(square, accumulator, accumulator, modulus)) return false;
+
+      if(exponent.GetBit(bit))
+        {
+          if(!CIPHERECDSA::CIPHERECDSA_ModularMultiplication(product, square, value, modulus) ||
+             !accumulator.CopyFrom(&product)) return false;
+        }
+       else
+        {
+          if(!accumulator.CopyFrom(&square)) return false;
+        }
+    }
+
+  return result.CopyFrom(&accumulator);
+}
+
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @fn         bool CIPHERECDSA::CIPHERECDSA_PointToAffine(CIPHERECDSA_POINT& point, XMPINTEGER& affineX, XMPINTEGER& affineY, XMPINTEGER& prime)
+* @brief      Point to affine
+* @ingroup    CIPHER
+* 
+* @param[in]  point : Point value.
+* @param[in]  affineX : AffineX value.
+* @param[in]  affineY : AffineY value.
+* @param[in]  prime : Prime value.
+* 
+* @return     bool : true if the operation is successful; otherwise false.
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
+bool CIPHERECDSA::CIPHERECDSA_PointToAffine(CIPHERECDSA_POINT& point, XMPINTEGER& affineX, XMPINTEGER& affineY, XMPINTEGER& prime)
+{
+  XMPINTEGER inverseZ;
+  XMPINTEGER inverseZ2;
+  XMPINTEGER inverseZ3;
+
+  if(point.isinfinity || !point.Z.CompareSignedValues(0) ||
+     !CIPHERECDSA::CIPHERECDSA_ModularInversePrime(inverseZ, point.Z, prime) ||
+     !CIPHERECDSA::CIPHERECDSA_ModularMultiplication(inverseZ2, inverseZ, inverseZ, prime) ||
+     !CIPHERECDSA::CIPHERECDSA_ModularMultiplication(inverseZ3, inverseZ2, inverseZ, prime) ||
+     !CIPHERECDSA::CIPHERECDSA_ModularMultiplication(affineX, point.X, inverseZ2, prime) ||
+     !CIPHERECDSA::CIPHERECDSA_ModularMultiplication(affineY, point.Y, inverseZ3, prime))
+    {
+      return false;
+    }
+
+  return true;
+}
+
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @fn         bool CIPHERECDSA::CIPHERECDSA_PointCheck(XMPINTEGER& X, XMPINTEGER& Y, XMPINTEGER& prime, XMPINTEGER& coefficientA, XMPINTEGER& coefficientB)
+* @brief      Point check
+* @ingroup    CIPHER
+* 
+* @param[in]  X : X value.
+* @param[in]  Y : Y value.
+* @param[in]  prime : Prime value.
+* @param[in]  coefficientA : CoefficientA value.
+* @param[in]  coefficientB : CoefficientB value.
+* 
+* @return     bool : true if the operation is successful; otherwise false.
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
+bool CIPHERECDSA::CIPHERECDSA_PointCheck(XMPINTEGER& X, XMPINTEGER& Y, XMPINTEGER& prime, XMPINTEGER& coefficientA, XMPINTEGER& coefficientB)
+{
+  XMPINTEGER left;
+  XMPINTEGER X2;
+  XMPINTEGER X3;
+  XMPINTEGER AX;
+  XMPINTEGER right;
+
+  if((X.CompareSignedValues(prime) >= 0) || (Y.CompareSignedValues(prime) >= 0) ||
+     !CIPHERECDSA::CIPHERECDSA_ModularMultiplication(left, Y, Y, prime) ||
+     !CIPHERECDSA::CIPHERECDSA_ModularMultiplication(X2, X, X, prime) ||
+     !CIPHERECDSA::CIPHERECDSA_ModularMultiplication(X3, X2, X, prime) ||
+     !CIPHERECDSA::CIPHERECDSA_ModularMultiplication(AX, coefficientA, X, prime) ||
+     !CIPHERECDSA::CIPHERECDSA_ModularAddition(right, X3, AX, prime) ||
+     !CIPHERECDSA::CIPHERECDSA_ModularAddition(right, right, coefficientB, prime))
+    {
+      return false;
+    }
+
+  return !left.CompareSignedValues(right);
+}
+
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @fn         bool CIPHERECDSA::CIPHERECDSA_DERLength(XBYTE* data, XDWORD size, XDWORD& index, XDWORD& length)
+* @brief      Der length
+* @ingroup    CIPHER
+* 
+* @param[in]  data : Pointer to data.
+* @param[in]  size : Size value.
+* @param[in]  index : Index value.
+* @param[in]  length : Length value.
+* 
+* @return     bool : true if the operation is successful; otherwise false.
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
+bool CIPHERECDSA::CIPHERECDSA_DERLength(XBYTE* data, XDWORD size, XDWORD& index, XDWORD& length)
+{
+  XBYTE value;
+
+  length = 0;
+
+  if(!data || (index >= size)) return false;
+
+  value = data[index++];
+  if(!(value & 0x80))
+    {
+      length = value;
+      return (length <= (size - index));
+    }
+
+  XDWORD nbytes = value & 0x7F;
+  if(!nbytes || (nbytes > sizeof(XDWORD)) || (nbytes > (size - index)) || !data[index]) return false;
+
+  for(XDWORD c=0; c<nbytes; c++)
+    {
+      if(length > (0xFFFFFFFFUL >> 8)) return false;
+      length = (length << 8) | data[index++];
+    }
+
+  if(length < 0x80) return false;
+
+  return (length <= (size - index));
+}
+
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @fn         bool CIPHERECDSA::CIPHERECDSA_DERInteger(XBYTE* data, XDWORD size, XDWORD& index, XMPINTEGER& integer, XMPINTEGER& order, XDWORD maxsize)
+* @brief      Der integer
+* @ingroup    CIPHER
+* 
+* @param[in]  data : Pointer to data.
+* @param[in]  size : Size value.
+* @param[in]  index : Index value.
+* @param[in]  integer : Integer value.
+* @param[in]  order : Order value.
+* @param[in]  maxsize : Maxsize value.
+* 
+* @return     bool : true if the operation is successful; otherwise false.
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
+bool CIPHERECDSA::CIPHERECDSA_DERInteger(XBYTE* data, XDWORD size, XDWORD& index, XMPINTEGER& integer, XMPINTEGER& order, XDWORD maxsize)
+{
+  XDWORD length;
+  XDWORD offset;
+
+  if(!data || (index >= size) || (data[index++] != 0x02) ||
+     !CIPHERECDSA::CIPHERECDSA_DERLength(data, size, index, length) || !length || (data[index] & 0x80))
+    {
+      return false;
+    }
+
+  offset = index;
+  if((length > 1) && !data[offset])
+    {
+      if(!(data[offset+1] & 0x80)) return false;
+
+      offset++;
+      length--;
+    }
+
+  if(!length || (length > maxsize) ||
+     !integer.ImportFromBinary(&data[offset], length) ||
+     (integer.CompareSignedValues(0) <= 0) || (integer.CompareSignedValues(order) >= 0))
+    {
+      return false;
+    }
+
+  index += ((offset - index) + length);
+
+  return true;
+}
+
+/**-------------------------------------------------------------------------------------------------------------------
+*
+* @fn         CIPHERKEYTYPE CIPHERECDSA::CIPHERECDSA_ExpectedKeyType(CIPHERTYPE curvetype)
+* @brief      Curve-selection helper: map the CIPHERTYPE the constructor was given to the matching public-key type
+*             (CIPHERKEYECDSA::GetType()) and the required TLS hash algorithm (RFC 8446 4.2.3 curve/hash pairing), so
+*             the rest of the class never has to special-case a curve outside of Parameters_Set().
+* @ingroup    CIPHER
+*
+* @param[in]  curvetype : Curve type to resolve.
+*
+* @return     CIPHERKEYTYPE : Requested value.
+*
+* --------------------------------------------------------------------------------------------------------------------*/
+CIPHERKEYTYPE CIPHERECDSA::CIPHERECDSA_ExpectedKeyType(CIPHERTYPE curvetype)
+{
+  switch(curvetype)
+    {
+      case CIPHERTYPE_ECDSA_SECP256R1 : return CIPHERKEYTYPE_ECDSA_SECP256R1_PUBLIC;
+      case CIPHERTYPE_ECDSA_SECP384R1 : return CIPHERKEYTYPE_ECDSA_SECP384R1_PUBLIC;
+      case CIPHERTYPE_ECDSA_SECP521R1 : return CIPHERKEYTYPE_ECDSA_SECP521R1_PUBLIC;
+                                default : break;
+    }
+
+  return CIPHERKEYTYPE_UNKNOWN;
+}
+
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @fn         HASHTYPE CIPHERECDSA::CIPHERECDSA_RequiredHashType(CIPHERTYPE curvetype)
+* @brief      Required hash type
+* @ingroup    CIPHER
+* 
+* @param[in]  curvetype : Curvetype value.
+* 
+* @return     HASHTYPE : Requested value.
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
+HASHTYPE CIPHERECDSA::CIPHERECDSA_RequiredHashType(CIPHERTYPE curvetype)
+{
+  switch(curvetype)
+    {
+      case CIPHERTYPE_ECDSA_SECP256R1 : return HASHTYPE_SHA256;
+      case CIPHERTYPE_ECDSA_SECP384R1 : return HASHTYPE_SHA384;
+      case CIPHERTYPE_ECDSA_SECP521R1 : return HASHTYPE_SHA512;
+                                default : break;
+    }
+
+  return HASHTYPE_NONE;
+}
+
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @fn         CIPHERKEYTYPE CIPHERECDSA::CIPHERECDSA_ExpectedPrivateKeyType(CIPHERTYPE curvetype)
+* @brief      Expected private key type
+* @ingroup    CIPHER
+* 
+* @param[in]  curvetype : Curvetype value.
+* 
+* @return     CIPHERKEYTYPE : Requested value.
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
+CIPHERKEYTYPE CIPHERECDSA::CIPHERECDSA_ExpectedPrivateKeyType(CIPHERTYPE curvetype)
+{
+  switch(curvetype)
+    {
+      case CIPHERTYPE_ECDSA_SECP256R1 : return CIPHERKEYTYPE_ECDSA_SECP256R1_PRIVATE;
+      case CIPHERTYPE_ECDSA_SECP384R1 : return CIPHERKEYTYPE_ECDSA_SECP384R1_PRIVATE;
+      case CIPHERTYPE_ECDSA_SECP521R1 : return CIPHERKEYTYPE_ECDSA_SECP521R1_PRIVATE;
+                                default : break;
+    }
+
+  return CIPHERKEYTYPE_UNKNOWN;
+}
+
+/**-------------------------------------------------------------------------------------------------------------------
+*
+* @fn         bool CIPHERECDSA::CIPHERECDSA_DERIntegerEncode(XMPINTEGER& value, XDWORD maxsize, XBUFFER& output)
+* @brief      Encode one XMPINTEGER as a minimal, non-negative DER INTEGER (tag 0x02): strip leading zero bytes down
+*             to a single byte, then prepend one 0x00 pad byte if the remaining high bit is set (otherwise the value
+*             would decode as negative). maxsize bounds the fixed-size export used to obtain the big-endian bytes
+*             (coordinatesize is always enough: both R and S are reduced mod order, and order fits in coordinatesize
+*             bytes for every curve here).
+* @ingroup    CIPHER
+*
+* @param[in]  value : Big integer value to encode.
+* @param[in]  maxsize : Fixed-size export length, in bytes, used to obtain the big-endian representation of value.
+* @param[out] output : Buffer receiving the encoded DER INTEGER (appended).
+*
+* @return     bool : true if the operation is successful; otherwise false.
+*
+* --------------------------------------------------------------------------------------------------------------------*/
+bool CIPHERECDSA::CIPHERECDSA_DERIntegerEncode(XMPINTEGER& value, XDWORD maxsize, XBUFFER& output)
+{
+  XBYTE  buffer[CIPHERECDSA_MAXCOORDINATE_SIZE];
+  XDWORD index = 0;
+  XDWORD length;
+  bool   padzero;
+
+  if(!maxsize || (maxsize > sizeof(buffer)) || !value.ExportToBinary(buffer, maxsize)) return false;
+
+  while((index < (maxsize - 1)) && !buffer[index]) index++;
+
+  length  = maxsize - index;
+  padzero = (buffer[index] & 0x80)?true:false;
+
+  XDWORD fulllength = length + (padzero?1:0);
+
+  if(!output.Add((XBYTE)0x02)) return false;
+
+  if(fulllength < 0x80)
+    {
+      if(!output.Add((XBYTE)fulllength)) return false;
+    }
+   else
+    {
+      // Not reached by any curve supported today (worst case is P-521: 66 bytes + 1 pad byte = 67 < 0x80), kept
+      // for correctness if a larger curve is ever added.
+      if(!output.Add((XBYTE)0x81) || !output.Add((XBYTE)fulllength)) return false;
+    }
+
+  if(padzero && !output.Add((XBYTE)0x00)) return false;
+
+  return output.Add(&buffer[index], length);
+}
+
+bool CIPHERECDSA::CIPHERECDSA_HMAC(HASH* hash, XBUFFER& key, XBUFFER& input, XSECUREBUFFER& output)
+{
+  HASHHMAC      hmac(hash);
+  XSECUREBUFFER temporary;
+
+  if(!hash || !hmac.SetKey(key) || !hmac.ResetResult() || !hmac.Do(input) ||
+     !hmac.GetResult() || hmac.GetResult()->IsEmpty() || !temporary.Add((*hmac.GetResult()))) return false;
+
+  output.SecureDelete();
+
+  return output.Add(temporary);
+}
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @fn         bool CIPHERECDSA::CIPHERECDSA_HMAC(HASH* hash, XBUFFER& key, XBUFFER& input, XSECUREBUFFER& output)
+* @brief      Hmac
+* @ingroup    CIPHER
+* 
+* @param[in]  hash : Pointer to hash.
+* @param[in]  key : Key value.
+* @param[in]  input : Input value.
+* @param[out] output : Output value.
+* 
+* @return     bool : true if the operation is successful; otherwise false.
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
 
 /**-------------------------------------------------------------------------------------------------------------------
 *

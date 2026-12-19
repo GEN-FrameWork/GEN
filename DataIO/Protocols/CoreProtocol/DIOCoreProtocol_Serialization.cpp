@@ -131,101 +131,6 @@ bool DIOCOREPROTOCOL_SERIALIZATION::ConsumedFromTextSpan(XSTRING& text, int endi
 }
 
 
-/**-------------------------------------------------------------------------------------------------------------------
-*
-* @fn         bool DIOCOREPROTOCOL_SERIALIZATION::FindJSONObjectEnd(XSTRING& text, int& endinclusive)
-* @brief      Find JSON object end
-* @note       INTERNAL
-* @ingroup    DATAIO
-*
-*---------------------------------------------------------------------------------------------------------------------*/
-static bool FindJSONObjectEndBytes(XBUFFER& instream, int& endinclusive)
-{
-  int     depth    = 0;
-  bool    instring = false;
-  bool    escape   = false;
-  int     start    = -1;
-  XDWORD  size     = instream.GetSize();
-  XBYTE*  data     = instream.Get();
-
-  endinclusive = -1;
-
-  if(!data || !size)
-    {
-      return false;
-    }
-
-  for(XDWORD c=0; c<size; c++)
-    {
-      XBYTE ch = data[c];
-
-      if(start < 0)
-        {
-          if((ch == ' ') || (ch == '\t') || (ch == '\r') || (ch == '\n'))
-            {
-              continue;
-            }
-
-          if(ch != '{')
-            {
-              return false;
-            }
-        }
-
-      if(instring)
-        {
-          if(escape)
-            {
-              escape = false;
-            }
-           else if(ch == '\\')
-            {
-              escape = true;
-            }
-           else if(ch == '\"')
-            {
-              instring = false;
-            }
-
-          continue;
-        }
-
-      if(ch == '\"')
-        {
-          instring = true;
-          continue;
-        }
-
-      if(ch == '{')
-        {
-          if(start < 0)
-            {
-              start = (int)c;
-            }
-
-          depth++;
-          continue;
-        }
-
-      if(ch == '}')
-        {
-          if(start < 0)
-            {
-              return false;
-            }
-
-          depth--;
-
-          if(depth == 0)
-            {
-              endinclusive = (int)c;
-              return true;
-            }
-        }
-    }
-
-  return false;
-}
 
 
 bool DIOCOREPROTOCOL_SERIALIZATION::FindJSONObjectEnd(XSTRING& text, int& endinclusive)
@@ -820,7 +725,7 @@ bool DIOCOREPROTOCOL_SERIALIZATION::TryConsumeOneHeaderRoot(DIOCOREPROTOCOL_SERI
               // Scan the raw bytes. The JSON header is followed by a binary body, and a
               // UTF-8 decode of that body changes the byte count, so the header end must
               // be measured on the wire buffer itself.
-              if(!FindJSONObjectEndBytes(instream, endinclusive))
+              if(!DIOCOREPROTOCOL_SERIALIZATION::FindJSONObjectEndBytes(instream, endinclusive))
                 {
                   return false;
                 }
@@ -945,3 +850,100 @@ bool DIOCOREPROTOCOL_SERIALIZATION::TryConsumeOneHeaderRoot(DIOCOREPROTOCOL_SERI
                                               default  : return false;
     }
 }
+
+/**-------------------------------------------------------------------------------------------------------------------
+*
+* @fn         bool DIOCOREPROTOCOL_SERIALIZATION::FindJSONObjectEnd(XSTRING& text, int& endinclusive)
+* @brief      Find JSON object end
+* @note       INTERNAL
+* @ingroup    DATAIO
+*
+*---------------------------------------------------------------------------------------------------------------------*/
+bool DIOCOREPROTOCOL_SERIALIZATION::FindJSONObjectEndBytes(XBUFFER& instream, int& endinclusive)
+{
+  int     depth    = 0;
+  bool    instring = false;
+  bool    escape   = false;
+  int     start    = -1;
+  XDWORD  size     = instream.GetSize();
+  XBYTE*  data     = instream.Get();
+
+  endinclusive = -1;
+
+  if(!data || !size)
+    {
+      return false;
+    }
+
+  for(XDWORD c=0; c<size; c++)
+    {
+      XBYTE ch = data[c];
+
+      if(start < 0)
+        {
+          if((ch == ' ') || (ch == '\t') || (ch == '\r') || (ch == '\n'))
+            {
+              continue;
+            }
+
+          if(ch != '{')
+            {
+              return false;
+            }
+        }
+
+      if(instring)
+        {
+          if(escape)
+            {
+              escape = false;
+            }
+           else if(ch == '\\')
+            {
+              escape = true;
+            }
+           else if(ch == '\"')
+            {
+              instring = false;
+            }
+
+          continue;
+        }
+
+      if(ch == '\"')
+        {
+          instring = true;
+          continue;
+        }
+
+      if(ch == '{')
+        {
+          if(start < 0)
+            {
+              start = (int)c;
+            }
+
+          depth++;
+          continue;
+        }
+
+      if(ch == '}')
+        {
+          if(start < 0)
+            {
+              return false;
+            }
+
+          depth--;
+
+          if(depth == 0)
+            {
+              endinclusive = (int)c;
+              return true;
+            }
+        }
+    }
+
+  return false;
+}
+

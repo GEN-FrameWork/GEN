@@ -63,6 +63,9 @@ class ANDROIDJNI
     static jint                     currentjavaversion;
     static jobject                  ClassLoader;
     static jmethodID                FindClassMethod;
+
+
+    static void JavaEnvDestructor(void*);
 };
 
 

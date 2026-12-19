@@ -35,21 +35,6 @@
 #include "GEN_Control.h"
 
 
-/**-------------------------------------------------------------------------------------------------------------------
-* 
-* @fn         void CIPHERCHACHA20POLY1305_SecureErase(void* data, XDWORD size)
-* @brief      Secure erase
-* @ingroup    CIPHER
-* 
-* @param[in]  data : Pointer to data.
-* @param[in]  size : Size value.
-* 
-* --------------------------------------------------------------------------------------------------------------------*/
-static void CIPHERCHACHA20POLY1305_SecureErase(void* data, XDWORD size)
-{
-  volatile XBYTE* bytes = (volatile XBYTE*)data;
-  for(XDWORD c=0; c<size; c++) bytes[c] = 0;
-}
 
 
 /**-------------------------------------------------------------------------------------------------------------------
@@ -290,8 +275,8 @@ void CIPHERCHACHA20POLY1305::Block(const XBYTE key[CIPHERCHACHA20POLY1305_KEYSIZ
 
   for(int c=0; c<16; c++) Store32LE(&output[c*4], working[c] + state[c]);
 
-  CIPHERCHACHA20POLY1305_SecureErase(state, sizeof(state));
-  CIPHERCHACHA20POLY1305_SecureErase(working, sizeof(working));
+  CIPHERCHACHA20POLY1305::CIPHERCHACHA20POLY1305_SecureErase(state, sizeof(state));
+  CIPHERCHACHA20POLY1305::CIPHERCHACHA20POLY1305_SecureErase(working, sizeof(working));
 }
 
 
@@ -322,7 +307,7 @@ void CIPHERCHACHA20POLY1305::Crypt(const XBYTE key[CIPHERCHACHA20POLY1305_KEYSIZ
       offset += n;
     }
 
-  CIPHERCHACHA20POLY1305_SecureErase(block, sizeof(block));
+  CIPHERCHACHA20POLY1305::CIPHERCHACHA20POLY1305_SecureErase(block, sizeof(block));
 }
 
 
@@ -484,9 +469,9 @@ bool CIPHERCHACHA20POLY1305::CalculateTag(const XBYTE key[CIPHERCHACHA20POLY1305
 
   if(status) Poly1305(polykey, authenticated.Get(), authenticated.GetSize(), tag);
 
-  CIPHERCHACHA20POLY1305_SecureErase(block, sizeof(block));
-  CIPHERCHACHA20POLY1305_SecureErase(polykey, sizeof(polykey));
-  CIPHERCHACHA20POLY1305_SecureErase(lengths, sizeof(lengths));
+  CIPHERCHACHA20POLY1305::CIPHERCHACHA20POLY1305_SecureErase(block, sizeof(block));
+  CIPHERCHACHA20POLY1305::CIPHERCHACHA20POLY1305_SecureErase(polykey, sizeof(polykey));
+  CIPHERCHACHA20POLY1305::CIPHERCHACHA20POLY1305_SecureErase(lengths, sizeof(lengths));
   return status;
 }
 
@@ -555,8 +540,8 @@ bool CIPHERCHACHA20POLY1305::CipherAEAD(XBYTE* input, XDWORD size, XBUFFER& nonc
   if(status) status = tag.Add(authtag, sizeof(authtag));
   if(!status) result->Delete();
 
-  CIPHERCHACHA20POLY1305_SecureErase(key, sizeof(key));
-  CIPHERCHACHA20POLY1305_SecureErase(authtag, sizeof(authtag));
+  CIPHERCHACHA20POLY1305::CIPHERCHACHA20POLY1305_SecureErase(key, sizeof(key));
+  CIPHERCHACHA20POLY1305::CIPHERCHACHA20POLY1305_SecureErase(authtag, sizeof(authtag));
   return status;
 }
 
@@ -609,11 +594,28 @@ bool CIPHERCHACHA20POLY1305::UncipherAEAD(XBYTE* input, XDWORD size, XBUFFER& no
     }
 
   if(!status) result->Delete();
-  CIPHERCHACHA20POLY1305_SecureErase(key, sizeof(key));
-  CIPHERCHACHA20POLY1305_SecureErase(expected, sizeof(expected));
+  CIPHERCHACHA20POLY1305::CIPHERCHACHA20POLY1305_SecureErase(key, sizeof(key));
+  CIPHERCHACHA20POLY1305::CIPHERCHACHA20POLY1305_SecureErase(expected, sizeof(expected));
   return status;
 }
 
+
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @fn         void CIPHERCHACHA20POLY1305::CIPHERCHACHA20POLY1305_SecureErase(void* data, XDWORD size)
+* @brief      Secure erase
+* @ingroup    CIPHER
+* 
+* @param[in]  data : Pointer to data.
+* @param[in]  size : Size value.
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
+
+void CIPHERCHACHA20POLY1305::CIPHERCHACHA20POLY1305_SecureErase(void* data, XDWORD size)
+{
+  volatile XBYTE* bytes = (volatile XBYTE*)data;
+  for(XDWORD c=0; c<size; c++) bytes[c] = 0;
+}
 
 /**-------------------------------------------------------------------------------------------------------------------
 * 

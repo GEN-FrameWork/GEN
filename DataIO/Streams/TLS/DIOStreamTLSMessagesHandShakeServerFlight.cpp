@@ -52,129 +52,12 @@
 /*---- CLASS MEMBERS -------------------------------------------------------------------------------------------------*/
 
 
-/**-------------------------------------------------------------------------------------------------------------------
-*
-* @fn         bool DIOSTREAMTLS_MSG_SERVERFLIGHT_Extensions_Add(XVECTOR<DIOSTREAMTLS_MSG_EXTENSION*>& extensions, DIOSTREAMTLS_MSG_EXTENSION* extension)
-* @brief      Add an owned extension while rejecting duplicated types
-* @note       INTERNAL
-* @ingroup    DATAIO
-*
-* @param[in]  extensions : Extension list.
-* @param[in]  extension : Extension whose ownership is transferred to the list.
-*
-* @return     bool : true if the operation is successful; otherwise false.
-*
-* --------------------------------------------------------------------------------------------------------------------*/
-static bool DIOSTREAMTLS_MSG_SERVERFLIGHT_Extensions_Add(XVECTOR<DIOSTREAMTLS_MSG_EXTENSION*>& extensions, DIOSTREAMTLS_MSG_EXTENSION* extension)
-{
-  if(!extension)
-    {
-      return false;
-    }
-
-  for(XDWORD c=0; c<extensions.GetSize(); c++)
-    {
-      DIOSTREAMTLS_MSG_EXTENSION* current = extensions.Get(c);
-
-      if(current && (current->GetType() == extension->GetType()))
-        {
-          return false;
-        }
-    }
-
-  return extensions.Add(extension);
-}
 
 
-/**-------------------------------------------------------------------------------------------------------------------
-*
-* @fn         bool DIOSTREAMTLS_MSG_SERVERFLIGHT_Extensions_DeleteAll(XVECTOR<DIOSTREAMTLS_MSG_EXTENSION*>& extensions)
-* @brief      Delete every owned extension
-* @note       INTERNAL
-* @ingroup    DATAIO
-*
-* @param[in]  extensions : Extension list.
-*
-* @return     bool : true if the operation is successful; otherwise false.
-*
-* --------------------------------------------------------------------------------------------------------------------*/
-static bool DIOSTREAMTLS_MSG_SERVERFLIGHT_Extensions_DeleteAll(XVECTOR<DIOSTREAMTLS_MSG_EXTENSION*>& extensions)
-{
-  extensions.DeleteContents();
-  extensions.DeleteAll();
-
-  return true;
-}
 
 
-/**-------------------------------------------------------------------------------------------------------------------
-*
-* @fn         bool DIOSTREAMTLS_MSG_SERVERFLIGHT_Extensions_SetToBuffer(XVECTOR<DIOSTREAMTLS_MSG_EXTENSION*>& extensions, XBUFFER& buffer, bool showdebug)
-* @brief      Encode an extension list
-* @note       INTERNAL
-* @ingroup    DATAIO
-*
-* @param[in]  extensions : Extension list.
-* @param[in]  buffer : Destination buffer.
-* @param[in]  showdebug : Show debug information.
-*
-* @return     bool : true if the operation is successful; otherwise false.
-*
-* --------------------------------------------------------------------------------------------------------------------*/
-static bool DIOSTREAMTLS_MSG_SERVERFLIGHT_Extensions_SetToBuffer(XVECTOR<DIOSTREAMTLS_MSG_EXTENSION*>& extensions, XBUFFER& buffer, bool showdebug)
-{
-  for(XDWORD c=0; c<extensions.GetSize(); c++)
-    {
-      DIOSTREAMTLS_MSG_EXTENSION* extension = extensions.Get(c);
-
-      if(!extension || !extension->SetToBuffer(buffer, showdebug))
-        {
-          return false;
-        }
-    }
-
-  return true;
-}
 
 
-/**-------------------------------------------------------------------------------------------------------------------
-*
-* @fn         bool DIOSTREAMTLS_MSG_SERVERFLIGHT_Extensions_GetFromBuffer(XBUFFER& buffer, DIOSTREAMTLS_MSG_EXTENSION_CONTEXT context, XVECTOR<DIOSTREAMTLS_MSG_EXTENSION*>& extensions)
-* @brief      Decode an exact extension vector for its handshake context
-* @note       INTERNAL
-* @ingroup    DATAIO
-*
-* @param[in]  buffer : Source buffer.
-* @param[in]  context : Handshake context used to select the extension codec.
-* @param[out] extensions : Decoded extension list.
-*
-* @return     bool : true if the operation is successful; otherwise false.
-*
-* --------------------------------------------------------------------------------------------------------------------*/
-static bool DIOSTREAMTLS_MSG_SERVERFLIGHT_Extensions_GetFromBuffer(XBUFFER& buffer, DIOSTREAMTLS_MSG_EXTENSION_CONTEXT context, XVECTOR<DIOSTREAMTLS_MSG_EXTENSION*>& extensions)
-{
-  DIOSTREAMTLS_MSG_SERVERFLIGHT_Extensions_DeleteAll(extensions);
-
-  while(!buffer.IsEmpty())
-    {
-      DIOSTREAMTLS_MSG_EXTENSION* extension = NULL;
-
-      if(!DIOSTREAMTLS_MSG_EXTENSION_Extract(buffer, context, extension))
-        {
-          DIOSTREAMTLS_MSG_SERVERFLIGHT_Extensions_DeleteAll(extensions);
-          return false;
-        }
-
-      if(!DIOSTREAMTLS_MSG_SERVERFLIGHT_Extensions_Add(extensions, extension))
-        {
-          GEN_DELETE extension;
-          DIOSTREAMTLS_MSG_SERVERFLIGHT_Extensions_DeleteAll(extensions);
-          return false;
-        }
-    }
-
-  return true;
-}
 
 
 /**-------------------------------------------------------------------------------------------------------------------
@@ -247,7 +130,7 @@ XVECTOR<DIOSTREAMTLS_MSG_EXTENSION*>* DIOSTREAMTLS_MSG_HANDSHAKE_ENCRYPTEDEXTENS
 * --------------------------------------------------------------------------------------------------------------------*/
 bool DIOSTREAMTLS_MSG_HANDSHAKE_ENCRYPTEDEXTENSIONS::Extensions_Add(DIOSTREAMTLS_MSG_EXTENSION* extension)
 {
-  return DIOSTREAMTLS_MSG_SERVERFLIGHT_Extensions_Add(extensions, extension);
+  return DIOSTREAMTLS_MSG_HANDSHAKE_ENCRYPTEDEXTENSIONS::DIOSTREAMTLS_MSG_SERVERFLIGHT_Extensions_Add(extensions, extension);
 }
 
 
@@ -264,7 +147,7 @@ bool DIOSTREAMTLS_MSG_HANDSHAKE_ENCRYPTEDEXTENSIONS::Extensions_DeleteAll()
 {
   extensionslength = 0;
 
-  return DIOSTREAMTLS_MSG_SERVERFLIGHT_Extensions_DeleteAll(extensions);
+  return DIOSTREAMTLS_MSG_HANDSHAKE_ENCRYPTEDEXTENSIONS::DIOSTREAMTLS_MSG_SERVERFLIGHT_Extensions_DeleteAll(extensions);
 }
 
 
@@ -284,7 +167,7 @@ bool DIOSTREAMTLS_MSG_HANDSHAKE_ENCRYPTEDEXTENSIONS::SetToBuffer(XBUFFER& buffer
 {
   XBUFFER extensionbuffer;
 
-  if(!DIOSTREAMTLS_MSG_SERVERFLIGHT_Extensions_SetToBuffer(extensions, extensionbuffer, showdebug))
+  if(!DIOSTREAMTLS_MSG_HANDSHAKE_ENCRYPTEDEXTENSIONS::DIOSTREAMTLS_MSG_SERVERFLIGHT_Extensions_SetToBuffer(extensions, extensionbuffer, showdebug))
     {
       return false;
     }
@@ -328,7 +211,7 @@ bool DIOSTREAMTLS_MSG_HANDSHAKE_ENCRYPTEDEXTENSIONS::GetFromBuffer(XBUFFER& buff
 
   extensionbuffer.Add(workbuffer);
 
-  if(!DIOSTREAMTLS_MSG_SERVERFLIGHT_Extensions_GetFromBuffer(extensionbuffer,
+  if(!DIOSTREAMTLS_MSG_HANDSHAKE_ENCRYPTEDEXTENSIONS::DIOSTREAMTLS_MSG_SERVERFLIGHT_Extensions_GetFromBuffer(extensionbuffer,
                                                               DIOSTREAMTLS_MSG_EXTENSION_CONTEXT_ENCRYPTEDEXTENSIONS,
                                                               extensions))
     {
@@ -340,6 +223,127 @@ bool DIOSTREAMTLS_MSG_HANDSHAKE_ENCRYPTEDEXTENSIONS::GetFromBuffer(XBUFFER& buff
   return (buffer.Extract(NULL, 0, sizeconsumed) == sizeconsumed);
 }
 
+
+/**-------------------------------------------------------------------------------------------------------------------
+*
+* @fn         bool DIOSTREAMTLS_MSG_HANDSHAKE_ENCRYPTEDEXTENSIONS::DIOSTREAMTLS_MSG_SERVERFLIGHT_Extensions_Add(XVECTOR<DIOSTREAMTLS_MSG_EXTENSION*>& extensions, DIOSTREAMTLS_MSG_EXTENSION* extension)
+* @brief      Add an owned extension while rejecting duplicated types
+* @note       INTERNAL
+* @ingroup    DATAIO
+*
+* @param[in]  extensions : Extension list.
+* @param[in]  extension : Extension whose ownership is transferred to the list.
+*
+* @return     bool : true if the operation is successful; otherwise false.
+*
+* --------------------------------------------------------------------------------------------------------------------*/
+bool DIOSTREAMTLS_MSG_HANDSHAKE_ENCRYPTEDEXTENSIONS::DIOSTREAMTLS_MSG_SERVERFLIGHT_Extensions_Add(XVECTOR<DIOSTREAMTLS_MSG_EXTENSION*>& extensions, DIOSTREAMTLS_MSG_EXTENSION* extension)
+{
+  if(!extension)
+    {
+      return false;
+    }
+
+  for(XDWORD c=0; c<extensions.GetSize(); c++)
+    {
+      DIOSTREAMTLS_MSG_EXTENSION* current = extensions.Get(c);
+
+      if(current && (current->GetType() == extension->GetType()))
+        {
+          return false;
+        }
+    }
+
+  return extensions.Add(extension);
+}
+
+/**-------------------------------------------------------------------------------------------------------------------
+*
+* @fn         bool DIOSTREAMTLS_MSG_HANDSHAKE_ENCRYPTEDEXTENSIONS::DIOSTREAMTLS_MSG_SERVERFLIGHT_Extensions_DeleteAll(XVECTOR<DIOSTREAMTLS_MSG_EXTENSION*>& extensions)
+* @brief      Delete every owned extension
+* @note       INTERNAL
+* @ingroup    DATAIO
+*
+* @param[in]  extensions : Extension list.
+*
+* @return     bool : true if the operation is successful; otherwise false.
+*
+* --------------------------------------------------------------------------------------------------------------------*/
+bool DIOSTREAMTLS_MSG_HANDSHAKE_ENCRYPTEDEXTENSIONS::DIOSTREAMTLS_MSG_SERVERFLIGHT_Extensions_DeleteAll(XVECTOR<DIOSTREAMTLS_MSG_EXTENSION*>& extensions)
+{
+  extensions.DeleteContents();
+  extensions.DeleteAll();
+
+  return true;
+}
+
+/**-------------------------------------------------------------------------------------------------------------------
+*
+* @fn         bool DIOSTREAMTLS_MSG_HANDSHAKE_ENCRYPTEDEXTENSIONS::DIOSTREAMTLS_MSG_SERVERFLIGHT_Extensions_SetToBuffer(XVECTOR<DIOSTREAMTLS_MSG_EXTENSION*>& extensions, XBUFFER& buffer, bool showdebug)
+* @brief      Encode an extension list
+* @note       INTERNAL
+* @ingroup    DATAIO
+*
+* @param[in]  extensions : Extension list.
+* @param[in]  buffer : Destination buffer.
+* @param[in]  showdebug : Show debug information.
+*
+* @return     bool : true if the operation is successful; otherwise false.
+*
+* --------------------------------------------------------------------------------------------------------------------*/
+bool DIOSTREAMTLS_MSG_HANDSHAKE_ENCRYPTEDEXTENSIONS::DIOSTREAMTLS_MSG_SERVERFLIGHT_Extensions_SetToBuffer(XVECTOR<DIOSTREAMTLS_MSG_EXTENSION*>& extensions, XBUFFER& buffer, bool showdebug)
+{
+  for(XDWORD c=0; c<extensions.GetSize(); c++)
+    {
+      DIOSTREAMTLS_MSG_EXTENSION* extension = extensions.Get(c);
+
+      if(!extension || !extension->SetToBuffer(buffer, showdebug))
+        {
+          return false;
+        }
+    }
+
+  return true;
+}
+
+bool DIOSTREAMTLS_MSG_HANDSHAKE_ENCRYPTEDEXTENSIONS::DIOSTREAMTLS_MSG_SERVERFLIGHT_Extensions_GetFromBuffer(XBUFFER& buffer, DIOSTREAMTLS_MSG_EXTENSION_CONTEXT context, XVECTOR<DIOSTREAMTLS_MSG_EXTENSION*>& extensions)
+{
+  DIOSTREAMTLS_MSG_HANDSHAKE_ENCRYPTEDEXTENSIONS::DIOSTREAMTLS_MSG_SERVERFLIGHT_Extensions_DeleteAll(extensions);
+
+  while(!buffer.IsEmpty())
+    {
+      DIOSTREAMTLS_MSG_EXTENSION* extension = NULL;
+
+      if(!DIOSTREAMTLS_MSG_EXTENSION_Extract(buffer, context, extension))
+        {
+          DIOSTREAMTLS_MSG_HANDSHAKE_ENCRYPTEDEXTENSIONS::DIOSTREAMTLS_MSG_SERVERFLIGHT_Extensions_DeleteAll(extensions);
+          return false;
+        }
+
+      if(!DIOSTREAMTLS_MSG_HANDSHAKE_ENCRYPTEDEXTENSIONS::DIOSTREAMTLS_MSG_SERVERFLIGHT_Extensions_Add(extensions, extension))
+        {
+          GEN_DELETE extension;
+          DIOSTREAMTLS_MSG_HANDSHAKE_ENCRYPTEDEXTENSIONS::DIOSTREAMTLS_MSG_SERVERFLIGHT_Extensions_DeleteAll(extensions);
+          return false;
+        }
+    }
+
+  return true;
+}
+/**-------------------------------------------------------------------------------------------------------------------
+*
+* @fn         bool DIOSTREAMTLS_MSG_HANDSHAKE_ENCRYPTEDEXTENSIONS::DIOSTREAMTLS_MSG_SERVERFLIGHT_Extensions_GetFromBuffer(XBUFFER& buffer, DIOSTREAMTLS_MSG_EXTENSION_CONTEXT context, XVECTOR<DIOSTREAMTLS_MSG_EXTENSION*>& extensions)
+* @brief      Decode an exact extension vector for its handshake context
+* @note       INTERNAL
+* @ingroup    DATAIO
+*
+* @param[in]  buffer : Source buffer.
+* @param[in]  context : Handshake context used to select the extension codec.
+* @param[out] extensions : Decoded extension list.
+*
+* @return     bool : true if the operation is successful; otherwise false.
+*
+* --------------------------------------------------------------------------------------------------------------------*/
 
 /**-------------------------------------------------------------------------------------------------------------------
 *
@@ -440,7 +444,7 @@ XVECTOR<DIOSTREAMTLS_MSG_EXTENSION*>* DIOSTREAMTLS_MSG_CERTIFICATEENTRY::Extensi
 * --------------------------------------------------------------------------------------------------------------------*/
 bool DIOSTREAMTLS_MSG_CERTIFICATEENTRY::Extensions_Add(DIOSTREAMTLS_MSG_EXTENSION* extension)
 {
-  return DIOSTREAMTLS_MSG_SERVERFLIGHT_Extensions_Add(extensions, extension);
+  return DIOSTREAMTLS_MSG_HANDSHAKE_ENCRYPTEDEXTENSIONS::DIOSTREAMTLS_MSG_SERVERFLIGHT_Extensions_Add(extensions, extension);
 }
 
 
@@ -457,7 +461,7 @@ bool DIOSTREAMTLS_MSG_CERTIFICATEENTRY::Extensions_DeleteAll()
 {
   extensionslength = 0;
 
-  return DIOSTREAMTLS_MSG_SERVERFLIGHT_Extensions_DeleteAll(extensions);
+  return DIOSTREAMTLS_MSG_HANDSHAKE_ENCRYPTEDEXTENSIONS::DIOSTREAMTLS_MSG_SERVERFLIGHT_Extensions_DeleteAll(extensions);
 }
 
 
@@ -482,7 +486,7 @@ bool DIOSTREAMTLS_MSG_CERTIFICATEENTRY::SetToBuffer(XBUFFER& buffer, bool showde
 
   XBUFFER extensionbuffer;
 
-  if(!DIOSTREAMTLS_MSG_SERVERFLIGHT_Extensions_SetToBuffer(extensions, extensionbuffer, showdebug))
+  if(!DIOSTREAMTLS_MSG_HANDSHAKE_ENCRYPTEDEXTENSIONS::DIOSTREAMTLS_MSG_SERVERFLIGHT_Extensions_SetToBuffer(extensions, extensionbuffer, showdebug))
     {
       return false;
     }
@@ -538,7 +542,7 @@ bool DIOSTREAMTLS_MSG_CERTIFICATEENTRY::GetFromBuffer(XBUFFER& buffer, bool show
   if(newextensionslength &&
      (workbuffer.Extract(extensionbuffer.Get(), 0, newextensionslength) != newextensionslength)) return false;
 
-  if(!DIOSTREAMTLS_MSG_SERVERFLIGHT_Extensions_GetFromBuffer(extensionbuffer,
+  if(!DIOSTREAMTLS_MSG_HANDSHAKE_ENCRYPTEDEXTENSIONS::DIOSTREAMTLS_MSG_SERVERFLIGHT_Extensions_GetFromBuffer(extensionbuffer,
                                                               DIOSTREAMTLS_MSG_EXTENSION_CONTEXT_CERTIFICATEENTRY,
                                                               extensions))
     {
@@ -939,7 +943,7 @@ XVECTOR<DIOSTREAMTLS_MSG_EXTENSION*>* DIOSTREAMTLS_MSG_HANDSHAKE_CERTIFICATEREQU
 * --------------------------------------------------------------------------------------------------------------------*/
 bool DIOSTREAMTLS_MSG_HANDSHAKE_CERTIFICATEREQUEST::Extensions_Add(DIOSTREAMTLS_MSG_EXTENSION* extension)
 {
-  return DIOSTREAMTLS_MSG_SERVERFLIGHT_Extensions_Add(extensions, extension);
+  return DIOSTREAMTLS_MSG_HANDSHAKE_ENCRYPTEDEXTENSIONS::DIOSTREAMTLS_MSG_SERVERFLIGHT_Extensions_Add(extensions, extension);
 }
 
 
@@ -956,7 +960,7 @@ bool DIOSTREAMTLS_MSG_HANDSHAKE_CERTIFICATEREQUEST::Extensions_DeleteAll()
 {
   extensionslength = 0;
 
-  return DIOSTREAMTLS_MSG_SERVERFLIGHT_Extensions_DeleteAll(extensions);
+  return DIOSTREAMTLS_MSG_HANDSHAKE_ENCRYPTEDEXTENSIONS::DIOSTREAMTLS_MSG_SERVERFLIGHT_Extensions_DeleteAll(extensions);
 }
 
 
@@ -981,7 +985,7 @@ bool DIOSTREAMTLS_MSG_HANDSHAKE_CERTIFICATEREQUEST::SetToBuffer(XBUFFER& buffer,
 
   XBUFFER extensionbuffer;
 
-  if(!DIOSTREAMTLS_MSG_SERVERFLIGHT_Extensions_SetToBuffer(extensions, extensionbuffer, showdebug))
+  if(!DIOSTREAMTLS_MSG_HANDSHAKE_ENCRYPTEDEXTENSIONS::DIOSTREAMTLS_MSG_SERVERFLIGHT_Extensions_SetToBuffer(extensions, extensionbuffer, showdebug))
     {
       return false;
     }
@@ -1036,7 +1040,7 @@ bool DIOSTREAMTLS_MSG_HANDSHAKE_CERTIFICATEREQUEST::GetFromBuffer(XBUFFER& buffe
 
   extensionbuffer.Add(workbuffer);
 
-  if(!DIOSTREAMTLS_MSG_SERVERFLIGHT_Extensions_GetFromBuffer(extensionbuffer,
+  if(!DIOSTREAMTLS_MSG_HANDSHAKE_ENCRYPTEDEXTENSIONS::DIOSTREAMTLS_MSG_SERVERFLIGHT_Extensions_GetFromBuffer(extensionbuffer,
                                                               DIOSTREAMTLS_MSG_EXTENSION_CONTEXT_CERTIFICATEREQUEST,
                                                               extensions))
     {

@@ -63,6 +63,10 @@ class DIOANDROIDCAMERA : public DIOCAMERA
 
   private:
 
+
+    static void DIOANDROIDCAMERA_OnDisconnected(void* context, ACameraDevice* device);
+    static void DIOANDROIDCAMERA_OnError(void* context, ACameraDevice* device, int error);
+
     void                    Clean                         ();
 
     ACameraManager*         manager;

@@ -188,9 +188,9 @@ bool                  libmainproclinux      = false;
 /*---- CLASS MEMBERS -------------------------------------------------------------------------------------------------*/
 
 void                  Signal_Ini                (void);
-static void           Signal_Handler            (int sig);
+
 bool                  Signal_Printf             (bool iserror, XCHAR* title, XCHAR* mask, ...);
-static inline void    Signal_PrintfStackTrace   (FILE *out = stderr, unsigned int max_frames = 63);
+
 bool                  Signal_RunLevel           (XCHAR& previous, XCHAR& actual);
 
 
@@ -693,6 +693,303 @@ bool MAINPROCLINUX::Factorys_End()
 
 /**-------------------------------------------------------------------------------------------------------------------
 * 
+* @fn         void MAINPROCLINUX::Signal_Handler(int sign)
+* @brief      signal  handler
+* @ingroup    PLATFORM_LINUX
+* 
+* @param[in]  sign : Sign value.
+* 
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
+void MAINPROCLINUX::Signal_Handler(int sign)
+{
+  XSTRING   signalstr;
+  XSTRING   description;
+  XSTRING   string;
+  bool      iserror = false;
+
+  allexceptiontext.Empty();
+
+  #ifdef APPFLOW_ACTIVE
+  APPFLOWBASE* app = NULL;
+  if(mainproclinux.GetAppMain())     
+    {
+      app = mainproclinux.GetAppMain()->GetApplication();
+    }
+
+  if(app)
+    {
+      if(app->GetExitType()!=APPFLOWBASE_EXITTYPE_UNKNOWN) 
+        {
+          return;
+        }
+    }
+  #endif
+
+  switch(sign)
+    {
+      case SIGSEGV    : iserror     = true;
+                        signalstr   = NL("SIGSEGV");
+                        description = NL("Segmentation fault.");
+                        break;
+
+      case SIGBUS     : iserror     = true;
+                        signalstr   = NL("SIGBUS");
+                        description = NL("Bus fault.");
+                        break;
+
+      case SIGFPE     : iserror     = true;
+                        signalstr   = NL("SIGFPE");
+                        description = NL("Erroneous arithmetic operation (such as divide by zero).");
+                        break;
+
+      case SIGABRT    : iserror     = true;
+                        signalstr   = NL("SIGABRT");
+                        description = NL("Error: Abnormal termination condition.");
+                        break;
+
+      case SIGSTKFLT  : iserror     = true;
+                        signalstr   = NL("SIGSTKFLT");
+                        description = NL("Error: Stack fault.");
+                        break;
+
+      case SIGILL     : iserror     = true;
+                        signalstr   = NL("SIGILL");
+                        description = NL("Error: Illegal instruction.");
+                        break;
+
+      case SIGHUP     : signalstr   = NL("SIGHUP");
+                        description = NL("Program hanged up.");
+                        break;
+
+      case SIGTERM    : signalstr   = NL("SIGTERM");
+                        description = NL("Termination request, sent to the program.");
+                        break;
+
+      case SIGINT     : signalstr   = NL("SIGINT");
+                        description = NL("External interrupt, usually initiated by the user.");
+                        break;
+
+      case SIGQUIT    : signalstr   = NL("SIGQUIT");
+                        description = NL("Terminal quit.");
+                        break;
+
+      case SIGTSTP    : signalstr   = NL("SIGTSTP");
+                        description = NL("Terminal stop signalstr.");
+                        break;
+
+      case SIGUSR1    :
+      case SIGUSR2    : signalstr = NL("SIGUSR");
+                        description = NL("User signal received.");
+                        break;
+    }
+
+  Signal_Printf(iserror, LOG_SIGNAL, NL("[%s %d] Error: %s"), signalstr.Get(), sign, description.Get());
+
+  #ifdef APPFLOW_ACTIVE
+  if(app)
+    {
+      if(app->GetTimerGlobal())
+        {
+          XSTRING string2;
+        
+          app->GetTimerGlobal()->GetMeasureString(string2, true);
+          Signal_Printf(iserror, LOG_SIGNAL, NL("Time working: %s."), string2.Get());
+        }
+    }
+  #endif
+
+  switch(sign)
+    {
+      case SIGSEGV    :
+      case SIGBUS     :
+      case SIGFPE     :
+      case SIGABRT    :
+      case SIGSTKFLT  :
+      case SIGILL     : { MAINPROCLINUX::Signal_PrintfStackTrace();
+  
+                          string.Format(NL("SIGNAL %s: %s"), signalstr.Get(), description.Get());
+
+                          #ifdef DIO_ALERTS_ACTIVE
+                          DIOALERT* alert = GEN_DIOALERTS.CreateAlert(DIOALERTLEVEL_DANGER, string.Get(), allexceptiontext.Get());
+                          if(alert)
+                            {
+                              GEN_DIOALERTS.Send(DIOALERTSSENDER_ALL, DIOALERTS_CONDITIONS_ID_GENINTERN_EXCEPTION, alert);
+                              GEN_DELETE alert;
+                            }
+                          #endif
+
+                          allexceptiontext.Empty();
+
+                          fprintf(stderr, " \n");
+
+                          #ifdef APPFLOW_ACTIVE
+                          if(app)
+                            {
+                              app->SetExitType(APPFLOWBASE_EXITTYPE_BY_SERIOUSERROR);
+                              app->AppProc_End();
+                            }
+                          #endif
+
+                          signal(sign, SIG_DFL);
+                          kill(getpid(), sign);
+                        }
+                        break;
+
+      case SIGINT     :
+                        #ifdef APPFLOW_ACTIVE
+                        if(app) 
+                          {
+                            app->SetExitType(APPFLOWBASE_EXITTYPE_BY_USER);                                                  
+                          }
+                        #endif
+
+                        allexceptiontext.Empty();
+                        break;
+
+      case SIGQUIT    :
+                        #ifdef APPFLOW_ACTIVE
+                        if(app) 
+                          {
+                            app->SetExitType(APPFLOWBASE_EXITTYPE_BY_SHUTDOWN);
+                          } 
+                        #endif
+
+                        allexceptiontext.Empty();
+                        break;
+
+      case SIGHUP     :
+      case SIGTERM    : { XCHAR previous;
+                          XCHAR actual;
+
+                          #ifdef APPFLOW_ACTIVE
+                          if(app)
+                            {
+                              if(app->GetExitType() != APPFLOWBASE_EXITTYPE_UNKNOWN) 
+                                {
+                                  return;
+                                }
+                            }
+                          #endif
+
+                          if(Signal_RunLevel(previous, actual))
+                            {
+                              if(actual == _C('0'))
+                                {
+                                  #ifdef APPFLOW_ACTIVE
+                                  if(app) 
+                                    {
+                                      app->SetExitType(APPFLOWBASE_EXITTYPE_BY_SHUTDOWN);
+                                    }
+                                  #endif
+
+                                  allexceptiontext.Empty();
+                                  break;
+                                }
+                            }
+
+                          #ifdef APPFLOW_ACTIVE
+                          if(app) 
+                            {
+                              app->SetExitType(APPFLOWBASE_EXITTYPE_BY_USER);
+                             }
+                          #endif
+
+                          allexceptiontext.Empty();
+                        }
+                        break;
+    }
+}
+
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @fn         inline bool MAINPROCLINUX::Signal_ResolveFunctionName(void* addr, XSTRING& namefunc)
+* @brief      nline bool  signal  resolve function name
+* @ingroup    PLATFORM_LINUX
+* 
+* @param[in]  addr : Addr pointer to use.
+* @param[in]  namefunc : Namefunc value.
+* 
+* @return     static inline bool : Requested value.
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
+bool MAINPROCLINUX::Signal_ResolveFunctionName(void* addr, XSTRING& namefunc)
+{
+  Dl_info info;
+
+  namefunc.Empty();
+
+  namefunc = NL("?");
+
+  if(dladdr(addr, &info) == 0)
+    {    
+      return false;
+    }
+
+  if(!info.dli_sname)
+    {
+      return false;
+    }
+
+  int status = -1;
+  char* dem = abi::__cxa_demangle(info.dli_sname, nullptr, nullptr, &status);
+  
+  if(status == 0 && dem)
+    {
+      namefunc = dem;
+    }
+  else
+    {
+      namefunc = info.dli_sname;
+    }
+
+  free(dem);
+
+  return true;
+}
+
+void MAINPROCLINUX::Signal_PrintfStackTrace(FILE *out, unsigned int max_frames)
+{
+  void*  addrlist[max_frames+1];        // storage array for stack trace address data
+  XDWORD addrlen = 0;
+
+  memset(addrlist, 0, sizeof(addrlist));
+
+  addrlen = backtrace(addrlist, sizeof(addrlist) / sizeof(void*)); 
+
+  if(addrlen == 0)
+    {
+      Signal_Printf(true, LOG_SIGNAL, NL("Stack trace: Not available."));
+      return;
+
+    } else Signal_Printf(true, LOG_SIGNAL, NL("Stack trace: (%d) calls"), addrlen);
+
+  char** symbollist = backtrace_symbols(addrlist, addrlen);
+
+  for(int c=0; c<addrlen; c++)
+    {
+      XSTRING symbolstr = symbollist[c];
+      XSTRING namefunc;
+
+      MAINPROCLINUX::Signal_ResolveFunctionName(addrlist[c], namefunc);
+      
+      Signal_Printf(true, LOG_SIGNAL, NL("[%-64s] %s"), namefunc.Get(), symbolstr.Get());      
+    }
+}
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @fn         inline void MAINPROCLINUX::Signal_PrintfStackTrace(FILE *out, unsigned int max_frames)
+* @brief      nline void MAINPROCLINUX::Signal_PrintfStackTrace
+* @ingroup    PLATFORM_LINUX
+* 
+* @param[in]  out : Output out.
+* @param[in]  max_frames : Max frames value.
+* 
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
+
+/**-------------------------------------------------------------------------------------------------------------------
+* 
 * @fn         void MAINPROCLINUX::Clean()
 * @brief      Clean the attributes of the class: Default initialize
 * @note       INTERNAL
@@ -882,7 +1179,7 @@ void Signal_Ini(void)
   memset(&act, 0, sizeof act);
 
   sigemptyset(&act.sa_mask);
-  act.sa_handler = Signal_Handler;
+  act.sa_handler = MAINPROCLINUX::Signal_Handler;
   act.sa_flags = 0;
 
   int signalcap[] = {  SIGSEGV    , 
@@ -911,215 +1208,6 @@ void Signal_Ini(void)
 }
 
 
-/**-------------------------------------------------------------------------------------------------------------------
-* 
-* @fn         void Signal_Handler(int sign)
-* @brief      signal  handler
-* @ingroup    PLATFORM_LINUX
-* 
-* @param[in]  sign : Sign value.
-* 
-* 
-* --------------------------------------------------------------------------------------------------------------------*/
-static void Signal_Handler(int sign)
-{
-  XSTRING   signalstr;
-  XSTRING   description;
-  XSTRING   string;
-  bool      iserror = false;
-
-  allexceptiontext.Empty();
-
-  #ifdef APPFLOW_ACTIVE
-  APPFLOWBASE* app = NULL;
-  if(mainproclinux.GetAppMain())     
-    {
-      app = mainproclinux.GetAppMain()->GetApplication();
-    }
-
-  if(app)
-    {
-      if(app->GetExitType()!=APPFLOWBASE_EXITTYPE_UNKNOWN) 
-        {
-          return;
-        }
-    }
-  #endif
-
-  switch(sign)
-    {
-      case SIGSEGV    : iserror     = true;
-                        signalstr   = NL("SIGSEGV");
-                        description = NL("Segmentation fault.");
-                        break;
-
-      case SIGBUS     : iserror     = true;
-                        signalstr   = NL("SIGBUS");
-                        description = NL("Bus fault.");
-                        break;
-
-      case SIGFPE     : iserror     = true;
-                        signalstr   = NL("SIGFPE");
-                        description = NL("Erroneous arithmetic operation (such as divide by zero).");
-                        break;
-
-      case SIGABRT    : iserror     = true;
-                        signalstr   = NL("SIGABRT");
-                        description = NL("Error: Abnormal termination condition.");
-                        break;
-
-      case SIGSTKFLT  : iserror     = true;
-                        signalstr   = NL("SIGSTKFLT");
-                        description = NL("Error: Stack fault.");
-                        break;
-
-      case SIGILL     : iserror     = true;
-                        signalstr   = NL("SIGILL");
-                        description = NL("Error: Illegal instruction.");
-                        break;
-
-      case SIGHUP     : signalstr   = NL("SIGHUP");
-                        description = NL("Program hanged up.");
-                        break;
-
-      case SIGTERM    : signalstr   = NL("SIGTERM");
-                        description = NL("Termination request, sent to the program.");
-                        break;
-
-      case SIGINT     : signalstr   = NL("SIGINT");
-                        description = NL("External interrupt, usually initiated by the user.");
-                        break;
-
-      case SIGQUIT    : signalstr   = NL("SIGQUIT");
-                        description = NL("Terminal quit.");
-                        break;
-
-      case SIGTSTP    : signalstr   = NL("SIGTSTP");
-                        description = NL("Terminal stop signalstr.");
-                        break;
-
-      case SIGUSR1    :
-      case SIGUSR2    : signalstr = NL("SIGUSR");
-                        description = NL("User signal received.");
-                        break;
-    }
-
-  Signal_Printf(iserror, LOG_SIGNAL, NL("[%s %d] Error: %s"), signalstr.Get(), sign, description.Get());
-
-  #ifdef APPFLOW_ACTIVE
-  if(app)
-    {
-      if(app->GetTimerGlobal())
-        {
-          XSTRING string2;
-        
-          app->GetTimerGlobal()->GetMeasureString(string2, true);
-          Signal_Printf(iserror, LOG_SIGNAL, NL("Time working: %s."), string2.Get());
-        }
-    }
-  #endif
-
-  switch(sign)
-    {
-      case SIGSEGV    :
-      case SIGBUS     :
-      case SIGFPE     :
-      case SIGABRT    :
-      case SIGSTKFLT  :
-      case SIGILL     : { Signal_PrintfStackTrace();
-  
-                          string.Format(NL("SIGNAL %s: %s"), signalstr.Get(), description.Get());
-
-                          #ifdef DIO_ALERTS_ACTIVE
-                          DIOALERT* alert = GEN_DIOALERTS.CreateAlert(DIOALERTLEVEL_DANGER, string.Get(), allexceptiontext.Get());
-                          if(alert)
-                            {
-                              GEN_DIOALERTS.Send(DIOALERTSSENDER_ALL, DIOALERTS_CONDITIONS_ID_GENINTERN_EXCEPTION, alert);
-                              GEN_DELETE alert;
-                            }
-                          #endif
-
-                          allexceptiontext.Empty();
-
-                          fprintf(stderr, " \n");
-
-                          #ifdef APPFLOW_ACTIVE
-                          if(app)
-                            {
-                              app->SetExitType(APPFLOWBASE_EXITTYPE_BY_SERIOUSERROR);
-                              app->AppProc_End();
-                            }
-                          #endif
-
-                          signal(sign, SIG_DFL);
-                          kill(getpid(), sign);
-                        }
-                        break;
-
-      case SIGINT     :
-                        #ifdef APPFLOW_ACTIVE
-                        if(app) 
-                          {
-                            app->SetExitType(APPFLOWBASE_EXITTYPE_BY_USER);                                                  
-                          }
-                        #endif
-
-                        allexceptiontext.Empty();
-                        break;
-
-      case SIGQUIT    :
-                        #ifdef APPFLOW_ACTIVE
-                        if(app) 
-                          {
-                            app->SetExitType(APPFLOWBASE_EXITTYPE_BY_SHUTDOWN);
-                          } 
-                        #endif
-
-                        allexceptiontext.Empty();
-                        break;
-
-      case SIGHUP     :
-      case SIGTERM    : { XCHAR previous;
-                          XCHAR actual;
-
-                          #ifdef APPFLOW_ACTIVE
-                          if(app)
-                            {
-                              if(app->GetExitType() != APPFLOWBASE_EXITTYPE_UNKNOWN) 
-                                {
-                                  return;
-                                }
-                            }
-                          #endif
-
-                          if(Signal_RunLevel(previous, actual))
-                            {
-                              if(actual == _C('0'))
-                                {
-                                  #ifdef APPFLOW_ACTIVE
-                                  if(app) 
-                                    {
-                                      app->SetExitType(APPFLOWBASE_EXITTYPE_BY_SHUTDOWN);
-                                    }
-                                  #endif
-
-                                  allexceptiontext.Empty();
-                                  break;
-                                }
-                            }
-
-                          #ifdef APPFLOW_ACTIVE
-                          if(app) 
-                            {
-                              app->SetExitType(APPFLOWBASE_EXITTYPE_BY_USER);
-                             }
-                          #endif
-
-                          allexceptiontext.Empty();
-                        }
-                        break;
-    }
-}
 
 
 /**-------------------------------------------------------------------------------------------------------------------
@@ -1178,93 +1266,8 @@ bool Signal_Printf(bool iserror, XCHAR* title, XCHAR* mask, ...)
 }
 
 
-/**-------------------------------------------------------------------------------------------------------------------
-* 
-* @fn         inline bool Signal_ResolveFunctionName(void* addr, XSTRING& namefunc)
-* @brief      nline bool  signal  resolve function name
-* @ingroup    PLATFORM_LINUX
-* 
-* @param[in]  addr : Addr pointer to use.
-* @param[in]  namefunc : Namefunc value.
-* 
-* @return     static inline bool : Requested value.
-* 
-* --------------------------------------------------------------------------------------------------------------------*/
-static inline bool Signal_ResolveFunctionName(void* addr, XSTRING& namefunc)
-{
-  Dl_info info;
-
-  namefunc.Empty();
-
-  namefunc = NL("?");
-
-  if(dladdr(addr, &info) == 0)
-    {    
-      return false;
-    }
-
-  if(!info.dli_sname)
-    {
-      return false;
-    }
-
-  int status = -1;
-  char* dem = abi::__cxa_demangle(info.dli_sname, nullptr, nullptr, &status);
-  
-  if(status == 0 && dem)
-    {
-      namefunc = dem;
-    }
-  else
-    {
-      namefunc = info.dli_sname;
-    }
-
-  free(dem);
-
-  return true;
-}
 
 
-/**-------------------------------------------------------------------------------------------------------------------
-* 
-* @fn         inline void Signal_PrintfStackTrace(FILE *out, unsigned int max_frames)
-* @brief      nline void Signal_PrintfStackTrace
-* @ingroup    PLATFORM_LINUX
-* 
-* @param[in]  out : Output out.
-* @param[in]  max_frames : Max frames value.
-* 
-* 
-* --------------------------------------------------------------------------------------------------------------------*/
-static inline void Signal_PrintfStackTrace(FILE *out, unsigned int max_frames)
-{
-  void*  addrlist[max_frames+1];        // storage array for stack trace address data
-  XDWORD addrlen = 0;
-
-  memset(addrlist, 0, sizeof(addrlist));
-
-  addrlen = backtrace(addrlist, sizeof(addrlist) / sizeof(void*)); 
-
-  if(addrlen == 0)
-    {
-      Signal_Printf(true, LOG_SIGNAL, NL("Stack trace: Not available."));
-      return;
-
-    } else Signal_Printf(true, LOG_SIGNAL, NL("Stack trace: (%d) calls"), addrlen);
-
-  char** symbollist = backtrace_symbols(addrlist, addrlen);
-
-  for(int c=0; c<addrlen; c++)
-    {
-      XSTRING symbolstr = symbollist[c];
-      XSTRING namefunc;
-
-      Signal_ResolveFunctionName(addrlist[c], namefunc);
-      
-      Signal_Printf(true, LOG_SIGNAL, NL("[%-64s] %s"), namefunc.Get(), symbolstr.Get());      
-    }
-}
 
 
 /**-------------------------------------------------------------------------------------------------------------------

@@ -48,6 +48,7 @@ enum XFILEXMLELEMENTTYPE
   XFILEXMLELEMENTTYPE_COMMENT           ,
   XFILEXMLELEMENTTYPE_CDATA             ,
   XFILEXMLELEMENTTYPE_NORMAL            ,
+
 };
 
 enum XFILEXMLELEMENTTYPELINE
@@ -214,6 +215,9 @@ protected:
     bool                            is_multicomment;
 
   private:
+
+    static bool XFILEXML_IsCommentOpen(XSTRING& string);
+    static bool XFILEXML_IsCommentClose(XSTRING& string);
 
     void                            Clean                       ();
 };

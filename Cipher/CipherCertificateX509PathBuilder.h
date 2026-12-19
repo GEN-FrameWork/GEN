@@ -48,4 +48,7 @@ class CIPHERCERTIFICATEX509PATHBUILDER
   private:
     bool                                    SearchAll                          (CIPHERCERTIFICATEX509* current, XVECTOR<CIPHERCERTIFICATEX509*>& candidates, XVECTOR<CIPHERCERTIFICATEX509*>& roots, XVECTOR<XDWORD>& selected, XVECTOR<XVECTOR<XDWORD>*>& results, XDWORD maximumdepth, XDWORD maximumpaths, XDWORD& searchednodes);
     bool                                    IsTrusted                          (CIPHERCERTIFICATEX509* certificate, XVECTOR<CIPHERCERTIFICATEX509*>& roots);
+
+
+    static bool CIPHERCERTIFICATEX509PATHBUILDER_IssuerIdentifierMatches(CIPHERCERTIFICATEX509* certificate, CIPHERCERTIFICATEX509* issuer);
 };

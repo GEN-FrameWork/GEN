@@ -52,23 +52,6 @@
 
 
 
-/**-------------------------------------------------------------------------------------------------------------------
-* 
-* @fn         void DIOStreamTLS_BufferErase(XBUFFER& buffer)
-* @brief      Dio stream tls buffer erase
-* @ingroup    DATAIO
-* 
-* @param[in]  buffer : Buffer value.
-* 
-* --------------------------------------------------------------------------------------------------------------------*/
-static void DIOStreamTLS_BufferErase(XBUFFER& buffer)
-{
-  volatile XBYTE* data = buffer.Get();
-
-  for(XDWORD c=0; c<buffer.GetSize(); c++) data[c] = 0;
-
-  buffer.Delete();
-}
 
 
 
@@ -150,8 +133,8 @@ void DIOSTREAMTLSRECORD::End()
 {
   for(int c=0; c<DIOSTREAMTLSKEYSCHEDULE_MAXDIRECTIONS; c++)
     {
-      if(key[c] && key[c]->Get()) DIOStreamTLS_BufferErase((*key[c]->Get()));
-      DIOStreamTLS_BufferErase(IV[c]);
+      if(key[c] && key[c]->Get()) DIOSTREAMTLSRECORD::DIOStreamTLS_BufferErase((*key[c]->Get()));
+      DIOSTREAMTLSRECORD::DIOStreamTLS_BufferErase(IV[c]);
 
       if(cipher[c])
         {
@@ -204,8 +187,8 @@ bool DIOSTREAMTLSRECORD::ClearKeys(DIOSTREAMTLSKEYSCHEDULE_DIRECTION direction)
 {
   if(!isini || direction >= DIOSTREAMTLSKEYSCHEDULE_MAXDIRECTIONS) return false;
 
-  if(key[direction] && key[direction]->Get()) DIOStreamTLS_BufferErase((*key[direction]->Get()));
-  DIOStreamTLS_BufferErase(IV[direction]);
+  if(key[direction] && key[direction]->Get()) DIOSTREAMTLSRECORD::DIOStreamTLS_BufferErase((*key[direction]->Get()));
+  DIOSTREAMTLSRECORD::DIOStreamTLS_BufferErase(IV[direction]);
 
   if(cipher[direction]) { GEN_DELETE cipher[direction]; cipher[direction] = NULL; }
   if(key[direction])    { GEN_DELETE key[direction];    key[direction] = NULL; }
@@ -900,6 +883,25 @@ bool DIOSTREAMTLSRECORD::Protect_OneRecord(DIOSTREAMTLS_CONTENTTYPE contenttype,
   return true;
 }
 
+
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @fn         void DIOSTREAMTLSRECORD::DIOStreamTLS_BufferErase(XBUFFER& buffer)
+* @brief      Dio stream tls buffer erase
+* @ingroup    DATAIO
+* 
+* @param[in]  buffer : Buffer value.
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
+
+void DIOSTREAMTLSRECORD::DIOStreamTLS_BufferErase(XBUFFER& buffer)
+{
+  volatile XBYTE* data = buffer.Get();
+
+  for(XDWORD c=0; c<buffer.GetSize(); c++) data[c] = 0;
+
+  buffer.Delete();
+}
 
 /**-------------------------------------------------------------------------------------------------------------------
 *

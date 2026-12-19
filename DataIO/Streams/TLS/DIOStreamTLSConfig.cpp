@@ -390,214 +390,16 @@ XDWORD DIOSTREAMTLSMEMORYPOLICY::GetMaximumTrustCertificateSize() { return maxim
 XDWORD DIOSTREAMTLSMEMORYPOLICY::GetMaximumTrustStoreSize()       { return maximumtruststoresize; }
 
 
-/**-------------------------------------------------------------------------------------------------------------------
-* 
-* @fn         bool DIOSTREAMTLSCONFIG_IsCipherSuiteSupported(XWORD ciphersuite)
-* @brief      Is cipher suite supported
-* @ingroup    DATAIO
-* 
-* @param[in]  ciphersuite : Ciphersuite value.
-* 
-* @return     bool : true if the operation is successful; otherwise false.
-* 
-* --------------------------------------------------------------------------------------------------------------------*/
-static bool DIOSTREAMTLSCONFIG_IsCipherSuiteSupported(XWORD ciphersuite)
-{
-  switch(ciphersuite)
-    {
-      case DIOSTREAMTLS_MSG_CIPHER_AES_128_GCM_SHA256 :
-      case DIOSTREAMTLS_MSG_CIPHER_AES_256_GCM_SHA384 : return true;
-
-      #ifdef CIPHER_SYMMETRIC_CHACHA20POLY1305_ACTIVE
-
-      case DIOSTREAMTLS_MSG_CIPHER_CHACHA20_POLY1305_SHA256 : return true;
-
-      #endif
-
-      default : return false;
-    }
-}
 
 
-/**-------------------------------------------------------------------------------------------------------------------
-* 
-* @fn         bool DIOSTREAMTLSCONFIG_IsTLS12CipherSuiteSupported(XWORD ciphersuite)
-* @brief      Is tls12 cipher suite supported
-* @ingroup    DATAIO
-* 
-* @param[in]  ciphersuite : Ciphersuite value.
-* 
-* @return     bool : true if the operation is successful; otherwise false.
-* 
-* --------------------------------------------------------------------------------------------------------------------*/
-static bool DIOSTREAMTLSCONFIG_IsTLS12CipherSuiteSupported(XWORD ciphersuite)
-{
-  switch(ciphersuite)
-    {
-      case DIOSTREAMTLS12_CIPHER_ECDHE_RSA_WITH_AES_128_GCM_SHA256   :
-      case DIOSTREAMTLS12_CIPHER_ECDHE_RSA_WITH_AES_256_GCM_SHA384   :
-      case DIOSTREAMTLS12_CIPHER_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256 :
-      case DIOSTREAMTLS12_CIPHER_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384 : return true;
-
-      #ifdef CIPHER_SYMMETRIC_CHACHA20POLY1305_ACTIVE
-
-      case DIOSTREAMTLS_MSG_CIPHER_ECDHE_RSA_WITH_CHACHA20_POLY1305_SHA256   :
-      case DIOSTREAMTLS_MSG_CIPHER_ECDHE_ECDSA_WITH_CHACHA20_POLY1305_SHA256 : return true;
-
-      #endif
-
-                                                                    default : return false;
-    }
-}
 
 
-/**-------------------------------------------------------------------------------------------------------------------
-* 
-* @fn         bool DIOSTREAMTLSCONFIG_IsSupportedGroupSupported(XWORD group)
-* @brief      Is supported group supported
-* @ingroup    DATAIO
-* 
-* @param[in]  group : Group value.
-* 
-* @return     bool : true if the operation is successful; otherwise false.
-* 
-* --------------------------------------------------------------------------------------------------------------------*/
-static bool DIOSTREAMTLSCONFIG_IsSupportedGroupSupported(XWORD group)
-{
-  bool supported = (group == DIOSTREAMTLS_MSG_CURVEID_X25519)   ||
-                   (group == DIOSTREAMTLS_MSG_CURVEID_SECP256R1) ||
-                   (group == DIOSTREAMTLS_MSG_CURVEID_SECP384R1) ||
-                   (group == DIOSTREAMTLS_MSG_CURVEID_SECP521R1);
-
-  #ifdef CIPHER_ASYMMETRIC_MLKEM768_ACTIVE
-  supported = supported || (group == DIOSTREAMTLS_MSG_CURVEID_SECP256R1MLKEM768);
-  #endif
-
-  #ifdef CIPHER_ASYMMETRIC_MLKEM1024_ACTIVE
-  supported = supported || (group == DIOSTREAMTLS_MSG_CURVEID_SECP384R1MLKEM1024);
-  #endif
-
-  #if defined(CIPHER_ASYMMETRIC_X25519_ACTIVE) && defined(CIPHER_ASYMMETRIC_MLKEM768_ACTIVE)
-  supported = supported || (group == DIOSTREAMTLS_MSG_CURVEID_X25519MLKEM768);
-  #endif
-
-  return supported;
-}
 
 
-/**-------------------------------------------------------------------------------------------------------------------
-*
-* @fn         bool DIOSTREAMTLSCONFIG_IsHybridPQCGroup(XWORD group)
-* @brief      Return true when group is an RFC 10024 hybrid post-quantum key exchange group
-* @ingroup    DATAIO
-*
-* @param[in]  group : Named group identifier.
-*
-* @return     bool : true if the group is a hybrid PQC group compiled into this build.
-*
-* --------------------------------------------------------------------------------------------------------------------*/
-static bool DIOSTREAMTLSCONFIG_IsHybridPQCGroup(XWORD group)
-{
-  bool hybrid = false;
-
-  #ifdef CIPHER_ASYMMETRIC_MLKEM768_ACTIVE
-  hybrid = hybrid || (group == DIOSTREAMTLS_MSG_CURVEID_SECP256R1MLKEM768);
-  #endif
-
-  #ifdef CIPHER_ASYMMETRIC_MLKEM1024_ACTIVE
-  hybrid = hybrid || (group == DIOSTREAMTLS_MSG_CURVEID_SECP384R1MLKEM1024);
-  #endif
-
-  #if defined(CIPHER_ASYMMETRIC_X25519_ACTIVE) && defined(CIPHER_ASYMMETRIC_MLKEM768_ACTIVE)
-  hybrid = hybrid || (group == DIOSTREAMTLS_MSG_CURVEID_X25519MLKEM768);
-  #endif
-
-  return hybrid;
-}
 
 
-/**-------------------------------------------------------------------------------------------------------------------
-* 
-* @fn         bool DIOSTREAMTLSCONFIG_IsSignatureSchemeSupported(XWORD scheme, bool certificate)
-* @brief      Is signature scheme supported
-* @ingroup    DATAIO
-* 
-* @param[in]  scheme : Scheme value.
-* @param[in]  certificate : Certificate value.
-* 
-* @return     bool : true if the operation is successful; otherwise false.
-* 
-* --------------------------------------------------------------------------------------------------------------------*/
-static bool DIOSTREAMTLSCONFIG_IsSignatureSchemeSupported(XWORD scheme, bool certificate)
-{
-  switch(scheme)
-    {
-      #ifdef CIPHER_ASYMMETRIC_ED25519_ACTIVE
-      case DIOSTREAMTLS_MSG_SIGNATURESCHEME_ED25519                  : return true;
-      #endif
-      #ifdef CIPHER_ASYMMETRIC_MLDSA44_ACTIVE
-      case DIOSTREAMTLS_MSG_SIGNATURESCHEME_MLDSA44                  : return true;
-      #endif
-      #ifdef CIPHER_ASYMMETRIC_MLDSA65_ACTIVE
-      case DIOSTREAMTLS_MSG_SIGNATURESCHEME_MLDSA65                  : return true;
-      #endif
-      #ifdef CIPHER_ASYMMETRIC_MLDSA87_ACTIVE
-      case DIOSTREAMTLS_MSG_SIGNATURESCHEME_MLDSA87                  : return true;
-      #endif
-      case DIOSTREAMTLS_MSG_SIGNATURESCHEME_ECDSA_SECP256R1_SHA256 :
-      case DIOSTREAMTLS_MSG_SIGNATURESCHEME_ECDSA_SECP384R1_SHA384 :
-      case DIOSTREAMTLS_MSG_SIGNATURESCHEME_ECDSA_SECP521R1_SHA512 :
-      case DIOSTREAMTLS_MSG_SIGNATURESCHEME_RSA_PSS_RSAE_SHA256    :
-      case DIOSTREAMTLS_MSG_SIGNATURESCHEME_RSA_PSS_RSAE_SHA384    :
-      case DIOSTREAMTLS_MSG_SIGNATURESCHEME_RSA_PSS_RSAE_SHA512    :
-      case DIOSTREAMTLS_MSG_SIGNATURESCHEME_RSA_PSS_PSS_SHA256     :
-      case DIOSTREAMTLS_MSG_SIGNATURESCHEME_RSA_PSS_PSS_SHA384     :
-      case DIOSTREAMTLS_MSG_SIGNATURESCHEME_RSA_PSS_PSS_SHA512     : return true;
-      case DIOSTREAMTLS_MSG_SIGNATURESCHEME_RSA_PKCS1_SHA256       :
-      case DIOSTREAMTLS_MSG_SIGNATURESCHEME_RSA_PKCS1_SHA384       :
-      case DIOSTREAMTLS_MSG_SIGNATURESCHEME_RSA_PKCS1_SHA512       : return certificate;
-                                                               default : return false;
-    }
-}
 
 
-/**-------------------------------------------------------------------------------------------------------------------
-* 
-* @fn         bool DIOSTREAMTLSCONFIG_ServerNameMatch(XSTRING& pattern, XCHAR* servername)
-* @brief      Server name match
-* @ingroup    DATAIO
-* 
-* @param[in]  pattern : Pattern value.
-* @param[in]  servername : Pointer to servername.
-* 
-* @return     bool : true if the operation is successful; otherwise false.
-* 
-* --------------------------------------------------------------------------------------------------------------------*/
-static bool DIOSTREAMTLSCONFIG_ServerNameMatch(XSTRING& pattern, XCHAR* servername)
-{
-  XSTRING hostname;
-  int     dot;
-
-  if(!servername || !servername[0] || pattern.IsEmpty()) return false;
-
-  hostname = servername;
-
-  if(hostname.Character_GetLast() == _C('.')) hostname.DeleteLastCharacter();
-  if(pattern.Character_GetLast()  == _C('.')) pattern.DeleteLastCharacter();
-
-  if(!pattern.Compare(hostname, true)) return true;
-
-  if((pattern.GetSize() < 3) || (pattern[0] != _C('*')) || (pattern[1] != _C('.')) ||
-     (pattern.FindCharacter(_C('*'), 1) >= 0)) return false;
-
-  dot = hostname.FindCharacter(_C('.'));
-  if(dot <= 0) return false;
-
-  XSTRING hostnamesuffix(&hostname.Get()[dot]);
-  XSTRING patternsuffix(&pattern.Get()[1]);
-
-  return !hostnamesuffix.Compare(patternsuffix, true);
-}
 
 class DIOSTREAMTLSCONFIG_LOCK
 {
@@ -620,147 +422,18 @@ class DIOSTREAMTLSCONFIG_LOCK
 };
 
 
-/**-------------------------------------------------------------------------------------------------------------------
-* 
-* @fn         bool DIOSTREAMTLSCONFIG_AddUInt16BE(XBUFFER& buffer, XWORD value)
-* @brief      Add u int16 be
-* @ingroup    DATAIO
-* 
-* @param[in]  buffer : Buffer value.
-* @param[in]  value : Value value.
-* 
-* @return     bool : true if the operation is successful; otherwise false.
-* 
-* --------------------------------------------------------------------------------------------------------------------*/
-static bool DIOSTREAMTLSCONFIG_AddUInt16BE(XBUFFER& buffer, XWORD value)
-{
-  XBYTE data[2] = { (XBYTE)(value >> 8), (XBYTE)value };
-  return buffer.Add(data, sizeof(data));
-}
 
 
-/**-------------------------------------------------------------------------------------------------------------------
-* 
-* @fn         bool DIOSTREAMTLSCONFIG_AddUInt32BE(XBUFFER& buffer, XDWORD value)
-* @brief      Add u int32 be
-* @ingroup    DATAIO
-* 
-* @param[in]  buffer : Buffer value.
-* @param[in]  value : Value value.
-* 
-* @return     bool : true if the operation is successful; otherwise false.
-* 
-* --------------------------------------------------------------------------------------------------------------------*/
-static bool DIOSTREAMTLSCONFIG_AddUInt32BE(XBUFFER& buffer, XDWORD value)
-{
-  XBYTE data[4] = { (XBYTE)(value >> 24), (XBYTE)(value >> 16), (XBYTE)(value >> 8), (XBYTE)value };
-  return buffer.Add(data, sizeof(data));
-}
 
 
-/**-------------------------------------------------------------------------------------------------------------------
-* 
-* @fn         bool DIOSTREAMTLSCONFIG_AddUInt64BE(XBUFFER& buffer, XQWORD value)
-* @brief      Add u int64 be
-* @ingroup    DATAIO
-* 
-* @param[in]  buffer : Buffer value.
-* @param[in]  value : Value value.
-* 
-* @return     bool : true if the operation is successful; otherwise false.
-* 
-* --------------------------------------------------------------------------------------------------------------------*/
-static bool DIOSTREAMTLSCONFIG_AddUInt64BE(XBUFFER& buffer, XQWORD value)
-{
-  XBYTE data[8];
-  for(XDWORD c=0; c<sizeof(data); c++) data[c] = (XBYTE)(value >> ((sizeof(data)-1-c)*8));
-  return buffer.Add(data, sizeof(data));
-}
 
 
-/**-------------------------------------------------------------------------------------------------------------------
-* 
-* @fn         bool DIOSTREAMTLSCONFIG_GetUInt16BE(XBUFFER& buffer, XDWORD& position, XWORD& value)
-* @brief      Get u int16 be
-* @ingroup    DATAIO
-* 
-* @param[in]  buffer : Buffer value.
-* @param[in]  position : Position value.
-* @param[in]  value : Value value.
-* 
-* @return     bool : true if the operation is successful; otherwise false.
-* 
-* --------------------------------------------------------------------------------------------------------------------*/
-static bool DIOSTREAMTLSCONFIG_GetUInt16BE(XBUFFER& buffer, XDWORD& position, XWORD& value)
-{
-  if(position > buffer.GetSize() || (buffer.GetSize()-position) < 2) return false;
-  value = (XWORD)(((XWORD)buffer.Get()[position] << 8) | buffer.Get()[position+1]);
-  position += 2;
-  return true;
-}
 
 
-/**-------------------------------------------------------------------------------------------------------------------
-* 
-* @fn         bool DIOSTREAMTLSCONFIG_GetUInt32BE(XBUFFER& buffer, XDWORD& position, XDWORD& value)
-* @brief      Get u int32 be
-* @ingroup    DATAIO
-* 
-* @param[in]  buffer : Buffer value.
-* @param[in]  position : Position value.
-* @param[in]  value : Value value.
-* 
-* @return     bool : true if the operation is successful; otherwise false.
-* 
-* --------------------------------------------------------------------------------------------------------------------*/
-static bool DIOSTREAMTLSCONFIG_GetUInt32BE(XBUFFER& buffer, XDWORD& position, XDWORD& value)
-{
-  if(position > buffer.GetSize() || (buffer.GetSize()-position) < 4) return false;
-  value = ((XDWORD)buffer.Get()[position] << 24) | ((XDWORD)buffer.Get()[position+1] << 16) |
-          ((XDWORD)buffer.Get()[position+2] << 8) | buffer.Get()[position+3];
-  position += 4;
-  return true;
-}
 
 
-/**-------------------------------------------------------------------------------------------------------------------
-* 
-* @fn         bool DIOSTREAMTLSCONFIG_GetUInt64BE(XBUFFER& buffer, XDWORD& position, XQWORD& value)
-* @brief      Get u int64 be
-* @ingroup    DATAIO
-* 
-* @param[in]  buffer : Buffer value.
-* @param[in]  position : Position value.
-* @param[in]  value : Value value.
-* 
-* @return     bool : true if the operation is successful; otherwise false.
-* 
-* --------------------------------------------------------------------------------------------------------------------*/
-static bool DIOSTREAMTLSCONFIG_GetUInt64BE(XBUFFER& buffer, XDWORD& position, XQWORD& value)
-{
-  if(position > buffer.GetSize() || (buffer.GetSize()-position) < 8) return false;
-  value = 0;
-  for(XDWORD c=0; c<8; c++) value = (value << 8) | buffer.Get()[position+c];
-  position += 8;
-  return true;
-}
 
 
-/**-------------------------------------------------------------------------------------------------------------------
-* 
-* @fn         void DIOSTREAMTLSCONFIG_SecureZero(void* data, XDWORD size)
-* @brief      Secure zero
-* @ingroup    DATAIO
-* 
-* @param[in]  data : Pointer to data.
-* @param[in]  size : Size value.
-* 
-* --------------------------------------------------------------------------------------------------------------------*/
-static void DIOSTREAMTLSCONFIG_SecureZero(void* data, XDWORD size)
-{
-  volatile XBYTE* clean = (volatile XBYTE*)data;
-  while(size--) (*clean++) = 0;
-}
 
 
 /**-------------------------------------------------------------------------------------------------------------------
@@ -1123,49 +796,7 @@ void DIOSTREAMTLSSERVERCREDENTIALS::Clean()
 }
 
 
-/**-------------------------------------------------------------------------------------------------------------------
-* 
-* @fn         XQWORD DIOSTREAMTLSCONFIG_CurrentEpoch()
-* @brief      Current epoch
-* @ingroup    DATAIO
-* 
-* @return     XQWORD : Requested value.
-* 
-* --------------------------------------------------------------------------------------------------------------------*/
-static XQWORD DIOSTREAMTLSCONFIG_CurrentEpoch()
-{
-  XDATETIME* datetime = GEN_XFACTORY.CreateDateTime();
-  XQWORD     epoch    = 0;
 
-  if(datetime)
-    {
-      if(datetime->Read(false)) epoch = datetime->GetEPOCHFormat();
-      GEN_XFACTORY.DeleteDateTime(datetime);
-    }
-
-  return epoch;
-}
-
-/**-------------------------------------------------------------------------------------------------------------------
-* 
-* @fn         bool DIOSTREAMTLSCONFIG_ALPNFromType(DIOSTREAMTLS_ALPN_TYPE type, XBUFFER& protocol)
-* @brief      Alpn from type
-* @ingroup    DATAIO
-* 
-* @param[in]  type : Type value.
-* @param[in]  protocol : Protocol value.
-* 
-* @return     bool : true if the operation is successful; otherwise false.
-* 
-* --------------------------------------------------------------------------------------------------------------------*/
-static bool DIOSTREAMTLSCONFIG_ALPNFromType(DIOSTREAMTLS_ALPN_TYPE type, XBUFFER& protocol)
-{
-  protocol.Delete();
-  if(type == DIOSTREAMTLS_ALPN_TYPE_UNKNOWN) return true;
-  if(type == DIOSTREAMTLS_ALPN_TYPE_HTTP_1_1) { static XBYTE value[]={'h','t','t','p','/','1','.','1'}; return protocol.Add(value, sizeof(value)); }
-  if(type == DIOSTREAMTLS_ALPN_TYPE_HTTP_2)   { static XBYTE value[]={'h','2'}; return protocol.Add(value, sizeof(value)); }
-  return false;
-}
 
 
 /**-------------------------------------------------------------------------------------------------------------------
@@ -1398,7 +1029,7 @@ void DIOSTREAMTLS13SESSIONTICKET::SetMaximumEarlyDataSize(XDWORD size) { maximum
 * --------------------------------------------------------------------------------------------------------------------*/
 bool DIOSTREAMTLS13SESSIONTICKET::IsExpired()
 {
-  XQWORD now = DIOSTREAMTLSCONFIG_CurrentEpoch();
+  XQWORD now = DIOSTREAMTLSCONFIG::DIOSTREAMTLSCONFIG_CurrentEpoch();
   if(!now || !receivedepoch || !lifetime) return true;
   return (now < receivedepoch) || ((now - receivedepoch) >= lifetime);
 }
@@ -1415,7 +1046,7 @@ bool DIOSTREAMTLS13SESSIONTICKET::IsExpired()
 * --------------------------------------------------------------------------------------------------------------------*/
 XDWORD DIOSTREAMTLS13SESSIONTICKET::GetObfuscatedAge()
 {
-  XQWORD now = DIOSTREAMTLSCONFIG_CurrentEpoch();
+  XQWORD now = DIOSTREAMTLSCONFIG::DIOSTREAMTLSCONFIG_CurrentEpoch();
   if(!now || !receivedepoch || now < receivedepoch) return ticketageadd;
 
   XQWORD agems = (now - receivedepoch) * 1000ULL;
@@ -1561,7 +1192,7 @@ XWORD DIOSTREAMTLSCONFIG::GetCipherSuite()
 * --------------------------------------------------------------------------------------------------------------------*/
 void DIOSTREAMTLSCONFIG::SetCipherSuite(XWORD ciphersuite)
 {
-  if(IsFrozen() || !DIOSTREAMTLSCONFIG_IsCipherSuiteSupported(ciphersuite)) return;
+  if(IsFrozen() || !DIOSTREAMTLSCONFIG::DIOSTREAMTLSCONFIG_IsCipherSuiteSupported(ciphersuite)) return;
   ciphersuites.DeleteAll();
   ciphersuites.Add(ciphersuite);
 }
@@ -1595,7 +1226,7 @@ XVECTOR<XWORD>* DIOSTREAMTLSCONFIG::GetCipherSuites()
 * --------------------------------------------------------------------------------------------------------------------*/
 bool DIOSTREAMTLSCONFIG::CipherSuite_Add(XWORD ciphersuite)
 {
-  if(IsFrozen() || !DIOSTREAMTLSCONFIG_IsCipherSuiteSupported(ciphersuite)) return false;
+  if(IsFrozen() || !DIOSTREAMTLSCONFIG::DIOSTREAMTLSCONFIG_IsCipherSuiteSupported(ciphersuite)) return false;
 
   for(XDWORD c=0; c<ciphersuites.GetSize(); c++)
     {
@@ -1677,7 +1308,7 @@ XVECTOR<XWORD>* DIOSTREAMTLSCONFIG::GetTLS12CipherSuites()
 * --------------------------------------------------------------------------------------------------------------------*/
 bool DIOSTREAMTLSCONFIG::TLS12CipherSuite_Add(XWORD ciphersuite)
 {
-  if(IsFrozen() || !DIOSTREAMTLSCONFIG_IsTLS12CipherSuiteSupported(ciphersuite)) return false;
+  if(IsFrozen() || !DIOSTREAMTLSCONFIG::DIOSTREAMTLSCONFIG_IsTLS12CipherSuiteSupported(ciphersuite)) return false;
 
   for(XDWORD c=0; c<TLS12ciphersuites.GetSize(); c++)
     {
@@ -1734,7 +1365,7 @@ XVECTOR<XWORD>* DIOSTREAMTLSCONFIG::GetSupportedGroups()
 bool DIOSTREAMTLSCONFIG::SupportedGroup_Add(XWORD supportedgroup)
 {
   if(IsFrozen()) return false;
-  if(!DIOSTREAMTLSCONFIG_IsSupportedGroupSupported(supportedgroup)) return false;
+  if(!DIOSTREAMTLSCONFIG::DIOSTREAMTLSCONFIG_IsSupportedGroupSupported(supportedgroup)) return false;
 
   for(XDWORD c=0; c<supportedgroups.GetSize(); c++)
     {
@@ -1791,7 +1422,7 @@ XVECTOR<XWORD>* DIOSTREAMTLSCONFIG::GetSignatureSchemes()
 * --------------------------------------------------------------------------------------------------------------------*/
 bool DIOSTREAMTLSCONFIG::SignatureScheme_Add(XWORD signaturescheme)
 {
-  if(IsFrozen() || !DIOSTREAMTLSCONFIG_IsSignatureSchemeSupported(signaturescheme, false)) return false;
+  if(IsFrozen() || !DIOSTREAMTLSCONFIG::DIOSTREAMTLSCONFIG_IsSignatureSchemeSupported(signaturescheme, false)) return false;
 
   for(XDWORD c=0; c<signatureschemes.GetSize(); c++)
     {
@@ -1848,7 +1479,7 @@ XVECTOR<XWORD>* DIOSTREAMTLSCONFIG::GetCertificateSignatureSchemes()
 * --------------------------------------------------------------------------------------------------------------------*/
 bool DIOSTREAMTLSCONFIG::CertificateSignatureScheme_Add(XWORD signaturescheme)
 {
-  if(IsFrozen() || !DIOSTREAMTLSCONFIG_IsSignatureSchemeSupported(signaturescheme, true)) return false;
+  if(IsFrozen() || !DIOSTREAMTLSCONFIG::DIOSTREAMTLSCONFIG_IsSignatureSchemeSupported(signaturescheme, true)) return false;
 
   for(XDWORD c=0; c<certificatesignatureschemes.GetSize(); c++)
     {
@@ -2309,7 +1940,7 @@ bool DIOSTREAMTLSCONFIG::SetKeyExchangePolicy(DIOSTREAMTLS_KEYEXCHANGEPOLICY pol
 * --------------------------------------------------------------------------------------------------------------------*/
 bool DIOSTREAMTLSCONFIG::IsHybridPQCGroup(XWORD group)
 {
-  return DIOSTREAMTLSCONFIG_IsHybridPQCGroup(group);
+  return DIOSTREAMTLSCONFIG::DIOSTREAMTLSCONFIG_IsHybridPQCGroup(group);
 }
 
 
@@ -3132,7 +2763,7 @@ bool DIOSTREAMTLSCONFIG::ServerCredentials_Select(XCHAR* servername, XVECTOR<XBU
           XSTRING pattern((*credentials->GetServerName()));
           if(pattern.FindCharacter(_C('*')) >= 0) continue;
 
-          if(DIOSTREAMTLSCONFIG_ServerNameMatch(pattern, servername))
+          if(DIOSTREAMTLSCONFIG::DIOSTREAMTLSCONFIG_ServerNameMatch(pattern, servername))
             {
               certificatechain = credentials->GetCertificateChain();
               privatekey        = credentials->GetPrivateKey();
@@ -3149,7 +2780,7 @@ bool DIOSTREAMTLSCONFIG::ServerCredentials_Select(XCHAR* servername, XVECTOR<XBU
           XSTRING pattern((*credentials->GetServerName()));
           if(pattern.FindCharacter(_C('*')) < 0) continue;
 
-          if(DIOSTREAMTLSCONFIG_ServerNameMatch(pattern, servername))
+          if(DIOSTREAMTLSCONFIG::DIOSTREAMTLSCONFIG_ServerNameMatch(pattern, servername))
             {
               certificatechain = credentials->GetCertificateChain();
               privatekey        = credentials->GetPrivateKey();
@@ -3746,7 +3377,7 @@ bool DIOSTREAMTLSCONFIG::IsEarlyDataAcceptable()
 * --------------------------------------------------------------------------------------------------------------------*/
 bool DIOSTREAMTLSCONFIG::EarlyDataTicketAge_IsAcceptable(XQWORD issueepoch, XDWORD obfuscatedage, XDWORD ageadd)
 {
-  XQWORD now=DIOSTREAMTLSCONFIG_CurrentEpoch();
+  XQWORD now=DIOSTREAMTLSCONFIG::DIOSTREAMTLSCONFIG_CurrentEpoch();
   if(!now || !issueepoch || now<issueepoch) return false;
   XQWORD serverage64=(now-issueepoch)*1000ULL;
   if(serverage64>0xFFFFFFFFULL) return false;
@@ -3926,7 +3557,7 @@ bool DIOSTREAMTLSCONFIG::SessionTicketKeyRing_Rotate()
   if(status)
     {
       DIOSTREAMTLSCONFIG_LOCK lock(configmutex);
-      XQWORD now = DIOSTREAMTLSCONFIG_CurrentEpoch();
+      XQWORD now = DIOSTREAMTLSCONFIG::DIOSTREAMTLSCONFIG_CurrentEpoch();
       if(!lock.IsLocked() || !now || keyID == sessionticketserverkeycurrentID ||
          keyID == sessionticketserverkeypreviousID) status = false;
       if(status)
@@ -3971,7 +3602,7 @@ bool DIOSTREAMTLSCONFIG::SessionTicketKeyRing_Rotate()
         }
     }
 
-  DIOSTREAMTLSCONFIG_SecureZero(key, sizeof(key));
+  DIOSTREAMTLSCONFIG::DIOSTREAMTLSCONFIG_SecureZero(key, sizeof(key));
   if(status)
     {
       DIOSTREAMTLS_SESSIONTICKETKEYRING_SAVE save = NULL;
@@ -3983,6 +3614,7 @@ bool DIOSTREAMTLSCONFIG::SessionTicketKeyRing_Rotate()
     }
   return status;
 }
+
 
 
 /**-------------------------------------------------------------------------------------------------------------------
@@ -4024,15 +3656,15 @@ bool DIOSTREAMTLSCONFIG::SessionTicketKeyRing_Export(XBUFFER& wrappingkey, XBUFF
   }
 
   XBYTE zeros[32] = { 0 };
-  if(!DIOSTREAMTLSCONFIG_AddUInt64BE(plain, sessionticketserverkeygeneration) ||
-     !DIOSTREAMTLSCONFIG_AddUInt64BE(plain, currentID) ||
-     !DIOSTREAMTLSCONFIG_AddUInt64BE(plain, currentcreated) || !plain.Add(currentkey) ||
+  if(!DIOSTREAMTLSCONFIG::DIOSTREAMTLSCONFIG_AddUInt64BE(plain, sessionticketserverkeygeneration) ||
+     !DIOSTREAMTLSCONFIG::DIOSTREAMTLSCONFIG_AddUInt64BE(plain, currentID) ||
+     !DIOSTREAMTLSCONFIG::DIOSTREAMTLSCONFIG_AddUInt64BE(plain, currentcreated) || !plain.Add(currentkey) ||
      !plain.Add((XBYTE)(previouskey.GetSize() == 32)) ||
-     !DIOSTREAMTLSCONFIG_AddUInt64BE(plain, previousID) ||
-     !DIOSTREAMTLSCONFIG_AddUInt64BE(plain, previousexpires) ||
+     !DIOSTREAMTLSCONFIG::DIOSTREAMTLSCONFIG_AddUInt64BE(plain, previousID) ||
+     !DIOSTREAMTLSCONFIG::DIOSTREAMTLSCONFIG_AddUInt64BE(plain, previousexpires) ||
      !(previouskey.GetSize() == 32?plain.Add(previouskey):plain.Add(zeros, sizeof(zeros))) ||
-     !DIOSTREAMTLSCONFIG_AddUInt32BE(plain, rotationinterval) ||
-     !DIOSTREAMTLSCONFIG_AddUInt32BE(plain, ticketlifetime)) return false;
+     !DIOSTREAMTLSCONFIG::DIOSTREAMTLSCONFIG_AddUInt32BE(plain, rotationinterval) ||
+     !DIOSTREAMTLSCONFIG::DIOSTREAMTLSCONFIG_AddUInt32BE(plain, ticketlifetime)) return false;
 
   XRAND* random = GEN_XFACTORY.CreateRand();
   if(!random || !random->IsCryptographicallySecure())
@@ -4053,7 +3685,6 @@ bool DIOSTREAMTLSCONFIG::SessionTicketKeyRing_Export(XBUFFER& wrappingkey, XBUFF
   return encryptedkeyring.Add(header, sizeof(header)) && encryptedkeyring.Add(nonce) &&
          encryptedkeyring.Add((*cipher.GetResult())) && encryptedkeyring.Add(tag);
 }
-
 
 /**-------------------------------------------------------------------------------------------------------------------
 * 
@@ -4097,19 +3728,19 @@ bool DIOSTREAMTLSCONFIG::SessionTicketKeyRing_Import(XBUFFER& wrappingkey, XBUFF
   XDWORD position = 0;
   XQWORD generation = 0, currentID = 0, currentcreated = 0, previousID = 0, previousexpires = 0;
   XDWORD rotationinterval = 0, ticketlifetime = 0;
-  if(!DIOSTREAMTLSCONFIG_GetUInt64BE(plain, position, generation) ||
-     !DIOSTREAMTLSCONFIG_GetUInt64BE(plain, position, currentID) ||
-     !DIOSTREAMTLSCONFIG_GetUInt64BE(plain, position, currentcreated) ||
+  if(!DIOSTREAMTLSCONFIG::DIOSTREAMTLSCONFIG_GetUInt64BE(plain, position, generation) ||
+     !DIOSTREAMTLSCONFIG::DIOSTREAMTLSCONFIG_GetUInt64BE(plain, position, currentID) ||
+     !DIOSTREAMTLSCONFIG::DIOSTREAMTLSCONFIG_GetUInt64BE(plain, position, currentcreated) ||
      !currentkey.Add(plain.Get()+position, 32)) return false;
   position += 32;
   if(position >= plain.GetSize()) return false;
   XBYTE hasprevious = plain.Get()[position++];
-  if(hasprevious > 1 || !DIOSTREAMTLSCONFIG_GetUInt64BE(plain, position, previousID) ||
-     !DIOSTREAMTLSCONFIG_GetUInt64BE(plain, position, previousexpires) ||
+  if(hasprevious > 1 || !DIOSTREAMTLSCONFIG::DIOSTREAMTLSCONFIG_GetUInt64BE(plain, position, previousID) ||
+     !DIOSTREAMTLSCONFIG::DIOSTREAMTLSCONFIG_GetUInt64BE(plain, position, previousexpires) ||
      !previouskey.Add(plain.Get()+position, 32)) return false;
   position += 32;
-  if(!DIOSTREAMTLSCONFIG_GetUInt32BE(plain, position, rotationinterval) ||
-     !DIOSTREAMTLSCONFIG_GetUInt32BE(plain, position, ticketlifetime) || position != plain.GetSize() ||
+  if(!DIOSTREAMTLSCONFIG::DIOSTREAMTLSCONFIG_GetUInt32BE(plain, position, rotationinterval) ||
+     !DIOSTREAMTLSCONFIG::DIOSTREAMTLSCONFIG_GetUInt32BE(plain, position, ticketlifetime) || position != plain.GetSize() ||
      !currentID || !currentcreated || !rotationinterval ||
      rotationinterval > DIOSTREAMTLS13_SESSIONTICKET_MAX_LIFETIME || !ticketlifetime ||
      ticketlifetime > DIOSTREAMTLS13_SESSIONTICKET_MAX_LIFETIME) return false;
@@ -4242,7 +3873,7 @@ bool DIOSTREAMTLSCONFIG::SessionResumption_ServerInitialize()
     DIOSTREAMTLSCONFIG_LOCK lock(configmutex);
     if(!lock.IsLocked()) return false;
     if(!sessionresumptionactive) return true;
-    XQWORD now = DIOSTREAMTLSCONFIG_CurrentEpoch();
+    XQWORD now = DIOSTREAMTLSCONFIG::DIOSTREAMTLSCONFIG_CurrentEpoch();
     if(!now) return false;
     if((sessionticketserverkeycurrent.GetSize() == 32) && now >= sessionticketserverkeycurrentcreated &&
        ((now-sessionticketserverkeycurrentcreated) < sessionticketkeyrotationinterval))
@@ -4259,7 +3890,7 @@ bool DIOSTREAMTLSCONFIG::SessionResumption_ServerInitialize()
     {
       if(!SessionTicketKeyRing_Synchronize(false)) return false;
       DIOSTREAMTLSCONFIG_LOCK lock(configmutex);
-      XQWORD now = DIOSTREAMTLSCONFIG_CurrentEpoch();
+      XQWORD now = DIOSTREAMTLSCONFIG::DIOSTREAMTLSCONFIG_CurrentEpoch();
       if(!lock.IsLocked() || !now) return false;
       if((sessionticketserverkeycurrent.GetSize() == 32) && now >= sessionticketserverkeycurrentcreated &&
          ((now-sessionticketserverkeycurrentcreated) < sessionticketkeyrotationinterval)) return true;
@@ -4289,7 +3920,7 @@ bool DIOSTREAMTLSCONFIG::SessionResumption_ServerInitialize()
 bool DIOSTREAMTLSCONFIG::SessionTicket_Store(XCHAR* servername, XBUFFER& ticket, XBUFFER& PSK, XDWORD ageadd, XDWORD lifetime, XWORD ciphersuite, DIOSTREAMTLS_ALPN_TYPE applicationprotocol)
 {
   XBUFFER protocol;
-  if(!DIOSTREAMTLSCONFIG_ALPNFromType(applicationprotocol, protocol)) return false;
+  if(!DIOSTREAMTLSCONFIG::DIOSTREAMTLSCONFIG_ALPNFromType(applicationprotocol, protocol)) return false;
   return SessionTicket_StoreRaw(servername, ticket, PSK, ageadd, lifetime, ciphersuite, protocol.IsEmpty()?NULL:&protocol, 0);
 }
 
@@ -4342,7 +3973,7 @@ bool DIOSTREAMTLSCONFIG::SessionTicket_StoreRaw(XCHAR* servername, XBUFFER& tick
   stored->GetServerName()->Set(servername);
   stored->SetTicketAgeAdd(ageadd);
   stored->SetLifetime(lifetime);
-  stored->SetReceivedEpoch(DIOSTREAMTLSCONFIG_CurrentEpoch());
+  stored->SetReceivedEpoch(DIOSTREAMTLSCONFIG::DIOSTREAMTLSCONFIG_CurrentEpoch());
   stored->SetCipherSuite(ciphersuite);
   stored->SetApplicationProtocol(DIOSTREAMTLS_ALPN_TYPE_UNKNOWN);
   stored->SetMaximumEarlyDataSize(maximumearlydatasize);
@@ -4445,7 +4076,7 @@ bool DIOSTREAMTLSCONFIG::SessionTickets_Delete()
 bool DIOSTREAMTLSCONFIG::SessionTicket_Seal(XBUFFER& PSK, XWORD ciphersuite, DIOSTREAMTLS_ALPN_TYPE applicationprotocol, XCHAR* servername, XDWORD lifetime, XDWORD ageadd, XBUFFER& ticket, XDWORD maximumearlydatasize)
 {
   XBUFFER protocol;
-  if(!DIOSTREAMTLSCONFIG_ALPNFromType(applicationprotocol, protocol)) return false;
+  if(!DIOSTREAMTLSCONFIG::DIOSTREAMTLSCONFIG_ALPNFromType(applicationprotocol, protocol)) return false;
   return SessionTicket_SealRaw(PSK, ciphersuite, protocol.IsEmpty()?NULL:&protocol, servername, lifetime, ageadd, ticket, maximumearlydatasize);
 }
 
@@ -4483,7 +4114,7 @@ bool DIOSTREAMTLSCONFIG::SessionTicket_SealRaw(XBUFFER& PSK, XWORD ciphersuite, 
   CIPHERKEYSYMMETRICAL key;
   CIPHERAESGCM cipher;
   XRAND* random = GEN_XFACTORY.CreateRand();
-  XQWORD issueepoch = DIOSTREAMTLSCONFIG_CurrentEpoch();
+  XQWORD issueepoch = DIOSTREAMTLSCONFIG::DIOSTREAMTLSCONFIG_CurrentEpoch();
   XBYTE namelength = 0;
 
   {
@@ -4516,21 +4147,21 @@ bool DIOSTREAMTLSCONFIG::SessionTicket_SealRaw(XBUFFER& PSK, XWORD ciphersuite, 
   if(!status) return false;
 
   XBYTE protocolsize = applicationprotocol?(XBYTE)applicationprotocol->GetSize():0;
-  if(!plain.Add((XBYTE)4) || !DIOSTREAMTLSCONFIG_AddUInt64BE(plain, issueepoch) ||
-     !DIOSTREAMTLSCONFIG_AddUInt32BE(plain, lifetime) || !DIOSTREAMTLSCONFIG_AddUInt32BE(plain, ageadd) ||
-     !DIOSTREAMTLSCONFIG_AddUInt16BE(plain, ciphersuite) || !DIOSTREAMTLSCONFIG_AddUInt32BE(plain, maximumearlydatasize) || !plain.Add(protocolsize) ||
+  if(!plain.Add((XBYTE)4) || !DIOSTREAMTLSCONFIG::DIOSTREAMTLSCONFIG_AddUInt64BE(plain, issueepoch) ||
+     !DIOSTREAMTLSCONFIG::DIOSTREAMTLSCONFIG_AddUInt32BE(plain, lifetime) || !DIOSTREAMTLSCONFIG::DIOSTREAMTLSCONFIG_AddUInt32BE(plain, ageadd) ||
+     !DIOSTREAMTLSCONFIG::DIOSTREAMTLSCONFIG_AddUInt16BE(plain, ciphersuite) || !DIOSTREAMTLSCONFIG::DIOSTREAMTLSCONFIG_AddUInt32BE(plain, maximumearlydatasize) || !plain.Add(protocolsize) ||
      (protocolsize && !plain.Add((*applicationprotocol))) || !plain.Add((XBYTE)PSK.GetSize()) ||
      !plain.Add(PSK) || !plain.Add(namelength)) return false;
 
   for(XDWORD c=0; c<namelength; c++) if(!plain.Add((XBYTE)servername[c])) return false;
 
   static XBYTE aadbytes[] = { 'G','E','N','-','T','L','S','1','3','-','T','I','C','K','E','T','-','4' };
-  if(!aad.Add(aadbytes, sizeof(aadbytes)) || !DIOSTREAMTLSCONFIG_AddUInt64BE(aad, keyID) ||
+  if(!aad.Add(aadbytes, sizeof(aadbytes)) || !DIOSTREAMTLSCONFIG::DIOSTREAMTLSCONFIG_AddUInt64BE(aad, keyID) ||
      !key.Set(sealingkey) || !cipher.SetKey(&key) ||
      !cipher.CipherAEAD(plain.Get(), plain.GetSize(), nonce, aad, tag) || !cipher.GetResult()) return false;
 
   ticket.Delete();
-  if(!DIOSTREAMTLSCONFIG_AddUInt64BE(ticket, keyID) || !ticket.Add(nonce) ||
+  if(!DIOSTREAMTLSCONFIG::DIOSTREAMTLSCONFIG_AddUInt64BE(ticket, keyID) || !ticket.Add(nonce) ||
      !ticket.Add((*cipher.GetResult())) || !ticket.Add(tag)) return false;
   return true;
 }
@@ -4604,10 +4235,10 @@ bool DIOSTREAMTLSCONFIG::SessionTicket_OpenRaw(XBUFFER& ticket, XBUFFER& PSK, XW
   XSECUREBUFFER openingkey;
   XQWORD keyID = 0;
   XDWORD ticketposition = 0;
-  if(!DIOSTREAMTLSCONFIG_GetUInt64BE(ticket, ticketposition, keyID)) return false;
+  if(!DIOSTREAMTLSCONFIG::DIOSTREAMTLSCONFIG_GetUInt64BE(ticket, ticketposition, keyID)) return false;
   {
     DIOSTREAMTLSCONFIG_LOCK lock(configmutex);
-    XQWORD now = DIOSTREAMTLSCONFIG_CurrentEpoch();
+    XQWORD now = DIOSTREAMTLSCONFIG::DIOSTREAMTLSCONFIG_CurrentEpoch();
     if(!lock.IsLocked()) return false;
     if(!sessionresumptionactive) return false;
     if(keyID == sessionticketserverkeycurrentID) openingkey.Add(sessionticketserverkeycurrent);
@@ -4622,7 +4253,7 @@ bool DIOSTREAMTLSCONFIG::SessionTicket_OpenRaw(XBUFFER& ticket, XBUFFER& PSK, XW
      !tag.Add(ticket.Get() + sizeof(XQWORD) + CIPHERAESGCM_NONCESIZE + ciphertextsize, CIPHERAESGCM_TAGSIZE)) return false;
 
   static XBYTE aadbytes4[] = { 'G','E','N','-','T','L','S','1','3','-','T','I','C','K','E','T','-','4' };
-  if(!aad.Add(aadbytes4, sizeof(aadbytes4)) || !DIOSTREAMTLSCONFIG_AddUInt64BE(aad, keyID) ||
+  if(!aad.Add(aadbytes4, sizeof(aadbytes4)) || !DIOSTREAMTLSCONFIG::DIOSTREAMTLSCONFIG_AddUInt64BE(aad, keyID) ||
      !key.Set(openingkey) || !cipher.SetKey(&key)) return false;
 
   XSECUREBUFFER plain;
@@ -4636,7 +4267,7 @@ bool DIOSTREAMTLSCONFIG::SessionTicket_OpenRaw(XBUFFER& ticket, XBUFFER& PSK, XW
       XBUFFER aad3;
       CIPHERAESGCM cipher3;
       static XBYTE aadbytes3[] = { 'G','E','N','-','T','L','S','1','3','-','T','I','C','K','E','T','-','3' };
-      if(!aad3.Add(aadbytes3, sizeof(aadbytes3)) || !DIOSTREAMTLSCONFIG_AddUInt64BE(aad3, keyID) || !cipher3.SetKey(&key) ||
+      if(!aad3.Add(aadbytes3, sizeof(aadbytes3)) || !DIOSTREAMTLSCONFIG::DIOSTREAMTLSCONFIG_AddUInt64BE(aad3, keyID) || !cipher3.SetKey(&key) ||
          !cipher3.UncipherAEAD(ciphertext.Get(), ciphertext.GetSize(), nonce, aad3, tag) || !cipher3.GetResult() ||
          !plain.Add((*cipher3.GetResult()))) return false;
     }
@@ -4650,11 +4281,11 @@ bool DIOSTREAMTLSCONFIG::SessionTicket_OpenRaw(XBUFFER& ticket, XBUFFER& PSK, XW
   if(position >= plain.GetSize()) return false;
   version = plain.Get()[position++];
   maximumearlydatasize = 0;
-  if((version != 3 && version != 4) || !DIOSTREAMTLSCONFIG_GetUInt64BE(plain, position, issueepoch) ||
-     !DIOSTREAMTLSCONFIG_GetUInt32BE(plain, position, lifetime) ||
-     !DIOSTREAMTLSCONFIG_GetUInt32BE(plain, position, ageadd) ||
-     !DIOSTREAMTLSCONFIG_GetUInt16BE(plain, position, ciphersuite)) return false;
-  if(version==4 && (!DIOSTREAMTLSCONFIG_GetUInt32BE(plain, position, maximumearlydatasize) ||
+  if((version != 3 && version != 4) || !DIOSTREAMTLSCONFIG::DIOSTREAMTLSCONFIG_GetUInt64BE(plain, position, issueepoch) ||
+     !DIOSTREAMTLSCONFIG::DIOSTREAMTLSCONFIG_GetUInt32BE(plain, position, lifetime) ||
+     !DIOSTREAMTLSCONFIG::DIOSTREAMTLSCONFIG_GetUInt32BE(plain, position, ageadd) ||
+     !DIOSTREAMTLSCONFIG::DIOSTREAMTLSCONFIG_GetUInt16BE(plain, position, ciphersuite)) return false;
+  if(version==4 && (!DIOSTREAMTLSCONFIG::DIOSTREAMTLSCONFIG_GetUInt32BE(plain, position, maximumearlydatasize) ||
                     maximumearlydatasize > DIOSTREAMTLS13_EARLYDATA_MAXSIZE)) return false;
   if(position >= plain.GetSize()) return false;
   protocolsize = plain.Get()[position++];
@@ -4681,7 +4312,7 @@ bool DIOSTREAMTLSCONFIG::SessionTicket_OpenRaw(XBUFFER& ticket, XBUFFER& PSK, XW
       servername.Add((XCHAR)character);
     }
 
-  XQWORD now = DIOSTREAMTLSCONFIG_CurrentEpoch();
+  XQWORD now = DIOSTREAMTLSCONFIG::DIOSTREAMTLSCONFIG_CurrentEpoch();
   if(!now || !issueepoch || now < issueepoch || !lifetime ||
      lifetime > DIOSTREAMTLS13_SESSIONTICKET_MAX_LIFETIME || (now - issueepoch) >= lifetime)
     {
@@ -4729,7 +4360,7 @@ bool DIOSTREAMTLSCONFIG::CryptographicPolicy_Validate()
       bool hybridgroup = false;
       for(XDWORD c=0; c<supportedgroups.GetSize(); c++)
         {
-          if(DIOSTREAMTLSCONFIG_IsHybridPQCGroup(supportedgroups.Get(c)))
+          if(DIOSTREAMTLSCONFIG::DIOSTREAMTLSCONFIG_IsHybridPQCGroup(supportedgroups.Get(c)))
             {
               hybridgroup = true;
               break;
@@ -4740,16 +4371,16 @@ bool DIOSTREAMTLSCONFIG::CryptographicPolicy_Validate()
     }
 
   for(XDWORD c=0; c<ciphersuites.GetSize(); c++)
-    if(!DIOSTREAMTLSCONFIG_IsCipherSuiteSupported(ciphersuites.Get(c))) return false;
+    if(!DIOSTREAMTLSCONFIG::DIOSTREAMTLSCONFIG_IsCipherSuiteSupported(ciphersuites.Get(c))) return false;
 
   for(XDWORD c=0; c<TLS12ciphersuites.GetSize(); c++)
-    if(!DIOSTREAMTLSCONFIG_IsTLS12CipherSuiteSupported(TLS12ciphersuites.Get(c))) return false;
+    if(!DIOSTREAMTLSCONFIG::DIOSTREAMTLSCONFIG_IsTLS12CipherSuiteSupported(TLS12ciphersuites.Get(c))) return false;
 
   bool TLS12group = false;
   for(XDWORD c=0; c<supportedgroups.GetSize(); c++)
     {
       XWORD group = supportedgroups.Get(c);
-      if(!DIOSTREAMTLSCONFIG_IsSupportedGroupSupported(group)) return false;
+      if(!DIOSTREAMTLSCONFIG::DIOSTREAMTLSCONFIG_IsSupportedGroupSupported(group)) return false;
       if((group == DIOSTREAMTLS_MSG_CURVEID_X25519) ||
          (group == DIOSTREAMTLS_MSG_CURVEID_SECP256R1) ||
          (group == DIOSTREAMTLS_MSG_CURVEID_SECP384R1) ||
@@ -4761,7 +4392,7 @@ bool DIOSTREAMTLSCONFIG::CryptographicPolicy_Validate()
   for(XDWORD c=0; c<signatureschemes.GetSize(); c++)
     {
       XWORD scheme = signatureschemes.Get(c);
-      if(!DIOSTREAMTLSCONFIG_IsSignatureSchemeSupported(scheme, false)) return false;
+      if(!DIOSTREAMTLSCONFIG::DIOSTREAMTLSCONFIG_IsSignatureSchemeSupported(scheme, false)) return false;
       if((scheme == DIOSTREAMTLS_MSG_SIGNATURESCHEME_RSA_PSS_RSAE_SHA256) ||
          (scheme == DIOSTREAMTLS_MSG_SIGNATURESCHEME_RSA_PSS_RSAE_SHA384) ||
          (scheme == DIOSTREAMTLS_MSG_SIGNATURESCHEME_RSA_PSS_RSAE_SHA512) ||
@@ -4774,7 +4405,7 @@ bool DIOSTREAMTLSCONFIG::CryptographicPolicy_Validate()
     }
 
   for(XDWORD c=0; c<certificatesignatureschemes.GetSize(); c++)
-    if(!DIOSTREAMTLSCONFIG_IsSignatureSchemeSupported(certificatesignatureschemes.Get(c), true)) return false;
+    if(!DIOSTREAMTLSCONFIG::DIOSTREAMTLSCONFIG_IsSignatureSchemeSupported(certificatesignatureschemes.Get(c), true)) return false;
 
   if(TLS12enabled)
     {
@@ -4874,6 +4505,390 @@ bool DIOSTREAMTLSCONFIG::MemoryPolicy_Validate()
   return true;
 }
 
+
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @fn         bool DIOSTREAMTLSCONFIG::DIOSTREAMTLSCONFIG_IsCipherSuiteSupported(XWORD ciphersuite)
+* @brief      Is cipher suite supported
+* @ingroup    DATAIO
+* 
+* @param[in]  ciphersuite : Ciphersuite value.
+* 
+* @return     bool : true if the operation is successful; otherwise false.
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
+bool DIOSTREAMTLSCONFIG::DIOSTREAMTLSCONFIG_IsCipherSuiteSupported(XWORD ciphersuite)
+{
+  switch(ciphersuite)
+    {
+      case DIOSTREAMTLS_MSG_CIPHER_AES_128_GCM_SHA256 :
+      case DIOSTREAMTLS_MSG_CIPHER_AES_256_GCM_SHA384 : return true;
+
+      #ifdef CIPHER_SYMMETRIC_CHACHA20POLY1305_ACTIVE
+
+      case DIOSTREAMTLS_MSG_CIPHER_CHACHA20_POLY1305_SHA256 : return true;
+
+      #endif
+
+      default : return false;
+    }
+}
+
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @fn         bool DIOSTREAMTLSCONFIG::DIOSTREAMTLSCONFIG_IsTLS12CipherSuiteSupported(XWORD ciphersuite)
+* @brief      Is tls12 cipher suite supported
+* @ingroup    DATAIO
+* 
+* @param[in]  ciphersuite : Ciphersuite value.
+* 
+* @return     bool : true if the operation is successful; otherwise false.
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
+bool DIOSTREAMTLSCONFIG::DIOSTREAMTLSCONFIG_IsTLS12CipherSuiteSupported(XWORD ciphersuite)
+{
+  switch(ciphersuite)
+    {
+      case DIOSTREAMTLS12_CIPHER_ECDHE_RSA_WITH_AES_128_GCM_SHA256   :
+      case DIOSTREAMTLS12_CIPHER_ECDHE_RSA_WITH_AES_256_GCM_SHA384   :
+      case DIOSTREAMTLS12_CIPHER_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256 :
+      case DIOSTREAMTLS12_CIPHER_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384 : return true;
+
+      #ifdef CIPHER_SYMMETRIC_CHACHA20POLY1305_ACTIVE
+
+      case DIOSTREAMTLS_MSG_CIPHER_ECDHE_RSA_WITH_CHACHA20_POLY1305_SHA256   :
+      case DIOSTREAMTLS_MSG_CIPHER_ECDHE_ECDSA_WITH_CHACHA20_POLY1305_SHA256 : return true;
+
+      #endif
+
+                                                                    default : return false;
+    }
+}
+
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @fn         bool DIOSTREAMTLSCONFIG::DIOSTREAMTLSCONFIG_IsSupportedGroupSupported(XWORD group)
+* @brief      Is supported group supported
+* @ingroup    DATAIO
+* 
+* @param[in]  group : Group value.
+* 
+* @return     bool : true if the operation is successful; otherwise false.
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
+bool DIOSTREAMTLSCONFIG::DIOSTREAMTLSCONFIG_IsSupportedGroupSupported(XWORD group)
+{
+  bool supported = (group == DIOSTREAMTLS_MSG_CURVEID_X25519)   ||
+                   (group == DIOSTREAMTLS_MSG_CURVEID_SECP256R1) ||
+                   (group == DIOSTREAMTLS_MSG_CURVEID_SECP384R1) ||
+                   (group == DIOSTREAMTLS_MSG_CURVEID_SECP521R1);
+
+  #ifdef CIPHER_ASYMMETRIC_MLKEM768_ACTIVE
+  supported = supported || (group == DIOSTREAMTLS_MSG_CURVEID_SECP256R1MLKEM768);
+  #endif
+
+  #ifdef CIPHER_ASYMMETRIC_MLKEM1024_ACTIVE
+  supported = supported || (group == DIOSTREAMTLS_MSG_CURVEID_SECP384R1MLKEM1024);
+  #endif
+
+  #if defined(CIPHER_ASYMMETRIC_X25519_ACTIVE) && defined(CIPHER_ASYMMETRIC_MLKEM768_ACTIVE)
+  supported = supported || (group == DIOSTREAMTLS_MSG_CURVEID_X25519MLKEM768);
+  #endif
+
+  return supported;
+}
+
+/**-------------------------------------------------------------------------------------------------------------------
+*
+* @fn         bool DIOSTREAMTLSCONFIG::DIOSTREAMTLSCONFIG_IsHybridPQCGroup(XWORD group)
+* @brief      Return true when group is an RFC 10024 hybrid post-quantum key exchange group
+* @ingroup    DATAIO
+*
+* @param[in]  group : Named group identifier.
+*
+* @return     bool : true if the group is a hybrid PQC group compiled into this build.
+*
+* --------------------------------------------------------------------------------------------------------------------*/
+bool DIOSTREAMTLSCONFIG::DIOSTREAMTLSCONFIG_IsHybridPQCGroup(XWORD group)
+{
+  bool hybrid = false;
+
+  #ifdef CIPHER_ASYMMETRIC_MLKEM768_ACTIVE
+  hybrid = hybrid || (group == DIOSTREAMTLS_MSG_CURVEID_SECP256R1MLKEM768);
+  #endif
+
+  #ifdef CIPHER_ASYMMETRIC_MLKEM1024_ACTIVE
+  hybrid = hybrid || (group == DIOSTREAMTLS_MSG_CURVEID_SECP384R1MLKEM1024);
+  #endif
+
+  #if defined(CIPHER_ASYMMETRIC_X25519_ACTIVE) && defined(CIPHER_ASYMMETRIC_MLKEM768_ACTIVE)
+  hybrid = hybrid || (group == DIOSTREAMTLS_MSG_CURVEID_X25519MLKEM768);
+  #endif
+
+  return hybrid;
+}
+
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @fn         bool DIOSTREAMTLSCONFIG::DIOSTREAMTLSCONFIG_IsSignatureSchemeSupported(XWORD scheme, bool certificate)
+* @brief      Is signature scheme supported
+* @ingroup    DATAIO
+* 
+* @param[in]  scheme : Scheme value.
+* @param[in]  certificate : Certificate value.
+* 
+* @return     bool : true if the operation is successful; otherwise false.
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
+bool DIOSTREAMTLSCONFIG::DIOSTREAMTLSCONFIG_IsSignatureSchemeSupported(XWORD scheme, bool certificate)
+{
+  switch(scheme)
+    {
+      #ifdef CIPHER_ASYMMETRIC_ED25519_ACTIVE
+      case DIOSTREAMTLS_MSG_SIGNATURESCHEME_ED25519                  : return true;
+      #endif
+      #ifdef CIPHER_ASYMMETRIC_MLDSA44_ACTIVE
+      case DIOSTREAMTLS_MSG_SIGNATURESCHEME_MLDSA44                  : return true;
+      #endif
+      #ifdef CIPHER_ASYMMETRIC_MLDSA65_ACTIVE
+      case DIOSTREAMTLS_MSG_SIGNATURESCHEME_MLDSA65                  : return true;
+      #endif
+      #ifdef CIPHER_ASYMMETRIC_MLDSA87_ACTIVE
+      case DIOSTREAMTLS_MSG_SIGNATURESCHEME_MLDSA87                  : return true;
+      #endif
+      case DIOSTREAMTLS_MSG_SIGNATURESCHEME_ECDSA_SECP256R1_SHA256 :
+      case DIOSTREAMTLS_MSG_SIGNATURESCHEME_ECDSA_SECP384R1_SHA384 :
+      case DIOSTREAMTLS_MSG_SIGNATURESCHEME_ECDSA_SECP521R1_SHA512 :
+      case DIOSTREAMTLS_MSG_SIGNATURESCHEME_RSA_PSS_RSAE_SHA256    :
+      case DIOSTREAMTLS_MSG_SIGNATURESCHEME_RSA_PSS_RSAE_SHA384    :
+      case DIOSTREAMTLS_MSG_SIGNATURESCHEME_RSA_PSS_RSAE_SHA512    :
+      case DIOSTREAMTLS_MSG_SIGNATURESCHEME_RSA_PSS_PSS_SHA256     :
+      case DIOSTREAMTLS_MSG_SIGNATURESCHEME_RSA_PSS_PSS_SHA384     :
+      case DIOSTREAMTLS_MSG_SIGNATURESCHEME_RSA_PSS_PSS_SHA512     : return true;
+      case DIOSTREAMTLS_MSG_SIGNATURESCHEME_RSA_PKCS1_SHA256       :
+      case DIOSTREAMTLS_MSG_SIGNATURESCHEME_RSA_PKCS1_SHA384       :
+      case DIOSTREAMTLS_MSG_SIGNATURESCHEME_RSA_PKCS1_SHA512       : return certificate;
+                                                               default : return false;
+    }
+}
+
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @fn         bool DIOSTREAMTLSCONFIG::DIOSTREAMTLSCONFIG_ServerNameMatch(XSTRING& pattern, XCHAR* servername)
+* @brief      Server name match
+* @ingroup    DATAIO
+* 
+* @param[in]  pattern : Pattern value.
+* @param[in]  servername : Pointer to servername.
+* 
+* @return     bool : true if the operation is successful; otherwise false.
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
+bool DIOSTREAMTLSCONFIG::DIOSTREAMTLSCONFIG_ServerNameMatch(XSTRING& pattern, XCHAR* servername)
+{
+  XSTRING hostname;
+  int     dot;
+
+  if(!servername || !servername[0] || pattern.IsEmpty()) return false;
+
+  hostname = servername;
+
+  if(hostname.Character_GetLast() == _C('.')) hostname.DeleteLastCharacter();
+  if(pattern.Character_GetLast()  == _C('.')) pattern.DeleteLastCharacter();
+
+  if(!pattern.Compare(hostname, true)) return true;
+
+  if((pattern.GetSize() < 3) || (pattern[0] != _C('*')) || (pattern[1] != _C('.')) ||
+     (pattern.FindCharacter(_C('*'), 1) >= 0)) return false;
+
+  dot = hostname.FindCharacter(_C('.'));
+  if(dot <= 0) return false;
+
+  XSTRING hostnamesuffix(&hostname.Get()[dot]);
+  XSTRING patternsuffix(&pattern.Get()[1]);
+
+  return !hostnamesuffix.Compare(patternsuffix, true);
+}
+
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @fn         bool DIOSTREAMTLSCONFIG::DIOSTREAMTLSCONFIG_AddUInt16BE(XBUFFER& buffer, XWORD value)
+* @brief      Add u int16 be
+* @ingroup    DATAIO
+* 
+* @param[in]  buffer : Buffer value.
+* @param[in]  value : Value value.
+* 
+* @return     bool : true if the operation is successful; otherwise false.
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
+bool DIOSTREAMTLSCONFIG::DIOSTREAMTLSCONFIG_AddUInt16BE(XBUFFER& buffer, XWORD value)
+{
+  XBYTE data[2] = { (XBYTE)(value >> 8), (XBYTE)value };
+  return buffer.Add(data, sizeof(data));
+}
+
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @fn         bool DIOSTREAMTLSCONFIG::DIOSTREAMTLSCONFIG_AddUInt32BE(XBUFFER& buffer, XDWORD value)
+* @brief      Add u int32 be
+* @ingroup    DATAIO
+* 
+* @param[in]  buffer : Buffer value.
+* @param[in]  value : Value value.
+* 
+* @return     bool : true if the operation is successful; otherwise false.
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
+bool DIOSTREAMTLSCONFIG::DIOSTREAMTLSCONFIG_AddUInt32BE(XBUFFER& buffer, XDWORD value)
+{
+  XBYTE data[4] = { (XBYTE)(value >> 24), (XBYTE)(value >> 16), (XBYTE)(value >> 8), (XBYTE)value };
+  return buffer.Add(data, sizeof(data));
+}
+
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @fn         bool DIOSTREAMTLSCONFIG::DIOSTREAMTLSCONFIG_AddUInt64BE(XBUFFER& buffer, XQWORD value)
+* @brief      Add u int64 be
+* @ingroup    DATAIO
+* 
+* @param[in]  buffer : Buffer value.
+* @param[in]  value : Value value.
+* 
+* @return     bool : true if the operation is successful; otherwise false.
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
+bool DIOSTREAMTLSCONFIG::DIOSTREAMTLSCONFIG_AddUInt64BE(XBUFFER& buffer, XQWORD value)
+{
+  XBYTE data[8];
+  for(XDWORD c=0; c<sizeof(data); c++) data[c] = (XBYTE)(value >> ((sizeof(data)-1-c)*8));
+  return buffer.Add(data, sizeof(data));
+}
+
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @fn         bool DIOSTREAMTLSCONFIG::DIOSTREAMTLSCONFIG_GetUInt16BE(XBUFFER& buffer, XDWORD& position, XWORD& value)
+* @brief      Get u int16 be
+* @ingroup    DATAIO
+* 
+* @param[in]  buffer : Buffer value.
+* @param[in]  position : Position value.
+* @param[in]  value : Value value.
+* 
+* @return     bool : true if the operation is successful; otherwise false.
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
+bool DIOSTREAMTLSCONFIG::DIOSTREAMTLSCONFIG_GetUInt16BE(XBUFFER& buffer, XDWORD& position, XWORD& value)
+{
+  if(position > buffer.GetSize() || (buffer.GetSize()-position) < 2) return false;
+  value = (XWORD)(((XWORD)buffer.Get()[position] << 8) | buffer.Get()[position+1]);
+  position += 2;
+  return true;
+}
+
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @fn         bool DIOSTREAMTLSCONFIG::DIOSTREAMTLSCONFIG_GetUInt32BE(XBUFFER& buffer, XDWORD& position, XDWORD& value)
+* @brief      Get u int32 be
+* @ingroup    DATAIO
+* 
+* @param[in]  buffer : Buffer value.
+* @param[in]  position : Position value.
+* @param[in]  value : Value value.
+* 
+* @return     bool : true if the operation is successful; otherwise false.
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
+bool DIOSTREAMTLSCONFIG::DIOSTREAMTLSCONFIG_GetUInt32BE(XBUFFER& buffer, XDWORD& position, XDWORD& value)
+{
+  if(position > buffer.GetSize() || (buffer.GetSize()-position) < 4) return false;
+  value = ((XDWORD)buffer.Get()[position] << 24) | ((XDWORD)buffer.Get()[position+1] << 16) |
+          ((XDWORD)buffer.Get()[position+2] << 8) | buffer.Get()[position+3];
+  position += 4;
+  return true;
+}
+
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @fn         bool DIOSTREAMTLSCONFIG::DIOSTREAMTLSCONFIG_GetUInt64BE(XBUFFER& buffer, XDWORD& position, XQWORD& value)
+* @brief      Get u int64 be
+* @ingroup    DATAIO
+* 
+* @param[in]  buffer : Buffer value.
+* @param[in]  position : Position value.
+* @param[in]  value : Value value.
+* 
+* @return     bool : true if the operation is successful; otherwise false.
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
+bool DIOSTREAMTLSCONFIG::DIOSTREAMTLSCONFIG_GetUInt64BE(XBUFFER& buffer, XDWORD& position, XQWORD& value)
+{
+  if(position > buffer.GetSize() || (buffer.GetSize()-position) < 8) return false;
+  value = 0;
+  for(XDWORD c=0; c<8; c++) value = (value << 8) | buffer.Get()[position+c];
+  position += 8;
+  return true;
+}
+
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @fn         void DIOSTREAMTLSCONFIG::DIOSTREAMTLSCONFIG_SecureZero(void* data, XDWORD size)
+* @brief      Secure zero
+* @ingroup    DATAIO
+* 
+* @param[in]  data : Pointer to data.
+* @param[in]  size : Size value.
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
+void DIOSTREAMTLSCONFIG::DIOSTREAMTLSCONFIG_SecureZero(void* data, XDWORD size)
+{
+  volatile XBYTE* clean = (volatile XBYTE*)data;
+  while(size--) (*clean++) = 0;
+}
+
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @fn         XQWORD DIOSTREAMTLSCONFIG::DIOSTREAMTLSCONFIG_CurrentEpoch()
+* @brief      Current epoch
+* @ingroup    DATAIO
+* 
+* @return     XQWORD : Requested value.
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
+XQWORD DIOSTREAMTLSCONFIG::DIOSTREAMTLSCONFIG_CurrentEpoch()
+{
+  XDATETIME* datetime = GEN_XFACTORY.CreateDateTime();
+  XQWORD     epoch    = 0;
+
+  if(datetime)
+    {
+      if(datetime->Read(false)) epoch = datetime->GetEPOCHFormat();
+      GEN_XFACTORY.DeleteDateTime(datetime);
+    }
+
+  return epoch;
+}
+
+bool DIOSTREAMTLSCONFIG::DIOSTREAMTLSCONFIG_ALPNFromType(DIOSTREAMTLS_ALPN_TYPE type, XBUFFER& protocol)
+{
+  protocol.Delete();
+  if(type == DIOSTREAMTLS_ALPN_TYPE_UNKNOWN) return true;
+  if(type == DIOSTREAMTLS_ALPN_TYPE_HTTP_1_1) { static XBYTE value[]={'h','t','t','p','/','1','.','1'}; return protocol.Add(value, sizeof(value)); }
+  if(type == DIOSTREAMTLS_ALPN_TYPE_HTTP_2)   { static XBYTE value[]={'h','2'}; return protocol.Add(value, sizeof(value)); }
+  return false;
+}
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @fn         bool DIOSTREAMTLSCONFIG::DIOSTREAMTLSCONFIG_ALPNFromType(DIOSTREAMTLS_ALPN_TYPE type, XBUFFER& protocol)
+* @brief      Alpn from type
+* @ingroup    DATAIO
+* 
+* @param[in]  type : Type value.
+* @param[in]  protocol : Protocol value.
+* 
+* @return     bool : true if the operation is successful; otherwise false.
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
 
 /**-------------------------------------------------------------------------------------------------------------------
 * 

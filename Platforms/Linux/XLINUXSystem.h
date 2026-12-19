@@ -86,6 +86,10 @@ class XLINUXSYSTEM : public XSYSTEM
   private:
 
     bool                        Sound_SetLevel                (bool read, long* level);
+
+    static bool XLINUXSYSTEM_ReadThermalZoneTemperature(float& outcelsius);
+    static bool XLINUXSYSTEM_ReadHWMonTemperature(float& outcelsius);
+
     void                        Clean                         ();
 };
 

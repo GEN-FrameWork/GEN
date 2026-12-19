@@ -54,23 +54,6 @@
 
 
 
-/**-------------------------------------------------------------------------------------------------------------------
-* 
-* @fn         void DIOStreamTLS12_BufferErase(XBUFFER& buffer)
-* @brief      Dio stream tls12 buffer erase
-* @ingroup    DATAIO
-* 
-* @param[in]  buffer : Buffer value.
-* 
-* --------------------------------------------------------------------------------------------------------------------*/
-static void DIOStreamTLS12_BufferErase(XBUFFER& buffer)
-{
-  volatile XBYTE* data = buffer.Get();
-
-  for(XDWORD c=0; c<buffer.GetSize(); c++) data[c] = 0;
-
-  buffer.Delete();
-}
 
 
 class DIOSTREAMTLS12SECUREBUFFER : public XBUFFER
@@ -86,7 +69,7 @@ class DIOSTREAMTLS12SECUREBUFFER : public XBUFFER
     * --------------------------------------------------------------------------------------------------------------------*/
     virtual ~DIOSTREAMTLS12SECUREBUFFER()
     {
-      DIOStreamTLS12_BufferErase((*this));
+      DIOSTREAMTLS12KEYSCHEDULE::DIOStreamTLS12_BufferErase((*this));
     }
 };
 
@@ -104,8 +87,8 @@ class DIOSTREAMTLS12SECUREHMAC : public HASHHMAC
     * --------------------------------------------------------------------------------------------------------------------*/
     virtual ~DIOSTREAMTLS12SECUREHMAC()
     {
-      if(GetKey())    DIOStreamTLS12_BufferErase((*GetKey()));
-      if(GetResult()) DIOStreamTLS12_BufferErase((*GetResult()));
+      if(GetKey())    DIOSTREAMTLS12KEYSCHEDULE::DIOStreamTLS12_BufferErase((*GetKey()));
+      if(GetResult()) DIOSTREAMTLS12KEYSCHEDULE::DIOStreamTLS12_BufferErase((*GetResult()));
     }
 };
 
@@ -218,18 +201,18 @@ void DIOSTREAMTLS12KEYSCHEDULE::End()
 {
   if(hash)
     {
-      if(hash->GetResult()) DIOStreamTLS12_BufferErase((*hash->GetResult()));
+      if(hash->GetResult()) DIOSTREAMTLS12KEYSCHEDULE::DIOStreamTLS12_BufferErase((*hash->GetResult()));
 
       GEN_DELETE hash;
       hash = NULL;
     }
 
-  DIOStreamTLS12_BufferErase(mastersecret);
+  DIOSTREAMTLS12KEYSCHEDULE::DIOStreamTLS12_BufferErase(mastersecret);
 
   for(int c=0; c<DIOSTREAMTLSKEYSCHEDULE_MAXDIRECTIONS; c++)
     {
-      DIOStreamTLS12_BufferErase(key[c]);
-      DIOStreamTLS12_BufferErase(fixedIV[c]);
+      DIOSTREAMTLS12KEYSCHEDULE::DIOStreamTLS12_BufferErase(key[c]);
+      DIOSTREAMTLS12KEYSCHEDULE::DIOStreamTLS12_BufferErase(fixedIV[c]);
     }
 
   isini       = false;
@@ -391,7 +374,7 @@ bool DIOSTREAMTLS12KEYSCHEDULE::PHash(XBUFFER& secret, XBUFFER& seed, XDWORD out
 
       if(!output.Add(block)) return false;
 
-      DIOStreamTLS12_BufferErase(A);
+      DIOSTREAMTLS12KEYSCHEDULE::DIOStreamTLS12_BufferErase(A);
       if(!A.Add(newA)) return false;
     }
 
@@ -456,7 +439,7 @@ bool DIOSTREAMTLS12KEYSCHEDULE::MasterSecret_Create(XBUFFER& premastersecret, XB
 
   if(!seed.Add(clientrandom) || !seed.Add(serverrandom)) return false;
 
-  DIOStreamTLS12_BufferErase(mastersecret);
+  DIOSTREAMTLS12KEYSCHEDULE::DIOStreamTLS12_BufferErase(mastersecret);
 
   return PRF(premastersecret, DIOSTREAMTLS12KEYSCHEDULE_LABEL_MASTERSECRET, seed, DIOSTREAMTLS12KEYSCHEDULE_MASTERSECRETSIZE, mastersecret);
 }
@@ -553,8 +536,8 @@ bool DIOSTREAMTLS12KEYSCHEDULE::KeyBlock_Create(XBUFFER& clientrandom, XBUFFER& 
 
   for(int c=0; c<DIOSTREAMTLSKEYSCHEDULE_MAXDIRECTIONS; c++)
     {
-      DIOStreamTLS12_BufferErase(key[c]);
-      DIOStreamTLS12_BufferErase(fixedIV[c]);
+      DIOSTREAMTLS12KEYSCHEDULE::DIOStreamTLS12_BufferErase(key[c]);
+      DIOSTREAMTLS12KEYSCHEDULE::DIOStreamTLS12_BufferErase(fixedIV[c]);
     }
 
   if(!key[DIOSTREAMTLSKEYSCHEDULE_DIRECTION_LOCAL].Add(isclient?clientkey:serverkey))       return false;
@@ -626,6 +609,25 @@ bool DIOSTREAMTLS12KEYSCHEDULE::VerifyData_Create(bool isclient, XBUFFER& handsh
   return PRF(mastersecret, isclient?DIOSTREAMTLS12KEYSCHEDULE_LABEL_CLIENTFINISHED:DIOSTREAMTLS12KEYSCHEDULE_LABEL_SERVERFINISHED, handshakehash, DIOSTREAMTLS12KEYSCHEDULE_VERIFYDATASIZE, verifydata);
 }
 
+
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @fn         void DIOSTREAMTLS12KEYSCHEDULE::DIOStreamTLS12_BufferErase(XBUFFER& buffer)
+* @brief      Dio stream tls12 buffer erase
+* @ingroup    DATAIO
+* 
+* @param[in]  buffer : Buffer value.
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
+
+void DIOSTREAMTLS12KEYSCHEDULE::DIOStreamTLS12_BufferErase(XBUFFER& buffer)
+{
+  volatile XBYTE* data = buffer.Get();
+
+  for(XDWORD c=0; c<buffer.GetSize(); c++) data[c] = 0;
+
+  buffer.Delete();
+}
 
 /**-------------------------------------------------------------------------------------------------------------------
 *

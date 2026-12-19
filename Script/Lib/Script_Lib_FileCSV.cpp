@@ -61,89 +61,10 @@
 /*---- CLASS MEMBERS -------------------------------------------------------------------------------------------------*/
 
 
-static bool ScriptLibFileCSV_VariantToElement(XVARIANT* variant, XSTRING& element)
-{
-  element.Empty();
-  if(!variant) return true;
-
-  // JS (duktape) always passes numbers as double. Never use ToString() for numerics:
-  // ConvertFromDouble defaults to "%lf" → "1001.000000".
-  switch(variant->GetType())
-    {
-      case XVARIANT_TYPE_BOOLEAN        :
-      case XVARIANT_TYPE_SHORT          :
-      case XVARIANT_TYPE_WORD           :
-      case XVARIANT_TYPE_INTEGER        :
-      case XVARIANT_TYPE_DWORD          :
-      case XVARIANT_TYPE_DOUBLEINTEGER  :
-      case XVARIANT_TYPE_QWORD          :
-      case XVARIANT_TYPE_FLOAT          :
-      case XVARIANT_TYPE_DOUBLE         :
-      case XVARIANT_TYPE_CHAR           :
-      case XVARIANT_TYPE_XCHAR          : element.ConvertFromInt((int)(double)(*variant));
-                                          return true;
-
-      case XVARIANT_TYPE_STRING         : {
-                                            XSTRING string = (*variant);
-                                            element = string.Get();
-
-                                            // If a numeric ID arrived already stringified with decimals, strip them.
-                                            int dot = element.Find(NL("."), false, 0);
-                                            if(dot != XSTRING_NOTFOUND)
-                                              {
-                                                bool alldigits = (dot > 0);
-                                                for(int i = 0; alldigits && (i < element.GetSize()); i++)
-                                                  {
-                                                    if(i == dot) continue;
-                                                    XCHAR ch = element.Get()[i];
-                                                    if((ch < _C('0')) || (ch > _C('9'))) alldigits = false;
-                                                  }
-
-                                                if(alldigits)
-                                                  {
-                                                    XSTRING integerpart;
-                                                    element.Copy(0, dot, integerpart);
-                                                    element = integerpart;
-                                                  }
-                                              }
-                                          }
-                                          return true;
-
-                              default   : variant->ToString(element);
-                                          return true;
-    }
-}
 
 
-static bool ScriptLibFileCSV_CollectElements(SCRIPT_LIB* library, XVECTOR<XVARIANT*>* params, int startindex, XVECTOR<XSTRING*>* elements)
-{
-  if(!library)  return false;
-  if(!params)   return false;
-  if(!elements) return false;
-
-  elements->DeleteContents();
-  elements->DeleteAll();
-
-  for(XDWORD c = (XDWORD)startindex; c < params->GetSize(); c++)
-    {
-      XSTRING* element = GEN_NEW XSTRING();
-      if(!element) return false;
-
-      ScriptLibFileCSV_VariantToElement(params->Get(c), (*element));
-      elements->Add(element);
-    }
-
-  return true;
-}
 
 
-static void ScriptLibFileCSV_DeleteElements(XVECTOR<XSTRING*>* elements)
-{
-  if(!elements) return;
-
-  elements->DeleteContents();
-  elements->DeleteAll();
-}
 
 
 /**-------------------------------------------------------------------------------------------------------------------
@@ -271,7 +192,7 @@ bool SCRIPT_LIB_FILECSV::Open(XSTRING& path, bool readonly)
           XSTRING* column = GEN_NEW XSTRING();
           if(!column)
             {
-              ScriptLibFileCSV_DeleteElements(&headercolumns);
+              SCRIPT_LIB_FILECSV::ScriptLibFileCSV_DeleteElements(&headercolumns);
               return false;
             }
 
@@ -286,7 +207,7 @@ bool SCRIPT_LIB_FILECSV::Open(XSTRING& path, bool readonly)
 
   if(!EnsureInstance())
     {
-      ScriptLibFileCSV_DeleteElements(&headercolumns);
+      SCRIPT_LIB_FILECSV::ScriptLibFileCSV_DeleteElements(&headercolumns);
       return false;
     }
 
@@ -294,7 +215,7 @@ bool SCRIPT_LIB_FILECSV::Open(XSTRING& path, bool readonly)
     {
       if(!ApplyHeader(&headercolumns))
         {
-          ScriptLibFileCSV_DeleteElements(&headercolumns);
+          SCRIPT_LIB_FILECSV::ScriptLibFileCSV_DeleteElements(&headercolumns);
           Close();
           return false;
         }
@@ -302,7 +223,7 @@ bool SCRIPT_LIB_FILECSV::Open(XSTRING& path, bool readonly)
       haveheaderdeclared = true;
     }
 
-  ScriptLibFileCSV_DeleteElements(&headercolumns);
+  SCRIPT_LIB_FILECSV::ScriptLibFileCSV_DeleteElements(&headercolumns);
 
   filepath = path.Get();
 
@@ -704,8 +625,90 @@ bool SCRIPT_LIB_FILECSV::FlushToDisk()
 }
 
 
+bool SCRIPT_LIB_FILECSV::ScriptLibFileCSV_VariantToElement(XVARIANT* variant, XSTRING& element)
+{
+  element.Empty();
+  if(!variant) return true;
+
+  // JS (duktape) always passes numbers as double. Never use ToString() for numerics:
+  // ConvertFromDouble defaults to "%lf" → "1001.000000".
+  switch(variant->GetType())
+    {
+      case XVARIANT_TYPE_BOOLEAN        :
+      case XVARIANT_TYPE_SHORT          :
+      case XVARIANT_TYPE_WORD           :
+      case XVARIANT_TYPE_INTEGER        :
+      case XVARIANT_TYPE_DWORD          :
+      case XVARIANT_TYPE_DOUBLEINTEGER  :
+      case XVARIANT_TYPE_QWORD          :
+      case XVARIANT_TYPE_FLOAT          :
+      case XVARIANT_TYPE_DOUBLE         :
+      case XVARIANT_TYPE_CHAR           :
+      case XVARIANT_TYPE_XCHAR          : element.ConvertFromInt((int)(double)(*variant));
+                                          return true;
+
+      case XVARIANT_TYPE_STRING         : {
+                                            XSTRING string = (*variant);
+                                            element = string.Get();
+
+                                            // If a numeric ID arrived already stringified with decimals, strip them.
+                                            int dot = element.Find(NL("."), false, 0);
+                                            if(dot != XSTRING_NOTFOUND)
+                                              {
+                                                bool alldigits = (dot > 0);
+                                                for(int i = 0; alldigits && (i < element.GetSize()); i++)
+                                                  {
+                                                    if(i == dot) continue;
+                                                    XCHAR ch = element.Get()[i];
+                                                    if((ch < _C('0')) || (ch > _C('9'))) alldigits = false;
+                                                  }
+
+                                                if(alldigits)
+                                                  {
+                                                    XSTRING integerpart;
+                                                    element.Copy(0, dot, integerpart);
+                                                    element = integerpart;
+                                                  }
+                                              }
+                                          }
+                                          return true;
+
+                              default   : variant->ToString(element);
+                                          return true;
+    }
+}
+
+bool SCRIPT_LIB_FILECSV::ScriptLibFileCSV_CollectElements(SCRIPT_LIB* library, XVECTOR<XVARIANT*>* params, int startindex, XVECTOR<XSTRING*>* elements)
+{
+  if(!library)  return false;
+  if(!params)   return false;
+  if(!elements) return false;
+
+  elements->DeleteContents();
+  elements->DeleteAll();
+
+  for(XDWORD c = (XDWORD)startindex; c < params->GetSize(); c++)
+    {
+      XSTRING* element = GEN_NEW XSTRING();
+      if(!element) return false;
+
+      SCRIPT_LIB_FILECSV::ScriptLibFileCSV_VariantToElement(params->Get(c), (*element));
+      elements->Add(element);
+    }
+
+  return true;
+}
+
+void SCRIPT_LIB_FILECSV::ScriptLibFileCSV_DeleteElements(XVECTOR<XSTRING*>* elements)
+{
+  if(!elements) return;
+
+  elements->DeleteContents();
+  elements->DeleteAll();
+}
 /**-------------------------------------------------------------------------------------------------------------------
 * 
+
 * @fn         void SCRIPT_LIB_FILECSV::Clean()
 * @brief      Clean the attributes of the class: Default initialize
 * @note       INTERNAL
@@ -900,12 +903,12 @@ void Call_FileCSV_SetHeader(SCRIPT_LIB* library, SCRIPT* script, XVECTOR<XVARIAN
   XVECTOR<XSTRING*>   elements;
   bool                status = false;
 
-  if(ScriptLibFileCSV_CollectElements(library, params, 0, &elements))
+  if(SCRIPT_LIB_FILECSV::ScriptLibFileCSV_CollectElements(library, params, 0, &elements))
     {
       status = lib->SetHeader(&elements);
     }
 
-  ScriptLibFileCSV_DeleteElements(&elements);
+  SCRIPT_LIB_FILECSV::ScriptLibFileCSV_DeleteElements(&elements);
 
   (*returnvalue) = status;
 }
@@ -973,12 +976,12 @@ void Call_FileCSV_AddRecord(SCRIPT_LIB* library, SCRIPT* script, XVECTOR<XVARIAN
   XVECTOR<XSTRING*>   elements;
   bool                status = false;
 
-  if(ScriptLibFileCSV_CollectElements(library, params, 0, &elements))
+  if(SCRIPT_LIB_FILECSV::ScriptLibFileCSV_CollectElements(library, params, 0, &elements))
     {
       status = lib->AddRecord(&elements);
     }
 
-  ScriptLibFileCSV_DeleteElements(&elements);
+  SCRIPT_LIB_FILECSV::ScriptLibFileCSV_DeleteElements(&elements);
 
   (*returnvalue) = status;
 }

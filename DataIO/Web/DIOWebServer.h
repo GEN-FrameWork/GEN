@@ -195,6 +195,8 @@ class DIOWEBSERVER_HEADER : public DIOWEBHEADER
 
     bool                                        GetDescriptionResult                    (DIOWEBHEADER_RESULT result, XSTRING& description);
 
+
+
     void                                        Clean                                   ();
 };
 
@@ -418,6 +420,10 @@ class DIOWEBSERVER_CONNECTION
     bool                                        WebSocket_SendEvent_Disconnected        ();
 
     static void                                 ThreadRunFunction                       (void* param);
+
+    static bool DIOWEBSERVER_HeaderNameIs(XSTRING& line, XDWORD colon, const XCHAR* name);
+    static bool DIOWEBSERVER_HeaderNameCharacterIsValid(XCHAR character);
+    static bool DIOWEBSERVER_RequestFraming_Get(DIOWEBHEADER& header, XDWORD maximumbodysize, XDWORD& contentlength);
 
     void                                        Clean                                   ();
 };

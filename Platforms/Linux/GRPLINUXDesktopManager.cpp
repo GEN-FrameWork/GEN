@@ -95,169 +95,22 @@ typedef struct
 } GRPLINUXDESKTOPMONITORS_WLENUMCTX;
 
 
-/**-------------------------------------------------------------------------------------------------------------------
-*
-* @fn         void grplinuxdesktopmonitors_wloutput_geometry(void* data, struct wl_output* output, int x, int y, int physicalwidth, int physicalheight, int subpixel, const char* make, const char* model, int transform)
-* @brief      wl_output::geometry listener -- gives this output's position in the compositor's
-*             global coordinate space, the equivalent of XRRCrtcInfo::x/y in the X11 path.
-* @note       INTERNAL
-* @ingroup    PLATFORM_LINUX
-*
-* @param[in]  data : GRPLINUXDESKTOPMONITORS_WLOUTPUTINFO instance (listener user data).
-* @param[in]  output : Output object to use.
-* @param[in]  x : Output position X, in the compositor's global coordinate space.
-* @param[in]  y : Output position Y, in the compositor's global coordinate space.
-* @param[in]  physicalwidth : Physical output width, in millimetres (not used).
-* @param[in]  physicalheight : Physical output height, in millimetres (not used).
-* @param[in]  subpixel : Subpixel orientation (not used).
-* @param[in]  make : Output manufacturer name (not used).
-* @param[in]  model : Output model name (not used).
-* @param[in]  transform : Output transform (not used).
-*
-* --------------------------------------------------------------------------------------------------------------------*/
-static void grplinuxdesktopmonitors_wloutput_geometry(void* data, struct wl_output* output, int x, int y, int physicalwidth, int physicalheight, int subpixel, const char* make, const char* model, int transform)
-{
-  GRPLINUXDESKTOPMONITORS_WLOUTPUTINFO* info = (GRPLINUXDESKTOPMONITORS_WLOUTPUTINFO*)data;
-  if(!info) return;
-
-  info->x = x;
-  info->y = y;
-}
 
 
-/**-------------------------------------------------------------------------------------------------------------------
-*
-* @fn         void grplinuxdesktopmonitors_wloutput_mode(void* data, struct wl_output* output, XDWORD flags, int width, int height, int refresh)
-* @brief      wl_output::mode listener -- an output can advertise several supported modes; only
-*             the one flagged WL_OUTPUT_MODE_CURRENT is the mode actually in use, the equivalent
-*             of the single width/height XRRCrtcInfo already gives per CRTC in the X11 path.
-* @note       INTERNAL
-* @ingroup    PLATFORM_LINUX
-*
-* @param[in]  data : GRPLINUXDESKTOPMONITORS_WLOUTPUTINFO instance (listener user data).
-* @param[in]  output : Output object to use.
-* @param[in]  flags : WL_OUTPUT_MODE_* bitmask.
-* @param[in]  width : Mode width, in pixels.
-* @param[in]  height : Mode height, in pixels.
-* @param[in]  refresh : Vertical refresh rate, in mHz (not used).
-*
-* --------------------------------------------------------------------------------------------------------------------*/
-static void grplinuxdesktopmonitors_wloutput_mode(void* data, struct wl_output* output, XDWORD flags, int width, int height, int refresh)
-{
-  GRPLINUXDESKTOPMONITORS_WLOUTPUTINFO* info = (GRPLINUXDESKTOPMONITORS_WLOUTPUTINFO*)data;
-  if(!info) return;
-
-  if(flags & WL_OUTPUT_MODE_CURRENT)
-    {
-      info->width  = width;
-      info->height = height;
-    }
-}
 
 
-/**-------------------------------------------------------------------------------------------------------------------
-*
-* @fn         void grplinuxdesktopmonitors_wloutput_done(void* data, struct wl_output* output)
-* @brief      wl_output::done listener -- marks the end of the initial geometry/mode/scale burst
-*             for this output. Not used: MonitorEnum() below reads the accumulated fields after a
-*             fixed pair of round-trips instead of waiting on this event, matching the "blocking
-*             only at setup" shape already used elsewhere in the Wayland port.
-* @note       INTERNAL
-* @ingroup    PLATFORM_LINUX
-*
-* @param[in]  data : GRPLINUXDESKTOPMONITORS_WLOUTPUTINFO instance (listener user data).
-* @param[in]  output : Output object to use.
-*
-* --------------------------------------------------------------------------------------------------------------------*/
-static void grplinuxdesktopmonitors_wloutput_done(void* data, struct wl_output* output)
-{
-}
 
 
-/**-------------------------------------------------------------------------------------------------------------------
-*
-* @fn         void grplinuxdesktopmonitors_wloutput_scale(void* data, struct wl_output* output, int factor)
-* @brief      wl_output::scale listener (HiDPI integer scale factor) -- not used; GEN has no
-*             existing per-monitor DPI-scale consumer on the X11 path either (GRPLINUXSCREENX11
-*             does not read Xrandr's DPI hints), so this preserves parity rather than adding new
-*             scope. Required listener table entry regardless (a wl_proxy accepts no NULL entries).
-* @note       INTERNAL
-* @ingroup    PLATFORM_LINUX
-*
-* @param[in]  data : GRPLINUXDESKTOPMONITORS_WLOUTPUTINFO instance (listener user data).
-* @param[in]  output : Output object to use.
-* @param[in]  factor : Integer scale factor.
-*
-* --------------------------------------------------------------------------------------------------------------------*/
-static void grplinuxdesktopmonitors_wloutput_scale(void* data, struct wl_output* output, int factor)
-{
-}
 
 
-static const struct wl_output_listener grplinuxdesktopmonitors_wloutput_listener = { grplinuxdesktopmonitors_wloutput_geometry, grplinuxdesktopmonitors_wloutput_mode, grplinuxdesktopmonitors_wloutput_done, grplinuxdesktopmonitors_wloutput_scale };
+static const struct wl_output_listener grplinuxdesktopmonitors_wloutput_listener = { GRPLINUXDESKTOPMONITORS::grplinuxdesktopmonitors_wloutput_geometry, GRPLINUXDESKTOPMONITORS::grplinuxdesktopmonitors_wloutput_mode, GRPLINUXDESKTOPMONITORS::grplinuxdesktopmonitors_wloutput_done, GRPLINUXDESKTOPMONITORS::grplinuxdesktopmonitors_wloutput_scale };
 
 
-/**-------------------------------------------------------------------------------------------------------------------
-*
-* @fn         void grplinuxdesktopmonitors_wlregistry_global(void* data, struct wl_registry* registry, XDWORD name, const char* interface, XDWORD version)
-* @brief      wl_registry::global listener -- binds every advertised wl_output and installs its
-*             listener. Equivalent role to XRRGetScreenResources()'s output array in the X11 path,
-*             just populated by push events instead of returned synchronously from one call.
-* @note       INTERNAL
-* @ingroup    PLATFORM_LINUX
-*
-* @param[in]  data : GRPLINUXDESKTOPMONITORS_WLENUMCTX instance (listener user data).
-* @param[in]  registry : Registry object to use.
-* @param[in]  name : Global object numeric name.
-* @param[in]  interface : Global object interface name (e.g. "wl_output").
-* @param[in]  version : Highest protocol version this compositor supports for this interface.
-*
-* --------------------------------------------------------------------------------------------------------------------*/
-static void grplinuxdesktopmonitors_wlregistry_global(void* data, struct wl_registry* registry, XDWORD name, const char* interface, XDWORD version)
-{
-  GRPLINUXDESKTOPMONITORS_WLENUMCTX* ctx = (GRPLINUXDESKTOPMONITORS_WLENUMCTX*)data;
-  if(!ctx) return;
-
-  if(!strcmp(interface, "wl_output"))
-    {
-      if(ctx->noutputs >= GRPLINUXDESKTOPMONITORS_WAYLAND_MAXOUTPUTS) return;
-
-      GRPLINUXDESKTOPMONITORS_WLOUTPUTINFO* info = &ctx->outputs[ctx->noutputs];
-
-      XDWORD bindversion = (version < 2) ? version : 2;
-
-      info->output = (struct wl_output*)wl_registry_bind(registry, name, &wl_output_interface, bindversion);
-      info->x      = 0;
-      info->y      = 0;
-      info->width  = 0;
-      info->height = 0;
-
-      wl_output_add_listener(info->output, &grplinuxdesktopmonitors_wloutput_listener, info);
-
-      ctx->noutputs++;
-    }
-}
 
 
-/**-------------------------------------------------------------------------------------------------------------------
-*
-* @fn         void grplinuxdesktopmonitors_wlregistry_globalremove(void* data, struct wl_registry* registry, XDWORD name)
-* @brief      wl_registry::global_remove listener -- not used, see the "no live-refresh" note
-*             above the GRPLINUXDESKTOPMONITORS_WLENUMCTX typedef.
-* @note       INTERNAL
-* @ingroup    PLATFORM_LINUX
-*
-* @param[in]  data : GRPLINUXDESKTOPMONITORS_WLENUMCTX instance (listener user data).
-* @param[in]  registry : Registry object to use.
-* @param[in]  name : Global object numeric name.
-*
-* --------------------------------------------------------------------------------------------------------------------*/
-static void grplinuxdesktopmonitors_wlregistry_globalremove(void* data, struct wl_registry* registry, XDWORD name)
-{
-}
 
 
-static const struct wl_registry_listener grplinuxdesktopmonitors_wlregistry_listener = { grplinuxdesktopmonitors_wlregistry_global, grplinuxdesktopmonitors_wlregistry_globalremove };
+static const struct wl_registry_listener grplinuxdesktopmonitors_wlregistry_listener = { GRPLINUXDESKTOPMONITORS::grplinuxdesktopmonitors_wlregistry_global, GRPLINUXDESKTOPMONITORS::grplinuxdesktopmonitors_wlregistry_globalremove };
 
 #endif
 
@@ -409,7 +262,7 @@ bool GRPLINUXDESKTOPMONITORS::MonitorEnum()
           wl_registry_add_listener(wlregistry, &grplinuxdesktopmonitors_wlregistry_listener, &ctx);
 
           // First round-trip: the registry announces every wl_output global that already exists
-          // (grplinuxdesktopmonitors_wlregistry_global() binds each one and installs its listener).
+          // (GRPLINUXDESKTOPMONITORS::grplinuxdesktopmonitors_wlregistry_global() binds each one and installs its listener).
           wl_display_roundtrip(wldisplay);
 
           // Second round-trip: lets each newly-bound wl_output actually deliver its
@@ -493,6 +346,159 @@ bool GRPLINUXDESKTOPMONITORS::MonitorEnum()
   return status;
 }
 
+
+/**-------------------------------------------------------------------------------------------------------------------
+*
+* @fn         void GRPLINUXDESKTOPMONITORS::grplinuxdesktopmonitors_wloutput_geometry(void* data, struct wl_output* output, int x, int y, int physicalwidth, int physicalheight, int subpixel, const char* make, const char* model, int transform)
+* @brief      wl_output::geometry listener -- gives this output's position in the compositor's
+*             global coordinate space, the equivalent of XRRCrtcInfo::x/y in the X11 path.
+* @note       INTERNAL
+* @ingroup    PLATFORM_LINUX
+*
+* @param[in]  data : GRPLINUXDESKTOPMONITORS_WLOUTPUTINFO instance (listener user data).
+* @param[in]  output : Output object to use.
+* @param[in]  x : Output position X, in the compositor's global coordinate space.
+* @param[in]  y : Output position Y, in the compositor's global coordinate space.
+* @param[in]  physicalwidth : Physical output width, in millimetres (not used).
+* @param[in]  physicalheight : Physical output height, in millimetres (not used).
+* @param[in]  subpixel : Subpixel orientation (not used).
+* @param[in]  make : Output manufacturer name (not used).
+* @param[in]  model : Output model name (not used).
+* @param[in]  transform : Output transform (not used).
+*
+* --------------------------------------------------------------------------------------------------------------------*/
+void GRPLINUXDESKTOPMONITORS::grplinuxdesktopmonitors_wloutput_geometry(void* data, struct wl_output* output, int x, int y, int physicalwidth, int physicalheight, int subpixel, const char* make, const char* model, int transform)
+{
+  GRPLINUXDESKTOPMONITORS_WLOUTPUTINFO* info = (GRPLINUXDESKTOPMONITORS_WLOUTPUTINFO*)data;
+  if(!info) return;
+
+  info->x = x;
+  info->y = y;
+}
+
+/**-------------------------------------------------------------------------------------------------------------------
+*
+* @fn         void GRPLINUXDESKTOPMONITORS::grplinuxdesktopmonitors_wloutput_mode(void* data, struct wl_output* output, XDWORD flags, int width, int height, int refresh)
+* @brief      wl_output::mode listener -- an output can advertise several supported modes; only
+*             the one flagged WL_OUTPUT_MODE_CURRENT is the mode actually in use, the equivalent
+*             of the single width/height XRRCrtcInfo already gives per CRTC in the X11 path.
+* @note       INTERNAL
+* @ingroup    PLATFORM_LINUX
+*
+* @param[in]  data : GRPLINUXDESKTOPMONITORS_WLOUTPUTINFO instance (listener user data).
+* @param[in]  output : Output object to use.
+* @param[in]  flags : WL_OUTPUT_MODE_* bitmask.
+* @param[in]  width : Mode width, in pixels.
+* @param[in]  height : Mode height, in pixels.
+* @param[in]  refresh : Vertical refresh rate, in mHz (not used).
+*
+* --------------------------------------------------------------------------------------------------------------------*/
+void GRPLINUXDESKTOPMONITORS::grplinuxdesktopmonitors_wloutput_mode(void* data, struct wl_output* output, XDWORD flags, int width, int height, int refresh)
+{
+  GRPLINUXDESKTOPMONITORS_WLOUTPUTINFO* info = (GRPLINUXDESKTOPMONITORS_WLOUTPUTINFO*)data;
+  if(!info) return;
+
+  if(flags & WL_OUTPUT_MODE_CURRENT)
+    {
+      info->width  = width;
+      info->height = height;
+    }
+}
+
+/**-------------------------------------------------------------------------------------------------------------------
+*
+* @fn         void GRPLINUXDESKTOPMONITORS::grplinuxdesktopmonitors_wloutput_done(void* data, struct wl_output* output)
+* @brief      wl_output::done listener -- marks the end of the initial geometry/mode/scale burst
+*             for this output. Not used: MonitorEnum() below reads the accumulated fields after a
+*             fixed pair of round-trips instead of waiting on this event, matching the "blocking
+*             only at setup" shape already used elsewhere in the Wayland port.
+* @note       INTERNAL
+* @ingroup    PLATFORM_LINUX
+*
+* @param[in]  data : GRPLINUXDESKTOPMONITORS_WLOUTPUTINFO instance (listener user data).
+* @param[in]  output : Output object to use.
+*
+* --------------------------------------------------------------------------------------------------------------------*/
+void GRPLINUXDESKTOPMONITORS::grplinuxdesktopmonitors_wloutput_done(void* data, struct wl_output* output)
+{
+}
+
+/**-------------------------------------------------------------------------------------------------------------------
+*
+* @fn         void GRPLINUXDESKTOPMONITORS::grplinuxdesktopmonitors_wloutput_scale(void* data, struct wl_output* output, int factor)
+* @brief      wl_output::scale listener (HiDPI integer scale factor) -- not used; GEN has no
+*             existing per-monitor DPI-scale consumer on the X11 path either (GRPLINUXSCREENX11
+*             does not read Xrandr's DPI hints), so this preserves parity rather than adding new
+*             scope. Required listener table entry regardless (a wl_proxy accepts no NULL entries).
+* @note       INTERNAL
+* @ingroup    PLATFORM_LINUX
+*
+* @param[in]  data : GRPLINUXDESKTOPMONITORS_WLOUTPUTINFO instance (listener user data).
+* @param[in]  output : Output object to use.
+* @param[in]  factor : Integer scale factor.
+*
+* --------------------------------------------------------------------------------------------------------------------*/
+void GRPLINUXDESKTOPMONITORS::grplinuxdesktopmonitors_wloutput_scale(void* data, struct wl_output* output, int factor)
+{
+}
+
+/**-------------------------------------------------------------------------------------------------------------------
+*
+* @fn         void GRPLINUXDESKTOPMONITORS::grplinuxdesktopmonitors_wlregistry_global(void* data, struct wl_registry* registry, XDWORD name, const char* interface, XDWORD version)
+* @brief      wl_registry::global listener -- binds every advertised wl_output and installs its
+*             listener. Equivalent role to XRRGetScreenResources()'s output array in the X11 path,
+*             just populated by push events instead of returned synchronously from one call.
+* @note       INTERNAL
+* @ingroup    PLATFORM_LINUX
+*
+* @param[in]  data : GRPLINUXDESKTOPMONITORS_WLENUMCTX instance (listener user data).
+* @param[in]  registry : Registry object to use.
+* @param[in]  name : Global object numeric name.
+* @param[in]  interface : Global object interface name (e.g. "wl_output").
+* @param[in]  version : Highest protocol version this compositor supports for this interface.
+*
+* --------------------------------------------------------------------------------------------------------------------*/
+void GRPLINUXDESKTOPMONITORS::grplinuxdesktopmonitors_wlregistry_global(void* data, struct wl_registry* registry, XDWORD name, const char* interface, XDWORD version)
+{
+  GRPLINUXDESKTOPMONITORS_WLENUMCTX* ctx = (GRPLINUXDESKTOPMONITORS_WLENUMCTX*)data;
+  if(!ctx) return;
+
+  if(!strcmp(interface, "wl_output"))
+    {
+      if(ctx->noutputs >= GRPLINUXDESKTOPMONITORS_WAYLAND_MAXOUTPUTS) return;
+
+      GRPLINUXDESKTOPMONITORS_WLOUTPUTINFO* info = &ctx->outputs[ctx->noutputs];
+
+      XDWORD bindversion = (version < 2) ? version : 2;
+
+      info->output = (struct wl_output*)wl_registry_bind(registry, name, &wl_output_interface, bindversion);
+      info->x      = 0;
+      info->y      = 0;
+      info->width  = 0;
+      info->height = 0;
+
+      wl_output_add_listener(info->output, &grplinuxdesktopmonitors_wloutput_listener, info);
+
+      ctx->noutputs++;
+    }
+}
+
+void GRPLINUXDESKTOPMONITORS::grplinuxdesktopmonitors_wlregistry_globalremove(void* data, struct wl_registry* registry, XDWORD name)
+{
+}
+/**-------------------------------------------------------------------------------------------------------------------
+*
+* @fn         void GRPLINUXDESKTOPMONITORS::grplinuxdesktopmonitors_wlregistry_globalremove(void* data, struct wl_registry* registry, XDWORD name)
+* @brief      wl_registry::global_remove listener -- not used, see the "no live-refresh" note
+*             above the GRPLINUXDESKTOPMONITORS_WLENUMCTX typedef.
+* @note       INTERNAL
+* @ingroup    PLATFORM_LINUX
+*
+* @param[in]  data : GRPLINUXDESKTOPMONITORS_WLENUMCTX instance (listener user data).
+* @param[in]  registry : Registry object to use.
+* @param[in]  name : Global object numeric name.
+*
+* --------------------------------------------------------------------------------------------------------------------*/
 
 /**-------------------------------------------------------------------------------------------------------------------
 * 

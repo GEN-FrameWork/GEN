@@ -2088,131 +2088,10 @@ int DIOWEBSERVER_CONNECTION::GetReferenceCount() const
 }
 
 
-/**-------------------------------------------------------------------------------------------------------------------
-* 
-* @fn         bool DIOWEBSERVER_CONNECTION::ReadRequest()
-* @brief      Read request
-* @ingroup    DATAIO
-* 
-* @param[in]  line : Line value.
-* @param[in]  colon : Colon value.
-* @param[in]  name : Pointer to name.
-* 
-* @return     bool : true if the operation is successful; otherwise false.
-* 
-* --------------------------------------------------------------------------------------------------------------------*/
-static bool DIOWEBSERVER_HeaderNameIs(XSTRING& line, XDWORD colon, const XCHAR* name)
-{
-  if(!name || colon != XSTRING::GetSize(name)) return false;
-  for(XDWORD c=0; c<colon; c++)
-    {
-      XCHAR left = line[c];
-      XCHAR right = name[c];
-      if(left >= _C('A') && left <= _C('Z')) left += _C('a') - _C('A');
-      if(right >= _C('A') && right <= _C('Z')) right += _C('a') - _C('A');
-      if(left != right) return false;
-    }
-  return true;
-}
 
 
-/**-------------------------------------------------------------------------------------------------------------------
-* 
-* @fn         bool DIOWEBSERVER_HeaderNameCharacterIsValid(XCHAR character)
-* @brief      Header name character is valid
-* @ingroup    DATAIO
-* 
-* @param[in]  character : Character value.
-* 
-* @return     bool : true if the operation is successful; otherwise false.
-* 
-* --------------------------------------------------------------------------------------------------------------------*/
-static bool DIOWEBSERVER_HeaderNameCharacterIsValid(XCHAR character)
-{
-  if((character >= _C('a') && character <= _C('z')) ||
-     (character >= _C('A') && character <= _C('Z')) ||
-     (character >= _C('0') && character <= _C('9'))) return true;
-
-  switch(character)
-    {
-      case _C('!'): case _C('#'): case _C('$'): case _C('%'): case _C('&'): case _C('\''):
-      case _C('*'): case _C('+'): case _C('-'): case _C('.'): case _C('^'): case _C('_'):
-      case _C('`'): case _C('|'): case _C('~'): return true;
-      default: return false;
-    }
-}
 
 
-/**-------------------------------------------------------------------------------------------------------------------
-* 
-* @fn         bool DIOWEBSERVER_RequestFraming_Get(DIOWEBHEADER& header, XDWORD maximumbodysize, XDWORD& contentlength)
-* @brief      Request framing get
-* @ingroup    DATAIO
-* 
-* @param[in]  header : Header value.
-* @param[in]  maximumbodysize : Maximumbodysize value.
-* @param[in]  contentlength : Contentlength value.
-* 
-* @return     bool : true if the operation is successful; otherwise false.
-* 
-* --------------------------------------------------------------------------------------------------------------------*/
-static bool DIOWEBSERVER_RequestFraming_Get(DIOWEBHEADER& header, XDWORD maximumbodysize, XDWORD& contentlength)
-{
-  XVECTOR<XSTRING*>* lines = header.GetLines();
-  if(!lines || lines->IsEmpty()) return false;
-
-  contentlength = 0;
-  bool havecontentlength = false;
-  bool havehost = false;
-
-  for(XDWORD c=1; c<lines->GetSize(); c++)
-    {
-      XSTRING* line = lines->Get(c);
-      if(!line || line->IsEmpty() || (*line)[0] == _C(' ') || (*line)[0] == _C('\t')) return false;
-
-      XDWORD colon = 0;
-      while(colon < line->GetSize() && (*line)[colon] != _C(':'))
-        {
-          if(!DIOWEBSERVER_HeaderNameCharacterIsValid((*line)[colon])) return false;
-          colon++;
-        }
-      if(!colon || colon >= line->GetSize()) return false;
-
-      if(DIOWEBSERVER_HeaderNameIs((*line), colon, NL("Transfer-Encoding"))) return false;
-
-      if(DIOWEBSERVER_HeaderNameIs((*line), colon, NL("Host")))
-        {
-          if(havehost) return false;
-          havehost = true;
-        }
-
-      if(DIOWEBSERVER_HeaderNameIs((*line), colon, NL("Content-Length")))
-        {
-          if(havecontentlength) return false;
-          havecontentlength = true;
-
-          XDWORD start = colon + 1;
-          XDWORD end = line->GetSize();
-          while(start < end && ((*line)[start] == _C(' ') || (*line)[start] == _C('\t'))) start++;
-          while(end > start && ((*line)[end-1] == _C(' ') || (*line)[end-1] == _C('\t'))) end--;
-          if(start == end) return false;
-
-          XQWORD value = 0;
-          for(XDWORD d=start; d<end; d++)
-            {
-              if((*line)[d] < _C('0') || (*line)[d] > _C('9')) return false;
-              XDWORD digit = (XDWORD)((*line)[d] - _C('0'));
-              if((value > ((XQWORD)maximumbodysize / 10)) ||
-                 ((value == ((XQWORD)maximumbodysize / 10)) && (digit > (maximumbodysize % 10)))) return false;
-              value = (value * 10) + digit;
-            }
-          if(value > maximumbodysize || value > 0x7FFFFFFF) return false;
-          contentlength = (XDWORD)value;
-        }
-    }
-
-  return true;
-}
 
 
 /**-------------------------------------------------------------------------------------------------------------------
@@ -2240,7 +2119,7 @@ bool DIOWEBSERVER_CONNECTION::ReadRequest()
 
   XDWORD contentlength = 0;
   XDWORD maximumbodysize = operativelimits.maximumbodysize;
-  if(!DIOWEBSERVER_RequestFraming_Get(header, maximumbodysize, contentlength)) return false;
+  if(!DIOWEBSERVER_CONNECTION::DIOWEBSERVER_RequestFraming_Get(header, maximumbodysize, contentlength)) return false;
 
   XSTRING string;
 
@@ -2928,6 +2807,130 @@ void DIOWEBSERVER_CONNECTION::ThreadRunFunction(void* param)
   return;
 }
 
+
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @fn         bool DIOWEBSERVER_CONNECTION::ReadRequest()
+* @brief      Read request
+* @ingroup    DATAIO
+* 
+* @param[in]  line : Line value.
+* @param[in]  colon : Colon value.
+* @param[in]  name : Pointer to name.
+* 
+* @return     bool : true if the operation is successful; otherwise false.
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
+bool DIOWEBSERVER_CONNECTION::DIOWEBSERVER_HeaderNameIs(XSTRING& line, XDWORD colon, const XCHAR* name)
+{
+  if(!name || colon != XSTRING::GetSize(name)) return false;
+  for(XDWORD c=0; c<colon; c++)
+    {
+      XCHAR left = line[c];
+      XCHAR right = name[c];
+      if(left >= _C('A') && left <= _C('Z')) left += _C('a') - _C('A');
+      if(right >= _C('A') && right <= _C('Z')) right += _C('a') - _C('A');
+      if(left != right) return false;
+    }
+  return true;
+}
+
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @fn         bool DIOWEBSERVER_CONNECTION::DIOWEBSERVER_HeaderNameCharacterIsValid(XCHAR character)
+* @brief      Header name character is valid
+* @ingroup    DATAIO
+* 
+* @param[in]  character : Character value.
+* 
+* @return     bool : true if the operation is successful; otherwise false.
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
+bool DIOWEBSERVER_CONNECTION::DIOWEBSERVER_HeaderNameCharacterIsValid(XCHAR character)
+{
+  if((character >= _C('a') && character <= _C('z')) ||
+     (character >= _C('A') && character <= _C('Z')) ||
+     (character >= _C('0') && character <= _C('9'))) return true;
+
+  switch(character)
+    {
+      case _C('!'): case _C('#'): case _C('$'): case _C('%'): case _C('&'): case _C('\''):
+      case _C('*'): case _C('+'): case _C('-'): case _C('.'): case _C('^'): case _C('_'):
+      case _C('`'): case _C('|'): case _C('~'): return true;
+      default: return false;
+    }
+}
+
+bool DIOWEBSERVER_CONNECTION::DIOWEBSERVER_RequestFraming_Get(DIOWEBHEADER& header, XDWORD maximumbodysize, XDWORD& contentlength)
+{
+  XVECTOR<XSTRING*>* lines = header.GetLines();
+  if(!lines || lines->IsEmpty()) return false;
+
+  contentlength = 0;
+  bool havecontentlength = false;
+  bool havehost = false;
+
+  for(XDWORD c=1; c<lines->GetSize(); c++)
+    {
+      XSTRING* line = lines->Get(c);
+      if(!line || line->IsEmpty() || (*line)[0] == _C(' ') || (*line)[0] == _C('\t')) return false;
+
+      XDWORD colon = 0;
+      while(colon < line->GetSize() && (*line)[colon] != _C(':'))
+        {
+          if(!DIOWEBSERVER_CONNECTION::DIOWEBSERVER_HeaderNameCharacterIsValid((*line)[colon])) return false;
+          colon++;
+        }
+      if(!colon || colon >= line->GetSize()) return false;
+
+      if(DIOWEBSERVER_CONNECTION::DIOWEBSERVER_HeaderNameIs((*line), colon, NL("Transfer-Encoding"))) return false;
+
+      if(DIOWEBSERVER_CONNECTION::DIOWEBSERVER_HeaderNameIs((*line), colon, NL("Host")))
+        {
+          if(havehost) return false;
+          havehost = true;
+        }
+
+      if(DIOWEBSERVER_CONNECTION::DIOWEBSERVER_HeaderNameIs((*line), colon, NL("Content-Length")))
+        {
+          if(havecontentlength) return false;
+          havecontentlength = true;
+
+          XDWORD start = colon + 1;
+          XDWORD end = line->GetSize();
+          while(start < end && ((*line)[start] == _C(' ') || (*line)[start] == _C('\t'))) start++;
+          while(end > start && ((*line)[end-1] == _C(' ') || (*line)[end-1] == _C('\t'))) end--;
+          if(start == end) return false;
+
+          XQWORD value = 0;
+          for(XDWORD d=start; d<end; d++)
+            {
+              if((*line)[d] < _C('0') || (*line)[d] > _C('9')) return false;
+              XDWORD digit = (XDWORD)((*line)[d] - _C('0'));
+              if((value > ((XQWORD)maximumbodysize / 10)) ||
+                 ((value == ((XQWORD)maximumbodysize / 10)) && (digit > (maximumbodysize % 10)))) return false;
+              value = (value * 10) + digit;
+            }
+          if(value > maximumbodysize || value > 0x7FFFFFFF) return false;
+          contentlength = (XDWORD)value;
+        }
+    }
+
+  return true;
+}
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @fn         bool DIOWEBSERVER_CONNECTION::DIOWEBSERVER_RequestFraming_Get(DIOWEBHEADER& header, XDWORD maximumbodysize, XDWORD& contentlength)
+* @brief      Request framing get
+* @ingroup    DATAIO
+* 
+* @param[in]  header : Header value.
+* @param[in]  maximumbodysize : Maximumbodysize value.
+* @param[in]  contentlength : Contentlength value.
+* 
+* @return     bool : true if the operation is successful; otherwise false.
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
 
 /**-------------------------------------------------------------------------------------------------------------------
 * 

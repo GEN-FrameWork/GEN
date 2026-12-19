@@ -65,6 +65,7 @@ enum DIOCOREPROTOCOL_BIDIRECTIONALITYMODE
   DIOCOREPROTOCOL_BIDIRECTIONALITYMODE_TOSERVER                 ,
   DIOCOREPROTOCOL_BIDIRECTIONALITYMODE_TOCLIENT                 ,
   DIOCOREPROTOCOL_BIDIRECTIONALITYMODE_BOTH       
+
 };
 
 
@@ -243,6 +244,8 @@ class DIOCOREPROTOCOL
     bool                                                  SendData                                    (XBUFFER& senddata);
     bool                                                  CompressContent                             (DIOCOREPROTOCOL_HEADER* header, XBUFFER& content, XBUFFER& contentresult);
     bool                                                  FastCipher_BuildNonce                       (XQWORD counter, XBUFFER& nonce);
+
+    static bool DIOCOREPROTOCOL_CopyReadBufferBytes(XBUFFER* readbuffer, XBUFFER& dest, XDWORD nbytes);
 
     void                                                  Clean                                       ();   
        
