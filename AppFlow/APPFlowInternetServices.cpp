@@ -13,10 +13,10 @@
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
 * the rights to use, copy, modify, merge, publish, distribute, sublicense, and/ or sell copies of the Software,
 * and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
-* 
+*
 * The above copyright notice and this permission notice shall be included in all copies or substantial portions of
 * the Software.
-* 
+*
 * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO
 * THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.IN NO EVENT SHALL THE
 * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
@@ -29,7 +29,6 @@
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
 #include "GEN_Defines.h"
-
 
 
 /*---- INCLUDES ------------------------------------------------------------------------------------------------------*/
@@ -59,16 +58,12 @@
 #include "APPFlowInternetServices_XEvent.h"
 
 
-
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
 #include "GEN_Control.h"
 
 
-
-
 /*---- GENERAL VARIABLE ----------------------------------------------------------------------------------------------*/
-
 
 
 /*---- CLASS MEMBERS -------------------------------------------------------------------------------------------------*/
@@ -88,7 +83,7 @@ APPFLOWINTERNETSERVICES::APPFLOWINTERNETSERVICES()
   RegisterEvent(APPFLOWINTERNETSERVICES_XEVENT_TYPE_CHECKINTERNETCONNEXION);
   RegisterEvent(APPFLOWINTERNETSERVICES_XEVENT_TYPE_CHANGEIP);  
   RegisterEvent(APPFLOWINTERNETSERVICES_XEVENT_TYPE_ADJUSTDATETIME);
-  
+
   xmutex_datetime_local=GEN_XFACTORY.Create_Mutex();
   if(!xmutex_datetime_local) return;
 
@@ -188,7 +183,7 @@ bool APPFLOWINTERNETSERVICES::Ini(APPFLOWCFG* cfg, XDWORD timeoutgetpublicip)
     }
 
   XSCHEDULERTASK* xtask;
-  
+
   //-------------------------------------------------------------------
 
   if(cfg->InternetServices_GetCheckInternetStatusCadence())
@@ -198,7 +193,7 @@ bool APPFLOWINTERNETSERVICES::Ini(APPFLOWCFG* cfg, XDWORD timeoutgetpublicip)
         {
           return false;
         }
-      
+
       xtask->SetNCycles(XSCHEDULER_CYCLEFOREVER, cfg->InternetServices_GetCheckInternetStatusCadence());
       xtask->SetID(APPFLOWINTERNETSERVICES_TASKID_CHECKCONNECTIONINTERNET);
       xtask->SetIsStartImmediatelyCycles(true);
@@ -211,7 +206,7 @@ bool APPFLOWINTERNETSERVICES::Ini(APPFLOWCFG* cfg, XDWORD timeoutgetpublicip)
     }
 
   //-------------------------------------------------------------------
-  
+
   if(cfg->InternetServices_GetCheckIPsChangeCadence())
     {
       xtask = GEN_NEW XSCHEDULERTASK(xscheduler);
@@ -226,8 +221,8 @@ bool APPFLOWINTERNETSERVICES::Ini(APPFLOWCFG* cfg, XDWORD timeoutgetpublicip)
       xtask->SetIsActive(true);
 
       xscheduler->Task_Add(xtask);      
-      
-                 
+
+
       #ifdef APPFLOW_CFG_DYNDNSMANAGER_ACTIVE
       if(dyndnsmanager)
         {
@@ -244,7 +239,7 @@ bool APPFLOWINTERNETSERVICES::Ini(APPFLOWCFG* cfg, XDWORD timeoutgetpublicip)
     }
 
   //-------------------------------------------------------------------
-  
+
   if(cfg->InternetServices_GetUpdateTimeByNTPCadence())
     {       
       for(XDWORD c=0; c<cfg->InternetServices_GetUpdateTimeNTPServers()->GetSize(); c++)
@@ -254,11 +249,11 @@ bool APPFLOWINTERNETSERVICES::Ini(APPFLOWCFG* cfg, XDWORD timeoutgetpublicip)
             {               
               server->Set(cfg->InternetServices_GetUpdateTimeNTPServer(c)->Get());
               NTPservers.Add(server);
-              
+
               server = NULL;
             }
         }
-     
+
       xtask = GEN_NEW XSCHEDULERTASK( xscheduler);
       if(!xtask) 
         {
@@ -272,7 +267,7 @@ bool APPFLOWINTERNETSERVICES::Ini(APPFLOWCFG* cfg, XDWORD timeoutgetpublicip)
 
       xscheduler->Task_Add(xtask);
     }
-  
+
   //-------------------------------------------------------------------
 
   SubscribeEvent(XEVENT_TYPE_SCHEDULER, xscheduler);
@@ -539,7 +534,7 @@ XDATETIME* APPFLOWINTERNETSERVICES::DateTime_GetUTC()
 int APPFLOWINTERNETSERVICES::DateTime_GetMeridian()
 {
   int meridian = 0;
-  
+
   if(cfg->InternetServices_GetUpdateTimeNTPMeridianDifference() == APPFLOW_CFG_INTERNETSERVICES_UPDATETIMENTPMERIDIANDIFFERENCE_AUTO)
     {
       meridian = xdatetime_local->GetMeridianDifference();  
@@ -548,7 +543,7 @@ int APPFLOWINTERNETSERVICES::DateTime_GetMeridian()
     {
       meridian = cfg->InternetServices_GetUpdateTimeNTPMeridianDifference();
     }
-  
+
   return meridian;
 }
 
@@ -631,10 +626,10 @@ bool APPFLOWINTERNETSERVICES::IsActivedExit()
           return checkinternetconnection->GetCheckConnections()->IsActivedExit();
         }
     }
-    
+
   return false;
 }
-    
+
 
 /**-------------------------------------------------------------------------------------------------------------------
 * 
@@ -656,7 +651,7 @@ bool APPFLOWINTERNETSERVICES::SetActivedExit(bool actived)
           return checkinternetconnection->GetCheckConnections()->SetActivedExit(actived);
         }
     }
-    
+
   return false;
 }
 
@@ -718,7 +713,7 @@ bool APPFLOWINTERNETSERVICES::CheckInternetConnection()
     {
       return haveinternetconnection;
     }
-    
+
   return false;
 }
 
@@ -743,7 +738,7 @@ bool APPFLOWINTERNETSERVICES::CheckInternetStatus()
 
   xevent.SetInternetConnexionState(APPFLOWINTERNETSERVICES_CHECKINTERNETCONNEXION_STATE_CHECKING);  
   PostEvent(&xevent);
- 
+
   haveinternetconnection = checkinternetconnection->Check();
 
   xevent.SetLatency(checkinternetconnection->GetLatency());
@@ -758,7 +753,7 @@ bool APPFLOWINTERNETSERVICES::CheckInternetStatus()
           if(connectioncut)
             {
               connectioncut->GetMeasureTimeString(measuretime, true);
-              
+
               xevent.SetInternetConnexionState(APPFLOWINTERNETSERVICES_CHECKINTERNETCONNEXION_STATE_RESTORE);
               xevent.SetInternetConnextionCut(connectioncut);
 
@@ -821,7 +816,7 @@ bool APPFLOWINTERNETSERVICES::UpdateIPs(XSTRING& actualpublicIP)
   DIOSTREAMIPLOCALENUMDEVICES*  enumdevices     = (DIOSTREAMIPLOCALENUMDEVICES*)GEN_DIOFACTORY.CreateStreamEnumDevices(DIOSTREAMENUMTYPE_IP_LOCAL);  
   bool                          sendchangeevent = false;
   bool                          status          = false;
-      
+
   if(endservices)
     {
       return false;
@@ -830,7 +825,7 @@ bool APPFLOWINTERNETSERVICES::UpdateIPs(XSTRING& actualpublicIP)
   APPFLOWINTERNETSERVICES_XEVENT    xevent(this, APPFLOWINTERNETSERVICES_XEVENT_TYPE_CHANGEIP);  
 
   // APPFLOW_LOG_ENTRY(XLOGLEVEL_INFO, APPFLOW_CFG_LOG_SECTIONID_CONNEXIONS, false, NL("[Update IPs] Ini Get Local IP... "));       
-                                                                
+
   if(enumdevices)
     {
       DIOSTREAMDEVICEIP* device = (DIOSTREAMDEVICEIP*)enumdevices->GetFirstActiveDevice();
@@ -869,7 +864,7 @@ bool APPFLOWINTERNETSERVICES::UpdateIPs(XSTRING& actualpublicIP)
   if(status)
     {
       DIOIP ip;
-      
+
       status = false;
 
       // Check Local IP changed
@@ -883,7 +878,7 @@ bool APPFLOWINTERNETSERVICES::UpdateIPs(XSTRING& actualpublicIP)
           automaticlocalIP  = actualautomaticlocalIP;
           sendchangeevent   = true;
         }                                                                         
-      
+
       // APPFLOW_LOG_ENTRY(XLOGLEVEL_INFO, APPFLOW_CFG_LOG_SECTIONID_CONNEXIONS, false, NL("[Update IPs] Ini Get Public IP... "));                                                                    
 
 
@@ -910,16 +905,14 @@ bool APPFLOWINTERNETSERVICES::UpdateIPs(XSTRING& actualpublicIP)
           status = true;    
         }
 
-      /*
-      if(actualpublicIP.IsEmpty())
-        {
-          APPFLOW_LOG_ENTRY(XLOGLEVEL_ERROR, APPFLOW_CFG_LOG_SECTIONID_CONNEXIONS, false, NL("[Update IPs] End Get Public IP: Error not IP!"));                                                                                                                      
-        }
-       else
-        {   
-          APPFLOW_LOG_ENTRY((status?XLOGLEVEL_INFO:XLOGLEVEL_ERROR), APPFLOW_CFG_LOG_SECTIONID_CONNEXIONS, false, NL("[Update IPs] End Get Public IP: [%s] (%s)"), actualpublicIP.Get(), sendchangeevent?NL("has changed"):NL("has not changed"));                                                                                                                    
-        }
-      */
+      // if(actualpublicIP.IsEmpty())
+      // {
+      // APPFLOW_LOG_ENTRY(XLOGLEVEL_ERROR, APPFLOW_CFG_LOG_SECTIONID_CONNEXIONS, false, NL("[Update IPs] End Get Public IP: Error not IP!"));
+      // }
+      // else
+      // {
+      // APPFLOW_LOG_ENTRY((status?XLOGLEVEL_INFO:XLOGLEVEL_ERROR), APPFLOW_CFG_LOG_SECTIONID_CONNEXIONS, false, NL("[Update IPs] End Get Public IP: [%s] (%s)"), actualpublicIP.Get(), sendchangeevent?NL("has changed"):NL("has not changed"));
+      // }
     }
 
   if(sendchangeevent)
@@ -929,7 +922,7 @@ bool APPFLOWINTERNETSERVICES::UpdateIPs(XSTRING& actualpublicIP)
       xevent.SetNChangesIP(nchangesIP);
       xevent.SetNChangesLocalIP(nchangeslocalIP);
       xevent.SetNChangesPublicIP(nchangespublicIP);
- 
+
       PostEvent(&xevent);                                                                      
     }
 
@@ -955,7 +948,7 @@ bool APPFLOWINTERNETSERVICES::UpdateDynDNSURLs(XSTRING& actualpublicIP)
     {
       return false;
     }
-                
+
   // APPFLOW_LOG_ENTRY(XLOGLEVEL_INFO, APPFLOW_CFG_LOG_SECTIONID_CONNEXIONS, false, NL("[Update IPs] Ini Update Dyndns URLs: [%s] "), actualpublicIP.Get());  
 
   bool status = dyndnsmanager->AssingAll(&endservices);
@@ -1013,7 +1006,7 @@ bool APPFLOWINTERNETSERVICES::AdjustTimerByNTP(XVECTOR<XSTRING*>* servers)
                     {
                       xdatetime_local->AddSeconds(cfg->InternetServices_GetUpdateTimeNTPMeridianDifference() * 60);  
                     }
-                    
+
                   if(cfg->InternetServices_GetUpdateTimeNTPUseDayLightSaving())
                     {
                       if(xdatetime_local->IsDayLigthSavingTime()) 
@@ -1021,7 +1014,7 @@ bool APPFLOWINTERNETSERVICES::AdjustTimerByNTP(XVECTOR<XSTRING*>* servers)
                           xdatetime_local->AddSeconds(3600);
                         }
                     }
-                 
+
                   status = xdatetime_local->Write();
 
                   break;
@@ -1066,24 +1059,24 @@ void APPFLOWINTERNETSERVICES::HandleEvent_Scheduler(XSCHEDULER_XEVENT* event)
       checkinternetconnection->GetCheckConnections()->Connections_GetMutex()->Lock();
     }
 
-  
+
   switch(event->GetTask()->GetID())
     {
       case APPFLOWINTERNETSERVICES_TASKID_CHECKCONNECTIONINTERNET : CheckInternetStatus();                                                                  
                                                                     break;
 
-      
+
       case APPFLOWINTERNETSERVICES_TASKID_GETIPS                  : // XTRACE_PRINTCOLOR(XTRACE_COLOR_BLUE, NL("[APP Internet Services] Check Get IPs..."));    
-                                                                      
+
                                                                     if(CheckInternetConnection()) 
                                                                       { 
                                                                         XSTRING actualpublicIP;                                                                                                                             
 
-                                                                            
+
                                                                         if(UpdateIPs(actualpublicIP))
                                                                           {  
                                                                             // XTRACE_PRINTCOLOR(XTRACE_COLOR_BLUE, NL("[APP Internet Services] Update public IP"));    
-      
+
                                                                             #ifdef XTRACE_ACTIVE                                                                   
                                                                             XTRACE_RESOLVEALLRESOURCES; 
                                                                             #endif  
@@ -1092,7 +1085,7 @@ void APPFLOWINTERNETSERVICES::HandleEvent_Scheduler(XSCHEDULER_XEVENT* event)
                                                                             UpdateDynDNSURLs(actualpublicIP);                                                                        
                                                                             #endif
                                                                           }   
-                                                                          
+
                                                                         if(!actualpublicIP.IsEmpty())
                                                                           {
                                                                             #ifdef APPFLOW_CFG_DYNDNSMANAGER_ACTIVE                                                                  
@@ -1102,16 +1095,16 @@ void APPFLOWINTERNETSERVICES::HandleEvent_Scheduler(XSCHEDULER_XEVENT* event)
                                                                           }                                                                        
                                                                       }                                                                    
                                                                     break;
-        
+
       case APPFLOWINTERNETSERVICES_TASKID_CHECKNTPDATETIME        : if(CheckInternetConnection()) 
                                                                       {
                                                                         AdjustTimerByNTP(&NTPservers);                                                                  
                                                                       }
                                                                     break;
-      
+
     }
-  
-  
+
+
   if(checkinternetconnection)
     {
       checkinternetconnection->GetCheckConnections()->Connections_GetMutex()->UnLock();
@@ -1176,5 +1169,4 @@ void APPFLOWINTERNETSERVICES::Clean()
 
   dyndnsmanager           = NULL;
 }
-
 

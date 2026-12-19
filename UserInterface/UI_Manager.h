@@ -13,10 +13,10 @@
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
 * the rights to use, copy, modify, merge, publish, distribute, sublicense, and/ or sell copies of the Software,
 * and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
-* 
+*
 * The above copyright notice and this permission notice shall be included in all copies or substantial portions of
 * the Software.
-* 
+*
 * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO
 * THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.IN NO EVENT SHALL THE
 * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
@@ -47,7 +47,6 @@
 #include "UI_Length.h"
 
 
-
 /*---- DEFINES & ENUMS  ----------------------------------------------------------------------------------------------*/
 
 #define UI_MANAGER_LAYOUT_NOTFOUND          -1
@@ -55,7 +54,7 @@
 #define UI_MANAGER_LAYOUT_TEXT_INI          NL("#[")
 #define UI_MANAGER_LAYOUT_TEXT_END          NL("]")
 #define UI_MANAGER_LAYOUT_TEXT_TRANSLATE    NL("TRANSLATE_")
-/** XML attr on text carriers: translate="false" keeps body literal (default/absent = true). */
+// XML attr on text carriers: translate="false" keeps body literal (default/absent = true).
 #define UI_MANAGER_LAYOUT_ATTR_TRANSLATE    NL("translate")
 
 // EditText hardware key-repeat (Windows-like): first fire immediate, then after delay, then interval.
@@ -104,13 +103,13 @@ class UI_MANAGER : public XOBSERVER, public XSUBJECT
 
     bool                            Load                                      (XPATH& pathfile, GRPSCREEN* screen, int viewportindex = 0);
     bool                            LoadLayout                                (XPATH& pathfile, GRPSCREEN* screen, int viewportindex = 0);
-  
+
     bool                            IsZippedFile                              (); 
     XPATH*                          GetUnzipPathFile                          (); 
     XFILEUNZIP*                     GetUnzipFile                              ();
     bool                            DeleteTemporalUnZipFile                   (XPATH& pathfile);
     bool                            CloseUnZipFile                            ();
-    
+
     bool                            Layouts_Add                               (UI_LAYOUT* layout);
     XVECTOR<UI_LAYOUT*>*            Layouts_GetAll                            ();
     UI_LAYOUT*                      Layouts_Get                               (int index);
@@ -118,7 +117,7 @@ class UI_MANAGER : public XOBSERVER, public XSUBJECT
     UI_LAYOUT*                      Layouts_Get                               (XSTRING& tname);
     bool                            Layouts_DeleteAll                         ();     
     UI_LAYOUT*                      Layouts_GetCommonLayout                   ();
-           
+
     bool                            Layout_PutBackground                      (XCHAR* layoutname);    
     bool                            Layout_PutBackgroundColor                 (XCHAR* layoutname);    
     bool                            Layout_PutBackgroundImage                 (XCHAR* layoutname);    
@@ -133,16 +132,13 @@ class UI_MANAGER : public XOBSERVER, public XSUBJECT
     void                            Elements_SetToRedrawForScreen             (GRPSCREEN* screen, bool exclude_chrome = false);
 
     #ifdef GRP_SCREEN_CUSTOMCHROMES_ACTIVE
-    // Present-path focus frame. visible_w/h = pixels actually shown (0 = derive).
-    // origin_x/y = AGG bottom-left of that visible rect inside the (possibly larger) canvas —
-    // required when Windows 1:1 top-left present crops the bottom-right of a larger buffer.
     bool                            PaintCFGChromesFocusFrame                 (GRPSCREEN* screen, XDWORD visible_w = 0, XDWORD visible_h = 0, XDWORD origin_x = 0, XDWORD origin_y = 0);
     #endif
 
     bool                            Update                                    (UI_LAYOUT* layout);
     bool                            Update                                    (XCHAR* layoutname);
     bool                            Update                                    ();
-        
+
     UI_ELEMENT*                     Element_Get                               (XCHAR* layoutname, XCHAR* name, UI_ELEMENT_TYPE type = UI_ELEMENT_TYPE_UNKNOWN);  
     UI_ELEMENT*                     Element_Get                               (XCHAR* layoutname, XSTRING& name, UI_ELEMENT_TYPE type = UI_ELEMENT_TYPE_UNKNOWN);       
     UI_ELEMENT*                     Element_Get                               (XCHAR* name, UI_ELEMENT_TYPE type);
@@ -155,37 +151,23 @@ class UI_MANAGER : public XOBSERVER, public XSUBJECT
     bool                            Element_PutToLastPositionLayout           (UI_ELEMENT* element);      
     bool                            Element_PutToLastPositionLayout           (XCHAR* name, UI_ELEMENT_TYPE type = UI_ELEMENT_TYPE_UNKNOWN);      
     bool                            Element_PutToLastPositionLayout           (XSTRING& name, UI_ELEMENT_TYPE type = UI_ELEMENT_TYPE_UNKNOWN);    
-    
+
     bool                            Element_SetModal                          (UI_ELEMENT* element_modal);
     UI_ELEMENT*                     Element_GetModal                          ();
-    // True while a visible modal is active (Element_SetModal). Pointer hover/click must stay inside it.
     bool                            Element_IsModalActive                     ();
-    // True if element is the active modal or a compose descendant (apps: gate custom hit-tests e.g. Tree_UpdateInput).
     bool                            Element_IsInActiveModal                   (UI_ELEMENT* element);
-    // True when a visible modal is up AND element is outside that modal — block selection/scrollbar, not redraws.
     bool                            Element_ModalBlocksInteraction            (UI_ELEMENT* element);
     bool                            Element_DrawModalOnTop                    ();
     void                            ModalLayer_Invalidate                     ();
-    // Expand the remembered modal paint AABB with a combo-dropdown rect (left, top, w, h).
-    // OpenMenu/CloseMenu call this so shrink restore still works when ModalLayer_Rect cannot
-    // see the popup (programmatic menus may sit outside the form VisibleRect bookkeeping).
     bool                            ModalLayer_UnionRect                      (double rx, double ry, double rw, double rh);
-    // Sticky combo-popup AABB while the dropdown is open (merged into DrawModalOnTop's "new" rect).
-    // Live underlay: content repaints under the overhang each frame; DrawModalOnTop re-captures
-    // that rect before painting the menu; dismiss PutBitmap's the last fresh capture once.
-    // Works with or without Element_GetModal(): pass live canvas from the combo's layout when
-    // there is no modal (UI_CameraMonitor root combos). Optional live=NULL falls back to the modal skin.
     void                            ModalLayer_SetComboMenuRect               (double rx, double ry, double rw, double rh, GRP2DCANVAS* live = NULL);
     void                            ModalLayer_ClearComboMenuRect             ();
-    // True after CloseMenu until DrawModalOnTop / ComboMenu_FlushClearPending consumes the clear.
     bool                            ModalLayer_IsComboMenuClearPending        ();
-    // Non-modal dismiss: PutBitmap underlay + dirty/Update content under the last popup rect now
-    // (DrawModalOnTop will not run without a modal). Safe no-op if nothing pending.
     bool                            ComboMenu_FlushClearPending               (GRP2DCANVAS* live);
     bool                            ModalLayer_IsLayoutDrawDeferred           (UI_ELEMENT* element);
     bool                            ModalLayer_IsCompositing                  ();
     bool                            ModalLayer_IsRebuildProtected             (UI_ELEMENT* element);
-    bool                            ModalLayer_SuppressesContentDraw          (UI_ELEMENT* element);  // always false; modal paints last
+    bool                            ModalLayer_SuppressesContentDraw          (UI_ELEMENT* element);
     bool                            ChromeCaption_SuppressesContentDraw       (UI_ELEMENT* element);
     bool                            Overlay_SuppressesContentDraw             (UI_ELEMENT* element);
     void                            Overlay_ClearSuppressedContentDirt        ();
@@ -200,21 +182,21 @@ class UI_MANAGER : public XOBSERVER, public XSUBJECT
     bool                            Elements_RebuildDrawAreas                 (UI_LAYOUT* layout, UI_ELEMENT* element);
     bool                            Elements_RebuildDrawAreas                 (XCHAR* layoutname); 
     bool                            Elements_RebuildDrawAreas                 (XCHAR* layoutname, UI_ELEMENT* element);
-    
+
     int                             GetOutputTextChangeID                     (XSTRING* text, int start, XSTRING& value);
     UI_ANIMATION*                   GetOrAddAnimationCache                    (UI_SKIN_DRAWMODE drawmode, GRPPROPERTYMODE grppropertymode, XCHAR* name, XCHAR* resource, GRP2DCANVAS* referencecanvas = NULL, double width = 0.0, double height = 0.0);
-    
+
     bool                            SetLevelAuto                              (UI_ELEMENT* element, UI_ELEMENT* father, XDWORD addlevel = 0);
 
     bool                            SetPreselectElement                       (UI_ELEMENT* element = NULL);
     UI_ELEMENT*                     GetPreselectElement                       ();
     bool                            ResetPreselect                            ();
     bool                            ForgetPreselectIfUnder                    (UI_ELEMENT* root);
-      
+
     bool                            SendEvent                                 (int event, ...);
     bool                            ChangeAutomaticTextElementValue           (UI_ELEMENT* element, XSTRING* maskvalue, XSTRING* maskresolved);
     bool                            ChangeTextElementValue                    (UI_ELEMENT* element, XSTRING* text, XSTRING& value);
-    
+
     bool                            ChangeTextElementValue                    (UI_LAYOUT* layout);
     bool                            ChangeTextElementValue                    (UI_LAYOUT* layout, UI_ELEMENT* element);
 
@@ -237,22 +219,14 @@ class UI_MANAGER : public XOBSERVER, public XSUBJECT
     bool                            Layouts_ApplyTranslations                 ();
     bool                            Layouts_ApplyTranslations                 (UI_LAYOUT* layout);
 
-    // Phase 3 / callers outside UI_MANAGER: true when mask is only #[TRANSLATE_N] (no live placeholders).
     bool                            MaskText_IsTranslateOnly                  (XSTRING* masktext);
 
-    // Overlay scrollbar thumb drag. Call each input tick with the pointer in screen px and the
-    // mouse/touch pressed state. Returns true while the pointer is captured by a scrollbar
-    // (press on track/thumb, drag, or the release that ends a drag) so the app can skip
-    // element selection / content swipe / other drags for that gesture.
     bool                            ScrollBar_OnPointer                       (int screen_x, int screen_y, bool pressed);
     bool                            ScrollBar_IsDragging                      ();
     UI_ELEMENT*                     ScrollBar_GetDragElement                  ();
 
-    // EditText caret/selection drag. Same contract as ScrollBar_OnPointer: call each input tick
-    // with framebuffer (top-down) pointer coords. Returns true while an EditText owns the gesture.
     bool                            EditText_OnPointer                        (int screen_x, int screen_y, bool pressed);
 
-    // Hardware EditText focus (when no virtual keyboard is active).
     bool                            EditText_HasFocus                         ();
     UI_ELEMENT*                     EditText_GetFocus                         ();
     bool                            EditText_ClearFocus                       (bool sanitize = true);
@@ -322,20 +296,20 @@ class UI_MANAGER : public XOBSERVER, public XSUBJECT
     void                            PrepareElementStyleState                  (UI_ELEMENT* element);
     void                            RefreshFlexProgressBarTracks              (UI_ELEMENT* element, UI_SKIN* skin);
     bool                            CreateLayouts                             (XFILEXML& xml, XPATH& xmlpathfile, GRPSCREEN* screen, int viewportindex = 0);
-    
+
     GRPBITMAP*                      LoadBackgroundBitmap                      (XSTRING& namefilebitmap, GRPPROPERTYMODE mode, GRP2DCANVAS* referencecanvas = NULL, double width = 0.0, double height = 0.0);
     GRPBITMAP*                      LoadBackgroundVectorFileToBitmap          (XSTRING& namefilevector, GRP2DCANVAS* referencecanvas, double width, double height);
     bool                            PutBitmapAsSeamlessPattern                (GRP2DCANVAS* canvas, GRPSCREEN* screen, GRPBITMAP* pattern);
 
     bool                            CreateCacheElements                       (XFILEXMLELEMENT* nodeelement, UI_SKIN_DRAWMODE drawmode, GRPPROPERTYMODE grppropertymode, bool recursive = true); 
-    
+
     bool                            RegisterEvents                            (bool active); 
 
     UI_ELEMENT*                     PreSelectElement                          (UI_ELEMENT* element, int x, int y);
-    
+
     bool                            SelectElement                             (UI_ELEMENT* element);
     bool                            SelectedElement                           (UI_ELEMENT* element);
-    
+
     bool                            UnSelectedElement                         (UI_ELEMENT* element);
     bool                            UnSelectedElement                         ();
 
@@ -388,7 +362,7 @@ class UI_MANAGER : public XOBSERVER, public XSUBJECT
 
     void                            HandleEvent_UI                            (UI_XEVENT* event);
     void                            HandleEvent                               (XEVENT* xevent);
-    
+
     static bool UI_Manager_IsComboPoisonLime(GRP2DCOLOR* px);
     static bool UI_Manager_BitmapHasComboPoisonLime(GRPBITMAP* bmp);
     static GRPBITMAP* UI_Manager_CaptureComboRect(GRP2DCANVAS* live, double rx, double ry, double rw, double rh);
@@ -405,11 +379,11 @@ class UI_MANAGER : public XOBSERVER, public XSUBJECT
     bool                            iszippedfile;
     XPATH                           unzippathfile;
     XFILEUNZIP*                     unzipfile;
-        
-    
+
+
     XVECTOR<UI_LAYOUT*>             layouts;
     int                             layout_commonindex;
-   
+
     XMUTEX*                         xmutex_modal;
     UI_ELEMENT*                     element_modal;
 
@@ -425,46 +399,42 @@ class UI_MANAGER : public XOBSERVER, public XSUBJECT
     double                          modal_combo_menu_y;
     double                          modal_combo_menu_w;
     double                          modal_combo_menu_h;
-    // One-shot: after CloseMenu, PutBitmap last live underlay into this narrow rect.
     bool                            modal_combo_menu_clear_pending;
     double                          modal_combo_menu_clear_x;
     double                          modal_combo_menu_clear_y;
     double                          modal_combo_menu_clear_w;
     double                          modal_combo_menu_clear_h;
-    // Last pre-menu underlay (refreshed every frame while combo open after content paints).
     GRPBITMAP*                      modal_combo_menu_backdrop;
 
     void                            ModalLayer_FreeComboMenuBackdrop          ();
     bool                            ModalLayer_CaptureComboMenuBackdrop       (GRP2DCANVAS* live, double rx, double ry, double rw, double rh);
     void                            ModalLayer_DirtyContentUnderCombo         ();
-    // Expand sticky/capture rect by border AA pad (clamped to canvas). Combo RoundRect stroke
-    // sits ~1px outside BoundaryLine; without this a hairline ghost remains on dismiss.
     bool                            ModalLayer_PadComboMenuRect               (GRP2DCANVAS* live, double& rx, double& ry, double& rw, double& rh);
 
     XMUTEX*                         xmutex_UIevent;
-    
+
     int                             last_xposition;
     int                             last_yposition;
 
     UI_ELEMENT*                     preselect_element;
 
     UI_ELEMENT*                     scrollbar_drag_element;
-    int                             scrollbar_drag_axis;     // UI_PROPERTY_SCROLLEABLE_TYPE_VERTICAL / HORIZONTAL
+    int                             scrollbar_drag_axis;
     bool                            scrollbar_drag_active;
     bool                            scrollbar_drag_prevpressed;
-    double                          scrollbar_drag_grab;     // pointer offset inside the thumb along the axis
-    double                          scrollbar_drag_thumb;    // thumb length cached at grab time
+    double                          scrollbar_drag_grab;
+    double                          scrollbar_drag_thumb;
 
     UI_VIRTUALKEYBOARD*             virtualkeyboard;
     UI_ELEMENT_EDITTEXT*            element_editfocus;
-    int                             edittext_repeat_id;       // INPBUTTON_ID currently repeating (or NOBUTTON)
-    XQWORD                          edittext_repeat_next_ms;  // next fire threshold vs button GetTimePressed()
+    int                             edittext_repeat_id;
+    XQWORD                          edittext_repeat_next_ms;
     bool                            edittext_sel_dragging;
     bool                            edittext_sel_drag_moved;
     bool                            edittext_sel_prevpressed;
-    bool                            edittext_sel_click_owned;   // OnPointer already placed caret/selection this press
-    int                             edittext_sel_granularity;  // UI_MANAGER_EDITTEXT_SEL_GRANULARITY_*
-    XDWORD                          edittext_sel_drag_origin;  // caret index at press (word-drag base)
+    bool                            edittext_sel_click_owned;
+    int                             edittext_sel_granularity;
+    XDWORD                          edittext_sel_drag_origin;
     int                             edittext_click_count;
     int                             edittext_click_x;
     int                             edittext_click_y;
@@ -475,11 +445,5 @@ class UI_MANAGER : public XOBSERVER, public XSUBJECT
 };
 
 
-
-
 /*---- INLINE FUNCTIONS + PROTOTYPES ---------------------------------------------------------------------------------*/
-
-
-
-
 

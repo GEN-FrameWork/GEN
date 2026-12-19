@@ -13,10 +13,10 @@
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
 * the rights to use, copy, modify, merge, publish, distribute, sublicense, and/ or sell copies of the Software,
 * and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
-* 
+*
 * The above copyright notice and this permission notice shall be included in all copies or substantial portions of
 * the Software.
-* 
+*
 * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO
 * THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.IN NO EVENT SHALL THE
 * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
@@ -29,7 +29,6 @@
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
 #include "GEN_Defines.h"
-
 
 
 /*---- INCLUDES ------------------------------------------------------------------------------------------------------*/
@@ -51,12 +50,9 @@
 #include "XTrace.h"
 
 
-
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
 #include "GEN_Control.h"
-
-
 
 
 /*---- GENERAL VARIABLE ----------------------------------------------------------------------------------------------*/
@@ -95,19 +91,7 @@ typedef struct
 } GRPLINUXDESKTOPMONITORS_WLENUMCTX;
 
 
-
-
-
-
-
-
-
-
 static const struct wl_output_listener grplinuxdesktopmonitors_wloutput_listener = { GRPLINUXDESKTOPMONITORS::grplinuxdesktopmonitors_wloutput_geometry, GRPLINUXDESKTOPMONITORS::grplinuxdesktopmonitors_wloutput_mode, GRPLINUXDESKTOPMONITORS::grplinuxdesktopmonitors_wloutput_done, GRPLINUXDESKTOPMONITORS::grplinuxdesktopmonitors_wloutput_scale };
-
-
-
-
 
 
 static const struct wl_registry_listener grplinuxdesktopmonitors_wlregistry_listener = { GRPLINUXDESKTOPMONITORS::grplinuxdesktopmonitors_wlregistry_global, GRPLINUXDESKTOPMONITORS::grplinuxdesktopmonitors_wlregistry_globalremove };
@@ -115,11 +99,9 @@ static const struct wl_registry_listener grplinuxdesktopmonitors_wlregistry_list
 #endif
 
 
-
 /*---- CLASS MEMBERS -------------------------------------------------------------------------------------------------*/
 
 
-   
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         GRPLINUXDESKTOPMONITORS::GRPLINUXDESKTOPMONITORS() : GRPDESKTOPMONITORS()
@@ -173,7 +155,7 @@ bool GRPLINUXDESKTOPMONITORS::MonitorEnum()
   XRROutputInfo*        output_info;
   XRRCrtcInfo*          crtc_info;
   int                   screen;
-  
+
   //display = XOpenDisplay(":0.0");
   display = XOpenDisplay(NULL);
   if(display) 
@@ -207,7 +189,7 @@ bool GRPLINUXDESKTOPMONITORS::MonitorEnum()
 
               continue;
             }
-      
+
           crtc_info = XRRGetCrtcInfo(display, screen_resources, output_info->crtc);
           if(crtc_info == NULL) 
             {
@@ -315,33 +297,26 @@ bool GRPLINUXDESKTOPMONITORS::MonitorEnum()
     }
   #endif
 
-  /*
-  if(!GetMonitorsRects()->GetSize())
-    {    
-      GRPRECTINT* newmonitor = GEN_NEW GRPRECTINT();
-      if(newmonitor)
-        {
-          newmonitor->x1  = 0;
-          newmonitor->x2  = 640;
-          newmonitor->y1  = 0;
-          newmonitor->y2  = 480;
-
-          GetMonitorsRects()->Add(newmonitor);
-
-          GRPRECTINT* allmonitor = GetCombinedRect();
-          if(!allmonitor)
-            {
-              return false;
-            }
-
-          GRPRECTINT allmonitortempo =  UniteRectangles((*allmonitor), (*newmonitor));
-
-          allmonitor->CopyFrom(&allmonitortempo);
-
-          status = true;
-        }
-     }
-  */
+  // if(!GetMonitorsRects()->GetSize())
+  // {
+  // GRPRECTINT* newmonitor = GEN_NEW GRPRECTINT();
+  // if(newmonitor)
+  // {
+  // newmonitor->x1  = 0;
+  // newmonitor->x2  = 640;
+  // newmonitor->y1  = 0;
+  // newmonitor->y2  = 480;
+  // GetMonitorsRects()->Add(newmonitor);
+  // GRPRECTINT* allmonitor = GetCombinedRect();
+  // if(!allmonitor)
+  // {
+  // return false;
+  // }
+  // GRPRECTINT allmonitortempo =  UniteRectangles((*allmonitor), (*newmonitor));
+  // allmonitor->CopyFrom(&allmonitortempo);
+  // status = true;
+  // }
+  // }
 
   return status;
 }
@@ -376,6 +351,7 @@ void GRPLINUXDESKTOPMONITORS::grplinuxdesktopmonitors_wloutput_geometry(void* da
   info->y = y;
 }
 
+
 /**-------------------------------------------------------------------------------------------------------------------
 *
 * @fn         void GRPLINUXDESKTOPMONITORS::grplinuxdesktopmonitors_wloutput_mode(void* data, struct wl_output* output, XDWORD flags, int width, int height, int refresh)
@@ -405,6 +381,7 @@ void GRPLINUXDESKTOPMONITORS::grplinuxdesktopmonitors_wloutput_mode(void* data, 
     }
 }
 
+
 /**-------------------------------------------------------------------------------------------------------------------
 *
 * @fn         void GRPLINUXDESKTOPMONITORS::grplinuxdesktopmonitors_wloutput_done(void* data, struct wl_output* output)
@@ -422,6 +399,7 @@ void GRPLINUXDESKTOPMONITORS::grplinuxdesktopmonitors_wloutput_mode(void* data, 
 void GRPLINUXDESKTOPMONITORS::grplinuxdesktopmonitors_wloutput_done(void* data, struct wl_output* output)
 {
 }
+
 
 /**-------------------------------------------------------------------------------------------------------------------
 *
@@ -441,6 +419,7 @@ void GRPLINUXDESKTOPMONITORS::grplinuxdesktopmonitors_wloutput_done(void* data, 
 void GRPLINUXDESKTOPMONITORS::grplinuxdesktopmonitors_wloutput_scale(void* data, struct wl_output* output, int factor)
 {
 }
+
 
 /**-------------------------------------------------------------------------------------------------------------------
 *
@@ -483,9 +462,12 @@ void GRPLINUXDESKTOPMONITORS::grplinuxdesktopmonitors_wlregistry_global(void* da
     }
 }
 
+
 void GRPLINUXDESKTOPMONITORS::grplinuxdesktopmonitors_wlregistry_globalremove(void* data, struct wl_registry* registry, XDWORD name)
 {
 }
+
+
 /**-------------------------------------------------------------------------------------------------------------------
 *
 * @fn         void GRPLINUXDESKTOPMONITORS::grplinuxdesktopmonitors_wlregistry_globalremove(void* data, struct wl_registry* registry, XDWORD name)

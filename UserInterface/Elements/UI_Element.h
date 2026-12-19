@@ -13,10 +13,10 @@
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
 * the rights to use, copy, modify, merge, publish, distribute, sublicense, and/ or sell copies of the Software,
 * and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
-* 
+*
 * The above copyright notice and this permission notice shall be included in all copies or substantial portions of
 * the Software.
-* 
+*
 * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO
 * THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.IN NO EVENT SHALL THE
 * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
@@ -45,14 +45,13 @@
 #include "UI_Style.h"
 
 
-
 /*---- DEFINES & ENUMS  ----------------------------------------------------------------------------------------------*/
 
 
 enum UI_ELEMENT_TYPE
 {
 	UI_ELEMENT_TYPE_UNKNOWN												= 0	,	
-	
+
 	UI_ELEMENT_TYPE_TEXT															,	
 	UI_ELEMENT_TYPE_TEXTBOX											  		,	
 	UI_ELEMENT_TYPE_IMAGE															,	
@@ -187,7 +186,7 @@ class UI_ELEMENT : public XSUBJECT
 
 		bool																	IsDetached									();	
 		void																	SetIsDetached								(bool isdetached);	
-		
+
 		UI_COLOR*															GetColor										();
 		UI_COLOR*															GetBackgroundColor					();
 
@@ -196,7 +195,7 @@ class UI_ELEMENT : public XSUBJECT
 
 		bool																	IsBackgroundColorSet				();
 		void																	SetBackgroundColorSet				(bool value);
-		
+
 		double																GetXPosition								();		
 		bool																	SetXPosition								(double x_position);		
 
@@ -205,7 +204,7 @@ class UI_ELEMENT : public XSUBJECT
 
 		XDWORD																GetZLevel										();		
 		bool																	SetZLevel										(XDWORD z_level);		
-	
+
 		UI_ELEMENT_TYPE_DIRECTION							GetDirection								();
 		bool																	SetDirection								(UI_ELEMENT_TYPE_DIRECTION direction);
 
@@ -225,7 +224,7 @@ class UI_ELEMENT : public XSUBJECT
 		double																GetRightX										();
 		double																GetTopY											();
 		double																GetBottomY									();
-		
+
 		double																GetMargin                   (UI_ELEMENT_TYPE_ALIGN position);
 		void																	SetMargin                   (UI_ELEMENT_TYPE_ALIGN position, double value);
 
@@ -263,7 +262,7 @@ class UI_ELEMENT : public XSUBJECT
 
 		bool																	IsSelected									();
 		void																	SetSelected									(bool isselected);		
-		
+
 		bool																	IsVisible										();
 		void																	SetVisible									(bool isvisible);		
 
@@ -291,7 +290,7 @@ class UI_ELEMENT : public XSUBJECT
 
 		bool																	MustReDraw									();
 		void																	SetMustReDraw								(bool mustredraw);
-			
+
 		XVECTOR<UI_ELEMENT*>*									GetComposeElements					();
 		bool																	DeleteAllComposeElements		();
 
@@ -354,12 +353,12 @@ class UI_ELEMENT : public XSUBJECT
 		XSTRING																class_names_raw;
 		XVECTOR<XSTRING*>											class_names;
 		UI_ELEMENT_CHROMEROLE									chromerole;
-		
+
 		UI_ELEMENT*														father;
 		bool																	isdetached;
 
 		UI_LAYOUT*														element_layout;
-		
+
 		UI_COLOR															color;
 		UI_COLOR															backgroundcolor;
 		bool																	color_set;
@@ -419,7 +418,7 @@ class UI_ELEMENT : public XSUBJECT
 		bool																	mustredraw;
 
 		XSTRING																extra;
-		
+
 		XVECTOR<UI_ELEMENT*>									compose_elements;
 
 		bool																	css_flexcontainer;
@@ -468,11 +467,5 @@ class UI_ELEMENT : public XSUBJECT
 };
 
 
-
-
 /*---- INLINE FUNCTIONS + PROTOTYPES ---------------------------------------------------------------------------------*/
-
-
-
-
 

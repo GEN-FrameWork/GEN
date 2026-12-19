@@ -13,10 +13,10 @@
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
 * the rights to use, copy, modify, merge, publish, distribute, sublicense, and/ or sell copies of the Software,
 * and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
-* 
+*
 * The above copyright notice and this permission notice shall be included in all copies or substantial portions of
 * the Software.
-* 
+*
 * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO
 * THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.IN NO EVENT SHALL THE
 * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
@@ -29,7 +29,6 @@
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
 #include "GEN_Defines.h"
-
 
 
 /*---- INCLUDES ------------------------------------------------------------------------------------------------------*/
@@ -46,16 +45,12 @@
 #include "DIODNSProtocol_MitM_Server_XEvent.h"
 
 
-
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
 #include "GEN_Control.h"
 
 
-
-
 /*---- GENERAL VARIABLE ----------------------------------------------------------------------------------------------*/
-
 
 
 /*---- CLASS MEMBERS -------------------------------------------------------------------------------------------------*/
@@ -116,13 +111,13 @@ bool DIODNSPROTOCOL_MITM_SERVER::Ini()
   diostreamudpcfg.GetRemoteURL()->Set(NL("localhost"));  
   diostreamudpcfg.SetRemotePort(DIODNSPROTOCOL_DEFAULTPORT);  
   diostreamudpcfg.SetIsUsedDatagrams(false);
-  
+
 	diostreamudp = (DIOSTREAMUDP*)GEN_DIOFACTORY.CreateStreamIO(&diostreamudpcfg);
   if(!diostreamudp)
     {
       GEN_XFACTORY.Delete_Mutex(servermutex);
       servermutex = NULL;
-      
+
       return false;
     }
 
@@ -130,7 +125,7 @@ bool DIODNSPROTOCOL_MITM_SERVER::Ini()
   AddDNSServer(NL("8.8.4.4"));
   //AddDNSServer(NL("64.6.64.6"));
   //AddDNSServer(NL("64.6.65.6"));
-  
+
   serverthread = GEN_XFACTORY.CreateThread(XTHREADGROUPID_DIODNSRESOLVED, NL("DIODNSPROTOCOL_MITM_SERVER::Ini"), DIODNSPROTOCOL_MITM_SERVER::ThreadServer, this);  
   if(!serverthread)
     {
@@ -186,9 +181,6 @@ bool DIODNSPROTOCOL_MITM_SERVER::Activate(bool active)
 }
 
 
-
-
-
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         bool DIODNSPROTOCOL_MITM_SERVER::Update()
@@ -227,30 +219,30 @@ bool DIODNSPROTOCOL_MITM_SERVER::Update()
       XTRACE_PRINTCOLOR(XTRACE_COLOR_RED, NL("[DSN MitM Server] Error to Read header"));      
       return false;
     }  
-  
+
   header    = (DIODNSPROTOCOL_HEADER*)receivedbuffer[0].Get();
   askcount  = SwapWORD(header->q_count);
-      
+
   reader  = &receivedbuffer[0].Get()[sizeof(DIODNSPROTOCOL_HEADER)];
- 
+
   XSTRING nameURLstr;  
 
   for(XWORD c=0; c<askcount; c++)
     {
       XBYTE*  nameURL = NULL;
-     
+
       nameURL     =  DIODNSPROTOCOLCLIENT::GetBufferName(reader, receivedbuffer[0].Get(), &stop);
       nameURLstr.Set((char*)nameURL);
 
       GEN_DELETE_ARRAY nameURL;
       nameURL = NULL;
-       
+
       DIODNSPROTOCOL_MITM_SERVER_XEVENT xevent(this, DIODNSPROTOCOL_MITM_SERVER_XEVENT_TYPE_ASKDNS);
       xevent.GetAskedURL()->Set(nameURLstr);
       xevent.GetAskedBuffer()->CopyFrom(receivedbuffer[0]);
 
       PostEvent(&xevent);
-      
+
       reader     += stop;
       question    = (DIODNSPROTOCOL_QUESTION*)reader;
     }
@@ -300,7 +292,7 @@ bool DIODNSPROTOCOL_MITM_SERVER::Update()
     {
       XTRACE_PRINTCOLOR(XTRACE_COLOR_RED, NL("[DSN MitM Server] Error to Write answer"));      
     }     
-     
+
   return status;
 }
 
@@ -334,7 +326,7 @@ bool DIODNSPROTOCOL_MITM_SERVER::End()
       GEN_DIOFACTORY.DeleteStreamIO(diostreamudp);
       diostreamudp = NULL;
     }
-    
+
   if(servermutex)
     {
       GEN_XFACTORY.Delete_Mutex(servermutex);
@@ -537,7 +529,7 @@ bool DIODNSPROTOCOL_MITM_SERVER::Detour(DIODNSRESOLVER_DNSSERVER* DNSserver, XBU
       dioudpcfg.SetRemotePort(serverport);
     }
 
-  
+
 	dioudp = (DIOSTREAMUDP*)GEN_DIOFACTORY.CreateStreamIO(&dioudpcfg);
   if(dioudp)
     {
@@ -553,14 +545,14 @@ bool DIODNSPROTOCOL_MITM_SERVER::Detour(DIODNSRESOLVER_DNSSERVER* DNSserver, XBU
             {
               receivedbuffer.Empty();
               receivedbuffer.Resize(65535);
-              
+
               status = diostreamudp->WaitToFilledReadingBuffer(sizeof(DIODNSPROTOCOL_HEADER), 2);
               if(status) 
                 {
                   status = diostreamudp->Read(receivedbuffer);
                 }
             }
-          
+
           dioudp->Close();
         }
 
@@ -594,7 +586,7 @@ void DIODNSPROTOCOL_MITM_SERVER::ThreadServer(void* param)
     }
 
   mitm_server->Update();
-    
+
   if(mitm_server->GetServerMutex())
     {
       mitm_server->GetServerMutex()->UnLock();
@@ -618,6 +610,4 @@ void DIODNSPROTOCOL_MITM_SERVER::Clean()
 
   diostreamudp    = NULL;
 }
-
-
 

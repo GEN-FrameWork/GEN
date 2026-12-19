@@ -1,13 +1,13 @@
 /**-------------------------------------------------------------------------------------------------------------------
-*
+* 
 * @file       GRPLINUXScreenWayland.h
-*
+* 
 * @class      GRPLINUXSCREENWAYLAND
 * @brief      LINUX Graphics Wayland Screen class
 * @ingroup    PLATFORM_LINUX
-*
+* 
 * @copyright  EndoraSoft. All rights reserved.
-*
+* 
 * @cond
 * Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
@@ -23,7 +23,7 @@
 * TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 * SOFTWARE.
 * @endcond
-*
+* 
 * --------------------------------------------------------------------------------------------------------------------*/
 
 #pragma once
@@ -249,15 +249,9 @@ class GRPLINUXSCREENWAYLAND : public GRPSCREEN
     static void                           Keyboard_RepeatInfo                (void* data, struct wl_keyboard* keyboard, int rate, int delay);
 
 
-
-
-
     static void                           Buffer_Release                     (void* data, struct wl_buffer* buffer);
 
     #ifdef LINUX_WAYLAND_XDGDECORATION_ACTIVE
-
-
-
 
 
     static void                           Decoration_Configure               (void* data, struct zxdg_toplevel_decoration_v1* decoration, XDWORD mode);
@@ -276,11 +270,7 @@ class GRPLINUXSCREENWAYLAND : public GRPSCREEN
 };
 
 
-
-
 /*---- INLINE FUNCTIONS + PROTOTYPES ---------------------------------------------------------------------------------*/
-
-
 
 
 #endif

@@ -1,13 +1,13 @@
 /**-------------------------------------------------------------------------------------------------------------------
-*
+* 
 * @file       CipherMLDSA44Core.h
-*
+* 
 * @class      CIPHERMLDSA44CORE
 * @brief      ML-DSA-44 (FIPS 204) core
 * @ingroup    CIPHER
-*
+* 
 * @copyright  EndoraSoft. All rights reserved.
-*
+* 
 * @cond
 * Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
@@ -23,7 +23,7 @@
 * TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 * SOFTWARE.
 * @endcond
-*
+* 
 * --------------------------------------------------------------------------------------------------------------------*/
 
 #pragma once
@@ -33,7 +33,6 @@
 #include "CipherMLDSACore.h"
 
 
-
 /*---- DEFINES & ENUMS  ----------------------------------------------------------------------------------------------*/
 
 #define CIPHERMLDSA44_PUBLICKEYSIZE           1312
@@ -41,7 +40,6 @@
 #define CIPHERMLDSA44_SIGNATURESIZE           2420
 #define CIPHERMLDSA44_SEEDSIZE                32
 #define CIPHERMLDSA44_RNDSIZE                 32
-
 
 
 /*---- CLASS ---------------------------------------------------------------------------------------------------------*/
@@ -57,7 +55,6 @@ class CIPHERMLDSA44CORE
                                             CIPHERMLDSA44CORE                ();
     void                                    Clean                            ();
 };
-
 
 
 /*---- INLINE FUNCTIONS + PROTOTYPES ---------------------------------------------------------------------------------*/

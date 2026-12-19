@@ -1,13 +1,13 @@
 /**-------------------------------------------------------------------------------------------------------------------
-*
+* 
 * @file       DIOSTM32Factory.h
-*
+* 
 * @class      DIOSTM32FACTORY
 * @brief      Data Input/Output STM32 class
 * @ingroup    PLATFORM_STM32
-*
+* 
 * @copyright  EndoraSoft. All rights reserved.
-*
+* 
 * @cond
 * Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
@@ -23,7 +23,7 @@
 * TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 * SOFTWARE.
 * @endcond
-*
+* 
 * --------------------------------------------------------------------------------------------------------------------*/
 
 #pragma once
@@ -47,7 +47,7 @@ class DIOSTM32FACTORY : public DIOFACTORY
     virtual DIOSTREAM*                    CreateStreamIO                (DIOSTREAMCONFIG* config);
     virtual bool                          DeleteStreamIO                (DIOSTREAM* diostream);
     #endif
-    
+
     #ifdef DIO_LEDNEOPIXELWS2812B_ACTIVE    
     virtual DIOLEDNEOPIXELWS2812B*        CreateLedNeopixelWS2812B      ();
     virtual bool                          DeleteLedNeopixelWS2812B      (DIOLEDNEOPIXELWS2812B* ledneopixelws2812b);
@@ -55,11 +55,7 @@ class DIOSTM32FACTORY : public DIOFACTORY
 };
 
 
-
 /*---- INLINE FUNCTIONS + PROTOTYPES ---------------------------------------------------------------------------------*/
 
 #endif
-
-
-
 

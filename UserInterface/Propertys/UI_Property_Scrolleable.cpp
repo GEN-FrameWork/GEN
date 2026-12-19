@@ -13,10 +13,10 @@
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
 * the rights to use, copy, modify, merge, publish, distribute, sublicense, and/ or sell copies of the Software,
 * and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
-* 
+*
 * The above copyright notice and this permission notice shall be included in all copies or substantial portions of
 * the Software.
-* 
+*
 * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO
 * THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.IN NO EVENT SHALL THE
 * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
@@ -31,12 +31,10 @@
 #include "GEN_Defines.h"
 
 
-
 /*---- INCLUDES ------------------------------------------------------------------------------------------------------*/
 
 #include "UI_Property_Scrolleable.h"
 #include "UI_Color.h"
-
 
 
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
@@ -44,15 +42,10 @@
 #include "GEN_Control.h"
 
 
-
-
 /*---- GENERAL VARIABLE ----------------------------------------------------------------------------------------------*/
 
 
-
 /*---- CLASS MEMBERS -------------------------------------------------------------------------------------------------*/
-
-
 
 
 /**-------------------------------------------------------------------------------------------------------------------
@@ -477,7 +470,7 @@ void UI_PROPERTY_SCROLLEABLE::Scroll_SetStep(UI_PROPERTY_SCROLLEABLE_TYPE type, 
                                                             horizontal.displacement = 0;
                                                             break;
                                                           }
-  
+
                                                         if(horizontal.limit != -1)
                                                           {
                                                             if((horizontal.displacement + step) < horizontal.limit) 
@@ -498,7 +491,7 @@ void UI_PROPERTY_SCROLLEABLE::Scroll_SetStep(UI_PROPERTY_SCROLLEABLE_TYPE type, 
                                                             vertical.displacement = 0;
                                                             break;
                                                           }
-  
+
                                                         if(vertical.limit != -1)
                                                           {
                                                             if((vertical.displacement + step) < vertical.limit) 
@@ -530,13 +523,13 @@ void UI_PROPERTY_SCROLLEABLE::Scroll_ResetStep(UI_PROPERTY_SCROLLEABLE_TYPE type
     {
       case  UI_PROPERTY_SCROLLEABLE_TYPE_UNKWOWN      :        
                                         default       : break;
- 
+
       case  UI_PROPERTY_SCROLLEABLE_TYPE_ALL          :
 
                                                         if(horizontal.active) horizontal.step = 0.0f;
                                                         if(vertical.active)   vertical.step   = 0.0f;
                                                         break;
-         
+
       case  UI_PROPERTY_SCROLLEABLE_TYPE_HORIZONTAL   : if(horizontal.active) horizontal.step = 0.0f;      
                                                         break;
 
@@ -1009,10 +1002,6 @@ bool UI_PROPERTY_SCROLLEABLE::Scroll_GetTrackRect(UI_PROPERTY_SCROLLEABLE_TYPE t
 * --------------------------------------------------------------------------------------------------------------------*/
 void UI_PROPERTY_SCROLLEABLE::Clean()
 {  
-  
+
 }
-
-
-
-
 

@@ -1,13 +1,13 @@
 /**-------------------------------------------------------------------------------------------------------------------
-*
+* 
 * @file       XSTM32Dir_NotUnicode.h
-*
+* 
 * @class      XSTM32DIR_NOTUNICODE
 * @brief      STM32 eXtended Not Unicode Directory class
 * @ingroup    PLATFORM_STM32
-*
+* 
 * @copyright  EndoraSoft. All rights reserved.
-*
+* 
 * @cond
 * Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
@@ -23,7 +23,7 @@
 * TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 * SOFTWARE.
 * @endcond
-*
+* 
 * --------------------------------------------------------------------------------------------------------------------*/
 
 #pragma once
@@ -44,7 +44,7 @@ typedef struct
 {
   DIR       dir;
   FILINFO   fileinfo;
-  
+
 } XSTM32DIR_SEARCHINFO; 
 
 class XSTM32DIR_NOTUNICODE : public XDIR
@@ -66,7 +66,7 @@ class XSTM32DIR_NOTUNICODE : public XDIR
   private:
 
     bool                ReconvertSearchData       (XDIRELEMENT* searchelement, FILINFO* fileinfo);
-    
+
     void                Clean                     ();
 
     FATFS               userFATFS;

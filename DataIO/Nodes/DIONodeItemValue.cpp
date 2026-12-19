@@ -13,10 +13,10 @@
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
 * the rights to use, copy, modify, merge, publish, distribute, sublicense, and/ or sell copies of the Software,
 * and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
-* 
+*
 * The above copyright notice and this permission notice shall be included in all copies or substantial portions of
 * the Software.
-* 
+*
 * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO
 * THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.IN NO EVENT SHALL THE
 * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
@@ -31,7 +31,6 @@
 #include "GEN_Defines.h"
 
 
-
 /*---- INCLUDES ------------------------------------------------------------------------------------------------------*/
 
 #include "DIONodeItemValue.h"
@@ -39,16 +38,12 @@
 #include "XFactory.h"
 
 
-
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
 #include "GEN_Control.h"
 
 
-
-
 /*---- GENERAL VARIABLE ----------------------------------------------------------------------------------------------*/
-
 
 
 /*---- CLASS MEMBERS -------------------------------------------------------------------------------------------------*/
@@ -138,7 +133,7 @@ bool DIONODEITEMVALUE::GetDescription(XSTRING& description)
     {
       case DIONODEITEMVALUE_TYPE_UNKNOWN        : description = NL("unknown"); 
                                                   break;
-           
+
       case DIONODEITEMVALUE_TYPE_TEMPERATURE    : description = NL("temperature");     
                                                   break;
 
@@ -176,7 +171,7 @@ DIONODEITEMVALUE_MODE DIONODEITEMVALUE::GetMode()
 {
   return mode;
 }
-    
+
 
 /**-------------------------------------------------------------------------------------------------------------------
 * 
@@ -313,7 +308,7 @@ bool DIONODEITEMVALUE::ValueHasChanged()
   return haschanged;
 }
 
-    
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         void DIONODEITEMVALUE::SetValueHasChanged(bool haschanged)
@@ -382,7 +377,7 @@ bool DIONODEITEMVALUE::Serialize()
   XSTRING typedescription;
   XSTRING formatvaluestr;
   XSTRING modestr;
-  
+
   GetDescription(typedescription);
   value.GetType(formatvaluestr);
   GetModeString(modestr);
@@ -403,7 +398,7 @@ bool DIONODEITEMVALUE::Serialize()
   Primitive_Add<XVARIANT*>(&maxvalue, NL("maxvalue")); 
   Primitive_Add<XVARIANT*>(&differenceforchange, NL("differenceforchange"));
   Class_Add<DIONODEITEMVALUEUNITFORMAT>(&unitformat, NL("unitformat"));
-  
+
   return true;
 }
 
@@ -421,16 +416,16 @@ bool DIONODEITEMVALUE::Deserialize()
 {   
   Primitive_Extract<XDWORD>(type                  , NL("type"));  
   Primitive_Extract<XDWORD>((XDWORD&)mode         , NL("mode"));
-  
+
 //Primitive_Extract<XVARIANT>(datetimelastupdate, NL("lastupdate"));
 
   Primitive_Extract<XVARIANT>(value               , NL("value")); 
   Primitive_Extract<XVARIANT>(minvalue            , NL("minvalue"));
   Primitive_Extract<XVARIANT>(maxvalue            , NL("maxvalue"));  
   Primitive_Extract<XVARIANT>(differenceforchange , NL("differenceforchange"));
-  
+
   Class_Extract<DIONODEITEMVALUEUNITFORMAT>(&unitformat, NL("unitformat"));
-  
+
   return true;
 }
 
@@ -447,11 +442,9 @@ void DIONODEITEMVALUE::Clean()
 {
   type        = DIONODEITEMVALUE_TYPE_UNKNOWN;  
   mode        = DIONODEITEMVALUE_MODE_NONE;
- 
+
   haschanged  = false;
 
   datetime    = NULL;
 }
-
-
 

@@ -13,10 +13,10 @@
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
 * the rights to use, copy, modify, merge, publish, distribute, sublicense, and/ or sell copies of the Software,
 * and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
-* 
+*
 * The above copyright notice and this permission notice shall be included in all copies or substantial portions of
 * the Software.
-* 
+*
 * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO
 * THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.IN NO EVENT SHALL THE
 * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
@@ -29,7 +29,6 @@
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
 #include "GEN_Defines.h"
-
 
 
 /*---- INCLUDES ------------------------------------------------------------------------------------------------------*/
@@ -46,16 +45,12 @@
 #include "XTrace.h"
 
 
-
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
 #include "GEN_Control.h"
 
 
-
-
 /*---- GENERAL VARIABLE ----------------------------------------------------------------------------------------------*/
-
 
 
 /*---- CLASS MEMBERS -------------------------------------------------------------------------------------------------*/
@@ -142,7 +137,7 @@ XBYTE* XWINDOWSSHAREDMEMORYMANAGER::Create(XCHAR* ID, XDWORD size, bool ispublic
   if(base)
     {
       memcpy((XBYTE*)base, (XBYTE*)&this->size, sizeof(XDWORD));
-      
+
       //XTRACE_PRINTCOLOR(XTRACE_COLOR_PURPLE, NL("[WINDOWS Shared Mem]  Create Size [%d]"), this->size);
 
       pointer  = base;
@@ -192,7 +187,7 @@ XBYTE* XWINDOWSSHAREDMEMORYMANAGER::Open(XCHAR* ID, XDWORD& size)
     {
 
        memcpy((XBYTE*)&this->size, base, sizeof(XDWORD));
-    
+
        //XTRACE_PRINTCOLOR(XTRACE_COLOR_PURPLE, NL("[WINDOWS Shared Mem]  Open Size [%d]"), this->size);
 
        UnmapViewOfFile(base);
@@ -204,7 +199,7 @@ XBYTE* XWINDOWSSHAREDMEMORYMANAGER::Open(XCHAR* ID, XDWORD& size)
            size = this->size;
 
            //XTRACE_PRINTCOLOR(XTRACE_COLOR_PURPLE, NL("[WINDOWS Shared Mem]  Open Size [%d]"), this->size);
-           
+
            pointer  = base;
            pointer += sizeof(XDWORD);
          }
@@ -231,7 +226,7 @@ bool XWINDOWSSHAREDMEMORYMANAGER::Close()
   if(!pointer) return false;
 
   if(!isserver) UnmapViewOfFile(base);
-  
+
   if(handlefile) 
     {
       CloseHandle(handlefile);
@@ -254,6 +249,4 @@ void XWINDOWSSHAREDMEMORYMANAGER::Clean()
 {
   handlefile  = NULL;
 }
-
-
 

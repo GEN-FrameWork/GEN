@@ -13,10 +13,10 @@
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
 * the rights to use, copy, modify, merge, publish, distribute, sublicense, and/ or sell copies of the Software,
 * and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
-* 
+*
 * The above copyright notice and this permission notice shall be included in all copies or substantial portions of
 * the Software.
-* 
+*
 * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO
 * THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.IN NO EVENT SHALL THE
 * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
@@ -29,7 +29,6 @@
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
 #include "GEN_Defines.h"
-
 
 
 /*---- INCLUDES ------------------------------------------------------------------------------------------------------*/
@@ -53,16 +52,12 @@
 #include "XTranslation.h"
 
 
-
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
 #include "GEN_Control.h"
 
 
-
-
 /*---- GENERAL VARIABLE ----------------------------------------------------------------------------------------------*/
-
 
 
 /*---- CLASS MEMBERS -------------------------------------------------------------------------------------------------*/
@@ -182,7 +177,7 @@ XDWORD APPFLOWEXTENDED_APPLICATIONSTATUS::GetMemoryTotal()
 {
   return memory_total;
 }
-    
+
 
 /**-------------------------------------------------------------------------------------------------------------------
 * 
@@ -197,7 +192,7 @@ void APPFLOWEXTENDED_APPLICATIONSTATUS::SetMemoryTotal(XDWORD memory_total)
 {
   this->memory_total = memory_total;
 }
-    
+
 
 /**-------------------------------------------------------------------------------------------------------------------
 * 
@@ -242,7 +237,7 @@ XDWORD APPFLOWEXTENDED_APPLICATIONSTATUS::GetMemoryFreePercent()
 {
   return memory_freepercent;
 }
-    
+
 
 /**-------------------------------------------------------------------------------------------------------------------
 * 
@@ -287,7 +282,7 @@ XSTRING* APPFLOWEXTENDED_APPLICATIONSTATUS::GetCurrentDate()
 {
   return &currentdate;
 }
-    
+
 
 /**-------------------------------------------------------------------------------------------------------------------
 * 
@@ -331,7 +326,7 @@ bool APPFLOWEXTENDED_APPLICATIONSTATUS::Update()
       if(ischecktotalCPUusage || ischeckappCPUusage)
         {  
           averange.Empty();
-  
+
           if(ischecktotalCPUusage)
             {
               averange.AddFormat(GEN_TL(XTRANSLATION_GEN_ID_APPFLOWEXTENDED_APPLICATIONSTATUS_CPUTOTALAVG), checkresourceshardware->GetCPUTotalCPUUsageAverange(), checkresourceshardware->GetCPUTotalCPUUsageMax());  
@@ -363,7 +358,7 @@ bool APPFLOWEXTENDED_APPLICATIONSTATUS::Update()
 
       GEN_XFACTORY.DeleteDateTime(datetime);
     }
-  
+
   if(xtimeroperatingtime)
     {
       xtimeroperatingtime->GetMeasureString(operatingtime, true);
@@ -401,7 +396,7 @@ bool APPFLOWEXTENDED_APPLICATIONSTATUS::Show(XCONSOLE* console)
   // string  = NL("Application Version");
   // string2 = GetAppVersion()->Get();
   // APPFLOW_EXTENDED.ShowLine(console, string, string2);
-  
+
   string  = GEN_TL(XTRANSLATION_GEN_ID_APPFLOWEXTENDED_APPLICATIONSTATUS_CPUMEMORY);
 
   XDWORD      memorytotal       = GetMemoryTotal();
@@ -458,13 +453,13 @@ bool APPFLOWEXTENDED_APPLICATIONSTATUS::Serialize()
 {
   Primitive_Add<XSTRING*>(&osversion      , NL("osversion"));
   Primitive_Add<XSTRING*>(&appversion     , NL("appversion"));
-                                            
+
   Primitive_Add<int>(memory_total         , NL("memorytotal"));
   Primitive_Add<int>(memory_free          , NL("memoryfree"));
   Primitive_Add<int>(memory_freepercent   , NL("memoryfreepercent"));
-                                            
+
   Primitive_Add<XSTRING*>(&averange       , NL("averange"));
-                                            
+
   Primitive_Add<XSTRING*>(&currentdate    , NL("currentdate"));
   Primitive_Add<XSTRING*>(&operatingtime  , NL("operatingtime"));
 
@@ -485,13 +480,13 @@ bool APPFLOWEXTENDED_APPLICATIONSTATUS::Deserialize()
 { 
   Primitive_Extract<XSTRING>(osversion           , NL("osversion"));  
   Primitive_Extract<XSTRING>(appversion          , NL("appversion"));
-                                                   
+
   Primitive_Extract<XDWORD>(memory_total         , NL("memorytotal"));
   Primitive_Extract<XDWORD>(memory_free          , NL("memoryfree"));
   Primitive_Extract<XDWORD>(memory_freepercent   , NL("memoryfreepercent"));  
-                                                   
+
   Primitive_Extract<XSTRING>(averange            , NL("averange"));
-                                                   
+
   Primitive_Extract<XSTRING>(currentdate         , NL("currentdate"));
   Primitive_Extract<XSTRING>(operatingtime       , NL("operatingtime"));
 
@@ -512,7 +507,7 @@ void APPFLOWEXTENDED_APPLICATIONSTATUS::Clean()
   cfg                         = NULL;
   xtimeroperatingtime         = NULL;
   checkresourceshardware      = NULL;
- 
+
   osversion.Empty();
   appversion.Empty();
 
@@ -525,5 +520,4 @@ void APPFLOWEXTENDED_APPLICATIONSTATUS::Clean()
   currentdate.Empty();
   operatingtime.Empty();
 }
-
 

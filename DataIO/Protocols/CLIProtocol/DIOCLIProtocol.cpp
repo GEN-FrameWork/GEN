@@ -13,10 +13,10 @@
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
 * the rights to use, copy, modify, merge, publish, distribute, sublicense, and/ or sell copies of the Software,
 * and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
-* 
+*
 * The above copyright notice and this permission notice shall be included in all copies or substantial portions of
 * the Software.
-* 
+*
 * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO
 * THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.IN NO EVENT SHALL THE
 * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
@@ -29,7 +29,6 @@
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
 #include "GEN_Defines.h"
-
 
 
 /*---- INCLUDES ------------------------------------------------------------------------------------------------------*/
@@ -52,21 +51,15 @@
 #include "HashCRC32.h"
 
 
-
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
 #include "GEN_Control.h"
 
 
-
-
 /*---- GENERAL VARIABLE ----------------------------------------------------------------------------------------------*/
 
 
-
 /*---- CLASS MEMBERS -------------------------------------------------------------------------------------------------*/
-
-
 
 
 /**-------------------------------------------------------------------------------------------------------------------
@@ -375,7 +368,7 @@ bool DIOCLIPROTOCOL::SendCommand(XCHAR* command, XSTRING* target, XSTRING* answe
   bool status = SendCommandArg(command, target, answer, timeoutanswer, &arg);
 
   va_end(arg);
- 
+
   return status;
 }
 
@@ -431,12 +424,12 @@ bool DIOCLIPROTOCOL::SendCommandArg(XCHAR* command, XSTRING* target, XSTRING* an
     }
 
   tosend.AddFormat(NL("%s"), protocolcommand->GetCommand());
-  
+
   int nparams = protocolcommand->GetNParams();
   if(nparams)
     {
       tosend.AddFormat(NL(" "));
-      
+
       for(int c=0;c<nparams;c++)
         {
           XCHAR* param = (XCHAR*)va_arg((*arg), XCHAR*);
@@ -453,10 +446,10 @@ bool DIOCLIPROTOCOL::SendCommandArg(XCHAR* command, XSTRING* target, XSTRING* an
       HASHCRC32 CRC32;
 
       XBUFFER charstr;
-      
+
       tosend.ConvertToASCII(charstr);
       CRC32.Do((XBYTE*)charstr.Get(), tosend.GetSize());
-      
+
       XDWORD CRC32result = CRC32.GetResultCRC32();
       tosend.AddFormat(NL("%s%08X"), DIOCLIPROTOCOL_MARK_CRC32, CRC32result);
     }
@@ -465,7 +458,7 @@ bool DIOCLIPROTOCOL::SendCommandArg(XCHAR* command, XSTRING* target, XSTRING* an
 
 
   XBUFFER charstr;
-  
+
   tosend.ConvertToASCII(charstr); 
   diostream->Write((XBYTE*)charstr.Get(), tosend.GetSize());
 
@@ -624,7 +617,7 @@ void DIOCLIPROTOCOL::ReceivedCommandManager()
 
                       { HASHCRC32 CRC32;
                         XBUFFER   charstr;
-                        
+
                         laststringreceived.ConvertToASCII(charstr);                        
                         CRC32.Do((XBYTE*)charstr.Get(), laststringreceived.GetSize());                        
 
@@ -682,7 +675,7 @@ void DIOCLIPROTOCOL::ReceivedCommandManager()
                             {
                               XVECTOR<XSTRING*> params;
                               ExtractParamsFromCommand(laststringreceived, command, params);
-  
+
                               bool status = ReceivedCommand(originID, command, params, answer);
                               if(!status)
                                 {
@@ -705,10 +698,10 @@ void DIOCLIPROTOCOL::ReceivedCommandManager()
                                     { 
                                       HASHCRC32 CRC32;
                                       XBUFFER   charstr;
-                                      
+
                                       result.ConvertToASCII(charstr);                                                                           
                                       CRC32.Do((XBYTE*)charstr.Get(), result.GetSize());
-                                      
+
                                       XDWORD CRC32result = CRC32.GetResultCRC32();
                                       result.AddFormat(NL("%s%08X"), DIOCLIPROTOCOL_MARK_CRC32, CRC32result);
                                     }                                  
@@ -718,7 +711,7 @@ void DIOCLIPROTOCOL::ReceivedCommandManager()
                                   result.Add(NL("\n\r"));
 
                                   XBUFFER charstr;
-                                  
+
                                   result.ConvertToASCII(charstr);                                  
                                   diostream->Write((XBYTE*)charstr.Get(), result.GetSize());                                  
                                 }
@@ -743,7 +736,7 @@ void DIOCLIPROTOCOL::ReceivedCommandManager()
                                 {
                                   if(AddAnswer(originID, command, answer))
                                     {
-                                                                   
+
                                     }                         
                                 }
                             }
@@ -1113,8 +1106,4 @@ void DIOCLIPROTOCOL::Clean()
 
   xmutexanswers         = NULL;
 }
-
-
-
-
 

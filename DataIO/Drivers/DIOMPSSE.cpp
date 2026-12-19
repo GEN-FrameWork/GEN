@@ -13,10 +13,10 @@
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
 * the rights to use, copy, modify, merge, publish, distribute, sublicense, and/ or sell copies of the Software,
 * and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
-* 
+*
 * The above copyright notice and this permission notice shall be included in all copies or substantial portions of
 * the Software.
-* 
+*
 * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO
 * THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.IN NO EVENT SHALL THE
 * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
@@ -31,7 +31,6 @@
 #include "GEN_Defines.h"
 
 
-
 /*---- INCLUDES ------------------------------------------------------------------------------------------------------*/
 
 #include "DIOMPSSE.h"
@@ -44,16 +43,12 @@
 #include "DIOStream.h"
 
 
-
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
 #include "GEN_Control.h"
 
 
-
-
 /*---- GENERAL VARIABLE ----------------------------------------------------------------------------------------------*/
-
 
 
 /*---- CLASS MEMBERS -------------------------------------------------------------------------------------------------*/
@@ -212,84 +207,64 @@ bool DIOMPSSE::IsOpen()
 }
 
 
-/*
-int API_EXPORTED libusb_control_transfer(libusb_device_handle *dev_handle, uint8_t bmRequestType, uint8_t bRequest, uint16_t wValue, uint16_t wIndex, unsigned char *data, uint16_t wLength, unsigned int timeout)
-{
-  struct libusb_transfer *transfer = libusb_alloc_transfer(0);
-  unsigned char *buffer;
-  int completed = 0;
-  int r;
-
-  if (!transfer) return LIBUSB_ERROR_NO_MEM;
-
-  buffer = (unsigned char*) malloc(LIBUSB_CONTROL_SETUP_SIZE + wLength);
-  if(!buffer)
-    {
-      libusb_free_transfer(transfer);
-      return LIBUSB_ERROR_NO_MEM;
-    }
-
-  libusb_fill_control_setup(buffer, bmRequestType, bRequest, wValue, wIndex, wLength);
-  if ((bmRequestType & LIBUSB_ENDPOINT_DIR_MASK) == LIBUSB_ENDPOINT_OUT) memcpy(buffer + LIBUSB_CONTROL_SETUP_SIZE, data, wLength);
-
-  libusb_fill_control_transfer(transfer, dev_handle, buffer, ctrl_transfer_cb, &completed, timeout);
-  transfer->flags = LIBUSB_TRANSFER_FREE_BUFFER;
-  r = libusb_submit_transfer(transfer);
-  if (r < 0)
-    {
-      libusb_free_transfer(transfer);
-      return r;
-    }
-
-  while (!completed)
-    {
-      r = libusb_handle_events_completed(HANDLE_CTX(dev_handle), &completed);
-      if (r < 0)
-        {
-          if (r == LIBUSB_ERROR_INTERRUPTED) continue;
-
-          libusb_cancel_transfer(transfer);
-
-          while (!completed)
-            if (libusb_handle_events_completed(HANDLE_CTX(dev_handle), &completed) < 0) break;
-
-          libusb_free_transfer(transfer);
-
-          return r;
-        }
-  }
-
-
-  if ((bmRequestType & LIBUSB_ENDPOINT_DIR_MASK) == LIBUSB_ENDPOINT_IN) memcpy(data, libusb_control_transfer_get_data(transfer), transfer->actual_length);
-
-  switch (transfer->status)
-    {
-      case LIBUSB_TRANSFER_COMPLETED  : r = transfer->actual_length;
-                                        break;
-
-      case LIBUSB_TRANSFER_TIMED_OUT  : r = LIBUSB_ERROR_TIMEOUT;
-                                        break;
-
-      case LIBUSB_TRANSFER_STALL      : r = LIBUSB_ERROR_PIPE;
-                                        break;
-
-      case LIBUSB_TRANSFER_NO_DEVICE  : r = LIBUSB_ERROR_NO_DEVICE;
-                                        break;
-
-      case LIBUSB_TRANSFER_OVERFLOW   : r = LIBUSB_ERROR_OVERFLOW;
-                                        break;
-      case LIBUSB_TRANSFER_ERROR      :
-      case LIBUSB_TRANSFER_CANCELLED  : r = LIBUSB_ERROR_IO;
-                                        break;
-
-                              default : usbi_warn(HANDLE_CTX(dev_handle), "unrecognised status code %d", transfer->status);
-                                        r = LIBUSB_ERROR_OTHER;
-    }
-
-  libusb_free_transfer(transfer);
-  return r;
-}
-*/
+// int API_EXPORTED libusb_control_transfer(libusb_device_handle *dev_handle, uint8_t bmRequestType, uint8_t bRequest, uint16_t wValue, uint16_t wIndex, unsigned char *data, uint16_t wLength, unsigned int timeout)
+// {
+// struct libusb_transfer *transfer = libusb_alloc_transfer(0);
+// unsigned char *buffer;
+// int completed = 0;
+// int r;
+// if (!transfer) return LIBUSB_ERROR_NO_MEM;
+// buffer = (unsigned char*) malloc(LIBUSB_CONTROL_SETUP_SIZE + wLength);
+// if(!buffer)
+// {
+// libusb_free_transfer(transfer);
+// return LIBUSB_ERROR_NO_MEM;
+// }
+// libusb_fill_control_setup(buffer, bmRequestType, bRequest, wValue, wIndex, wLength);
+// if ((bmRequestType & LIBUSB_ENDPOINT_DIR_MASK) == LIBUSB_ENDPOINT_OUT) memcpy(buffer + LIBUSB_CONTROL_SETUP_SIZE, data, wLength);
+// libusb_fill_control_transfer(transfer, dev_handle, buffer, ctrl_transfer_cb, &completed, timeout);
+// transfer->flags = LIBUSB_TRANSFER_FREE_BUFFER;
+// r = libusb_submit_transfer(transfer);
+// if (r < 0)
+// {
+// libusb_free_transfer(transfer);
+// return r;
+// }
+// while (!completed)
+// {
+// r = libusb_handle_events_completed(HANDLE_CTX(dev_handle), &completed);
+// if (r < 0)
+// {
+// if (r == LIBUSB_ERROR_INTERRUPTED) continue;
+// libusb_cancel_transfer(transfer);
+// while (!completed)
+// if (libusb_handle_events_completed(HANDLE_CTX(dev_handle), &completed) < 0) break;
+// libusb_free_transfer(transfer);
+// return r;
+// }
+// }
+// if ((bmRequestType & LIBUSB_ENDPOINT_DIR_MASK) == LIBUSB_ENDPOINT_IN) memcpy(data, libusb_control_transfer_get_data(transfer), transfer->actual_length);
+// switch (transfer->status)
+// {
+// case LIBUSB_TRANSFER_COMPLETED  : r = transfer->actual_length;
+// break;
+// case LIBUSB_TRANSFER_TIMED_OUT  : r = LIBUSB_ERROR_TIMEOUT;
+// break;
+// case LIBUSB_TRANSFER_STALL      : r = LIBUSB_ERROR_PIPE;
+// break;
+// case LIBUSB_TRANSFER_NO_DEVICE  : r = LIBUSB_ERROR_NO_DEVICE;
+// break;
+// case LIBUSB_TRANSFER_OVERFLOW   : r = LIBUSB_ERROR_OVERFLOW;
+// break;
+// case LIBUSB_TRANSFER_ERROR      :
+// case LIBUSB_TRANSFER_CANCELLED  : r = LIBUSB_ERROR_IO;
+// break;
+// default : usbi_warn(HANDLE_CTX(dev_handle), "unrecognised status code %d", transfer->status);
+// r = LIBUSB_ERROR_OTHER;
+// }
+// libusb_free_transfer(transfer);
+// return r;
+// }
 
 
 /**-------------------------------------------------------------------------------------------------------------------
@@ -303,22 +278,17 @@ int API_EXPORTED libusb_control_transfer(libusb_device_handle *dev_handle, uint8
 * --------------------------------------------------------------------------------------------------------------------*/
 bool DIOMPSSE::Reset()
 {
-  /*
-  int API_EXPORTED libusb_control_transfer(libusb_device_handle *dev_handle,
-                                           uint8_t bmRequestType, uint8_t bRequest, uint16_t wValue, uint16_t wIndex,
-                                           unsigned char *data, uint16_t wLength, unsigned int timeout)
-
-   if (ftdi == NULL || ftdi->usb_dev == NULL) ftdi_error_return(-2, "USB device unavailable");
-
-   if (libusb_control_transfer(ftdi->usb_dev, FTDI_DEVICE_OUT_REQTYPE,
-                                SIO_RESET_REQUEST, SIO_RESET_SIO,
-                                ftdi->index, NULL, 0, ftdi->usb_write_timeout) < 0)
-   ftdi_error_return(-1,"FTDI reset failed");
-
-   // Invalidate data in the readbuffer
-   ftdi->readbuffer_offset    = 0;
-   ftdi->readbuffer_remaining = 0;
-  */
+  // int API_EXPORTED libusb_control_transfer(libusb_device_handle *dev_handle,
+  // uint8_t bmRequestType, uint8_t bRequest, uint16_t wValue, uint16_t wIndex,
+  // unsigned char *data, uint16_t wLength, unsigned int timeout)
+  // if (ftdi == NULL || ftdi->usb_dev == NULL) ftdi_error_return(-2, "USB device unavailable");
+  // if (libusb_control_transfer(ftdi->usb_dev, FTDI_DEVICE_OUT_REQTYPE,
+  // SIO_RESET_REQUEST, SIO_RESET_SIO,
+  // ftdi->index, NULL, 0, ftdi->usb_write_timeout) < 0)
+  // ftdi_error_return(-1,"FTDI reset failed");
+  // Invalidate data in the readbuffer
+  // ftdi->readbuffer_offset    = 0;
+  // ftdi->readbuffer_remaining = 0;
 
   XBUFFER buffer;
 
@@ -480,6 +450,4 @@ void DIOMPSSE::Clean()
   USBdevice         = NULL;
   diostreambase     = NULL;
 }
-
-
 

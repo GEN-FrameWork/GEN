@@ -13,10 +13,10 @@
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
 * the rights to use, copy, modify, merge, publish, distribute, sublicense, and/ or sell copies of the Software,
 * and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
-* 
+*
 * The above copyright notice and this permission notice shall be included in all copies or substantial portions of
 * the Software.
-* 
+*
 * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO
 * THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.IN NO EVENT SHALL THE
 * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
@@ -31,11 +31,9 @@
 #include "GEN_Defines.h"
 
 
-
 /*---- INCLUDES ------------------------------------------------------------------------------------------------------*/
 
 #include "DIONodeItemValueUnitFormat.h"
-
 
 
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
@@ -43,10 +41,7 @@
 #include "GEN_Control.h"
 
 
-
-
 /*---- GENERAL VARIABLE ----------------------------------------------------------------------------------------------*/
-
 
 
 /*---- CLASS MEMBERS -------------------------------------------------------------------------------------------------*/
@@ -92,7 +87,7 @@ XDWORD DIONODEITEMVALUEUNITFORMAT::GetType()
 {
   return type;
 }
-    
+
 
 /**-------------------------------------------------------------------------------------------------------------------
 * 
@@ -156,7 +151,7 @@ bool DIONODEITEMVALUEUNITFORMAT::Serialize()
   Primitive_Add<int>(type           , NL("type"));
   Primitive_Add<XVARIANT*>(&name    , NL("name"));
   Primitive_Add<XVARIANT*>(&symbol  , NL("symbol"));
-    
+
   return true;
 }
 
@@ -179,7 +174,7 @@ bool DIONODEITEMVALUEUNITFORMAT::Deserialize()
   return true;
 }
 
-   
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         void DIONODEITEMVALUEUNITFORMAT::GetDefaultName()
@@ -251,7 +246,7 @@ void DIONODEITEMVALUEUNITFORMAT::GetDefaultSymbol()
                                                                       symbol = typestr.Get();
                                                                     }
                                                                     break;  
-  
+
       case DIONODEITEMVALUE_UNITSFORMAT_TYPE_KELVINDEGREE         : symbol = NL("K");           
                                                                     break;   
 
@@ -273,6 +268,4 @@ void DIONODEITEMVALUEUNITFORMAT::Clean()
 {
   type = DIONODEITEMVALUE_UNITSFORMAT_TYPE_UNKNOWN;
 }
-
-
 

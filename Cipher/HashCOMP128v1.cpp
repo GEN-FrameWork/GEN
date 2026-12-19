@@ -13,10 +13,10 @@
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
 * the rights to use, copy, modify, merge, publish, distribute, sublicense, and/ or sell copies of the Software,
 * and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
-* 
+*
 * The above copyright notice and this permission notice shall be included in all copies or substantial portions of
 * the Software.
-* 
+*
 * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO
 * THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.IN NO EVENT SHALL THE
 * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
@@ -31,7 +31,6 @@
 #include "GEN_Defines.h"
 
 
-
 /*---- INCLUDES ------------------------------------------------------------------------------------------------------*/
 
 #include "HashCOMP128v1.h"
@@ -41,12 +40,9 @@
 #include "XBuffer.h"
 
 
-
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
 #include "GEN_Control.h"
-
-
 
 
 /*---- GENERAL VARIABLE ----------------------------------------------------------------------------------------------*/
@@ -129,7 +125,6 @@ const XBYTE* HASHCOMP128V1::table[5]      =   {  table0,
                                                  table3,
                                                  table4
                                               };
-
 
 
 /*---- CLASS MEMBERS -------------------------------------------------------------------------------------------------*/
@@ -329,7 +324,7 @@ void HASHCOMP128V1::Make(XBYTE* input)
             }
         }
 
-    /* ( Form bits from bytes ) */
+    // ( Form bits from bytes )
     for(j=0;j<32;j++)
       {
         for(k=0;k<4;k++)
@@ -338,7 +333,7 @@ void HASHCOMP128V1::Make(XBYTE* input)
           }
       }
 
-    /* ( Permutation but not on the last loop ) */
+    // ( Permutation but not on the last loop )
     if(i<8)
       {
         for(j=0;j<16;j++)
@@ -353,14 +348,11 @@ void HASHCOMP128V1::Make(XBYTE* input)
       }
   }
 
-  /*
-   * ( At this stage the vector x[] consists of 32 nibbles.
-   *   The first 8 of these are taken as the output SRES. )
-   */
+  // ( At this stage the vector x[] consists of 32 nibbles.
+  // The first 8 of these are taken as the output SRES. )
 
-  /* The remainder of the code is not given explicitly in the
-   * standard, but was derived by reverse-engineering.
-   */
+  // The remainder of the code is not given explicitly in the
+  // standard, but was derived by reverse-engineering.
 
 
   for(i=0;i<4;i++)
@@ -390,6 +382,4 @@ void HASHCOMP128V1::Clean()
 {
 
 }
-
-
 

@@ -13,10 +13,10 @@
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
 * the rights to use, copy, modify, merge, publish, distribute, sublicense, and/ or sell copies of the Software,
 * and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
-* 
+*
 * The above copyright notice and this permission notice shall be included in all copies or substantial portions of
 * the Software.
-* 
+*
 * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO
 * THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.IN NO EVENT SHALL THE
 * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
@@ -44,22 +44,17 @@
 
 /*---- CLASS ---------------------------------------------------------------------------------------------------------*/
 
-/**
-* @class   UI_ELEMENT_PROGRESS_RADIAL
-* @brief   Circular ring progress indicator (donut ring).
-*
-* COLOR MAPPING (reuses the base element color slots so the XML stays uniform):
-*   - track ring (full sweep)          : GetBackgroundColor()  (XML attribute "bckgrdcolor")
-*   - value arc gradient START color   : GetColor()            (XML attribute "color")
-*   - value arc gradient END   color   : GetLineColor()        (XML attribute "linecolor")
-*       When the line color alpha is 0 (unset), the value arc is stroked flat with GetColor().
-*   - centered caption (e.g. "37%")    : the composed UI_ELEMENT_TEXT (Get_UIText(), set from a child &lt;text&gt;)
-*
-* GEOMETRY:
-*   The progress ring occupies its boundary box. The ring is centered in that box; its radius is derived from the
-*   smaller side. The arc starts at GetStartAngle() and sweeps GetSweepAngle() degrees clockwise; the value
-*   arc covers that sweep scaled by GetLevel()/100.
-*/
+// @brief   Circular ring progress indicator (donut ring).
+// COLOR MAPPING (reuses the base element color slots so the XML stays uniform):
+// - track ring (full sweep)          : GetBackgroundColor()  (XML attribute "bckgrdcolor")
+// - value arc gradient START color   : GetColor()            (XML attribute "color")
+// - value arc gradient END   color   : GetLineColor()        (XML attribute "linecolor")
+// When the line color alpha is 0 (unset), the value arc is stroked flat with GetColor().
+// - centered caption (e.g. "37%")    : the composed UI_ELEMENT_TEXT (Get_UIText(), set from a child &lt;text&gt;)
+// GEOMETRY:
+// The progress ring occupies its boundary box. The ring is centered in that box; its radius is derived from the
+// smaller side. The arc starts at GetStartAngle() and sweeps GetSweepAngle() degrees clockwise; the value
+// arc covers that sweep scaled by GetLevel()/100.
 #ifndef UI_ELEMENT_PROGRESS_GRADIENTMODE_FILL
 #define UI_ELEMENT_PROGRESS_GRADIENTMODE_FILL    0                                   // gradient maps to the current value arc (leading edge = end color)
 #define UI_ELEMENT_PROGRESS_GRADIENTMODE_TRACK   1                                   // gradient maps to the full sweep; the value arc reveals part of it
@@ -106,8 +101,6 @@ class UI_ELEMENT_PROGRESS_RADIAL : public UI_ELEMENT_OPTION
     UI_COLOR                gradientcolor;
     int                     gradientmode;
 };
-
-
 
 
 /*---- INLINE FUNCTIONS + PROTOTYPES ---------------------------------------------------------------------------------*/

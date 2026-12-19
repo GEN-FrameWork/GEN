@@ -13,10 +13,10 @@
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
 * the rights to use, copy, modify, merge, publish, distribute, sublicense, and/ or sell copies of the Software,
 * and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
-* 
+*
 * The above copyright notice and this permission notice shall be included in all copies or substantial portions of
 * the Software.
-* 
+*
 * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO
 * THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.IN NO EVENT SHALL THE
 * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
@@ -29,7 +29,6 @@
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
 #include "GEN_Defines.h"
-
 
 
 #if defined(DIO_ACTIVE) && defined(DIO_STREAMBLUETOOTH_ACTIVE)
@@ -66,19 +65,15 @@
 #include "DIOStreamDeviceBluetooth.h"
 
 
-
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
 #include "GEN_Control.h"
-
-
 
 
 /*---- GENERAL VARIABLE ----------------------------------------------------------------------------------------------*/
 
 DIOSTREAMDEVICEBLUETOOTHSDPSERVICE*  SDP_lastservice = NULL;
 static char                          UUID_str[MAX_LEN_UUID_STR];
-
 
 
 /*---- CLASS MEMBERS -------------------------------------------------------------------------------------------------*/
@@ -335,7 +330,7 @@ bool DIOANDROIDSTREAMBLUETOOTHREMOTEENUMDEVICES::ScanDevices(XVECTOR<DIOSTREAMDE
 {
   inquiry_info* info = NULL;
   int           maxanswers     = 255;  // Max answers
-  int           timeout        = 6;    // 8;    // El tiempo de inquiry por dispositivo es de 1.28x8=10.24 secs/dispositivo
+  int           timeout        = 6;    // 8;    // Inquiry time per device is 1.28x8=10.24 secs/device
   int           nanswers;
   bool          status         = false;
 
@@ -408,7 +403,7 @@ bool DIOANDROIDSTREAMBLUETOOTHREMOTEENUMDEVICES::ScanDevicesName(DIOSTREAMDEVICE
   device->GetMAC()->GetXString(MACstring);
 
   XBUFFER charstr;
-  
+
   MACstring.ConvertToASCII(charstr); 
   str2ba(charstr.GetPtrChar(), &bdaddr);
 
@@ -512,10 +507,10 @@ bool DIOANDROIDSTREAMBLUETOOTHREMOTEENUMDEVICES::ScanDeviceServices(DIOSTREAMDEV
   str2ba(addrlocaldevice, &origin);
 
   XBUFFER charstr;
-  
+
   MACstring.ConvertToASCII(charstr);
   str2ba(charstr.GetPtrChar() , &target);
-  
+
   // ----------------------------------------------------------------------
   // Special version Blocking
   session = sdp_connect(&origin, &target, SDP_RETRY_IF_BUSY);
@@ -651,7 +646,6 @@ void DIOANDROIDSTREAMBLUETOOTHREMOTEENUMDEVICES::ThreadEnumDevices(void* param)
 }
 
 
-
 extern "C"
 {
 
@@ -764,8 +758,6 @@ void DIOANDROIDSTREAMBLUETOOTHREMOTEENUMDEVICES::Clean()
   threadenumdevices = NULL;
 
 }
-
-
 
 
 #endif

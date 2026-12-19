@@ -13,10 +13,10 @@
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
 * the rights to use, copy, modify, merge, publish, distribute, sublicense, and/ or sell copies of the Software,
 * and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
-* 
+*
 * The above copyright notice and this permission notice shall be included in all copies or substantial portions of
 * the Software.
-* 
+*
 * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO
 * THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.IN NO EVENT SHALL THE
 * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
@@ -31,7 +31,6 @@
 /*---- INCLUDES ------------------------------------------------------------------------------------------------------*/
 
 #include "XBuffer.h"
-
 
 
 /*---- DEFINES & ENUMS  ----------------------------------------------------------------------------------------------*/
@@ -95,7 +94,7 @@
 #define DIOSTREAMTLS12_CIPHER_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384             0xC02C
 #define DIOSTREAMTLS12_CIPHER_ECDHE_RSA_WITH_AES_128_GCM_SHA256               0xC02F
 #define DIOSTREAMTLS12_CIPHER_ECDHE_RSA_WITH_AES_256_GCM_SHA384               0xC030
-                                        
+
 #define DIOSTREAMTLS_MSG_COMPRESS_METHOD_NULL                                 0x00
 
 #define DIOSTREAMTLS_MSG_CURVEID_SECP256R1MLKEM768                               0x11EB    // RFC 10024
@@ -240,9 +239,6 @@ enum DIOSTREAMTLSKEYSCHEDULE_DIRECTION
 };
 
 
-
-
-
 /*---- CLASS ---------------------------------------------------------------------------------------------------------*/
 
 class DIOSTREAMTLS_MSG_INTERFACE
@@ -251,12 +247,12 @@ class DIOSTREAMTLS_MSG_INTERFACE
 
                                             DIOSTREAMTLS_MSG_INTERFACE                        ();                                            
     virtual                                ~DIOSTREAMTLS_MSG_INTERFACE                        ();
-                                            
+
     virtual bool                            SetToBuffer                                       (XBUFFER& buffer, bool showdebug) = 0;
     virtual bool                            GetFromBuffer                                     (XBUFFER& buffer, bool showdebug) = 0;
 
     XDWORD                                  GetLengthBuffer                                   ();
-    
+
   private:
 
     void                                    Clean                                             ();    
@@ -413,7 +409,7 @@ class DIOSTREAMTLS_MSG_RECORD : public DIOSTREAMTLS_MSG_INTERFACE
                                             {
                                               return &fragment;
                                             } 
- 
+
     bool                                    SetToBuffer                                       (XBUFFER& buffer, bool showdebug)
                                             {
                                               XBUFFER fragmentbuffer;
@@ -524,7 +520,7 @@ class DIOSTREAMTLS_MSG_FRAGMENT : public DIOSTREAMTLS_MSG_INTERFACE
                                             {
                                               return length;    
                                             } 
-    
+
     void                                    SetLength                                         (XDWORD length)
                                             {
                                               this->length = length;    
@@ -620,7 +616,7 @@ class DIOSTREAMTLS_MSG_FRAGMENT : public DIOSTREAMTLS_MSG_INTERFACE
 
                                               return (buffer.Extract(NULL, 0, sizeconsumed) == sizeconsumed);
                                             }
- 
+
   private:
 
     void                                    Clean                                             ()
@@ -634,8 +630,6 @@ class DIOSTREAMTLS_MSG_FRAGMENT : public DIOSTREAMTLS_MSG_INTERFACE
     XDWORD                                  length;      
     T                                       body;
 };
-
-
 
 
 /*---- INLINE FUNCTIONS + PROTOTYPES ---------------------------------------------------------------------------------*/

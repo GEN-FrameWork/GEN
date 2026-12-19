@@ -13,10 +13,10 @@
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
 * the rights to use, copy, modify, merge, publish, distribute, sublicense, and/ or sell copies of the Software,
 * and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
-* 
+*
 * The above copyright notice and this permission notice shall be included in all copies or substantial portions of
 * the Software.
-* 
+*
 * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO
 * THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.IN NO EVENT SHALL THE
 * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
@@ -31,7 +31,6 @@
 #include "GEN_Defines.h"
 
 
-
 /*---- INCLUDES ------------------------------------------------------------------------------------------------------*/
 
 #include "DIOIP.h"
@@ -42,21 +41,15 @@
 #include "DIOURL.h"
 
 
-
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
 #include "GEN_Control.h"
 
 
-
-
 /*---- GENERAL VARIABLE ----------------------------------------------------------------------------------------------*/
 
 
-
 /*---- CLASS MEMBERS -------------------------------------------------------------------------------------------------*/
-
-
 
 
 /**-------------------------------------------------------------------------------------------------------------------
@@ -119,7 +112,7 @@ bool DIOIPADDRESS::GetXString(XSTRING& addressstring)
   if(IsEmpty()) return false;
 
   int _address[DIOIP_MAXIPADDRESS];
-  
+
   for(int c=0; c<DIOIP_MAXIPADDRESS; c++)
     {
       _address[c] = address[c];
@@ -149,7 +142,7 @@ bool DIOIPADDRESS::GetDIOURL(DIOURL* url)
   url->Empty();
 
   int _address[DIOIP_MAXIPADDRESS];
-  
+
   for(int c=0; c<DIOIP_MAXIPADDRESS; c++)
     {
       _address[c] = address[c];
@@ -436,7 +429,4 @@ void DIOIP::Clean()
 {
 
 }
-
-
-
 

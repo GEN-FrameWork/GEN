@@ -13,10 +13,10 @@
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
 * the rights to use, copy, modify, merge, publish, distribute, sublicense, and/ or sell copies of the Software,
 * and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
-* 
+*
 * The above copyright notice and this permission notice shall be included in all copies or substantial portions of
 * the Software.
-* 
+*
 * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO
 * THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.IN NO EVENT SHALL THE
 * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
@@ -29,7 +29,6 @@
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
 #include "GEN_Defines.h"
-
 
 
 /*---- INCLUDES ------------------------------------------------------------------------------------------------------*/
@@ -50,16 +49,12 @@
 #include "DIOGPIO.h"
 
 
-
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
 #include "GEN_Control.h"
 
 
-
-
 /*---- GENERAL VARIABLE ----------------------------------------------------------------------------------------------*/
-
 
 
 /*---- CLASS MEMBERS -------------------------------------------------------------------------------------------------*/
@@ -143,7 +138,7 @@ bool DIOI2CTOUCHSENSORAT42QT1060::SetGPIOInterruptEntryID(XDWORD GPIOentryID)
 bool DIOI2CTOUCHSENSORAT42QT1060::GetHW_ID(XBYTE& ID)
 {
   if(!diostream) return false;
-  
+
   ID = 0;
 
   XBYTE valread;
@@ -170,7 +165,7 @@ bool DIOI2CTOUCHSENSORAT42QT1060::IsNecessaryUpdate()
   return isnecessaryupdate;
 }
 
-    
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         void DIOI2CTOUCHSENSORAT42QT1060::SetIsNecessaryUpdate(bool isnecessaryupdate)
@@ -198,16 +193,16 @@ void DIOI2CTOUCHSENSORAT42QT1060::SetIsNecessaryUpdate(bool isnecessaryupdate)
 XBYTE DIOI2CTOUCHSENSORAT42QT1060::GetStatus()
 {
   XBYTE regvalue = 0xFF;
-  
+
   if(IsNecessaryUpdate())
     {      
       prevtouch = regvalue;
-    
+
       ReadRegister(DIOI2CTOUCHSENSORAT42QT1060_INPUT_PORT_STATUS_REG, regvalue);
-      
+
       SetIsNecessaryUpdate(false);
     }
-        
+
   return regvalue;
 }
 
@@ -224,7 +219,7 @@ XBYTE DIOI2CTOUCHSENSORAT42QT1060::GetStatus()
 bool DIOI2CTOUCHSENSORAT42QT1060::End()
 {
   if(!DIODEVICE::End()) return false;
-  
+
   return true;
 }
 
@@ -247,7 +242,7 @@ bool DIOI2CTOUCHSENSORAT42QT1060::IniDevice()
       if(diostream->WaitToConnected(timeout))
         {                               
           if(!Initializate()) return false;
-          
+
           return DIODEVICE::Ini();
         }
     }
@@ -268,10 +263,10 @@ bool DIOI2CTOUCHSENSORAT42QT1060::IniDevice()
 bool DIOI2CTOUCHSENSORAT42QT1060::Initializate()
 {
   XBYTE hardwareID = 0;
-           
+
   if(!GetHW_ID(hardwareID)) return false;
   if(hardwareID == DIOI2CTOUCHSENSORAT42QT1060_HW_ID) return false;
-  
+
 	//  Key Mask Enable CHG interrupt for KEYs 0-3
   if(!WriteRegister(DIOI2CTOUCHSENSORAT42QT1060_KEY_MASK_REG, 0x0F)) return false;
   GEN_XSLEEP.MilliSeconds(10);
@@ -279,11 +274,11 @@ bool DIOI2CTOUCHSENSORAT42QT1060::Initializate()
   // AKS Mask Enable KEYs 0-3 in the AKS groups
   if(!WriteRegister(DIOI2CTOUCHSENSORAT42QT1060_AKS_MASK_REG, 0x0F)) return false;
   GEN_XSLEEP.MilliSeconds(10);
-  
+
   // NTHR Key Threshold value KEY0. Count of Xms pooling  
   if(!WriteRegister(DIOI2CTOUCHSENSORAT42QT1060_NTHR_KEY_0, 30)) return false; 
   GEN_XSLEEP.MilliSeconds(10);
-  
+
   // NTHR Key Threshold value KEY1. Count of Xms pooling  
   if(!WriteRegister(DIOI2CTOUCHSENSORAT42QT1060_NTHR_KEY_1, 30)) return false;
   GEN_XSLEEP.MilliSeconds(10);
@@ -295,7 +290,7 @@ bool DIOI2CTOUCHSENSORAT42QT1060::Initializate()
   //NTHR Key Threshold value KEY3. Count of Xms pooling  
   if(!WriteRegister(DIOI2CTOUCHSENSORAT42QT1060_NTHR_KEY_3, 30)) return false;
   GEN_XSLEEP.MilliSeconds(10);  
-  
+
 	//LP Mode	16ms pooling  
   if(!WriteRegister(DIOI2CTOUCHSENSORAT42QT1060_LPM_MODE, 0x01)) return false;
   GEN_XSLEEP.MilliSeconds(10);
@@ -441,6 +436,4 @@ void DIOI2CTOUCHSENSORAT42QT1060::Clean()
   isnecessaryupdate     = false;  
   prevtouch             = 0;    
 }
-
-
 

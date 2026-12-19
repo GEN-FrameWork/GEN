@@ -13,10 +13,10 @@
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
 * the rights to use, copy, modify, merge, publish, distribute, sublicense, and/ or sell copies of the Software,
 * and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
-* 
+*
 * The above copyright notice and this permission notice shall be included in all copies or substantial portions of
 * the Software.
-* 
+*
 * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO
 * THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.IN NO EVENT SHALL THE
 * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
@@ -29,7 +29,6 @@
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
 #include "GEN_Defines.h"
-
 
 
 /*---- INCLUDES ------------------------------------------------------------------------------------------------------*/
@@ -60,18 +59,14 @@
 #endif
 
 
-
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
 #include "GEN_Control.h"
 
 
-
-
 /*---- GENERAL VARIABLE ----------------------------------------------------------------------------------------------*/
 
 APPFLOWEXTENDED* APPFLOWEXTENDED::instance = NULL;
-
 
 
 /*---- CLASS MEMBERS -------------------------------------------------------------------------------------------------*/
@@ -174,7 +169,7 @@ bool APPFLOWEXTENDED::APPStart(APPFLOWCFG* appcfg, APPFLOWCONSOLE* appconsole)
     {
       return false;
     }
-      
+
   updatethread = GEN_XFACTORY.CreateThread(XTHREADGROUPID_APPFLOWEXTENDED, NL("APPFLOWEXTENDED::APPFLOWEXTENDED"), ThreadFunction_Update, this);
   if(!updatethread) 
     {
@@ -197,7 +192,7 @@ bool APPFLOWEXTENDED::APPStart(APPFLOWCFG* appcfg, APPFLOWCONSOLE* appconsole)
   XTRACE_PRINTCOLOR(XTRACE_COLOR_BLUE, NL("%s: %s"), GEN_TL(XTRANSLATION_GEN_ID_APPFLOWEXTENDED_APPROOTPATH), GEN_XPATHSMANAGER.GetPathSection(XPATHSMANAGERSECTIONTYPE_ROOT)->xpath->Get()); 
 
   XTRACE_PRINT(NL(" "), NULL);
-  
+
   XTRACE_PRINTMSGSTATUS(GEN_TL(XTRANSLATION_GEN_ID_APPFLOWEXTENDED_APPVERSION), GEN_VERSION.GetAppVersion()->Get()); 
   XTRACE_PRINTMSGSTATUS(GEN_TL(XTRANSLATION_GEN_ID_APPFLOWEXTENDED_OSVERSION), SO_ID.Get()); 
 
@@ -219,7 +214,7 @@ bool APPFLOWEXTENDED::APPStart(APPFLOWCFG* appcfg, APPFLOWCONSOLE* appconsole)
 
       APPFLOW_LOG_ENTRY(((status)?XLOGLEVEL_INFO:XLOGLEVEL_ERROR), APPFLOW_CFG_LOG_SECTIONID_INITIATION, false, NL("%s: %s") , string.Get(), stringresult.Get());       
     }
-  
+
   #ifdef APPFLOW_CONSOLE_ACTIVE
   if(appconsole)
     {     
@@ -305,9 +300,9 @@ bool APPFLOWEXTENDED::APPEnd()
 {
   XSTRING   string;
   XSTRING   stringresult;
-  
+
   exitincurse = true;   
-   
+
   if(!appcfg)
     { 
       return false;
@@ -328,7 +323,7 @@ bool APPFLOWEXTENDED::APPEnd()
     {
       GEN_DELETE internetstatus;
       internetstatus = NULL;  
-    
+
       string.Format(APPFLOWCONSOLE_DEFAULT_MESSAGEMASK, GEN_TL(XTRANSLATION_GEN_ID_APPFLOWEXTENDED_ENDINTERNETSTATUS));
       stringresult.Format(NL("%s."), GEN_TL(XTRANSLATION_GEN_ID_OK));    
 
@@ -366,10 +361,10 @@ bool APPFLOWEXTENDED::APPEnd()
     }
   #endif
 
-     
+
   string.Format(APPFLOWCONSOLE_DEFAULT_MESSAGEMASK, GEN_TL(XTRANSLATION_GEN_ID_APPFLOWEXTENDED_ENDLOG));
   stringresult.Format(NL("%s."), GEN_TL(XTRANSLATION_GEN_ID_OK));
-  
+
   APPFLOW_LOG_ENTRY(XLOGLEVEL_INFO, APPFLOW_CFG_LOG_SECTIONID_ENDING, false, NL("%s: %s") , string.Get(), stringresult.Get());       
   APPFLOW_LOG_ENTRY(XLOGLEVEL_INFO, APPFLOW_CFG_LOG_SECTIONID_ENDING, false, NL("-------------------------------------------------------------------------------------------------------------"));
 
@@ -401,10 +396,10 @@ bool APPFLOWEXTENDED::APPEnd()
       GEN_XFACTORY.Delete_Mutex(updatemutex);
       updatemutex = NULL;
     }
- 
+
   appcfg      = NULL;
   appconsole  = NULL;
-      
+
   return true;
 }
 
@@ -524,7 +519,7 @@ bool APPFLOWEXTENDED::ShowAll()
       console->PrintMessage(NL(""), 0, false, true);
     }
   #endif
- 
+
   if(updatemutex) 
     {
       updatemutex->UnLock();
@@ -627,7 +622,7 @@ void APPFLOWEXTENDED::Clean()
   updatemutex       = NULL;
   updatethread      = NULL;  
   exitincurse       = false;
-  
+
   #ifdef APPFLOW_EXTENDED_APPLICATIONSTATUS_ACTIVE
   applicationstatus = NULL;
   #endif
@@ -636,5 +631,4 @@ void APPFLOWEXTENDED::Clean()
   internetstatus    = NULL;
   #endif
 }
-
 

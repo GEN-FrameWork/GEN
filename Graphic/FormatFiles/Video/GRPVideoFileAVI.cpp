@@ -13,10 +13,10 @@
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
 * the rights to use, copy, modify, merge, publish, distribute, sublicense, and/ or sell copies of the Software,
 * and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
-* 
+*
 * The above copyright notice and this permission notice shall be included in all copies or substantial portions of
 * the Software.
-* 
+*
 * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO
 * THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.IN NO EVENT SHALL THE
 * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
@@ -29,7 +29,6 @@
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
 #include "GEN_Defines.h"
-
 
 
 /*---- INCLUDES ------------------------------------------------------------------------------------------------------*/
@@ -55,10 +54,7 @@
 #include "GEN_Control.h"
 
 
-
-
 /*---- GENERAL VARIABLE ----------------------------------------------------------------------------------------------*/
-
 
 
 /*---- CLASS MEMBERS -------------------------------------------------------------------------------------------------*/
@@ -127,7 +123,7 @@ bool GRPVIDEOFILEAVI::Open(XCHAR* path)
 
   XFILERIFF_LIST* chunk_mainheader = fileRIFF->GetChunk(NL("avih"), NL("hdrl"));
   if(!chunk_mainheader) return false;
-  
+
   fileRIFF->GetChunkData(chunk_mainheader, (XBYTE*)&mainheader, sizedata);
 
   XFILERIFF_LIST* strl_list = fileRIFF->GetList(NL("strl"), NL("hdrl"));
@@ -137,10 +133,10 @@ bool GRPVIDEOFILEAVI::Open(XCHAR* path)
   if(!strh_chunk) return false;
 
   fileRIFF->GetChunkData(strh_chunk, (XBYTE*)&streamheader, sizedata);
-  
+
   XFILERIFF_LIST* strf_chunk = fileRIFF->GetChunk(NL("strf"), NL("strl"));
   if(!strf_chunk) return false;
-  
+
   fileRIFF->GetChunkData(strf_chunk, (XBYTE*)&bitmapheader, sizedata);
 
   propertys.width       = mainheader.width;
@@ -166,7 +162,7 @@ bool GRPVIDEOFILEAVI::Open(XCHAR* path)
 
   XFILERIFF_LIST* index_list = fileRIFF->GetChunk(NL("idx1"), NL("AVI "));
   if(!index_list) return false;
- 
+
   fileRIFF->GetFileBase()->SetPosition(index_list->GetPositionFileData());
 
   indexentrys.DeleteContents();
@@ -183,7 +179,7 @@ bool GRPVIDEOFILEAVI::Open(XCHAR* path)
     }
 
   iscreate = false;
-   
+
   return true;
 }
 
@@ -244,7 +240,7 @@ bool GRPVIDEOFILEAVI::Create(XCHAR* path, GRPVIDEOFILE_PROPERTYS& propertys)
   if(!avih_node) return false;
 
   memset((XBYTE*)&mainheader, 0, sizeof(GRPVIDEOFILEAVI_MAINHEADER));
-  
+
   mainheader.microsecperframe     = microsec;               
   mainheader.maxbytespersec       = 0;                 
   mainheader.paddinggranularity   = 0;             
@@ -259,16 +255,16 @@ bool GRPVIDEOFILEAVI::Create(XCHAR* path, GRPVIDEOFILE_PROPERTYS& propertys)
   mainheader.reserved[1]          = 0;
   mainheader.reserved[2]          = 0;
   mainheader.reserved[3]          = 0;
-  
+
   fileRIFF->UpdateFilePosition(avih_node);    
   if(!fileRIFF->WriteListToFile(avih_node->GetData(), (XBYTE*)&mainheader, sizeof(GRPVIDEOFILEAVI_MAINHEADER))) return false;  
-  
+
   hdrl_node->AddChild(avih_node);
 
 
   //--------------------------------------------------------------------
   // AVI->hdrl->strl
-  
+
   strl_node = fileRIFF->CreateListNode(NL("LIST"), NL("strl"));
   if(!strl_node) return false;
 
@@ -280,7 +276,7 @@ bool GRPVIDEOFILEAVI::Create(XCHAR* path, GRPVIDEOFILE_PROPERTYS& propertys)
 
   //--------------------------------------------------------------------
   // AVI->hdrl->strl->strh
-  
+
   strh_node = fileRIFF->CreateChunkNode(NL("strh"), sizeof(GRPVIDEOFILEAVI_STREAMHEADER));
   if(!strh_node) return false;
 
@@ -303,16 +299,16 @@ bool GRPVIDEOFILEAVI::Create(XCHAR* path, GRPVIDEOFILE_PROPERTYS& propertys)
   streamheader.rect[1]              = 0;
   streamheader.rect[2]              = (XDWORDSIG)this->propertys.width;
   streamheader.rect[3]              = (XDWORDSIG)this->propertys.height;
-  
+
   fileRIFF->UpdateFilePosition(strh_node);    
   if(!fileRIFF->WriteListToFile(strh_node->GetData(), (XBYTE*)&streamheader, sizeof(GRPVIDEOFILEAVI_STREAMHEADER))) return false;  
-  
+
   strl_node->AddChild(strh_node);
 
 
   //--------------------------------------------------------------------
   // AVI->hdrl->strl->strf
-  
+
   strf_node = fileRIFF->CreateChunkNode(NL("strf"), sizeof(GRPVIDEOFILEAVI_BITMAPHEADER));
   if(!strf_node) return false;
 
@@ -329,16 +325,16 @@ bool GRPVIDEOFILEAVI::Create(XCHAR* path, GRPVIDEOFILE_PROPERTYS& propertys)
   bitmapheader.ypelspermeter        = 0;
   bitmapheader.clrused              = 0;
   bitmapheader.clrimportant         = 0;
-    
+
   fileRIFF->UpdateFilePosition(strf_node);    
   if(!fileRIFF->WriteListToFile(strf_node->GetData(), (XBYTE*)&bitmapheader, sizeof(GRPVIDEOFILEAVI_BITMAPHEADER))) return false;  
-  
+
   strl_node->AddChild(strf_node);
 
 
   //--------------------------------------------------------------------
   // AVI->MOVI
-  
+
   movi_node = fileRIFF->CreateListNode(NL("LIST"), NL("movi"));
   if(!movi_node) return false;
 
@@ -348,7 +344,7 @@ bool GRPVIDEOFILEAVI::Create(XCHAR* path, GRPVIDEOFILE_PROPERTYS& propertys)
   avi_node->AddChild(movi_node);
 
   //--------------------------------------------------------------------
-  
+
 
   offsetforentrys = 4;
   maxframesize    = 0;
@@ -392,7 +388,7 @@ XBYTE* GRPVIDEOFILEAVI::GetDataFrame(XDWORD index_frame, XDWORD& sizeframe)
 
   XBYTE* data = GEN_NEW XBYTE[datasize];
   if(!data) return NULL;
-  
+
   if(!fileRIFF->GetFileBase()->SetPosition(framepos))
     {
       GEN_DELETE_ARRAY data;
@@ -434,10 +430,10 @@ bool GRPVIDEOFILEAVI::AddFrame(XBYTE* dataframe, XDWORD dataframesize)
 
   //--------------------------------------------------------------------
   // AVI->movi->00dc
-  
+
   XFILERIFF_LIST_NODE* frame_node = fileRIFF->CreateChunkNode(GRPVIDEOFILEAVI_TYPECHUNKFRAME, framesize);
   if(!frame_node) return false;
-    
+
   fileRIFF->UpdateFilePosition(frame_node);    
   if(!fileRIFF->WriteListToFile(frame_node->GetData(), dataframe, framesize)) return false;  
 
@@ -466,7 +462,7 @@ bool GRPVIDEOFILEAVI::AddFrame(XBYTE* dataframe, XDWORD dataframesize)
       offsetforentrys += (framesize + 8);
       if(framesize % 2) offsetforentrys++;
     }
- 
+
   return true;
 }
 
@@ -635,7 +631,7 @@ bool GRPVIDEOFILEAVI::CreateIndexofFrames()
   if(!avi_node) return false;
 
   XDWORD sizeindex = sizeof(GRPVIDEOFILEAVI_INDEXENTRY) * mainheader.totalframes;
-  
+
   XFILERIFF_LIST_NODE* index_node = fileRIFF->CreateChunkNode(NL("idx1"), sizeindex);
   if(!index_node) return false;
 
@@ -652,7 +648,7 @@ bool GRPVIDEOFILEAVI::CreateIndexofFrames()
           if(!fileRIFF->GetFileBase()->Write((XBYTE*)indexentry, sizeof(GRPVIDEOFILEAVI_INDEXENTRY))) return false;
         }
     }
-  
+
   return true;
 }
 

@@ -13,10 +13,10 @@
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
 * the rights to use, copy, modify, merge, publish, distribute, sublicense, and/ or sell copies of the Software,
 * and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
-* 
+*
 * The above copyright notice and this permission notice shall be included in all copies or substantial portions of
 * the Software.
-* 
+*
 * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO
 * THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.IN NO EVENT SHALL THE
 * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
@@ -31,7 +31,6 @@
 #include "GEN_Defines.h"
 
 
-
 /*---- INCLUDES ------------------------------------------------------------------------------------------------------*/
 
 #include "GRP2DCanvas.h"
@@ -40,21 +39,15 @@
 #include "GRPViewPort.h"
 
 
-
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
 #include "GEN_Control.h"
 
 
-
-
 /*---- GENERAL VARIABLE ----------------------------------------------------------------------------------------------*/
 
 
-
 /*---- CLASS MEMBERS -------------------------------------------------------------------------------------------------*/
-
-
 
 
 /**-------------------------------------------------------------------------------------------------------------------
@@ -111,7 +104,7 @@ bool GRP2DCANVAS_VECTORFONT_CONFIG::GetSize(double& width, double& height)
   return true;
 }
 
- 
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         bool GRP2DCANVAS_VECTORFONT_CONFIG::SetSize(double width, double height)
@@ -147,7 +140,7 @@ double GRP2DCANVAS_VECTORFONT_CONFIG::GetSize()
   if(height > width) return height;
     else if(height < width) return width;
       else if(height == width) return width;
-  
+
   return width;
 }
 
@@ -201,7 +194,7 @@ void GRP2DCANVAS_VECTORFONT_CONFIG::SetWidth(double width)
   this->width = width;        
 }
 
-    
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         double GRP2DCANVAS_VECTORFONT_CONFIG::GetHeight()
@@ -246,7 +239,7 @@ GRP2DCOLOR_RGBA8* GRP2DCANVAS_VECTORFONT_CONFIG::GetColor()
   return color;               
 }
 
-  
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         void GRP2DCANVAS_VECTORFONT_CONFIG::SetColor(GRP2DCOLOR_RGBA8* color)
@@ -296,7 +289,7 @@ void GRP2DCANVAS_VECTORFONT_CONFIG::SetKerning(bool iskerning)
   this->iskerning = iskerning;
 }
 
-  
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         void GRP2DCANVAS_VECTORFONT_CONFIG::Clean()
@@ -1340,10 +1333,6 @@ bool GRP2DCANVAS::VectorFont_HasChar(XDWORD codepoint)
 }
 
 
-
-
-
-
 /**-------------------------------------------------------------------------------------------------------------------
 *
 * @fn         void GRP2DCANVAS::VectorFont_WidthCache_Clear()
@@ -1400,8 +1389,6 @@ void GRP2DCANVAS::VectorFont_WidthCache_Store(XDWORD texthash, XDWORD faceshash,
   slot.valid     = true;
   vectorfont_widthcache_cursor = (vectorfont_widthcache_cursor + 1) % GRP2DCANVAS_VECTORFONT_WIDTHCACHE_SLOTS;
 }
-
-
 
 
 /**-------------------------------------------------------------------------------------------------------------------
@@ -1788,6 +1775,7 @@ XDWORD GRP2DCANVAS::GRP2DCanvas_HashXChars(XCHAR* s)
   return h;
 }
 
+
 /**-------------------------------------------------------------------------------------------------------------------
 *
 * @fn         static XDWORD GRP2DCANVAS::GRP2DCanvas_HashFaceStack(XCHAR** faces, XDWORD nfaces)
@@ -1806,6 +1794,7 @@ XDWORD GRP2DCANVAS::GRP2DCanvas_HashFaceStack(XCHAR** faces, XDWORD nfaces)
     }
   return h;
 }
+
 
 int GRP2DCANVAS::GRP2DCanvas_ResolveStackFace(GRP2DCANVAS* canvas, XCHAR** faces, XDWORD nfaces, XCHAR ch)
 {
@@ -1826,6 +1815,8 @@ int GRP2DCANVAS::GRP2DCanvas_ResolveStackFace(GRP2DCANVAS* canvas, XCHAR** faces
 
   return -1;
 }
+
+
 /**-------------------------------------------------------------------------------------------------------------------
 *
 * @fn         static int GRP2DCANVAS::GRP2DCanvas_ResolveStackFace(...)
@@ -1861,13 +1852,4 @@ void GRP2DCANVAS::Clean()
       vectorfont_widthcache[i].valid     = false;
     }
 }
-
-
-
-
-
-
-
-
-
 

@@ -13,10 +13,10 @@
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
 * the rights to use, copy, modify, merge, publish, distribute, sublicense, and/ or sell copies of the Software,
 * and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
-* 
+*
 * The above copyright notice and this permission notice shall be included in all copies or substantial portions of
 * the Software.
-* 
+*
 * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO
 * THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.IN NO EVENT SHALL THE
 * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
@@ -29,7 +29,6 @@
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
 #include "GEN_Defines.h"
-
 
 
 /*---- INCLUDES ------------------------------------------------------------------------------------------------------*/
@@ -45,20 +44,15 @@
 #include "DIOStreamSPI.h"
 
 
-
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
 #include "GEN_Control.h"
 
 
-
-
 /*---- GENERAL VARIABLE ----------------------------------------------------------------------------------------------*/
 
 
-
 /*---- CLASS MEMBERS -------------------------------------------------------------------------------------------------*/
-
 
 
 /**-------------------------------------------------------------------------------------------------------------------
@@ -114,7 +108,7 @@ bool DIOSPILCDDISPLAYPCF8833::IniDevice()
   diostreamcfg->SetDelay(0);
   diostreamcfg->SetIsOnlyWrite(true);
 
- 
+
   if(GetGPIOEntryID(DIODISPLAYDEVICE_INDEX_GPIOENTRYID_RESET) != DIOGPIO_ID_NOTDEFINED)
     {
       GEN_DIOGPIO.SetMode(GetGPIOEntryID(DIODISPLAYDEVICE_INDEX_GPIOENTRYID_RESET), DIOGPIO_MODE_OUTPUT);
@@ -126,7 +120,7 @@ bool DIOSPILCDDISPLAYPCF8833::IniDevice()
       GEN_DIOGPIO.SetMode(GetGPIOEntryID(DIODISPLAYDEVICE_INDEX_GPIOENTRYID_DC), DIOGPIO_MODE_OUTPUT);
       GEN_DIOGPIO.SetValue(GetGPIOEntryID(DIODISPLAYDEVICE_INDEX_GPIOENTRYID_DC), true);
     }
-  
+
   if(diostream->Open())
     {
       if(diostream->WaitToConnected(timeout))
@@ -170,34 +164,24 @@ bool DIOSPILCDDISPLAYPCF8833::Clear(XWORD color)
   return true;
 
 
-  /*
-  XBUFFER databuffer;
-
-  Buffer_Delete(databuffer);
-
-  DIOSPILCDDISPLAYPCF8833_ADDCOMMAND(databuffer, DIOSPILCDDISPLAYPCF8833_PHILLIPS_CMD_CASET);
-  DIOSPILCDDISPLAYPCF8833_ADDDATA(databuffer, 0);
-  DIOSPILCDDISPLAYPCF8833_ADDDATA(databuffer, 131);
-
-  DIOSPILCDDISPLAYPCF8833_ADDCOMMAND(databuffer, DIOSPILCDDISPLAYPCF8833_PHILLIPS_CMD_PASET);
-  DIOSPILCDDISPLAYPCF8833_ADDDATA(databuffer, 0);
-  DIOSPILCDDISPLAYPCF8833_ADDDATA(databuffer, 131);
-
-  DIOSPILCDDISPLAYPCF8833_ADDCOMMAND(databuffer, DIOSPILCDDISPLAYPCF8833_PHILLIPS_CMD_RAMWR);
-
-  XBYTE bcolor[2];
-
-  bcolor[0] = (XBYTE)(color >> 8);
-  bcolor[1] = (XBYTE)(0x00FF & color);
-
-  for(int c=0; c<(132 * 132); c++)
-    {
-      DIOSPILCDDISPLAYPCF8833_ADDDATA(databuffer, bcolor[0]);
-      DIOSPILCDDISPLAYPCF8833_ADDDATA(databuffer, bcolor[1]);
-    }
-
-  return Buffer_Send(databuffer);
-  */
+  // XBUFFER databuffer;
+  // Buffer_Delete(databuffer);
+  // DIOSPILCDDISPLAYPCF8833_ADDCOMMAND(databuffer, DIOSPILCDDISPLAYPCF8833_PHILLIPS_CMD_CASET);
+  // DIOSPILCDDISPLAYPCF8833_ADDDATA(databuffer, 0);
+  // DIOSPILCDDISPLAYPCF8833_ADDDATA(databuffer, 131);
+  // DIOSPILCDDISPLAYPCF8833_ADDCOMMAND(databuffer, DIOSPILCDDISPLAYPCF8833_PHILLIPS_CMD_PASET);
+  // DIOSPILCDDISPLAYPCF8833_ADDDATA(databuffer, 0);
+  // DIOSPILCDDISPLAYPCF8833_ADDDATA(databuffer, 131);
+  // DIOSPILCDDISPLAYPCF8833_ADDCOMMAND(databuffer, DIOSPILCDDISPLAYPCF8833_PHILLIPS_CMD_RAMWR);
+  // XBYTE bcolor[2];
+  // bcolor[0] = (XBYTE)(color >> 8);
+  // bcolor[1] = (XBYTE)(0x00FF & color);
+  // for(int c=0; c<(132 * 132); c++)
+  // {
+  // DIOSPILCDDISPLAYPCF8833_ADDDATA(databuffer, bcolor[0]);
+  // DIOSPILCDDISPLAYPCF8833_ADDDATA(databuffer, bcolor[1]);
+  // }
+  // return Buffer_Send(databuffer);
 }
 
 
@@ -367,33 +351,20 @@ bool DIOSPILCDDISPLAYPCF8833::Initializate()
 
                                                 Buffer_Delete(databuffer);
 
-                                                /*
-                                                DIOSPILCDDISPLAYPCF8833_ADDCOMMAND(databuffer, DIOSPILCDDISPLAYPCF8833_PHILLIPS_CMD_SLEEPOUT);
-
-                                                DIOSPILCDDISPLAYPCF8833_ADDCOMMAND(databuffer, DIOSPILCDDISPLAYPCF8833_PHILLIPS_CMD_INVOFF);
-
-                                                DIOSPILCDDISPLAYPCF8833_ADDCOMMAND(databuffer, DIOSPILCDDISPLAYPCF8833_PHILLIPS_CMD_COLMOD);
-                                                DIOSPILCDDISPLAYPCF8833_ADDDATA(databuffer, 0x05);
-
-                                                DIOSPILCDDISPLAYPCF8833_ADDCOMMAND(databuffer, DIOSPILCDDISPLAYPCF8833_PHILLIPS_CMD_MADCTL);
-                                                DIOSPILCDDISPLAYPCF8833_ADDDATA(databuffer, 0x08);
-
-                                                DIOSPILCDDISPLAYPCF8833_ADDCOMMAND(databuffer, DIOSPILCDDISPLAYPCF8833_PHILLIPS_CMD_SETCON);
-                                                DIOSPILCDDISPLAYPCF8833_ADDDATA(databuffer, 0x3F);
-
-                                                DIOSPILCDDISPLAYPCF8833_ADDCOMMAND(databuffer, DIOSPILCDDISPLAYPCF8833_PHILLIPS_CMD_TEOFF);
-
-                                                Buffer_Send(databuffer);
-
-                                                GEN_XSLEEP.MilliSeconds(100);
-
-                                                Buffer_Delete(databuffer);
-
-                                                DIOSPILCDDISPLAYPCF8833_ADDCOMMAND(databuffer, DIOSPILCDDISPLAYPCF8833_PHILLIPS_CMD_DISPON);
-
-                                                Buffer_Send(databuffer);
-                                                */
-
+                                                // DIOSPILCDDISPLAYPCF8833_ADDCOMMAND(databuffer, DIOSPILCDDISPLAYPCF8833_PHILLIPS_CMD_SLEEPOUT);
+                                                // DIOSPILCDDISPLAYPCF8833_ADDCOMMAND(databuffer, DIOSPILCDDISPLAYPCF8833_PHILLIPS_CMD_INVOFF);
+                                                // DIOSPILCDDISPLAYPCF8833_ADDCOMMAND(databuffer, DIOSPILCDDISPLAYPCF8833_PHILLIPS_CMD_COLMOD);
+                                                // DIOSPILCDDISPLAYPCF8833_ADDDATA(databuffer, 0x05);
+                                                // DIOSPILCDDISPLAYPCF8833_ADDCOMMAND(databuffer, DIOSPILCDDISPLAYPCF8833_PHILLIPS_CMD_MADCTL);
+                                                // DIOSPILCDDISPLAYPCF8833_ADDDATA(databuffer, 0x08);
+                                                // DIOSPILCDDISPLAYPCF8833_ADDCOMMAND(databuffer, DIOSPILCDDISPLAYPCF8833_PHILLIPS_CMD_SETCON);
+                                                // DIOSPILCDDISPLAYPCF8833_ADDDATA(databuffer, 0x3F);
+                                                // DIOSPILCDDISPLAYPCF8833_ADDCOMMAND(databuffer, DIOSPILCDDISPLAYPCF8833_PHILLIPS_CMD_TEOFF);
+                                                // Buffer_Send(databuffer);
+                                                // GEN_XSLEEP.MilliSeconds(100);
+                                                // Buffer_Delete(databuffer);
+                                                // DIOSPILCDDISPLAYPCF8833_ADDCOMMAND(databuffer, DIOSPILCDDISPLAYPCF8833_PHILLIPS_CMD_DISPON);
+                                                // Buffer_Send(databuffer);
 
 
                                                 DIOSPILCDDISPLAYPCF8833_ADDCOMMAND(databuffer, DIOSPILCDDISPLAYPCF8833_PHILLIPS_CMD_SLEEPOUT);    // Sleep Out (0x11)
@@ -439,7 +410,7 @@ bool DIOSPILCDDISPLAYPCF8833::Initializate()
 bool DIOSPILCDDISPLAYPCF8833::Reset()
 {
   if(GetGPIOEntryID(DIODISPLAYDEVICE_INDEX_GPIOENTRYID_RESET) == DIOGPIO_ID_NOTDEFINED) return false;
-  
+
   GEN_DIOGPIO.SetValue(GetGPIOEntryID(DIODISPLAYDEVICE_INDEX_GPIOENTRYID_RESET), false);
   GEN_XSLEEP.MilliSeconds(100);
 
@@ -661,6 +632,4 @@ void DIOSPILCDDISPLAYPCF8833::Clean()
 {
   type        = DIOSPILCDDISPLAYPCF8833_UNKNOWN;
 }
-
-
 

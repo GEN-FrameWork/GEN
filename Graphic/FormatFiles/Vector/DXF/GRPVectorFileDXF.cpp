@@ -13,10 +13,10 @@
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
 * the rights to use, copy, modify, merge, publish, distribute, sublicense, and/ or sell copies of the Software,
 * and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
-* 
+*
 * The above copyright notice and this permission notice shall be included in all copies or substantial portions of
 * the Software.
-* 
+*
 * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO
 * THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.IN NO EVENT SHALL THE
 * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
@@ -29,7 +29,6 @@
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
 #include "GEN_Defines.h"
-
 
 
 /*---- INCLUDES ------------------------------------------------------------------------------------------------------*/
@@ -49,16 +48,12 @@
 #include "GRPVectorFileDXFTextSectionHeader.h"
 
 
-
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
 #include "GEN_Control.h"
 
 
-
-
 /*---- GENERAL VARIABLE ----------------------------------------------------------------------------------------------*/
-
 
 
 /*---- CLASS MEMBERS -------------------------------------------------------------------------------------------------*/
@@ -128,7 +123,7 @@ GRPVECTORFILERESULT GRPVECTORFILEDXF::DetectType()
     {
       type = GRPVECTORFILETYPE_DXF;  
     }
-  
+
   if(DetectFileFormatText(pathfile))
     {
       XFILETXT* file = GEN_NEW XFILETXT();
@@ -150,7 +145,7 @@ GRPVECTORFILERESULT GRPVECTORFILEDXF::DetectType()
                 {
                   result = GRPVECTORFILERESULT_ERRORINVALIDFORMAT;   
                 }        
- 
+
               file->Close();             
             } 
            else 
@@ -201,16 +196,16 @@ GRPVECTORFILERESULT GRPVECTORFILEDXF::Load()
           //XTRACE_PRINTCOLOR(XTRACE_COLOR_BLUE, NL("Reading TXT file ..."));
 
           xtimer->Reset();
-      
+
           file->ReadAllFile();      
 
           //XTRACE_PRINTCOLOR(XTRACE_COLOR_BLUE, NL("Read TXT file: %ld Milliseconds."), xtimer->GetMeasureMilliSeconds());   
 
           GEN_XFACTORY.DeleteTimer(xtimer);
         }
-   
+
       result = ParserTextFile (file);
-    
+
       file->Close();    
     } 
    else 
@@ -297,7 +292,7 @@ bool GRPVECTORFILEDXF::ParserTextFilePrepareLine(XSTRING* line)
     {
       return false;
     }
-   
+
   if(line->IsEmpty()) 
     {
       return false;
@@ -327,12 +322,12 @@ GRPVECTORFILEDXFRESULT GRPVECTORFILEDXF::ParserTextSections(XFILETXT* fileTXT, X
   GRPVECTORFILEDXFTEXTSECTION*  section = NULL;
   GRPVECTORFILEDXFRESULT        result  = GRPVECTORFILERESULT_ERRORUNKNOWN;
   int                           c       = 0;
- 
+
   do{ if(!section)
         {
           section = GEN_NEW GRPVECTORFILEDXFTEXTSECTION ();
         }
-    
+
       XSTRING* line = fileTXT->GetLine(c);
       ParserTextFilePrepareLine(line);
 
@@ -363,14 +358,14 @@ GRPVECTORFILEDXFRESULT GRPVECTORFILEDXF::ParserTextSections(XFILETXT* fileTXT, X
             {
               section->endline  = c-1;                                       
               section->type     = GRPVECTORFILEDXFTEXTSECTION::GetTypeSection(section->name);  
-              
+
               #ifdef XTRACE_ACTIVE
               if(section->type == GRPVECTORFILEDXFTEXTSECTION_TYPESECTION_UNKNOWN)
                 {                 
                   XSTRING message;
 
                   message.Format(NL("section %s Unknown"), section->name.Get());   
-                                                
+
                   GRPVECTORFILE_XEVENT vfEvent(this, GRPVECTORFILE_XEVENTTYPE_PARTUNKNOWN);
 
                   vfEvent.SetType(GRPVECTORFILETYPE_DXF);
@@ -387,7 +382,7 @@ GRPVECTORFILEDXFRESULT GRPVECTORFILEDXF::ParserTextSections(XFILETXT* fileTXT, X
                   section->CopyTo(sectionType);
                   sectionType->SetGrpVectorFile(this);
                   sections.Add(sectionType);
-                  
+
                   GEN_DELETE section;                                         
                 }
                else 
@@ -404,11 +399,11 @@ GRPVECTORFILEDXFRESULT GRPVECTORFILEDXF::ParserTextSections(XFILETXT* fileTXT, X
               break;
             }
         }
-        
+
       c++;
 
    } while(c < fileTXT->GetNLines());
-     
+
   if(section &&  (section->type == GRPVECTORFILEDXFTEXTSECTION_TYPESECTION_UNKNOWN))
     {
       GEN_DELETE section;
@@ -422,7 +417,7 @@ GRPVECTORFILEDXFRESULT GRPVECTORFILEDXF::ParserTextSections(XFILETXT* fileTXT, X
     {
       result = GRPVECTORFILEDXFRESULT_NOTSECTIONS;
     }
-  
+
   return result;
 }
 
@@ -443,7 +438,7 @@ bool GRPVECTORFILEDXF::ParserHaveAnySection(XFILETXT* file, int nlinesmax)
 {
   bool  foundSection  = false;
   int   c             = 0;
- 
+
   do{ XSTRING* line = file->GetLine(c);
       ParserTextFilePrepareLine(line);
 
@@ -466,7 +461,7 @@ bool GRPVECTORFILEDXF::ParserHaveAnySection(XFILETXT* file, int nlinesmax)
                   ParserTextFilePrepareLine(line);
 
                   foundSection = true;
-                
+
                   break;
                 }
             }
@@ -494,10 +489,10 @@ bool GRPVECTORFILEDXF::ParserHaveAnySection(XFILETXT* file, int nlinesmax)
 GRPVECTORFILEDXFRESULT GRPVECTORFILEDXF::ParserTextFile(XFILETXT* fileTXT)
 {
   GRPVECTORFILEDXFRESULT result = GRPVECTORFILERESULT_ERRORUNKNOWN;
-  
+
   sections.DeleteContents();
   sections.DeleteAll();
-  
+
   result = ParserTextSections (fileTXT, sections);
   if(result == (GRPVECTORFILEDXFRESULT)GRPVECTORFILERESULT_OK)
     {         
@@ -513,23 +508,23 @@ GRPVECTORFILEDXFRESULT GRPVECTORFILEDXF::ParserTextFile(XFILETXT* fileTXT)
                 }
             }
         }
-  
+
       if(!sections.GetSize()) 
         {
           result = GRPVECTORFILEDXFRESULT_NOTSECTIONS;
         }      
     }
-  
+
   GRPVECTORFILEDXFTEXTSECTIONHEADER* sectionheader = (GRPVECTORFILEDXFTEXTSECTIONHEADER*)GetSection(GRPVECTORFILEDXFTEXTSECTION_TYPESECTION_HEADER);
   if(sectionheader)
     {
       config.SetHeader(sectionheader);
     }
-  
+
   #ifdef XTRACE_ACTIVE    
   ShowTraceAllSections();
   #endif
-  
+
   return result;
 }
 
@@ -668,8 +663,6 @@ bool GRPVECTORFILEDXF::ShowTraceAllSections()
 * --------------------------------------------------------------------------------------------------------------------*/
 void GRPVECTORFILEDXF::Clean()
 {
-  
+
 }
-
-
 

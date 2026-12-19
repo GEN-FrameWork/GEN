@@ -13,10 +13,10 @@
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
 * the rights to use, copy, modify, merge, publish, distribute, sublicense, and/ or sell copies of the Software,
 * and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
-* 
+*
 * The above copyright notice and this permission notice shall be included in all copies or substantial portions of
 * the Software.
-* 
+*
 * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO
 * THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.IN NO EVENT SHALL THE
 * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
@@ -29,7 +29,6 @@
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
 #include "GEN_Defines.h"
-
 
 
 /*---- INCLUDES ------------------------------------------------------------------------------------------------------*/
@@ -48,16 +47,12 @@
 #include "UI_PropertyRegistry.h"
 
 
-
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
 #include "GEN_Control.h"
 
 
-
-
 /*---- GENERAL VARIABLE ----------------------------------------------------------------------------------------------*/
-
 
 
 /*---- CLASS MEMBERS -------------------------------------------------------------------------------------------------*/
@@ -690,7 +685,7 @@ double UI_ELEMENT::GetXPosition()
 {
   return x_position;
 }
-	
+
 
 /**-------------------------------------------------------------------------------------------------------------------
 * 
@@ -910,7 +905,7 @@ double UI_ELEMENT::GetYPositionWithScroll()
 bool UI_ELEMENT::SetYPositionWithScroll(double y_positionwithscroll)
 {
   this->y_positionwithscroll = y_positionwithscroll;
-  
+
   return true;
 }
 
@@ -1025,7 +1020,7 @@ double UI_ELEMENT::GetMargin(UI_ELEMENT_TYPE_ALIGN position)
       case UI_ELEMENT_TYPE_ALIGN_UP		  : return margin[2]; break;
       case UI_ELEMENT_TYPE_ALIGN_DOWN		: return margin[3]; break;
     }
-  
+
   return 0.0f;
 }
 
@@ -1434,7 +1429,7 @@ void UI_ELEMENT::SetVisible(bool isvisible)
   if(this->isvisible != isvisible) 
     {      
       GEN_USERINTERFACE.Elements_SetToRedraw(this);
-       
+
       SetTransitionStateShow(isvisible?UI_ELEMENT_TRANSITION_STATE_SHOW_TOSHOW:UI_ELEMENT_TRANSITION_STATE_SHOW_TOHIDE);
       this->isvisible = isvisible;      
     } 
@@ -1504,7 +1499,7 @@ bool UI_ELEMENT::SetBlink(XDWORD blink_time)
   this->blink_time = blink_time; 
 
   blink_state = true;
-  
+
   blink_xtimer->Reset();
 
   return true;
@@ -1554,7 +1549,7 @@ bool UI_ELEMENT::SwitchStateBlink()
   return true;
 }
 
-	
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         XTIMER* UI_ELEMENT::GetTimerBlink()
@@ -2803,7 +2798,7 @@ void UI_ELEMENT::Clean()
 
 	x_positionwithscroll    = 0.0f;
   y_positionwithscroll    = 0.0f;
-	
+
   for(XDWORD c=0; c<UI_ELEMENT_MARGIN_MAX; c++)
     {
 	    margin[c] = 0.0f;
@@ -2887,6 +2882,4 @@ void UI_ELEMENT::Clean()
   intrinsic_width         = -1.0;    // unset -- see GetIntrinsicWidth()'s own comment
   intrinsic_height        = -1.0;
 }
-
-
 

@@ -13,10 +13,10 @@
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
 * the rights to use, copy, modify, merge, publish, distribute, sublicense, and/ or sell copies of the Software,
 * and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
-* 
+*
 * The above copyright notice and this permission notice shall be included in all copies or substantial portions of
 * the Software.
-* 
+*
 * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO
 * THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.IN NO EVENT SHALL THE
 * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
@@ -29,7 +29,6 @@
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
 #include "GEN_Defines.h"
-
 
 
 /*---- INCLUDES ------------------------------------------------------------------------------------------------------*/
@@ -48,18 +47,14 @@
 #include "INPCapture_XEvent.h"
 
 
-
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
 #include "GEN_Control.h"
 
 
-
-
 /*---- GENERAL VARIABLE ----------------------------------------------------------------------------------------------*/
 
 INPWINDOWSCAPTURE* INPWINDOWSCAPTURE::capture = NULL;
-
 
 
 /*---- CLASS MEMBERS -------------------------------------------------------------------------------------------------*/
@@ -107,7 +102,7 @@ INPWINDOWSCAPTURE::~INPWINDOWSCAPTURE()
 bool INPWINDOWSCAPTURE::Activate()
 {
   if(keyhook) return false;
-  
+
   RegisterEvent(INPCAPTURE_XEVENT_TYPE_PRESSKEY);
   RegisterEvent(INPCAPTURE_XEVENT_TYPE_UNPRESSKEY); 
 
@@ -187,7 +182,7 @@ LRESULT CALLBACK INPWINDOWSCAPTURE::LowLevelKeyboardProc(int ncode, WPARAM wpara
   if(capture)
     { 
       INPCAPTURE_XEVENT xevent(capture, (keydown?INPCAPTURE_XEVENT_TYPE_PRESSKEY:INPCAPTURE_XEVENT_TYPE_UNPRESSKEY));
-      
+
       if(!keydown)
         {      
           XCHAR character = (XCHAR)keydata->vkCode;
@@ -210,7 +205,7 @@ LRESULT CALLBACK INPWINDOWSCAPTURE::LowLevelKeyboardProc(int ncode, WPARAM wpara
 
           capture->GetBuffer()->Add((XDWORD)keydata->vkCode);   
         }
-        
+
       xevent.SetVKCode((XDWORD)keydata->vkCode); 
       xevent.SetScanCode((XWORD)keydata->scanCode);
       xevent.SetFlags((XDWORD)keydata->flags);
@@ -230,7 +225,7 @@ LRESULT CALLBACK INPWINDOWSCAPTURE::LowLevelKeyboardProc(int ncode, WPARAM wpara
           return 0;
         }
     }
-    
+
   return CallNextHookEx(NULL, ncode, wparam, lparam);
 }
 
@@ -248,6 +243,4 @@ void INPWINDOWSCAPTURE::Clean()
   keyhook             = NULL;
   capture             = NULL;
 }
-
-
 

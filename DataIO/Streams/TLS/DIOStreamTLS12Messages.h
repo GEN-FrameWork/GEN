@@ -1,13 +1,13 @@
 /**-------------------------------------------------------------------------------------------------------------------
-*
+* 
 * @file       DIOStreamTLS12Messages.h
-*
+* 
 * @class      DIOSTREAMTLS12MESSAGES
 * @brief      Data Input/Output Stream TLS 1.2 (RFC 5246) Handshake Messages classes
 * @ingroup    DATAIO
-*
+* 
 * @copyright  EndoraSoft. All rights reserved.
-*
+* 
 * @cond
 * Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
@@ -23,7 +23,7 @@
 * TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 * SOFTWARE.
 * @endcond
-*
+* 
 * --------------------------------------------------------------------------------------------------------------------*/
 
 // These classes only cover the handshake messages that DIOSTREAMTLS12 actually needs to speak: the ECDHE
@@ -140,8 +140,6 @@ class DIOSTREAMTLS12_MSG_CERTIFICATE : public DIOSTREAMTLS_MSG_INTERFACE
     XDWORD                                  certificatelistlength;
     XVECTOR<XBUFFER*>                       certificatelist;
 };
-
-
 
 
 /*---- INLINE FUNCTIONS + PROTOTYPES ---------------------------------------------------------------------------------*/

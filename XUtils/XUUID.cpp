@@ -13,10 +13,10 @@
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
 * the rights to use, copy, modify, merge, publish, distribute, sublicense, and/ or sell copies of the Software,
 * and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
-* 
+*
 * The above copyright notice and this permission notice shall be included in all copies or substantial portions of
 * the Software.
-* 
+*
 * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO
 * THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.IN NO EVENT SHALL THE
 * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
@@ -31,7 +31,6 @@
 #include "GEN_Defines.h"
 
 
-
 /*---- INCLUDES ------------------------------------------------------------------------------------------------------*/
 
 #include "XUUID.h"
@@ -42,16 +41,12 @@
 #include "HashCRC32.h"
 
 
-
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
 #include "GEN_Control.h"
 
 
-
-
 /*---- GENERAL VARIABLE ----------------------------------------------------------------------------------------------*/
-
 
 
 /*---- CLASS MEMBERS -------------------------------------------------------------------------------------------------*/
@@ -300,7 +295,7 @@ bool XUUID::SetData3(XWORD data)
 bool XUUID::SetData4(XBYTE data)
 {
   this->data4 = data;
-   
+
   return true;
 }
 
@@ -319,7 +314,7 @@ bool XUUID::SetData4(XBYTE data)
 bool XUUID::SetData5(XBYTE data)
 {
   this->data5 = data;
-   
+
   return true;
 }
 
@@ -414,12 +409,12 @@ bool XUUID::SetFromString(XSTRING& string)
 
   data6[0]  = (XBYTE)(_data[4] >> 8);
   data6[1]  = (XBYTE)(_data[4] & 0x00FF);
-  
+
   data6[2]  = (XBYTE)((_data[5] >> 24) & 0x000000FF);
   data6[3]  = (XBYTE)((_data[5] >> 16) & 0x000000FF);
   data6[4]  = (XBYTE)((_data[5] >>  8) & 0x000000FF);
   data6[5]  = (XBYTE)(_data[5] & 0x000000FF);
-  
+
   return true;
 }
 
@@ -596,12 +591,12 @@ bool XUUID::CopyTo(XUUID& uuid)
 * --------------------------------------------------------------------------------------------------------------------*/
 bool XUUID::GenerateRandom()
 {
-  
+
   if(!xrand) 
     { 
       return false;
     }
-      
+
   XDATETIME* datetime=GEN_XFACTORY.CreateDateTime();
   if(!datetime)
     {
@@ -617,7 +612,7 @@ bool XUUID::GenerateRandom()
   hashcrc32.Do((XBYTE*)datetimestr.Get(), (datetimestr.GetSize() * sizeof(XCHAR)));
 
   data1 = hashcrc32.GetResultCRC32();
-             
+
   if(xrand->Between(0, 1)) 
     {
       data1 |= 0x80000000;
@@ -626,7 +621,7 @@ bool XUUID::GenerateRandom()
     {
       data1 &= 0x7FFFFFFF;
     }
-          
+
   data2 = (XWORD)xrand->Between(0, 65535);
   data3 = (XWORD)xrand->Between(0, 65535);
 
@@ -639,7 +634,7 @@ bool XUUID::GenerateRandom()
     }
 
   GEN_XFACTORY.DeleteDateTime(datetime);
-       
+
   return true;
 }
 
@@ -708,6 +703,4 @@ void XUUID::Clean()
 
   Empty();
 }
-
-
 

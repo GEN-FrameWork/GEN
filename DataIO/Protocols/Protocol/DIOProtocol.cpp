@@ -13,10 +13,10 @@
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
 * the rights to use, copy, modify, merge, publish, distribute, sublicense, and/ or sell copies of the Software,
 * and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
-* 
+*
 * The above copyright notice and this permission notice shall be included in all copies or substantial portions of
 * the Software.
-* 
+*
 * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO
 * THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.IN NO EVENT SHALL THE
 * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
@@ -29,7 +29,6 @@
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
 #include "GEN_Defines.h"
-
 
 
 /*---- INCLUDES ------------------------------------------------------------------------------------------------------*/
@@ -62,21 +61,15 @@
 #include "DIOProtocol_XEvent.h"
 
 
-
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
 #include "GEN_Control.h"
 
 
-
-
 /*---- GENERAL VARIABLE ----------------------------------------------------------------------------------------------*/
 
 
-
 /*---- CLASS MEMBERS -------------------------------------------------------------------------------------------------*/
-
-
 
 
 /**-------------------------------------------------------------------------------------------------------------------
@@ -1755,19 +1748,17 @@ DIOPROTOCOL_RESULT DIOPROTOCOL::Received()
       bool   isanswer = ((type&DIOPROTOCOL_CMDTYPE_ANSWER)==DIOPROTOCOL_CMDTYPE_ANSWER)?true:false;
       XDWORD rtype    = (type&~DIOPROTOCOL_CMDTYPE_ANSWER);
 
-      /*
-      DIOPROTOCOL_COMMAND* cmd  = GetCommand(rtype);
-      if(cmd)
-        {
-         XTRACE_PRINTCOLOR(((isanswer)?1:2), NL("DIOPROTOCOL %s %s : %08X %08X %02d %-35s (%8d)") , GetDIOStream()->GetConfig()->IsServer()?NL("Server  "):NL("Client  ")
-                                                                                                    , (isanswer)?NL("Answer  "):NL("Ask     ")
-                                                                                                    , this
-                                                                                                    , ID
-                                                                                                    , rtype
-                                                                                                    , cmd->GetDescription()
-                                                                                                    , xbuffer.GetSize());
-        }
-      */
+      // DIOPROTOCOL_COMMAND* cmd  = GetCommand(rtype);
+      // if(cmd)
+      // {
+      // XTRACE_PRINTCOLOR(((isanswer)?1:2), NL("DIOPROTOCOL %s %s : %08X %08X %02d %-35s (%8d)") , GetDIOStream()->GetConfig()->IsServer()?NL("Server  "):NL("Client  ")
+      // , (isanswer)?NL("Answer  "):NL("Ask     ")
+      // , this
+      // , ID
+      // , rtype
+      // , cmd->GetDescription()
+      // , xbuffer.GetSize());
+      // }
       if(isanswer)
         {
           if(AddAnswer(rtype, ID, xbuffer)) status = DIOPROTOCOL_RESULT_OK;
@@ -1948,24 +1939,20 @@ bool DIOPROTOCOL::Command(XDWORD type, XBUFFER& xbuffer, int timeout)
   DIOPROTOCOL_COMMAND* cmd = GetCommand(type);
   if(cmd)
     {
-      /*
-     XTRACE_PRINTCOLOR(1, NL("DIOPROTOCOL %s Command  : %08X %08X %02d %-35s (%8d)") , GetDIOStream()->GetConfig()->IsServer()?NL("Server  "):NL("Client  ")
-                                                                                       , this
-                                                                                       , ID
-                                                                                       , type
-                                                                                       , cmd->GetDescription()
-                                                                                       , xbuffer.GetSize());
-      */
+      // XTRACE_PRINTCOLOR(1, NL("DIOPROTOCOL %s Command  : %08X %08X %02d %-35s (%8d)") , GetDIOStream()->GetConfig()->IsServer()?NL("Server  "):NL("Client  ")
+      // , this
+      // , ID
+      // , type
+      // , cmd->GetDescription()
+      // , xbuffer.GetSize());
       if(SendCommand(type, ID, xbuffer))
         {
-          /*
-         XTRACE_PRINTCOLOR(1, NL("DIOPROTOCOL %s Send     : %08X %08X %02d %-35s (%8d)") , GetDIOStream()->GetConfig()->IsServer()?NL("Server  "):NL("Client  ")
-                                                                                           , this
-                                                                                           , ID
-                                                                                           , type
-                                                                                           , cmd->GetDescription()
-                                                                                           , xbuffer.GetSize());
-          */
+          // XTRACE_PRINTCOLOR(1, NL("DIOPROTOCOL %s Send     : %08X %08X %02d %-35s (%8d)") , GetDIOStream()->GetConfig()->IsServer()?NL("Server  "):NL("Client  ")
+          // , this
+          // , ID
+          // , type
+          // , cmd->GetDescription()
+          // , xbuffer.GetSize());
           xbuffer.Delete();
 
           //--------------------------------------------
@@ -3368,7 +3355,6 @@ int DIOPROTOCOL::RCV_GetFileBlock(DIOPROTOCOL* protocol, DIOPROTOCOL_COMMAND* cm
               ssize = xbuffer.AddWithMask(cmd->GetSOUTMask(), islastblock, fp->GetSize(), fp->GetCRC32(), fp->GetSizeBlock(), fp->GetPercent(), filebuffer, fp->GetSizeBlock());
 
 
-
               param  = 1;
               status = true;
             }
@@ -3765,8 +3751,4 @@ void DIOPROTOCOL::Clean()
   xthreadreceived               = NULL;
   xthreadasks                   = NULL;
 }
-
-
-
-
 

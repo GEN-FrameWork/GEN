@@ -1,32 +1,4 @@
 /**-------------------------------------------------------------------------------------------------------------------
-*
-* @file       DIODNSProtocol_Client.cpp
-*
-* @class      DIODNSPROTOCOL_CLIENT
-* @brief      Data Input/Output Domain Network System (DNS) protocol Client class
-* @ingroup    DATAIO
-*
-* @copyright  EndoraSoft. All rights reserved.
-*
-* @cond
-* Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated
-* documentation files(the "Software"), to deal in the Software without restriction, including without limitation
-* the rights to use, copy, modify, merge, publish, distribute, sublicense, and/ or sell copies of the Software,
-* and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
-*
-* The above copyright notice and this permission notice shall be included in all copies or substantial portions of
-* the Software.
-*
-* THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO
-* THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.IN NO EVENT SHALL THE
-* AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
-* TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-* SOFTWARE.
-* @endcond
-*
-* --------------------------------------------------------------------------------------------------------------------*/
-
-/**-------------------------------------------------------------------------------------------------------------------
 * 
 * @file       DIODNSProtocol_Client.cpp
 * 
@@ -41,10 +13,10 @@
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
 * the rights to use, copy, modify, merge, publish, distribute, sublicense, and/ or sell copies of the Software,
 * and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
-* 
+*
 * The above copyright notice and this permission notice shall be included in all copies or substantial portions of
 * the Software.
-* 
+*
 * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO
 * THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.IN NO EVENT SHALL THE
 * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
@@ -57,7 +29,6 @@
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
 #include "GEN_Defines.h"
-
 
 
 /*---- INCLUDES ------------------------------------------------------------------------------------------------------*/
@@ -78,16 +49,12 @@
 #include "DIOStreamUDP.h"
 
 
-
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
 #include "GEN_Control.h"
 
 
-
-
 /*---- GENERAL VARIABLE ----------------------------------------------------------------------------------------------*/
-
 
 
 /*---- CLASS MEMBERS -------------------------------------------------------------------------------------------------*/
@@ -241,7 +208,7 @@ bool DIODNSPROTOCOLCLIENT::ResolveURL(XCHAR* URL, DIOIP& IPresolved, int queryty
   diostreamudpcfg->SetIsUsedDatagrams(false);
   diostreamudpcfg->GetRemoteURL()->Set(serverIPDNSstring);
   diostreamudpcfg->SetRemotePort(serverport?serverport:DIODNSPROTOCOL_DEFAULTPORT);
-  
+
   if(diostreamudp->Open())
     {
       DIODNSPROTOCOL_HEADER     askheaderDNS; 
@@ -266,11 +233,11 @@ bool DIODNSPROTOCOLCLIENT::ResolveURL(XCHAR* URL, DIOIP& IPresolved, int queryty
       askheaderDNS.add_count    = 0;
 
       askbuffer.Add((XBYTE*)&askheaderDNS, sizeof(DIODNSPROTOCOL_HEADER));
-      
+
       askURL.Set(URL);
       EncodeDNSFormat(askURL, EncodedURL);
       askbuffer.Add(EncodedURL);
-   
+
       question.qtype  = SwapWORD(querytype);   // htons(querytype);
       question.qclass = SwapWORD(1);           // htons(1);
 
@@ -304,7 +271,7 @@ bool DIODNSPROTOCOLCLIENT::ResolveURL(XCHAR* URL, DIOIP& IPresolved, int queryty
               if(answerheaderDNS->id == ASK_ID)
                 {
                   int answerscount = SwapWORD(answerheaderDNS->ans_count);   
-                 
+
                   for(int c=0; c<answerscount; c++)
                     {
                       RES_RECORD* result = GEN_NEW RES_RECORD();
@@ -432,7 +399,7 @@ bool DIODNSPROTOCOLCLIENT::EncodeDNSFormat(XSTRING& URL, XBUFFER& EncodedURL)
     {
       return false;
     }
-  
+
   for(XDWORD c=0; c<URL.GetSize(); c++)
     {
       for(XDWORD d=c; d<URL.GetSize(); d++)
@@ -459,7 +426,7 @@ bool DIODNSPROTOCOLCLIENT::EncodeDNSFormat(XSTRING& URL, XBUFFER& EncodedURL)
     }
 
   EncodedURL.Add((XBYTE)0x00);
-   
+
   return true;
 }
 
@@ -485,7 +452,7 @@ bool DIODNSPROTOCOLCLIENT::DecodeDNSFormat(XBUFFER& EncodedURL, XSTRING& URL)
     {
       return false;
     }
-  
+
   int c=0;
   while(c < size)
     {
@@ -509,7 +476,7 @@ bool DIODNSPROTOCOLCLIENT::DecodeDNSFormat(XBUFFER& EncodedURL, XSTRING& URL)
           URL.Add(_C('.'));              
         }
     }  
-  
+
   return true;
 }
 
@@ -532,7 +499,7 @@ bool DIODNSPROTOCOLCLIENT::DecodeDNSFormat(XBYTE* EncodedURL, XSTRING& URL)
   int     size = (int)strlen((char*)EncodedURL);
 
   _EncodedURL.Add(EncodedURL, size);
-  
+
   return DecodeDNSFormat(_EncodedURL, URL); 
 }
 
@@ -628,5 +595,4 @@ void DIODNSPROTOCOLCLIENT::Clean()
 
   serverport      = 0;
 }
-
 

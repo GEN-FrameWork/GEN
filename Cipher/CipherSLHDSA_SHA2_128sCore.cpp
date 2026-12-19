@@ -1,10 +1,30 @@
 /**-------------------------------------------------------------------------------------------------------------------
-*
+* 
 * @file       CipherSLHDSA_SHA2_128sCore.cpp
+* 
 * @brief      SLH-DSA-SHA2-128s core (PQClean sphincs-sha2-128s-simple)
 * @ingroup    CIPHER
+* 
 * @copyright  EndoraSoft. All rights reserved.
+* 
+* @cond
+* Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated
+* documentation files(the "Software"), to deal in the Software without restriction, including without limitation
+* the rights to use, copy, modify, merge, publish, distribute, sublicense, and/ or sell copies of the Software,
+* and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
+*
+* The above copyright notice and this permission notice shall be included in all copies or substantial portions of
+* the Software.
+*
+* THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO
+* THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.IN NO EVENT SHALL THE
+* AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
+* TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+* SOFTWARE.
+* @endcond
+* 
 * --------------------------------------------------------------------------------------------------------------------*/
+
 #include "CipherSLHDSA_SHA2_128sCore.h"
 #include "CipherMLDSA_Random.h"
 
@@ -17,7 +37,7 @@
 
 extern "C" {
 
-/* ---- compat.h (PQClean portable VLA) ---- */
+/*---- COMPAT.H (PQCLEAN PORTABLE VLA) -----------------------------------------------------------------------------*/
 #ifndef PQCLEAN_COMMON_COMPAT_H
 #define PQCLEAN_COMMON_COMPAT_H
 
@@ -27,62 +47,62 @@ extern "C" {
 # define PQCLEAN_VLA(__t,__x,__s) __t __x[__s]
 #endif
 
-#endif /* PQCLEAN_COMMON_COMPAT_H */
+#endif // PQCLEAN_COMMON_COMPAT_H
 
-/* ---- params.h ---- */
+/*---- PARAMS.H ----------------------------------------------------------------------------------------------------*/
 #ifndef SPX_PARAMS_H
 #define SPX_PARAMS_H
 
 #define SPX_NAMESPACE(s) PQCLEAN_SPHINCSSHA2128SSIMPLE_CLEAN_##s
 
-/* Hash output length in bytes. */
+// Hash output length in bytes.
 #define SPX_N 16
-/* Height of the hypertree. */
+// Height of the hypertree.
 #define SPX_FULL_HEIGHT 63
-/* Number of subtree layer. */
+// Number of subtree layer.
 #define SPX_D 7
-/* FORS tree dimensions. */
+// FORS tree dimensions.
 #define SPX_FORS_HEIGHT 12
 #define SPX_FORS_TREES 14
-/* Winternitz parameter, */
+// Winternitz parameter,
 #define SPX_WOTS_W 16
 
-/* The hash function is defined by linking a different hash.c file, as opposed
-   to setting a #define constant. */
+// The hash function is defined by linking a different hash.c file, as opposed
+// to setting a #define constant.
 
-/* This is a SHA2-based parameter set, hence whether we use SHA-256
- * exclusively or we use both SHA-256 and SHA-512 is controlled by
- * the following #define */
-#define SPX_SHA512 0  /* Use SHA-256 for all hashes */
+// This is a SHA2-based parameter set, hence whether we use SHA-256
+// exclusively or we use both SHA-256 and SHA-512 is controlled by
+// the following #define
+#define SPX_SHA512 0 // Use SHA-256 for all hashes
 
-/* For clarity */
+// For clarity
 #define SPX_ADDR_BYTES 32
 
-/* WOTS parameters. */
+// WOTS parameters.
 #define SPX_WOTS_LOGW 4
 
 #define SPX_WOTS_LEN1 (8 * SPX_N / SPX_WOTS_LOGW)
 
-/* SPX_WOTS_LEN2 is floor(log(len_1 * (w - 1)) / log(w)) + 1; we precompute */
+// SPX_WOTS_LEN2 is floor(log(len_1 * (w - 1)) / log(w)) + 1; we precompute
 #define SPX_WOTS_LEN2 3
 
 #define SPX_WOTS_LEN (SPX_WOTS_LEN1 + SPX_WOTS_LEN2)
 #define SPX_WOTS_BYTES (SPX_WOTS_LEN * SPX_N)
 #define SPX_WOTS_PK_BYTES SPX_WOTS_BYTES
 
-/* Subtree size. */
+// Subtree size.
 #define SPX_TREE_HEIGHT (SPX_FULL_HEIGHT / SPX_D)
 
 //#if SPX_TREE_HEIGHT * SPX_D != SPX_FULL_HEIGHT
 //    #error SPX_D should always divide SPX_FULL_HEIGHT
 //#endif
 
-/* FORS parameters. */
+// FORS parameters.
 #define SPX_FORS_MSG_BYTES ((SPX_FORS_HEIGHT * SPX_FORS_TREES + 7) / 8)
 #define SPX_FORS_BYTES ((SPX_FORS_HEIGHT + 1) * SPX_FORS_TREES * SPX_N)
 #define SPX_FORS_PK_BYTES SPX_N
 
-/* Resulting SPX sizes. */
+// Resulting SPX sizes.
 #define SPX_BYTES (SPX_N + SPX_FORS_BYTES + (SPX_D * SPX_WOTS_BYTES) +\
                    (SPX_FULL_HEIGHT * SPX_N))
 #define SPX_PK_BYTES (2 * SPX_N)
@@ -91,19 +111,19 @@ extern "C" {
 
 #endif
 
-/* ---- sha2.h ---- */
+/*---- SHA2.H ------------------------------------------------------------------------------------------------------*/
 #ifndef SHA2_H
 #define SHA2_H
 
 #include <stddef.h>
 #include <stdint.h>
 
-/* The incremental API allows hashing of individual input blocks; these blocks
-    must be exactly 64 bytes each.
-    Use the 'finalize' functions for any remaining bytes (possibly over 64). */
+// The incremental API allows hashing of individual input blocks; these blocks
+// must be exactly 64 bytes each.
+// Use the 'finalize' functions for any remaining bytes (possibly over 64).
 
 #define PQC_SHA256CTX_BYTES 40
-/* Fixed-size contexts: no heap allocation, no process abort on OOM. */
+// Fixed-size contexts: no heap allocation, no process abort on OOM.
 typedef struct {
     uint8_t ctx[PQC_SHA256CTX_BYTES];
 } sha224ctx;
@@ -121,152 +141,236 @@ typedef struct {
     uint8_t ctx[PQC_SHA512CTX_BYTES];
 } sha512ctx;
 
-/* ====== SHA224 API ==== */
+// ====== SHA224 API ====
 
-/**
- * Initialize the incremental hashing API.
- *
- * Can't be called multiple times.
- */
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @fn         void sha224_inc_init(sha224ctx *state)
+* @brief      Initialize the incremental hashing API. Can't be called multiple times.
+* @ingroup    CIPHER
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
 void sha224_inc_init(sha224ctx *state);
 
-/**
- * Copy the hashing state
- */
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @fn         void sha224_inc_ctx_clone(sha224ctx *stateout, const sha224ctx *statein)
+* @brief      Copy the hashing state
+* @ingroup    CIPHER
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
 void sha224_inc_ctx_clone(sha224ctx *stateout, const sha224ctx *statein);
 
-/**
- * Absorb blocks
- */
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @fn         void sha224_inc_blocks(sha224ctx *state, const uint8_t *in, size_t inblocks)
+* @brief      Absorb blocks
+* @ingroup    CIPHER
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
 void sha224_inc_blocks(sha224ctx *state, const uint8_t *in, size_t inblocks);
 
-/**
- * Finalize and obtain the digest
- *
- * If applicable, this function will free the memory associated with the sha224ctx.
- *
- * If not calling this function, call `sha224_inc_ctx_release`
- */
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @fn         void sha224_inc_finalize(uint8_t *out, sha224ctx *state, const uint8_t *in, size_t inlen)
+* @brief      Finalize and obtain the digest If applicable, this function will free the memory associated with the sha224ctx. If not calling this function, call `sha224_inc_ctx_release`
+* @ingroup    CIPHER
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
 void sha224_inc_finalize(uint8_t *out, sha224ctx *state, const uint8_t *in, size_t inlen);
 
-/**
- * Destroy the state. Make sure to use this, as this API may not always be stack-based.
- */
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @fn         void sha224_inc_ctx_release(sha224ctx *state)
+* @brief      Destroy the state. Make sure to use this, as this API may not always be stack-based.
+* @ingroup    CIPHER
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
 void sha224_inc_ctx_release(sha224ctx *state);
 
-/**
- * All-in-one sha224 function
- */
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @fn         void sha224(uint8_t *out, const uint8_t *in, size_t inlen)
+* @brief      All-in-one sha224 function
+* @ingroup    CIPHER
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
 void sha224(uint8_t *out, const uint8_t *in, size_t inlen);
 
-/* ====== SHA256 API ==== */
+// ====== SHA256 API ====
 
-/**
- * Initialize the incremental hashing API
- */
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @fn         void sha256_inc_init(sha256ctx *state)
+* @brief      Initialize the incremental hashing API
+* @ingroup    CIPHER
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
 void sha256_inc_init(sha256ctx *state);
 
-/**
- * Copy the hashing state
- */
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @fn         void sha256_inc_ctx_clone(sha256ctx *stateout, const sha256ctx *statein)
+* @brief      Copy the hashing state
+* @ingroup    CIPHER
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
 void sha256_inc_ctx_clone(sha256ctx *stateout, const sha256ctx *statein);
 
-/**
- * Absorb blocks
- */
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @fn         void sha256_inc_blocks(sha256ctx *state, const uint8_t *in, size_t inblocks)
+* @brief      Absorb blocks
+* @ingroup    CIPHER
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
 void sha256_inc_blocks(sha256ctx *state, const uint8_t *in, size_t inblocks);
 
-/**
- * Finalize and obtain the digest
- *
- * If applicable, this function will free the memory associated with the sha256ctx.
- */
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @fn         void sha256_inc_finalize(uint8_t *out, sha256ctx *state, const uint8_t *in, size_t inlen)
+* @brief      Finalize and obtain the digest If applicable, this function will free the memory associated with the sha256ctx.
+* @ingroup    CIPHER
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
 void sha256_inc_finalize(uint8_t *out, sha256ctx *state, const uint8_t *in, size_t inlen);
 
-/**
- * Destroy the state. Make sure to use this, as this API may not always be stack-based.
- */
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @fn         void sha256_inc_ctx_release(sha256ctx *state)
+* @brief      Destroy the state. Make sure to use this, as this API may not always be stack-based.
+* @ingroup    CIPHER
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
 void sha256_inc_ctx_release(sha256ctx *state);
 
-/**
- * All-in-one sha256 function
- */
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @fn         void sha256(uint8_t *out, const uint8_t *in, size_t inlen)
+* @brief      All-in-one sha256 function
+* @ingroup    CIPHER
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
 void sha256(uint8_t *out, const uint8_t *in, size_t inlen);
 
-/* ====== SHA384 API ==== */
+// ====== SHA384 API ====
 
-/**
- * Initialize the incremental hashing API
- */
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @fn         void sha384_inc_init(sha384ctx *state)
+* @brief      Initialize the incremental hashing API
+* @ingroup    CIPHER
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
 void sha384_inc_init(sha384ctx *state);
 
-/**
- * Copy the hashing state
- */
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @fn         void sha384_inc_ctx_clone(sha384ctx *stateout, const sha384ctx *statein)
+* @brief      Copy the hashing state
+* @ingroup    CIPHER
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
 void sha384_inc_ctx_clone(sha384ctx *stateout, const sha384ctx *statein);
 
-/**
- * Absorb blocks
- */
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @fn         void sha384_inc_blocks(sha384ctx *state, const uint8_t *in, size_t inblocks)
+* @brief      Absorb blocks
+* @ingroup    CIPHER
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
 void sha384_inc_blocks(sha384ctx *state, const uint8_t *in, size_t inblocks);
 
-/**
- * Finalize and obtain the digest.
- *
- * If applicable, this function will free the memory associated with the sha384ctx.
- */
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @fn         void sha384_inc_finalize(uint8_t *out, sha384ctx *state, const uint8_t *in, size_t inlen)
+* @brief      Finalize and obtain the digest. If applicable, this function will free the memory associated with the sha384ctx.
+* @ingroup    CIPHER
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
 void sha384_inc_finalize(uint8_t *out, sha384ctx *state, const uint8_t *in, size_t inlen);
 
-/**
- * Destroy the state. Make sure to use this if not calling finalize, as this API may not always be stack-based.
- */
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @fn         void sha384_inc_ctx_release(sha384ctx *state)
+* @brief      Destroy the state. Make sure to use this if not calling finalize, as this API may not always be stack-based.
+* @ingroup    CIPHER
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
 void sha384_inc_ctx_release(sha384ctx *state);
 
-/**
- * All-in-one sha384 function
- */
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @fn         void sha384(uint8_t *out, const uint8_t *in, size_t inlen)
+* @brief      All-in-one sha384 function
+* @ingroup    CIPHER
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
 void sha384(uint8_t *out, const uint8_t *in, size_t inlen);
 
-/* ====== SHA512 API ==== */
+// ====== SHA512 API ====
 
-/**
- * Initialize the incremental hashing API
- */
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @fn         void sha512_inc_init(sha512ctx *state)
+* @brief      Initialize the incremental hashing API
+* @ingroup    CIPHER
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
 void sha512_inc_init(sha512ctx *state);
 
-/**
- * Copy the hashing state
- */
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @fn         void sha512_inc_ctx_clone(sha512ctx *stateout, const sha512ctx *statein)
+* @brief      Copy the hashing state
+* @ingroup    CIPHER
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
 void sha512_inc_ctx_clone(sha512ctx *stateout, const sha512ctx *statein);
 
-/**
- * Absorb blocks
- */
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @fn         void sha512_inc_blocks(sha512ctx *state, const uint8_t *in, size_t inblocks)
+* @brief      Absorb blocks
+* @ingroup    CIPHER
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
 void sha512_inc_blocks(sha512ctx *state, const uint8_t *in, size_t inblocks);
 
-/**
- * Finalize and obtain the digest
- *
- * If applicable, this function will free the memory associated with the sha512ctx.
- */
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @fn         void sha512_inc_finalize(uint8_t *out, sha512ctx *state, const uint8_t *in, size_t inlen)
+* @brief      Finalize and obtain the digest If applicable, this function will free the memory associated with the sha512ctx.
+* @ingroup    CIPHER
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
 void sha512_inc_finalize(uint8_t *out, sha512ctx *state, const uint8_t *in, size_t inlen);
 
-/**
- * Destroy the state. Make sure to use this if not calling finalize, as this API may not always be stack-based.
- */
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @fn         void sha512_inc_ctx_release(sha512ctx *state)
+* @brief      Destroy the state. Make sure to use this if not calling finalize, as this API may not always be stack-based.
+* @ingroup    CIPHER
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
 void sha512_inc_ctx_release(sha512ctx *state);
 
-/**
- * All-in-one sha512 function
- */
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @fn         void sha512(uint8_t *out, const uint8_t *in, size_t inlen)
+* @brief      All-in-one sha512 function
+* @ingroup    CIPHER
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
 void sha512(uint8_t *out, const uint8_t *in, size_t inlen);
 
 #endif
 
-/* ---- sha2.c ---- */
-/* Based on the public domain implementation in
- * crypto_hash/sha512/ref/ from http://bench.cr.yp.to/supercop.html
- * by D. J. Bernstein */
+/*---- SHA2.C ------------------------------------------------------------------------------------------------------*/
+// Based on the public domain implementation in
+// crypto_hash/sha512/ref/ from http://bench.cr.yp.to/supercop.html
+// by D. J. Bernstein
 
 #include <stddef.h>
 #include <stdint.h>
@@ -279,12 +383,14 @@ static uint32_t load_bigendian_32(const uint8_t *x) {
            (((uint32_t)(x[1])) << 16) | (((uint32_t)(x[0])) << 24);
 }
 
+
 static uint64_t load_bigendian_64(const uint8_t *x) {
     return (uint64_t)(x[7]) | (((uint64_t)(x[6])) << 8) |
            (((uint64_t)(x[5])) << 16) | (((uint64_t)(x[4])) << 24) |
            (((uint64_t)(x[3])) << 32) | (((uint64_t)(x[2])) << 40) |
            (((uint64_t)(x[1])) << 48) | (((uint64_t)(x[0])) << 56);
 }
+
 
 static void store_bigendian_32(uint8_t *x, uint64_t u) {
     x[3] = (uint8_t) u;
@@ -295,6 +401,7 @@ static void store_bigendian_32(uint8_t *x, uint64_t u) {
     u >>= 8;
     x[0] = (uint8_t) u;
 }
+
 
 static void store_bigendian_64(uint8_t *x, uint64_t u) {
     x[7] = (uint8_t) u;
@@ -551,6 +658,7 @@ static size_t crypto_hashblocks_sha256(uint8_t *statebytes,
     return inlen;
 }
 
+
 static size_t crypto_hashblocks_sha512(uint8_t *statebytes,
                                        const uint8_t *in, size_t inlen) {
     uint64_t state[8];
@@ -766,6 +874,7 @@ static void slhdsa_sha_secure_wipe(void *p, size_t n)
     for(size_t i = 0; i < n; i++) bytes[i] = 0;
 }
 
+
 void sha224_inc_init(sha224ctx *state) {
     for (size_t i = 0; i < 32; ++i) {
         state->ctx[i] = iv_224[i];
@@ -774,6 +883,7 @@ void sha224_inc_init(sha224ctx *state) {
         state->ctx[i] = 0;
     }
 }
+
 
 void sha256_inc_init(sha256ctx *state) {
     for (size_t i = 0; i < 32; ++i) {
@@ -784,6 +894,7 @@ void sha256_inc_init(sha256ctx *state) {
     }
 }
 
+
 void sha384_inc_init(sha384ctx *state) {
     for (size_t i = 0; i < 64; ++i) {
         state->ctx[i] = iv_384[i];
@@ -792,6 +903,7 @@ void sha384_inc_init(sha384ctx *state) {
         state->ctx[i] = 0;
     }
 }
+
 
 void sha512_inc_init(sha512ctx *state) {
     for (size_t i = 0; i < 64; ++i) {
@@ -802,41 +914,46 @@ void sha512_inc_init(sha512ctx *state) {
     }
 }
 
+
 void sha224_inc_ctx_clone(sha224ctx *stateout, const sha224ctx *statein) {
     memcpy(stateout->ctx, statein->ctx, sizeof(stateout->ctx));
 }
+
 
 void sha256_inc_ctx_clone(sha256ctx *stateout, const sha256ctx *statein) {
     memcpy(stateout->ctx, statein->ctx, sizeof(stateout->ctx));
 }
 
+
 void sha384_inc_ctx_clone(sha384ctx *stateout, const sha384ctx *statein) {
     memcpy(stateout->ctx, statein->ctx, sizeof(stateout->ctx));
 }
+
 
 void sha512_inc_ctx_clone(sha512ctx *stateout, const sha512ctx *statein) {
     memcpy(stateout->ctx, statein->ctx, sizeof(stateout->ctx));
 }
 
-/* Wipe the hash state. */
+// Wipe the hash state.
 void sha224_inc_ctx_release(sha224ctx *state) {
     slhdsa_sha_secure_wipe(state->ctx, sizeof(state->ctx));
 }
 
-/* Wipe the hash state. */
+// Wipe the hash state.
 void sha256_inc_ctx_release(sha256ctx *state) {
     slhdsa_sha_secure_wipe(state->ctx, sizeof(state->ctx));
 }
 
-/* Wipe the hash state. */
+// Wipe the hash state.
 void sha384_inc_ctx_release(sha384ctx *state) {
     slhdsa_sha_secure_wipe(state->ctx, sizeof(state->ctx));
 }
 
-/* Wipe the hash state. */
+// Wipe the hash state.
 void sha512_inc_ctx_release(sha512ctx *state) {
     slhdsa_sha_secure_wipe(state->ctx, sizeof(state->ctx));
 }
+
 
 void sha256_inc_blocks(sha256ctx *state, const uint8_t *in, size_t inblocks) {
     uint64_t bytes = load_bigendian_64(state->ctx + 32);
@@ -847,9 +964,11 @@ void sha256_inc_blocks(sha256ctx *state, const uint8_t *in, size_t inblocks) {
     store_bigendian_64(state->ctx + 32, bytes);
 }
 
+
 void sha224_inc_blocks(sha224ctx *state, const uint8_t *in, size_t inblocks) {
     sha256_inc_blocks((sha256ctx *) state, in, inblocks);
 }
+
 
 void sha512_inc_blocks(sha512ctx *state, const uint8_t *in, size_t inblocks) {
     uint64_t bytes = load_bigendian_64(state->ctx + 64);
@@ -860,9 +979,11 @@ void sha512_inc_blocks(sha512ctx *state, const uint8_t *in, size_t inblocks) {
     store_bigendian_64(state->ctx + 64, bytes);
 }
 
+
 void sha384_inc_blocks(sha384ctx *state, const uint8_t *in, size_t inblocks) {
     sha512_inc_blocks((sha512ctx *) state, in, inblocks);
 }
+
 
 void sha256_inc_finalize(uint8_t *out, sha256ctx *state, const uint8_t *in, size_t inlen) {
     uint8_t padded[128];
@@ -912,6 +1033,7 @@ void sha256_inc_finalize(uint8_t *out, sha256ctx *state, const uint8_t *in, size
     sha256_inc_ctx_release(state);
 }
 
+
 void sha224_inc_finalize(uint8_t *out, sha224ctx *state, const uint8_t *in, size_t inlen) {
     uint8_t tmp[32];
     sha256_inc_finalize(tmp, (sha256ctx *)state, in, inlen);
@@ -920,6 +1042,7 @@ void sha224_inc_finalize(uint8_t *out, sha224ctx *state, const uint8_t *in, size
         out[i] = tmp[i];
     }
 }
+
 
 void sha512_inc_finalize(uint8_t *out, sha512ctx *state, const uint8_t *in, size_t inlen) {
     uint8_t padded[256];
@@ -971,6 +1094,7 @@ void sha512_inc_finalize(uint8_t *out, sha512ctx *state, const uint8_t *in, size
     sha512_inc_ctx_release(state);
 }
 
+
 void sha384_inc_finalize(uint8_t *out, sha384ctx *state, const uint8_t *in, size_t inlen) {
     uint8_t tmp[64];
     sha512_inc_finalize(tmp, (sha512ctx *)state, in, inlen);
@@ -980,12 +1104,14 @@ void sha384_inc_finalize(uint8_t *out, sha384ctx *state, const uint8_t *in, size
     }
 }
 
+
 void sha224(uint8_t *out, const uint8_t *in, size_t inlen) {
     sha224ctx state;
 
     sha224_inc_init(&state);
     sha224_inc_finalize(out, &state, in, inlen);
 }
+
 
 void sha256(uint8_t *out, const uint8_t *in, size_t inlen) {
     sha256ctx state;
@@ -994,12 +1120,14 @@ void sha256(uint8_t *out, const uint8_t *in, size_t inlen) {
     sha256_inc_finalize(out, &state, in, inlen);
 }
 
+
 void sha384(uint8_t *out, const uint8_t *in, size_t inlen) {
     sha384ctx state;
 
     sha384_inc_init(&state);
     sha384_inc_finalize(out, &state, in, inlen);
 }
+
 
 void sha512(uint8_t *out, const uint8_t *in, size_t inlen) {
     sha512ctx state;
@@ -1008,14 +1136,14 @@ void sha512(uint8_t *out, const uint8_t *in, size_t inlen) {
     sha512_inc_finalize(out, &state, in, inlen);
 }
 
-/* ---- address.h ---- */
+/*---- ADDRESS.H ---------------------------------------------------------------------------------------------------*/
 #ifndef SPX_ADDRESS_H
 #define SPX_ADDRESS_H
 
 #include <stdint.h>
 
 
-/* The hash types that are passed to set_type */
+// The hash types that are passed to set_type
 #define SPX_ADDR_TYPE_WOTS 0
 #define SPX_ADDR_TYPE_WOTSPK 1
 #define SPX_ADDR_TYPE_HASHTREE 2
@@ -1033,11 +1161,11 @@ void set_tree_addr(uint32_t addr[8], uint64_t tree);
 #define set_type SPX_NAMESPACE(set_type)
 void set_type(uint32_t addr[8], uint32_t type);
 
-/* Copies the layer and tree part of one address into the other */
+// Copies the layer and tree part of one address into the other
 #define copy_subtree_addr SPX_NAMESPACE(copy_subtree_addr)
 void copy_subtree_addr(uint32_t out[8], const uint32_t in[8]);
 
-/* These functions are used for WOTS and FORS addresses. */
+// These functions are used for WOTS and FORS addresses.
 
 #define set_keypair_addr SPX_NAMESPACE(set_keypair_addr)
 void set_keypair_addr(uint32_t addr[8], uint32_t keypair);
@@ -1051,7 +1179,7 @@ void set_hash_addr(uint32_t addr[8], uint32_t hash);
 #define copy_keypair_addr SPX_NAMESPACE(copy_keypair_addr)
 void copy_keypair_addr(uint32_t out[8], const uint32_t in[8]);
 
-/* These functions are used for all hash tree addresses (including FORS). */
+// These functions are used for all hash tree addresses (including FORS).
 
 #define set_tree_height SPX_NAMESPACE(set_tree_height)
 void set_tree_height(uint32_t addr[8], uint32_t tree_height);
@@ -1061,7 +1189,7 @@ void set_tree_index(uint32_t addr[8], uint32_t tree_index);
 
 #endif
 
-/* ---- sha2_offsets.h ---- */
+/*---- SHA2_OFFSETS.H ----------------------------------------------------------------------------------------------*/
 #ifndef SHA2_OFFSETS_H_
 #define SHA2_OFFSETS_H_
 
@@ -1071,26 +1199,24 @@ void set_tree_index(uint32_t addr[8], uint32_t tree_index);
 #define SPX_SHA512_BLOCK_BYTES 128
 #define SPX_SHA512_OUTPUT_BYTES 64
 
-/*
- * Offsets of various fields in the address structure when we use SHA2 as
- * the Sphincs+ hash function
- */
+// Offsets of various fields in the address structure when we use SHA2 as
+// the Sphincs+ hash function
 
-#define SPX_OFFSET_LAYER     0   /* The byte used to specify the Merkle tree layer */
-#define SPX_OFFSET_TREE      1   /* The start of the 8 byte field used to specify the tree */
-#define SPX_OFFSET_TYPE      9   /* The byte used to specify the hash type (reason) */
-#define SPX_OFFSET_KP_ADDR2  12  /* The high byte used to specify the key pair (which one-time signature) */
-#define SPX_OFFSET_KP_ADDR1  13  /* The low byte used to specify the key pair */
-#define SPX_OFFSET_CHAIN_ADDR 17  /* The byte used to specify the chain address (which Winternitz chain) */
-#define SPX_OFFSET_HASH_ADDR 21  /* The byte used to specify the hash address (where in the Winternitz chain) */
-#define SPX_OFFSET_TREE_HGT  17  /* The byte used to specify the height of this node in the FORS or Merkle tree */
-#define SPX_OFFSET_TREE_INDEX 18 /* The start of the 4 byte field used to specify the node in the FORS or Merkle tree */
+#define SPX_OFFSET_LAYER     0 // The byte used to specify the Merkle tree layer
+#define SPX_OFFSET_TREE      1 // The start of the 8 byte field used to specify the tree
+#define SPX_OFFSET_TYPE      9 // The byte used to specify the hash type (reason)
+#define SPX_OFFSET_KP_ADDR2  12 // The high byte used to specify the key pair (which one-time signature)
+#define SPX_OFFSET_KP_ADDR1  13 // The low byte used to specify the key pair
+#define SPX_OFFSET_CHAIN_ADDR 17 // The byte used to specify the chain address (which Winternitz chain)
+#define SPX_OFFSET_HASH_ADDR 21 // The byte used to specify the hash address (where in the Winternitz chain)
+#define SPX_OFFSET_TREE_HGT  17 // The byte used to specify the height of this node in the FORS or Merkle tree
+#define SPX_OFFSET_TREE_INDEX 18 // The start of the 4 byte field used to specify the node in the FORS or Merkle tree
 
 #define SPX_SHA2 1
 
-#endif /* SHA2_OFFSETS_H_ */
+#endif // SHA2_OFFSETS_H_
 
-/* ---- utils byte helpers (forward decls; full utils.h/c later) ---- */
+/*---- UTILS BYTE HELPERS (FORWARD DECLS; FULL UTILS.H/C LATER) ----------------------------------------------------*/
 #define ull_to_bytes SPX_NAMESPACE(ull_to_bytes)
 void ull_to_bytes(unsigned char *out, unsigned int outlen, unsigned long long in);
 #define u32_to_bytes SPX_NAMESPACE(u32_to_bytes)
@@ -1098,101 +1224,81 @@ void u32_to_bytes(unsigned char *out, uint32_t in);
 #define bytes_to_ull SPX_NAMESPACE(bytes_to_ull)
 unsigned long long bytes_to_ull(const unsigned char *in, unsigned int inlen);
 
-/* ---- address.c ---- */
+/*---- ADDRESS.C ---------------------------------------------------------------------------------------------------*/
 #include <stdint.h>
 #include <string.h>
 
 
-/*
- * Specify which level of Merkle tree (the "layer") we're working on
- */
+// Specify which level of Merkle tree (the "layer") we're working on
 void set_layer_addr(uint32_t addr[8], uint32_t layer) {
     ((unsigned char *)addr)[SPX_OFFSET_LAYER] = (unsigned char)layer;
 }
 
-/*
- * Specify which Merkle tree within the level (the "tree address") we're working on
- */
+// Specify which Merkle tree within the level (the "tree address") we're working on
 void set_tree_addr(uint32_t addr[8], uint64_t tree) {
     ull_to_bytes(&((unsigned char *)addr)[SPX_OFFSET_TREE], 8, tree );
 }
 
-/*
- * Specify the reason we'll use this address structure for, that is, what
- * hash will we compute with it.  This is used so that unrelated types of
- * hashes don't accidentally get the same address structure.  The type will be
- * one of the SPX_ADDR_TYPE constants
- */
+// Specify the reason we'll use this address structure for, that is, what
+// hash will we compute with it.  This is used so that unrelated types of
+// hashes don't accidentally get the same address structure.  The type will be
+// one of the SPX_ADDR_TYPE constants
 void set_type(uint32_t addr[8], uint32_t type) {
     ((unsigned char *)addr)[SPX_OFFSET_TYPE] = (unsigned char)type;
 }
 
-/*
- * Copy the layer and tree fields of the address structure.  This is used
- * when we're doing multiple types of hashes within the same Merkle tree
- */
+// Copy the layer and tree fields of the address structure.  This is used
+// when we're doing multiple types of hashes within the same Merkle tree
 void copy_subtree_addr(uint32_t out[8], const uint32_t in[8]) {
     memcpy( out, in, SPX_OFFSET_TREE + 8 );
 }
 
-/* These functions are used for OTS addresses. */
+// These functions are used for OTS addresses.
 
-/*
- * Specify which Merkle leaf we're working on; that is, which OTS keypair
- * we're talking about.
- */
+// Specify which Merkle leaf we're working on; that is, which OTS keypair
+// we're talking about.
 void set_keypair_addr(uint32_t addr[8], uint32_t keypair) {
-    /* We have > 256 OTS at the bottom of the Merkle tree; to specify */
-    /* which one, we'd need to express it in two bytes */
+    // We have > 256 OTS at the bottom of the Merkle tree; to specify
+    // which one, we'd need to express it in two bytes
     ((unsigned char *)addr)[SPX_OFFSET_KP_ADDR2] = (unsigned char)(keypair >> 8);
     ((unsigned char *)addr)[SPX_OFFSET_KP_ADDR1] = (unsigned char)keypair;
 }
 
-/*
- * Copy the layer, tree and keypair fields of the address structure.  This is
- * used when we're doing multiple things within the same OTS keypair
- */
+// Copy the layer, tree and keypair fields of the address structure.  This is
+// used when we're doing multiple things within the same OTS keypair
 void copy_keypair_addr(uint32_t out[8], const uint32_t in[8]) {
     memcpy( out, in, SPX_OFFSET_TREE + 8 );
     ((unsigned char *)out)[SPX_OFFSET_KP_ADDR2] = ((unsigned char *)in)[SPX_OFFSET_KP_ADDR2];
     ((unsigned char *)out)[SPX_OFFSET_KP_ADDR1] = ((unsigned char *)in)[SPX_OFFSET_KP_ADDR1];
 }
 
-/*
- * Specify which Merkle chain within the OTS we're working with
- * (the chain address)
- */
+// Specify which Merkle chain within the OTS we're working with
+// (the chain address)
 void set_chain_addr(uint32_t addr[8], uint32_t chain) {
     ((unsigned char *)addr)[SPX_OFFSET_CHAIN_ADDR] = (unsigned char)chain;
 }
 
-/*
- * Specify where in the Merkle chain we are
-* (the hash address)
- */
+// Specify where in the Merkle chain we are
+// (the hash address)
 void set_hash_addr(uint32_t addr[8], uint32_t hash) {
     ((unsigned char *)addr)[SPX_OFFSET_HASH_ADDR] = (unsigned char)hash;
 }
 
-/* These functions are used for all hash tree addresses (including FORS). */
+// These functions are used for all hash tree addresses (including FORS).
 
-/*
- * Specify the height of the node in the Merkle/FORS tree we are in
- * (the tree height)
- */
+// Specify the height of the node in the Merkle/FORS tree we are in
+// (the tree height)
 void set_tree_height(uint32_t addr[8], uint32_t tree_height) {
     ((unsigned char *)addr)[SPX_OFFSET_TREE_HGT] = (unsigned char)tree_height;
 }
 
-/*
- * Specify the distance from the left edge of the node in the Merkle/FORS tree
- * (the tree index)
- */
+// Specify the distance from the left edge of the node in the Merkle/FORS tree
+// (the tree index)
 void set_tree_index(uint32_t addr[8], uint32_t tree_index) {
     u32_to_bytes(&((unsigned char *)addr)[SPX_OFFSET_TREE_INDEX], tree_index );
 }
 
-/* ---- context.h ---- */
+/*---- CONTEXT.H ---------------------------------------------------------------------------------------------------*/
 #ifndef SPX_CONTEXT_H
 #define SPX_CONTEXT_H
 
@@ -1218,15 +1324,17 @@ void free_hash_function(spx_ctx *ctx);
 
 #endif
 
-/* ---- context_sha2.c ---- */
+/*---- CONTEXT_SHA2.C ----------------------------------------------------------------------------------------------*/
 #include <stddef.h>
 #include <stdint.h>
 
-/**
- * Absorb the constant pub_seed using one round of the compression function
- * This initializes state_seeded and state_seeded_512, which can then be
- * reused in thash
- **/
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @fn         static void seed_state(spx_ctx *ctx)
+* @brief      Absorb the constant pub_seed using one round of the compression function This initializes state_seeded and state_seeded_512, which can then be reused in thash
+* @ingroup    CIPHER
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
 static void seed_state(spx_ctx *ctx) {
     uint8_t block[SPX_SHA512_BLOCK_BYTES];
     size_t i;
@@ -1237,24 +1345,24 @@ static void seed_state(spx_ctx *ctx) {
     for (i = SPX_N; i < SPX_SHA512_BLOCK_BYTES; ++i) {
         block[i] = 0;
     }
-    /* block has been properly initialized for both SHA-256 and SHA-512 */
+    // block has been properly initialized for both SHA-256 and SHA-512
 
     sha256_inc_init(&ctx->state_seeded);
     sha256_inc_blocks(&ctx->state_seeded, block, 1);
 }
 
 
-/* We initialize the state for the hash functions */
+// We initialize the state for the hash functions
 void initialize_hash_function(spx_ctx *ctx) {
     seed_state(ctx);
 }
 
-/* Free the incremental hashing context for heap-based SHA2 APIs */
+// Free the incremental hashing context for heap-based SHA2 APIs
 void free_hash_function(spx_ctx *ctx) {
     sha256_inc_ctx_release(&ctx->state_seeded);
 }
 
-/* ---- hash.h ---- */
+/*---- HASH.H ------------------------------------------------------------------------------------------------------*/
 #ifndef SPX_HASH_H
 #define SPX_HASH_H
 
@@ -1291,11 +1399,9 @@ void mgf1_512(unsigned char *out, unsigned long outlen,
 
 #endif
 
-/* ---- hash_sha2.c ---- */
+/*---- HASH_SHA2.C -------------------------------------------------------------------------------------------------*/
 #include <stdint.h>
 #include <string.h>
-
-
 
 
 #define SPX_SHAX_OUTPUT_BYTES SPX_SHA256_OUTPUT_BYTES
@@ -1307,12 +1413,13 @@ void mgf1_512(unsigned char *out, unsigned long outlen,
 #define mgf1_X mgf1_256
 #define shaXstate sha256ctx
 
-/**
- * mgf1 function based on the SHA-256 hash function
- * Note that inlen should be sufficiently small that it still allows for
- * an array to be allocated on the stack. Typically 'in' is merely a seed.
- * Outputs outlen number of bytes
- */
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @fn         void mgf1_256(unsigned char *out, unsigned long outlen, const unsigned char *in, unsigned long inlen)
+* @brief      mgf1 function based on the SHA-256 hash function Note that inlen should be sufficiently small that it still allows for an array to be allocated on the stack. Typically 'in' is merely a seed. Outputs outlen number of bytes
+* @ingroup    CIPHER
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
 void mgf1_256(unsigned char *out, unsigned long outlen,
               const unsigned char *in, unsigned long inlen) {
     PQCLEAN_VLA(uint8_t, inbuf, inlen + 4);
@@ -1321,13 +1428,13 @@ void mgf1_256(unsigned char *out, unsigned long outlen,
 
     memcpy(inbuf, in, inlen);
 
-    /* While we can fit in at least another full block of SHA256 output.. */
+    // While we can fit in at least another full block of SHA256 output..
     for (i = 0; (i + 1) * SPX_SHA256_OUTPUT_BYTES <= outlen; i++) {
         u32_to_bytes(inbuf + inlen, i);
         sha256(out, inbuf, inlen + 4);
         out += SPX_SHA256_OUTPUT_BYTES;
     }
-    /* Until we cannot anymore, and we fill the remainder. */
+    // Until we cannot anymore, and we fill the remainder.
     if (outlen > i * SPX_SHA256_OUTPUT_BYTES) {
         u32_to_bytes(inbuf + inlen, i);
         sha256(outbuf, inbuf, inlen + 4);
@@ -1335,9 +1442,7 @@ void mgf1_256(unsigned char *out, unsigned long outlen,
     }
 }
 
-/*
- * mgf1 function based on the SHA-512 hash function
- */
+// mgf1 function based on the SHA-512 hash function
 void mgf1_512(unsigned char *out, unsigned long outlen,
               const unsigned char *in, unsigned long inlen) {
     PQCLEAN_VLA(uint8_t, inbuf, inlen + 4);
@@ -1346,13 +1451,13 @@ void mgf1_512(unsigned char *out, unsigned long outlen,
 
     memcpy(inbuf, in, inlen);
 
-    /* While we can fit in at least another full block of SHA512 output.. */
+    // While we can fit in at least another full block of SHA512 output..
     for (i = 0; (i + 1) * SPX_SHA512_OUTPUT_BYTES <= outlen; i++) {
         u32_to_bytes(inbuf + inlen, i);
         sha512(out, inbuf, inlen + 4);
         out += SPX_SHA512_OUTPUT_BYTES;
     }
-    /* Until we cannot anymore, and we fill the remainder. */
+    // Until we cannot anymore, and we fill the remainder.
     if (outlen > i * SPX_SHA512_OUTPUT_BYTES) {
         u32_to_bytes(inbuf + inlen, i);
         sha512(outbuf, inbuf, inlen + 4);
@@ -1360,19 +1465,17 @@ void mgf1_512(unsigned char *out, unsigned long outlen,
     }
 }
 
-/*
- * Computes PRF(pk_seed, sk_seed, addr).
- */
+// Computes PRF(pk_seed, sk_seed, addr).
 void prf_addr(unsigned char *out, const spx_ctx *ctx,
               const uint32_t addr[8]) {
     sha256ctx sha2_state;
     unsigned char buf[SPX_SHA256_ADDR_BYTES + SPX_N];
     unsigned char outbuf[SPX_SHA256_OUTPUT_BYTES];
 
-    /* Retrieve precomputed state containing pub_seed */
+    // Retrieve precomputed state containing pub_seed
     sha256_inc_ctx_clone(&sha2_state, &ctx->state_seeded);
 
-    /* Remainder: ADDR^c ‖ SK.seed */
+    // Remainder: ADDR^c ‖ SK.seed
     memcpy(buf, addr, SPX_SHA256_ADDR_BYTES);
     memcpy(buf + SPX_SHA256_ADDR_BYTES, ctx->sk_seed, SPX_N);
 
@@ -1381,14 +1484,14 @@ void prf_addr(unsigned char *out, const spx_ctx *ctx,
     memcpy(out, outbuf, SPX_N);
 }
 
-/**
- * Computes the message-dependent randomness R, using a secret seed as a key
- * for HMAC, and an optional randomization value prefixed to the message.
- * This requires m to have at least SPX_SHAX_BLOCK_BYTES + SPX_N space
- * available in front of the pointer, i.e. before the message to use for the
- * prefix. This is necessary to prevent having to move the message around (and
- * allocate memory for it).
- */
+
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @fn         void gen_message_random(unsigned char *R, const unsigned char *sk_prf, const unsigned char *optrand, const unsigned char *m, size_t mlen, const spx_ctx *ctx)
+* @brief      Computes the message-dependent randomness R, using a secret seed as a key for HMAC, and an optional randomization value prefixed to the message. This requires m to have at least SPX_SHAX_BLOCK_BYTES + SPX_N space available in front of the pointer, i.e. before the message to use for the prefix. This is necessary to prevent having to move the message around (and allocate memory for it).
+* @ingroup    CIPHER
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
 void gen_message_random(unsigned char *R, const unsigned char *sk_prf,
                         const unsigned char *optrand,
                         const unsigned char *m, size_t mlen,
@@ -1400,7 +1503,7 @@ void gen_message_random(unsigned char *R, const unsigned char *sk_prf,
     int i;
 
 
-    /* This implements HMAC-SHA */
+    // This implements HMAC-SHA
     for (i = 0; i < SPX_N; i++) {
         buf[i] = 0x36 ^ sk_prf[i];
     }
@@ -1411,13 +1514,13 @@ void gen_message_random(unsigned char *R, const unsigned char *sk_prf,
 
     memcpy(buf, optrand, SPX_N);
 
-    /* If optrand + message cannot fill up an entire block */
+    // If optrand + message cannot fill up an entire block
     if (SPX_N + mlen < SPX_SHAX_BLOCK_BYTES) {
         memcpy(buf + SPX_N, m, mlen);
         shaX_inc_finalize(buf + SPX_SHAX_BLOCK_BYTES, &state,
                           buf, mlen + SPX_N);
     }
-    /* Otherwise first fill a block, so that finalize only uses the message */
+    // Otherwise first fill a block, so that finalize only uses the message
     else {
         memcpy(buf + SPX_N, m, SPX_SHAX_BLOCK_BYTES - SPX_N);
         shaX_inc_blocks(&state, buf, 1);
@@ -1436,11 +1539,14 @@ void gen_message_random(unsigned char *R, const unsigned char *sk_prf,
     memcpy(R, buf, SPX_N);
 }
 
-/**
- * Computes the message hash using R, the public key, and the message.
- * Outputs the message digest and the index of the leaf. The index is split in
- * the tree index and the leaf index, for convenient copying to an address.
- */
+
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @fn         void hash_message(unsigned char *digest, uint64_t *tree, uint32_t *leaf_idx, const unsigned char *R, const unsigned char *pk, const unsigned char *m, size_t mlen, const spx_ctx *ctx)
+* @brief      Computes the message hash using R, the public key, and the message. Outputs the message digest and the index of the leaf. The index is split in the tree index and the leaf index, for convenient copying to an address.
+* @ingroup    CIPHER
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
 void hash_message(unsigned char *digest, uint64_t *tree, uint32_t *leaf_idx,
                   const unsigned char *R, const unsigned char *pk,
                   const unsigned char *m, size_t mlen,
@@ -1454,7 +1560,7 @@ void hash_message(unsigned char *digest, uint64_t *tree, uint32_t *leaf_idx,
 
     unsigned char seed[(2 * SPX_N) + SPX_SHAX_OUTPUT_BYTES];
 
-    /* Round to nearest multiple of SPX_SHAX_BLOCK_BYTES */
+    // Round to nearest multiple of SPX_SHAX_BLOCK_BYTES
 #define SPX_INBLOCKS (((SPX_N + SPX_PK_BYTES + SPX_SHAX_BLOCK_BYTES - 1) & \
                        -SPX_SHAX_BLOCK_BYTES) / SPX_SHAX_BLOCK_BYTES)
     unsigned char inbuf[SPX_INBLOCKS * SPX_SHAX_BLOCK_BYTES];
@@ -1469,12 +1575,12 @@ void hash_message(unsigned char *digest, uint64_t *tree, uint32_t *leaf_idx,
     memcpy(inbuf, R, SPX_N);
     memcpy(inbuf + SPX_N, pk, SPX_PK_BYTES);
 
-    /* If R + pk + message cannot fill up an entire block */
+    // If R + pk + message cannot fill up an entire block
     if (SPX_N + SPX_PK_BYTES + mlen < SPX_INBLOCKS * SPX_SHAX_BLOCK_BYTES) {
         memcpy(inbuf + SPX_N + SPX_PK_BYTES, m, mlen);
         shaX_inc_finalize(seed + (2 * SPX_N), &state, inbuf, SPX_N + SPX_PK_BYTES + mlen);
     }
-    /* Otherwise first fill a block, so that finalize only uses the message */
+    // Otherwise first fill a block, so that finalize only uses the message
     else {
         memcpy(inbuf + SPX_N + SPX_PK_BYTES, m,
                (SPX_INBLOCKS * SPX_SHAX_BLOCK_BYTES) - SPX_N - SPX_PK_BYTES);
@@ -1489,8 +1595,8 @@ void hash_message(unsigned char *digest, uint64_t *tree, uint32_t *leaf_idx,
     memcpy(seed, R, SPX_N);
     memcpy(seed + SPX_N, pk, SPX_N);
 
-    /* By doing this in two steps, we prevent hashing the message twice;
-       otherwise each iteration in MGF1 would hash the message again. */
+    // By doing this in two steps, we prevent hashing the message twice;
+    // otherwise each iteration in MGF1 would hash the message again.
     mgf1_X(bufp, SPX_DGST_BYTES, seed, (2 * SPX_N) + SPX_SHAX_OUTPUT_BYTES);
 
     memcpy(digest, bufp, SPX_FORS_MSG_BYTES);
@@ -1506,8 +1612,7 @@ void hash_message(unsigned char *digest, uint64_t *tree, uint32_t *leaf_idx,
 }
 
 
-
-/* ---- thash.h ---- */
+/*---- THASH.H -----------------------------------------------------------------------------------------------------*/
 #ifndef SPX_THASH_H
 #define SPX_THASH_H
 
@@ -1520,16 +1625,18 @@ void thash(unsigned char *out, const unsigned char *in, unsigned int inblocks,
 
 #endif
 
-/* ---- thash_sha2_simple.c ---- */
+/*---- THASH_SHA2_SIMPLE.C -----------------------------------------------------------------------------------------*/
 #include <stdint.h>
 #include <string.h>
 
 
-
-
-/**
- * Takes an array of inblocks concatenated arrays of SPX_N bytes.
- */
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @fn         void thash(unsigned char *out, const unsigned char *in, unsigned int inblocks, const spx_ctx *ctx, uint32_t addr[8])
+* @brief      Takes an array of inblocks concatenated arrays of SPX_N bytes.
+* @ingroup    CIPHER
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
 void thash(unsigned char *out, const unsigned char *in, unsigned int inblocks,
            const spx_ctx *ctx, uint32_t addr[8]) {
 
@@ -1537,7 +1644,7 @@ void thash(unsigned char *out, const unsigned char *in, unsigned int inblocks,
     sha256ctx sha2_state;
     PQCLEAN_VLA(uint8_t, buf, SPX_SHA256_ADDR_BYTES + (inblocks * SPX_N));
 
-    /* Retrieve precomputed state containing pub_seed */
+    // Retrieve precomputed state containing pub_seed
     sha256_inc_ctx_clone(&sha2_state, &ctx->state_seeded);
 
     memcpy(buf, addr, SPX_SHA256_ADDR_BYTES);
@@ -1548,82 +1655,81 @@ void thash(unsigned char *out, const unsigned char *in, unsigned int inblocks,
 }
 
 
-/* ---- utils.h ---- */
+/*---- UTILS.H -----------------------------------------------------------------------------------------------------*/
 #ifndef SPX_UTILS_H
 #define SPX_UTILS_H
 
 #include <stdint.h>
 
 
+// To support MSVC use alloca() instead of VLAs. See #20.
 
-/* To support MSVC use alloca() instead of VLAs. See #20. */
 
-
-/**
- * Converts the value of 'in' to 'outlen' bytes in big-endian byte order.
- */
+// Converts the value of 'in' to 'outlen' bytes in big-endian byte order.
 #define ull_to_bytes SPX_NAMESPACE(ull_to_bytes)
 void ull_to_bytes(unsigned char *out, unsigned int outlen,
                   unsigned long long in);
 #define u32_to_bytes SPX_NAMESPACE(u32_to_bytes)
 void u32_to_bytes(unsigned char *out, uint32_t in);
 
-/**
- * Converts the inlen bytes in 'in' from big-endian byte order to an integer.
- */
+// Converts the inlen bytes in 'in' from big-endian byte order to an integer.
 #define bytes_to_ull SPX_NAMESPACE(bytes_to_ull)
 unsigned long long bytes_to_ull(const unsigned char *in, unsigned int inlen);
 
-/**
- * Computes a root node given a leaf and an auth path.
- * Expects address to be complete other than the tree_height and tree_index.
- */
+// Computes a root node given a leaf and an auth path.
+// Expects address to be complete other than the tree_height and tree_index.
 #define compute_root SPX_NAMESPACE(compute_root)
 void compute_root(unsigned char *root, const unsigned char *leaf,
                   uint32_t leaf_idx, uint32_t idx_offset,
                   const unsigned char *auth_path, uint32_t tree_height,
                   const spx_ctx *ctx, uint32_t addr[8]);
 
-/**
- * For a given leaf index, computes the authentication path and the resulting
- * root node using Merkle's TreeHash algorithm.
- * Expects the layer and tree parts of the tree_addr to be set, as well as the
- * tree type (i.e. SPX_ADDR_TYPE_HASHTREE or SPX_ADDR_TYPE_FORSTREE).
- * Applies the offset idx_offset to indices before building addresses, so that
- * it is possible to continue counting indices across trees.
- */
+// For a given leaf index, computes the authentication path and the resulting
+// root node using Merkle's TreeHash algorithm.
+// Expects the layer and tree parts of the tree_addr to be set, as well as the
+// tree type (i.e. SPX_ADDR_TYPE_HASHTREE or SPX_ADDR_TYPE_FORSTREE).
+// Applies the offset idx_offset to indices before building addresses, so that
+// it is possible to continue counting indices across trees.
 #define treehash SPX_NAMESPACE(treehash)
 void treehash(unsigned char *root, unsigned char *auth_path,
               const spx_ctx *ctx,
               uint32_t leaf_idx, uint32_t idx_offset, uint32_t tree_height,
               void (*gen_leaf)(
-                  unsigned char * /* leaf */,
-                  const spx_ctx *ctx /* ctx */,
-                  uint32_t /* addr_idx */, const uint32_t[8] /* tree_addr */),
+                  // leaf
+                  unsigned char * ,
+                  // ctx
+                  const spx_ctx *ctx ,
+                  // addr_idx
+                  // tree_addr
+                  uint32_t , const uint32_t[8] ),
               uint32_t tree_addr[8]);
 
 
 #endif
 
-/* ---- utils.c ---- */
+/*---- UTILS.C -----------------------------------------------------------------------------------------------------*/
 #include <stdint.h>
 #include <string.h>
 
 
-
-/**
- * Converts the value of 'in' to 'outlen' bytes in big-endian byte order.
- */
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @fn         void ull_to_bytes(unsigned char *out, unsigned int outlen, unsigned long long in)
+* @brief      Converts the value of 'in' to 'outlen' bytes in big-endian byte order.
+* @ingroup    CIPHER
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
 void ull_to_bytes(unsigned char *out, unsigned int outlen,
                   unsigned long long in) {
     int i;
 
-    /* Iterate over out in decreasing order, for big-endianness. */
+    // Iterate over out in decreasing order, for big-endianness.
     for (i = (signed int)outlen - 1; i >= 0; i--) {
         out[i] = in & 0xff;
         in = in >> 8;
     }
 }
+
 
 void u32_to_bytes(unsigned char *out, uint32_t in) {
     out[0] = (unsigned char)(in >> 24);
@@ -1632,9 +1738,14 @@ void u32_to_bytes(unsigned char *out, uint32_t in) {
     out[3] = (unsigned char)in;
 }
 
-/**
- * Converts the inlen bytes in 'in' from big-endian byte order to an integer.
- */
+
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @fn         unsigned long long bytes_to_ull(const unsigned char *in, unsigned int inlen)
+* @brief      Converts the inlen bytes in 'in' from big-endian byte order to an integer.
+* @ingroup    CIPHER
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
 unsigned long long bytes_to_ull(const unsigned char *in, unsigned int inlen) {
     unsigned long long retval = 0;
     unsigned int i;
@@ -1645,10 +1756,14 @@ unsigned long long bytes_to_ull(const unsigned char *in, unsigned int inlen) {
     return retval;
 }
 
-/**
- * Computes a root node given a leaf and an auth path.
- * Expects address to be complete other than the tree_height and tree_index.
- */
+
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @fn         void compute_root(unsigned char *root, const unsigned char *leaf, uint32_t leaf_idx, uint32_t idx_offset, const unsigned char *auth_path, uint32_t tree_height, const spx_ctx *ctx, uint32_t addr[8])
+* @brief      Computes a root node given a leaf and an auth path. Expects address to be complete other than the tree_height and tree_index.
+* @ingroup    CIPHER
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
 void compute_root(unsigned char *root, const unsigned char *leaf,
                   uint32_t leaf_idx, uint32_t idx_offset,
                   const unsigned char *auth_path, uint32_t tree_height,
@@ -1656,8 +1771,8 @@ void compute_root(unsigned char *root, const unsigned char *leaf,
     uint32_t i;
     unsigned char buffer[2 * SPX_N];
 
-    /* If leaf_idx is odd (last bit = 1), current path element is a right child
-       and auth_path has to go left. Otherwise it is the other way around. */
+    // If leaf_idx is odd (last bit = 1), current path element is a right child
+    // and auth_path has to go left. Otherwise it is the other way around.
     if (leaf_idx & 1) {
         memcpy(buffer + SPX_N, leaf, SPX_N);
         memcpy(buffer, auth_path, SPX_N);
@@ -1670,11 +1785,11 @@ void compute_root(unsigned char *root, const unsigned char *leaf,
     for (i = 0; i < tree_height - 1; i++) {
         leaf_idx >>= 1;
         idx_offset >>= 1;
-        /* Set the address of the node we're creating. */
+        // Set the address of the node we're creating.
         set_tree_height(addr, i + 1);
         set_tree_index(addr, leaf_idx + idx_offset);
 
-        /* Pick the right or left neighbor, depending on parity of the node. */
+        // Pick the right or left neighbor, depending on parity of the node.
         if (leaf_idx & 1) {
             thash(buffer + SPX_N, buffer, 2, ctx, addr);
             memcpy(buffer, auth_path, SPX_N);
@@ -1685,7 +1800,7 @@ void compute_root(unsigned char *root, const unsigned char *leaf,
         auth_path += SPX_N;
     }
 
-    /* The last iteration is exceptional; we do not copy an auth_path node. */
+    // The last iteration is exceptional; we do not copy an auth_path node.
     leaf_idx >>= 1;
     idx_offset >>= 1;
     set_tree_height(addr, tree_height);
@@ -1693,20 +1808,24 @@ void compute_root(unsigned char *root, const unsigned char *leaf,
     thash(root, buffer, 2, ctx, addr);
 }
 
-/**
- * For a given leaf index, computes the authentication path and the resulting
- * root node using Merkle's TreeHash algorithm.
- * Expects the layer and tree parts of the tree_addr to be set, as well as the
- * tree type (i.e. SPX_ADDR_TYPE_HASHTREE or SPX_ADDR_TYPE_FORSTREE).
- * Applies the offset idx_offset to indices before building addresses, so that
- * it is possible to continue counting indices across trees.
- */
+
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @fn         void treehash(unsigned char *root, unsigned char *auth_path, const spx_ctx *ctx, uint32_t leaf_idx, uint32_t idx_offset, uint32_t tree_height, void (*gen_leaf)(
+* @brief      For a given leaf index, computes the authentication path and the resulting root node using Merkle's TreeHash algorithm. Expects the layer and tree parts of the tree_addr to be set, as well as the tree type (i.e. SPX_ADDR_TYPE_HASHTREE or SPX_ADDR_TYPE_FORSTREE). Applies the offset idx_offset to indices before building addresses, so that it is possible to continue counting indices across trees.
+* @ingroup    CIPHER
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
 void treehash(unsigned char *root, unsigned char *auth_path, const spx_ctx *ctx,
               uint32_t leaf_idx, uint32_t idx_offset, uint32_t tree_height,
               void (*gen_leaf)(
-                  unsigned char * /* leaf */,
-                  const spx_ctx * /* ctx */,
-                  uint32_t /* addr_idx */, const uint32_t[8] /* tree_addr */),
+                  // leaf
+                  unsigned char * ,
+                  // ctx
+                  const spx_ctx * ,
+                  // addr_idx
+                  // tree_addr
+                  uint32_t , const uint32_t[8] ),
               uint32_t tree_addr[8]) {
     PQCLEAN_VLA(uint8_t, stack, (tree_height + 1)*SPX_N);
     PQCLEAN_VLA(unsigned int, heights, tree_height + 1);
@@ -1715,33 +1834,33 @@ void treehash(unsigned char *root, unsigned char *auth_path, const spx_ctx *ctx,
     uint32_t tree_idx;
 
     for (idx = 0; idx < (uint32_t)(1 << tree_height); idx++) {
-        /* Add the next leaf node to the stack. */
+        // Add the next leaf node to the stack.
         gen_leaf(stack + (offset * SPX_N), ctx, idx + idx_offset, tree_addr);
         offset++;
         heights[offset - 1] = 0;
 
-        /* If this is a node we need for the auth path.. */
+        // If this is a node we need for the auth path..
         if ((leaf_idx ^ 0x1) == idx) {
             memcpy(auth_path, stack + ((offset - 1)*SPX_N), SPX_N);
         }
 
-        /* While the top-most nodes are of equal height.. */
+        // While the top-most nodes are of equal height..
         while (offset >= 2 && heights[offset - 1] == heights[offset - 2]) {
-            /* Compute index of the new node, in the next layer. */
+            // Compute index of the new node, in the next layer.
             tree_idx = (idx >> (heights[offset - 1] + 1));
 
-            /* Set the address of the node we're creating. */
+            // Set the address of the node we're creating.
             set_tree_height(tree_addr, heights[offset - 1] + 1);
             set_tree_index(tree_addr,
                            tree_idx + (idx_offset >> (heights[offset - 1] + 1)));
-            /* Hash the top-most nodes from the stack together. */
+            // Hash the top-most nodes from the stack together.
             thash(stack + ((offset - 2)*SPX_N),
                   stack + ((offset - 2)*SPX_N), 2, ctx, tree_addr);
             offset--;
-            /* Note that the top-most node is now one layer higher. */
+            // Note that the top-most node is now one layer higher.
             heights[offset - 1]++;
 
-            /* If this is a node we need for the auth path.. */
+            // If this is a node we need for the auth path..
             if (((leaf_idx >> heights[offset - 1]) ^ 0x1) == tree_idx) {
                 memcpy(auth_path + (heights[offset - 1]*SPX_N),
                        stack + ((offset - 1)*SPX_N), SPX_N);
@@ -1751,114 +1870,106 @@ void treehash(unsigned char *root, unsigned char *auth_path, const spx_ctx *ctx,
     memcpy(root, stack, SPX_N);
 }
 
-/* ---- utilsx1.h ---- */
+/*---- UTILSX1.H ---------------------------------------------------------------------------------------------------*/
 #ifndef SPX_UTILSX4_H
 #define SPX_UTILSX4_H
 
 #include <stdint.h>
 
 
-/**
- * For a given leaf index, computes the authentication path and the resulting
- * root node using Merkle's TreeHash algorithm.
- * Expects the layer and tree parts of the tree_addr to be set, as well as the
- * tree type (i.e. SPX_ADDR_TYPE_HASHTREE or SPX_ADDR_TYPE_FORSTREE).
- * Applies the offset idx_offset to indices before building addresses, so that
- * it is possible to continue counting indices across trees.
- */
+// For a given leaf index, computes the authentication path and the resulting
+// root node using Merkle's TreeHash algorithm.
+// Expects the layer and tree parts of the tree_addr to be set, as well as the
+// tree type (i.e. SPX_ADDR_TYPE_HASHTREE or SPX_ADDR_TYPE_FORSTREE).
+// Applies the offset idx_offset to indices before building addresses, so that
+// it is possible to continue counting indices across trees.
 #define treehashx1 SPX_NAMESPACE(treehashx1)
 void treehashx1(unsigned char *root, unsigned char *auth_path,
                 const spx_ctx *ctx,
                 uint32_t leaf_idx, uint32_t idx_offset, uint32_t tree_height,
                 void (*gen_leaf)(
-                    unsigned char * /* Where to write the leaf */,
-                    const spx_ctx * /* ctx */,
+                    // Where to write the leaf
+                    unsigned char * ,
+                    // ctx
+                    const spx_ctx * ,
                     uint32_t addr_idx, void *info),
                 uint32_t tree_addrx4[8], void *info);
 
 #endif
 
-/* ---- utilsx1.c ---- */
+/*---- UTILSX1.C ---------------------------------------------------------------------------------------------------*/
 #include <stdint.h>
 #include <string.h>
 
 
-
-/*
- * Generate the entire Merkle tree, computing the authentication path for
- * leaf_idx, and the resulting root node using Merkle's TreeHash algorithm.
- * Expects the layer and tree parts of the tree_addr to be set, as well as the
- * tree type (i.e. SPX_ADDR_TYPE_HASHTREE or SPX_ADDR_TYPE_FORSTREE)
- *
- * This expects tree_addr to be initialized to the addr structures for the
- * Merkle tree nodes
- *
- * Applies the offset idx_offset to indices before building addresses, so that
- * it is possible to continue counting indices across trees.
- *
- * This works by using the standard Merkle tree building algorithm,
- */
+// Generate the entire Merkle tree, computing the authentication path for
+// leaf_idx, and the resulting root node using Merkle's TreeHash algorithm.
+// Expects the layer and tree parts of the tree_addr to be set, as well as the
+// tree type (i.e. SPX_ADDR_TYPE_HASHTREE or SPX_ADDR_TYPE_FORSTREE)
+// This expects tree_addr to be initialized to the addr structures for the
+// Merkle tree nodes
+// Applies the offset idx_offset to indices before building addresses, so that
+// it is possible to continue counting indices across trees.
+// This works by using the standard Merkle tree building algorithm,
 void treehashx1(unsigned char *root, unsigned char *auth_path,
                 const spx_ctx *ctx,
                 uint32_t leaf_idx, uint32_t idx_offset,
                 uint32_t tree_height,
                 void (*gen_leaf)(
-                    unsigned char * /* Where to write the leaves */,
-                    const spx_ctx * /* ctx */,
+                    // Where to write the leaves
+                    unsigned char * ,
+                    // ctx
+                    const spx_ctx * ,
                     uint32_t idx, void *info),
                 uint32_t tree_addr[8],
                 void *info) {
-    /* This is where we keep the intermediate nodes */
+    // This is where we keep the intermediate nodes
     PQCLEAN_VLA(uint8_t, stack, tree_height * SPX_N);
 
     uint32_t idx;
     uint32_t max_idx = (uint32_t)((1 << tree_height) - 1);
     for (idx = 0;; idx++) {
-        unsigned char current[2 * SPX_N]; /* Current logical node is at */
-        /* index[SPX_N].  We do this to minimize the number of copies */
-        /* needed during a thash */
+        unsigned char current[2 * SPX_N]; // Current logical node is at
+        // index[SPX_N].  We do this to minimize the number of copies
+        // needed during a thash
         gen_leaf( &current[SPX_N], ctx, idx + idx_offset,
                   info );
 
-        /* Now combine the freshly generated right node with previously */
-        /* generated left ones */
+        // Now combine the freshly generated right node with previously
+        // generated left ones
         uint32_t internal_idx_offset = idx_offset;
         uint32_t internal_idx = idx;
         uint32_t internal_leaf = leaf_idx;
-        uint32_t h;     /* The height we are in the Merkle tree */
+        uint32_t h; // The height we are in the Merkle tree
         for (h = 0;; h++, internal_idx >>= 1, internal_leaf >>= 1) {
 
-            /* Check if we hit the top of the tree */
+            // Check if we hit the top of the tree
             if (h == tree_height) {
-                /* We hit the root; return it */
+                // We hit the root; return it
                 memcpy( root, &current[SPX_N], SPX_N );
                 return;
             }
 
-            /*
-             * Check if the node we have is a part of the
-             * authentication path; if it is, write it out
-             */
+            // Check if the node we have is a part of the
+            // authentication path; if it is, write it out
             if ((internal_idx ^ internal_leaf) == 0x01) {
                 memcpy( &auth_path[ h * SPX_N ],
                         &current[SPX_N],
                         SPX_N );
             }
 
-            /*
-             * Check if we're at a left child; if so, stop going up the stack
-             * Exception: if we've reached the end of the tree, keep on going
-             * (so we combine the last 4 nodes into the one root node in two
-             * more iterations)
-             */
+            // Check if we're at a left child; if so, stop going up the stack
+            // Exception: if we've reached the end of the tree, keep on going
+            // (so we combine the last 4 nodes into the one root node in two
+            // more iterations)
             if ((internal_idx & 1) == 0 && idx < max_idx) {
                 break;
             }
 
-            /* Ok, we're at a right node */
-            /* Now combine the left and right logical nodes together */
+            // Ok, we're at a right node
+            // Now combine the left and right logical nodes together
 
-            /* Set the address of the node we're creating. */
+            // Set the address of the node we're creating.
             internal_idx_offset >>= 1;
             set_tree_height(tree_addr, h + 1);
             set_tree_index(tree_addr, (internal_idx / 2) + internal_idx_offset );
@@ -1870,74 +1981,71 @@ void treehashx1(unsigned char *root, unsigned char *auth_path,
                    2, ctx, tree_addr);
         }
 
-        /* We've hit a left child; save the current for when we get the */
-        /* corresponding right right */
+        // We've hit a left child; save the current for when we get the
+        // corresponding right right
         memcpy( &stack[h * SPX_N], &current[SPX_N], SPX_N);
     }
 }
 
-/* ---- wots.h ---- */
+/*---- WOTS.H ------------------------------------------------------------------------------------------------------*/
 #ifndef SPX_WOTS_H
 #define SPX_WOTS_H
 
 #include <stdint.h>
 
 
-/**
- * Takes a WOTS signature and an n-byte message, computes a WOTS public key.
- *
- * Writes the computed public key to 'pk'.
- */
+// Takes a WOTS signature and an n-byte message, computes a WOTS public key.
+// Writes the computed public key to 'pk'.
 #define wots_pk_from_sig SPX_NAMESPACE(wots_pk_from_sig)
 void wots_pk_from_sig(unsigned char *pk,
                       const unsigned char *sig, const unsigned char *msg,
                       const spx_ctx *ctx, uint32_t addr[8]);
 
-/*
- * Compute the chain lengths needed for a given message hash
- */
+// Compute the chain lengths needed for a given message hash
 #define chain_lengths SPX_NAMESPACE(chain_lengths)
 void chain_lengths(uint32_t *lengths, const unsigned char *msg);
 
 #endif
 
-/* ---- wots.c ---- */
+/*---- WOTS.C ------------------------------------------------------------------------------------------------------*/
 #include <stdint.h>
 #include <string.h>
-
 
 
 // TODO clarify address expectations, and make them more uniform.
 // TODO i.e. do we expect types to be set already?
 // TODO and do we expect modifications or copies?
 
-/**
- * Computes the chaining function.
- * out and in have to be n-byte arrays.
- *
- * Interprets in as start-th value of the chain.
- * addr has to contain the address of the chain.
- */
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @fn         static void gen_chain(unsigned char *out, const unsigned char *in, unsigned int start, unsigned int steps, const spx_ctx *ctx, uint32_t addr[8])
+* @brief      Computes the chaining function. out and in have to be n-byte arrays. Interprets in as start-th value of the chain. addr has to contain the address of the chain.
+* @ingroup    CIPHER
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
 static void gen_chain(unsigned char *out, const unsigned char *in,
                       unsigned int start, unsigned int steps,
                       const spx_ctx *ctx, uint32_t addr[8]) {
     uint32_t i;
 
-    /* Initialize out with the value at position 'start'. */
+    // Initialize out with the value at position 'start'.
     memcpy(out, in, SPX_N);
 
-    /* Iterate 'steps' calls to the hash function. */
+    // Iterate 'steps' calls to the hash function.
     for (i = start; i < (start + steps) && i < SPX_WOTS_W; i++) {
         set_hash_addr(addr, i);
         thash(out, out, 1, ctx, addr);
     }
 }
 
-/**
- * base_w algorithm as described in draft.
- * Interprets an array of bytes as integers in base w.
- * This only works when log_w is a divisor of 8.
- */
+
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @fn         static void base_w(uint32_t *output, const int out_len, const unsigned char *input)
+* @brief      base_w algorithm as described in draft. Interprets an array of bytes as integers in base w. This only works when log_w is a divisor of 8.
+* @ingroup    CIPHER
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
 static void base_w(uint32_t *output, const int out_len,
                    const unsigned char *input) {
     int in = 0;
@@ -1958,36 +2066,39 @@ static void base_w(uint32_t *output, const int out_len,
     }
 }
 
-/* Computes the WOTS+ checksum over a message (in base_w). */
+// Computes the WOTS+ checksum over a message (in base_w).
 static void wots_checksum(uint32_t *csum_base_w,
                           const uint32_t *msg_base_w) {
     unsigned int csum = 0;
     unsigned char csum_bytes[(SPX_WOTS_LEN2 * SPX_WOTS_LOGW + 7) / 8];
     unsigned int i;
 
-    /* Compute checksum. */
+    // Compute checksum.
     for (i = 0; i < SPX_WOTS_LEN1; i++) {
         csum += SPX_WOTS_W - 1 - msg_base_w[i];
     }
 
-    /* Convert checksum to base_w. */
-    /* Make sure expected empty zero bits are the least significant bits. */
+    // Convert checksum to base_w.
+    // Make sure expected empty zero bits are the least significant bits.
     csum = csum << ((8 - ((SPX_WOTS_LEN2 * SPX_WOTS_LOGW) % 8)) % 8);
     ull_to_bytes(csum_bytes, sizeof(csum_bytes), csum);
     base_w(csum_base_w, SPX_WOTS_LEN2, csum_bytes);
 }
 
-/* Takes a message and derives the matching chain lengths. */
+// Takes a message and derives the matching chain lengths.
 void chain_lengths(uint32_t *lengths, const unsigned char *msg) {
     base_w(lengths, SPX_WOTS_LEN1, msg);
     wots_checksum(lengths + SPX_WOTS_LEN1, lengths);
 }
 
-/**
- * Takes a WOTS signature and an n-byte message, computes a WOTS public key.
- *
- * Writes the computed public key to 'pk'.
- */
+
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @fn         void wots_pk_from_sig(unsigned char *pk, const unsigned char *sig, const unsigned char *msg, const spx_ctx *ctx, uint32_t addr[8])
+* @brief      Takes a WOTS signature and an n-byte message, computes a WOTS public key. Writes the computed public key to 'pk'.
+* @ingroup    CIPHER
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
 void wots_pk_from_sig(unsigned char *pk,
                       const unsigned char *sig, const unsigned char *msg,
                       const spx_ctx *ctx, uint32_t addr[8]) {
@@ -2003,30 +2114,28 @@ void wots_pk_from_sig(unsigned char *pk,
     }
 }
 
-/* ---- wotsx1.h ---- */
+/*---- WOTSX1.H ----------------------------------------------------------------------------------------------------*/
 #ifndef WOTSX1_H_
 #define WOTSX1_H_
 
 #include <string.h>
 
 
-/*
- * This is here to provide an interface to the internal wots_gen_leafx1
- * routine.  While this routine is not referenced in the package outside of
- * wots.c, it is called from the stand-alone benchmark code to characterize
- * the performance
- */
+// This is here to provide an interface to the internal wots_gen_leafx1
+// routine.  While this routine is not referenced in the package outside of
+// wots.c, it is called from the stand-alone benchmark code to characterize
+// the performance
 struct leaf_info_x1 {
     unsigned char *wots_sig;
-    uint32_t wots_sign_leaf; /* The index of the WOTS we're using to sign */
+    uint32_t wots_sign_leaf; // The index of the WOTS we're using to sign
     uint32_t *wots_steps;
     uint32_t leaf_addr[8];
     uint32_t pk_addr[8];
 };
 
-/* Macro to set the leaf_info to something 'benign', that is, it would */
-/* run with the same time as it does during the real signing process */
-/* Used only by the benchmark code */
+// Macro to set the leaf_info to something 'benign', that is, it would
+// run with the same time as it does during the real signing process
+// Used only by the benchmark code
 #define INITIALIZE_LEAF_INFO_X1(info, addr, step_buffer) { \
         (info).wots_sig = 0;             \
         (info).wots_sign_leaf = ~0;      \
@@ -2040,19 +2149,16 @@ void wots_gen_leafx1(unsigned char *dest,
                      const spx_ctx *ctx,
                      uint32_t leaf_idx, void *v_info);
 
-#endif /* WOTSX1_H_ */
+#endif // WOTSX1_H_
 
-/* ---- wotsx1.c ---- */
+/*---- WOTSX1.C ----------------------------------------------------------------------------------------------------*/
 #include <stdint.h>
 #include <string.h>
 
 
-
-/*
- * This generates a WOTS public key
- * It also generates the WOTS signature if leaf_info indicates
- * that we're signing with this WOTS key
- */
+// This generates a WOTS public key
+// It also generates the WOTS signature if leaf_info indicates
+// that we're signing with this WOTS key
 void wots_gen_leafx1(unsigned char *dest,
                      const spx_ctx *ctx,
                      uint32_t leaf_idx, void *v_info) {
@@ -2065,11 +2171,11 @@ void wots_gen_leafx1(unsigned char *dest,
     uint32_t wots_k_mask;
 
     if (leaf_idx == info->wots_sign_leaf) {
-        /* We're traversing the leaf that's signing; generate the WOTS */
-        /* signature */
+        // We're traversing the leaf that's signing; generate the WOTS
+        // signature
         wots_k_mask = 0;
     } else {
-        /* Nope, we're just generating pk's; turn off the signature logic */
+        // Nope, we're just generating pk's; turn off the signature logic
         wots_k_mask = ~0U;
     }
 
@@ -2077,10 +2183,10 @@ void wots_gen_leafx1(unsigned char *dest,
     set_keypair_addr( pk_addr, leaf_idx );
 
     for (i = 0, buffer = pk_buffer; i < SPX_WOTS_LEN; i++, buffer += SPX_N) {
-        uint32_t wots_k = info->wots_steps[i] | wots_k_mask; /* Set wots_k to */
-        /* the step if we're generating a signature, ~0 if we're not */
+        uint32_t wots_k = info->wots_steps[i] | wots_k_mask; // Set wots_k to
+        // the step if we're generating a signature, ~0 if we're not
 
-        /* Start with the secret seed */
+        // Start with the secret seed
         set_chain_addr(leaf_addr, i);
         set_hash_addr(leaf_addr, 0);
         set_type(leaf_addr, SPX_ADDR_TYPE_WOTSPRF);
@@ -2089,54 +2195,50 @@ void wots_gen_leafx1(unsigned char *dest,
 
         set_type(leaf_addr, SPX_ADDR_TYPE_WOTS);
 
-        /* Iterate down the WOTS chain */
+        // Iterate down the WOTS chain
         for (k = 0;; k++) {
-            /* Check if this is the value that needs to be saved as a */
-            /* part of the WOTS signature */
+            // Check if this is the value that needs to be saved as a
+            // part of the WOTS signature
             if (k == wots_k) {
                 memcpy( info->wots_sig + (i * SPX_N), buffer, SPX_N );
             }
 
-            /* Check if we hit the top of the chain */
+            // Check if we hit the top of the chain
             if (k == SPX_WOTS_W - 1) {
                 break;
             }
 
-            /* Iterate one step on the chain */
+            // Iterate one step on the chain
             set_hash_addr(leaf_addr, k);
 
             thash(buffer, buffer, 1, ctx, leaf_addr);
         }
     }
 
-    /* Do the final thash to generate the public keys */
+    // Do the final thash to generate the public keys
     thash(dest, pk_buffer, SPX_WOTS_LEN, ctx, pk_addr);
 }
 
-/* ---- fors.h ---- */
+/*---- FORS.H ------------------------------------------------------------------------------------------------------*/
 #ifndef SPX_FORS_H
 #define SPX_FORS_H
 
 #include <stdint.h>
 
 
-/**
- * Signs a message m, deriving the secret key from sk_seed and the FTS address.
- * Assumes m contains at least SPX_FORS_HEIGHT * SPX_FORS_TREES bits.
- */
+// Signs a message m, deriving the secret key from sk_seed and the FTS address.
+// Assumes m contains at least SPX_FORS_HEIGHT * SPX_FORS_TREES bits.
 #define fors_sign SPX_NAMESPACE(fors_sign)
 void fors_sign(unsigned char *sig, unsigned char *pk,
                const unsigned char *m,
                const spx_ctx *ctx,
                const uint32_t fors_addr[8]);
 
-/**
- * Derives the FORS public key from a signature.
- * This can be used for verification by comparing to a known public key, or to
- * subsequently verify a signature on the derived public key. The latter is the
- * typical use-case when used as an FTS below an OTS in a hypertree.
- * Assumes m contains at least SPX_FORS_HEIGHT * SPX_FORS_TREES bits.
- */
+// Derives the FORS public key from a signature.
+// This can be used for verification by comparing to a known public key, or to
+// subsequently verify a signature on the derived public key. The latter is the
+// typical use-case when used as an FTS below an OTS in a hypertree.
+// Assumes m contains at least SPX_FORS_HEIGHT * SPX_FORS_TREES bits.
 #define fors_pk_from_sig SPX_NAMESPACE(fors_pk_from_sig)
 void fors_pk_from_sig(unsigned char *pk,
                       const unsigned char *sig, const unsigned char *m,
@@ -2145,15 +2247,15 @@ void fors_pk_from_sig(unsigned char *pk,
 
 #endif
 
-/* ---- fors.c ---- */
+/*---- FORS.C ------------------------------------------------------------------------------------------------------*/
 #include <stdint.h>
-
 
 
 static void fors_gen_sk(unsigned char *sk, const spx_ctx *ctx,
                         uint32_t fors_leaf_addr[8]) {
     prf_addr(sk, ctx, fors_leaf_addr);
 }
+
 
 static void fors_sk_to_leaf(unsigned char *leaf, const unsigned char *sk,
                             const spx_ctx *ctx,
@@ -2171,7 +2273,7 @@ static void fors_gen_leafx1(unsigned char *leaf,
     struct fors_gen_leaf_info *fors_info = (struct fors_gen_leaf_info *)info;
     uint32_t *fors_leaf_addr = fors_info->leaf_addrx;
 
-    /* Only set the parts that the caller doesn't set */
+    // Only set the parts that the caller doesn't set
     set_tree_index(fors_leaf_addr, addr_idx);
     set_type(fors_leaf_addr, SPX_ADDR_TYPE_FORSPRF);
     fors_gen_sk(leaf, ctx, fors_leaf_addr);
@@ -2181,11 +2283,14 @@ static void fors_gen_leafx1(unsigned char *leaf,
                     ctx, fors_leaf_addr);
 }
 
-/**
- * Interprets m as SPX_FORS_HEIGHT-bit unsigned integers.
- * Assumes m contains at least SPX_FORS_HEIGHT * SPX_FORS_TREES bits.
- * Assumes indices has space for SPX_FORS_TREES integers.
- */
+
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @fn         static void message_to_indices(uint32_t *indices, const unsigned char *m)
+* @brief      Interprets m as SPX_FORS_HEIGHT-bit unsigned integers. Assumes m contains at least SPX_FORS_HEIGHT * SPX_FORS_TREES bits. Assumes indices has space for SPX_FORS_TREES integers.
+* @ingroup    CIPHER
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
 static void message_to_indices(uint32_t *indices, const unsigned char *m) {
     unsigned int i, j;
     unsigned int offset = 0;
@@ -2199,10 +2304,14 @@ static void message_to_indices(uint32_t *indices, const unsigned char *m) {
     }
 }
 
-/**
- * Signs a message m, deriving the secret key from sk_seed and the FTS address.
- * Assumes m contains at least SPX_FORS_HEIGHT * SPX_FORS_TREES bits.
- */
+
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @fn         void fors_sign(unsigned char *sig, unsigned char *pk, const unsigned char *m, const spx_ctx *ctx, const uint32_t fors_addr[8])
+* @brief      Signs a message m, deriving the secret key from sk_seed and the FTS address. Assumes m contains at least SPX_FORS_HEIGHT * SPX_FORS_TREES bits.
+* @ingroup    CIPHER
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
 void fors_sign(unsigned char *sig, unsigned char *pk,
                const unsigned char *m,
                const spx_ctx *ctx,
@@ -2231,12 +2340,12 @@ void fors_sign(unsigned char *sig, unsigned char *pk,
         set_tree_index(fors_tree_addr, indices[i] + idx_offset);
         set_type(fors_tree_addr, SPX_ADDR_TYPE_FORSPRF);
 
-        /* Include the secret key part that produces the selected leaf node. */
+        // Include the secret key part that produces the selected leaf node.
         fors_gen_sk(sig, ctx, fors_tree_addr);
         set_type(fors_tree_addr, SPX_ADDR_TYPE_FORSTREE);
         sig += SPX_N;
 
-        /* Compute the authentication path for this leaf node. */
+        // Compute the authentication path for this leaf node.
         treehashx1(roots + (i * SPX_N), sig, ctx,
                    indices[i], idx_offset, SPX_FORS_HEIGHT, fors_gen_leafx1,
                    fors_tree_addr, &fors_info);
@@ -2244,17 +2353,18 @@ void fors_sign(unsigned char *sig, unsigned char *pk,
         sig += SPX_N * SPX_FORS_HEIGHT;
     }
 
-    /* Hash horizontally across all tree roots to derive the public key. */
+    // Hash horizontally across all tree roots to derive the public key.
     thash(pk, roots, SPX_FORS_TREES, ctx, fors_pk_addr);
 }
 
-/**
- * Derives the FORS public key from a signature.
- * This can be used for verification by comparing to a known public key, or to
- * subsequently verify a signature on the derived public key. The latter is the
- * typical use-case when used as an FTS below an OTS in a hypertree.
- * Assumes m contains at least SPX_FORS_HEIGHT * SPX_FORS_TREES bits.
- */
+
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @fn         void fors_pk_from_sig(unsigned char *pk, const unsigned char *sig, const unsigned char *m, const spx_ctx *ctx, const uint32_t fors_addr[8])
+* @brief      Derives the FORS public key from a signature. This can be used for verification by comparing to a known public key, or to subsequently verify a signature on the derived public key. The latter is the typical use-case when used as an FTS below an OTS in a hypertree. Assumes m contains at least SPX_FORS_HEIGHT * SPX_FORS_TREES bits.
+* @ingroup    CIPHER
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
 void fors_pk_from_sig(unsigned char *pk,
                       const unsigned char *sig, const unsigned char *m,
                       const spx_ctx *ctx,
@@ -2281,51 +2391,49 @@ void fors_pk_from_sig(unsigned char *pk,
         set_tree_height(fors_tree_addr, 0);
         set_tree_index(fors_tree_addr, indices[i] + idx_offset);
 
-        /* Derive the leaf from the included secret key part. */
+        // Derive the leaf from the included secret key part.
         fors_sk_to_leaf(leaf, sig, ctx, fors_tree_addr);
         sig += SPX_N;
 
-        /* Derive the corresponding root node of this tree. */
+        // Derive the corresponding root node of this tree.
         compute_root(roots + (i * SPX_N), leaf, indices[i], idx_offset,
                      sig, SPX_FORS_HEIGHT, ctx, fors_tree_addr);
         sig += SPX_N * SPX_FORS_HEIGHT;
     }
 
-    /* Hash horizontally across all tree roots to derive the public key. */
+    // Hash horizontally across all tree roots to derive the public key.
     thash(pk, roots, SPX_FORS_TREES, ctx, fors_pk_addr);
 }
 
-/* ---- merkle.h ---- */
+/*---- MERKLE.H ----------------------------------------------------------------------------------------------------*/
 #ifndef MERKLE_H_
 #define MERKLE_H_
 
 #include <stdint.h>
 
 
-/* Generate a Merkle signature (WOTS signature followed by the Merkle */
-/* authentication path) */
+// Generate a Merkle signature (WOTS signature followed by the Merkle
+// authentication path)
 #define merkle_sign SPX_NAMESPACE(merkle_sign)
 void merkle_sign(uint8_t *sig, unsigned char *root,
                  const spx_ctx *ctx,
                  uint32_t wots_addr[8], uint32_t tree_addr[8],
                  uint32_t idx_leaf);
 
-/* Compute the root node of the top-most subtree. */
+// Compute the root node of the top-most subtree.
 #define merkle_gen_root SPX_NAMESPACE(merkle_gen_root)
 void merkle_gen_root(unsigned char *root, const spx_ctx *ctx);
 
-#endif /* MERKLE_H_ */
+#endif // MERKLE_H_
 
-/* ---- merkle.c ---- */
+/*---- MERKLE.C ----------------------------------------------------------------------------------------------------*/
 #include <stdint.h>
 
 
-/*
- * This generates a Merkle signature (WOTS signature followed by the Merkle
- * authentication path).  This is in this file because most of the complexity
- * is involved with the WOTS signature; the Merkle authentication path logic
- * is mostly hidden in treehashx4
- */
+// This generates a Merkle signature (WOTS signature followed by the Merkle
+// authentication path).  This is in this file because most of the complexity
+// is involved with the WOTS signature; the Merkle authentication path logic
+// is mostly hidden in treehashx4
 void merkle_sign(uint8_t *sig, unsigned char *root,
                  const spx_ctx *ctx,
                  uint32_t wots_addr[8], uint32_t tree_addr[8],
@@ -2352,11 +2460,11 @@ void merkle_sign(uint8_t *sig, unsigned char *root,
                tree_addr, &info);
 }
 
-/* Compute root node of the top-most subtree. */
+// Compute root node of the top-most subtree.
 void merkle_gen_root(unsigned char *root, const spx_ctx *ctx) {
-    /* We do not need the auth path in key generation, but it simplifies the
-       code to have just one treehash routine that computes both root and path
-       in one function. */
+    // We do not need the auth path in key generation, but it simplifies the
+    // code to have just one treehash routine that computes both root and path
+    // in one function.
     unsigned char auth_path[(SPX_TREE_HEIGHT * SPX_N) + SPX_WOTS_BYTES];
     uint32_t top_tree_addr[8] = {0};
     uint32_t wots_addr[8] = {0};
@@ -2366,10 +2474,11 @@ void merkle_gen_root(unsigned char *root, const spx_ctx *ctx) {
 
     merkle_sign(auth_path, root, ctx,
                 wots_addr, top_tree_addr,
-                ~0U /* ~0 means "don't bother generating an auth path */ );
+                // ~0 means "don't bother generating an auth path
+                ~0U  );
 }
 
-/* ---- nistapi.h ---- */
+/*---- NISTAPI.H ---------------------------------------------------------------------------------------------------*/
 #ifndef SPX_API_H
 #define SPX_API_H
 
@@ -2384,72 +2493,52 @@ void merkle_gen_root(unsigned char *root, const spx_ctx *ctx) {
 #define CRYPTO_BYTES SPX_BYTES
 #define CRYPTO_SEEDBYTES (3*SPX_N)
 
-/*
- * Returns the length of a secret key, in bytes
- */
+// Returns the length of a secret key, in bytes
 #define crypto_sign_secretkeybytes SPX_NAMESPACE(crypto_sign_secretkeybytes)
 size_t crypto_sign_secretkeybytes(void);
 
-/*
- * Returns the length of a public key, in bytes
- */
+// Returns the length of a public key, in bytes
 #define crypto_sign_publickeybytes SPX_NAMESPACE(crypto_sign_publickeybytes)
 size_t crypto_sign_publickeybytes(void);
 
-/*
- * Returns the length of a signature, in bytes
- */
+// Returns the length of a signature, in bytes
 #define crypto_sign_bytes SPX_NAMESPACE(crypto_sign_bytes)
 size_t crypto_sign_bytes(void);
 
-/*
- * Returns the length of the seed required to generate a key pair, in bytes
- */
+// Returns the length of the seed required to generate a key pair, in bytes
 #define crypto_sign_seedbytes SPX_NAMESPACE(crypto_sign_seedbytes)
 size_t crypto_sign_seedbytes(void);
 
-/*
- * Generates a SPHINCS+ key pair given a seed.
- * Format sk: [SK_SEED || SK_PRF || PUB_SEED || root]
- * Format pk: [root || PUB_SEED]
- */
+// Generates a SPHINCS+ key pair given a seed.
+// Format sk: [SK_SEED || SK_PRF || PUB_SEED || root]
+// Format pk: [root || PUB_SEED]
 #define crypto_sign_seed_keypair SPX_NAMESPACE(crypto_sign_seed_keypair)
 int crypto_sign_seed_keypair(uint8_t *pk, uint8_t *sk,
                              const uint8_t *seed);
 
-/*
- * Generates a SPHINCS+ key pair.
- * Format sk: [SK_SEED || SK_PRF || PUB_SEED || root]
- * Format pk: [root || PUB_SEED]
- */
+// Generates a SPHINCS+ key pair.
+// Format sk: [SK_SEED || SK_PRF || PUB_SEED || root]
+// Format pk: [root || PUB_SEED]
 #define crypto_sign_keypair SPX_NAMESPACE(crypto_sign_keypair)
 int crypto_sign_keypair(uint8_t *pk, uint8_t *sk);
 
-/**
- * Returns an array containing a detached signature.
- */
+// Returns an array containing a detached signature.
 #define crypto_sign_signature SPX_NAMESPACE(crypto_sign_signature)
 int crypto_sign_signature(uint8_t *sig, size_t *siglen,
                           const uint8_t *m, size_t mlen, const uint8_t *sk);
 
-/**
- * Verifies a detached signature and message under a given public key.
- */
+// Verifies a detached signature and message under a given public key.
 #define crypto_sign_verify SPX_NAMESPACE(crypto_sign_verify)
 int crypto_sign_verify(const uint8_t *sig, size_t siglen,
                        const uint8_t *m, size_t mlen, const uint8_t *pk);
 
-/**
- * Returns an array containing the signature followed by the message.
- */
+// Returns an array containing the signature followed by the message.
 #define crypto_sign SPX_NAMESPACE(crypto_sign)
 int crypto_sign(uint8_t *sm, size_t *smlen,
                 const uint8_t *m, size_t mlen,
                 const uint8_t *sk);
 
-/**
- * Verifies a given signature-message pair under a given public key.
- */
+// Verifies a given signature-message pair under a given public key.
 #define crypto_sign_open SPX_NAMESPACE(crypto_sign_open)
 int crypto_sign_open(uint8_t *m, size_t *mlen,
                      const uint8_t *sm, size_t smlen,
@@ -2457,7 +2546,7 @@ int crypto_sign_open(uint8_t *m, size_t *mlen,
 
 #endif
 
-/* ---- api.h ---- */
+/*---- API.H -------------------------------------------------------------------------------------------------------*/
 #ifndef PQCLEAN_SPHINCSSHA2128SSIMPLE_CLEAN_API_H
 #define PQCLEAN_SPHINCSSHA2128SSIMPLE_CLEAN_API_H
 
@@ -2472,114 +2561,108 @@ int crypto_sign_open(uint8_t *m, size_t *mlen,
 
 #define PQCLEAN_SPHINCSSHA2128SSIMPLE_CLEAN_CRYPTO_SEEDBYTES      48
 
-/*
- * Returns the length of a secret key, in bytes
- */
+// Returns the length of a secret key, in bytes
 size_t PQCLEAN_SPHINCSSHA2128SSIMPLE_CLEAN_crypto_sign_secretkeybytes(void);
 
-/*
- * Returns the length of a public key, in bytes
- */
+// Returns the length of a public key, in bytes
 size_t PQCLEAN_SPHINCSSHA2128SSIMPLE_CLEAN_crypto_sign_publickeybytes(void);
 
-/*
- * Returns the length of a signature, in bytes
- */
+// Returns the length of a signature, in bytes
 size_t PQCLEAN_SPHINCSSHA2128SSIMPLE_CLEAN_crypto_sign_bytes(void);
 
-/*
- * Returns the length of the seed required to generate a key pair, in bytes
- */
+// Returns the length of the seed required to generate a key pair, in bytes
 size_t PQCLEAN_SPHINCSSHA2128SSIMPLE_CLEAN_crypto_sign_seedbytes(void);
 
-/*
- * Generates a SPHINCS+ key pair given a seed.
- * Format sk: [SK_SEED || SK_PRF || PUB_SEED || root]
- * Format pk: [root || PUB_SEED]
- */
+// Generates a SPHINCS+ key pair given a seed.
+// Format sk: [SK_SEED || SK_PRF || PUB_SEED || root]
+// Format pk: [root || PUB_SEED]
 int PQCLEAN_SPHINCSSHA2128SSIMPLE_CLEAN_crypto_sign_seed_keypair(uint8_t *pk, uint8_t *sk,
         const uint8_t *seed);
 
-/*
- * Generates a SPHINCS+ key pair.
- * Format sk: [SK_SEED || SK_PRF || PUB_SEED || root]
- * Format pk: [root || PUB_SEED]
- */
+// Generates a SPHINCS+ key pair.
+// Format sk: [SK_SEED || SK_PRF || PUB_SEED || root]
+// Format pk: [root || PUB_SEED]
 int PQCLEAN_SPHINCSSHA2128SSIMPLE_CLEAN_crypto_sign_keypair(uint8_t *pk, uint8_t *sk);
 
-/**
- * Returns an array containing a detached signature.
- */
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @fn         int PQCLEAN_SPHINCSSHA2128SSIMPLE_CLEAN_crypto_sign_signature(uint8_t *sig, size_t *siglen, const uint8_t *m, size_t mlen, const uint8_t *sk)
+* @brief      Returns an array containing a detached signature.
+* @ingroup    CIPHER
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
 int PQCLEAN_SPHINCSSHA2128SSIMPLE_CLEAN_crypto_sign_signature(uint8_t *sig, size_t *siglen,
         const uint8_t *m, size_t mlen,
         const uint8_t *sk);
 
-/**
- * Verifies a detached signature and message under a given public key.
- */
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @fn         int PQCLEAN_SPHINCSSHA2128SSIMPLE_CLEAN_crypto_sign_verify(const uint8_t *sig, size_t siglen, const uint8_t *m, size_t mlen, const uint8_t *pk)
+* @brief      Verifies a detached signature and message under a given public key.
+* @ingroup    CIPHER
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
 int PQCLEAN_SPHINCSSHA2128SSIMPLE_CLEAN_crypto_sign_verify(const uint8_t *sig, size_t siglen,
         const uint8_t *m, size_t mlen,
         const uint8_t *pk);
 
-/**
- * Returns an array containing the signature followed by the message.
- */
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @fn         int PQCLEAN_SPHINCSSHA2128SSIMPLE_CLEAN_crypto_sign(uint8_t *sm, size_t *smlen, const uint8_t *m, size_t mlen, const uint8_t *sk)
+* @brief      Returns an array containing the signature followed by the message.
+* @ingroup    CIPHER
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
 int PQCLEAN_SPHINCSSHA2128SSIMPLE_CLEAN_crypto_sign(uint8_t *sm, size_t *smlen,
         const uint8_t *m, size_t mlen,
         const uint8_t *sk);
 
-/**
- * Verifies a given signature-message pair under a given public key.
- */
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @fn         int PQCLEAN_SPHINCSSHA2128SSIMPLE_CLEAN_crypto_sign_open(uint8_t *m, size_t *mlen, const uint8_t *sm, size_t smlen, const uint8_t *pk)
+* @brief      Verifies a given signature-message pair under a given public key.
+* @ingroup    CIPHER
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
 int PQCLEAN_SPHINCSSHA2128SSIMPLE_CLEAN_crypto_sign_open(uint8_t *m, size_t *mlen,
         const uint8_t *sm, size_t smlen,
         const uint8_t *pk);
 #endif
 
-/* ---- sign.c ---- */
+/*---- SIGN.C ------------------------------------------------------------------------------------------------------*/
 #include <stddef.h>
 #include <stdint.h>
 #include <string.h>
 
 
-/*
- * Returns the length of a secret key, in bytes
- */
+// Returns the length of a secret key, in bytes
 size_t crypto_sign_secretkeybytes(void) {
     return CRYPTO_SECRETKEYBYTES;
 }
 
-/*
- * Returns the length of a public key, in bytes
- */
+// Returns the length of a public key, in bytes
 size_t crypto_sign_publickeybytes(void) {
     return CRYPTO_PUBLICKEYBYTES;
 }
 
-/*
- * Returns the length of a signature, in bytes
- */
+// Returns the length of a signature, in bytes
 size_t crypto_sign_bytes(void) {
     return CRYPTO_BYTES;
 }
 
-/*
- * Returns the length of the seed required to generate a key pair, in bytes
- */
+// Returns the length of the seed required to generate a key pair, in bytes
 size_t crypto_sign_seedbytes(void) {
     return CRYPTO_SEEDBYTES;
 }
 
-/*
- * Generates an SPX key pair given a seed of length
- * Format sk: [SK_SEED || SK_PRF || PUB_SEED || root]
- * Format pk: [PUB_SEED || root]
- */
+// Generates an SPX key pair given a seed of length
+// Format sk: [SK_SEED || SK_PRF || PUB_SEED || root]
+// Format pk: [PUB_SEED || root]
 int crypto_sign_seed_keypair(uint8_t *pk, uint8_t *sk,
                              const uint8_t *seed) {
     spx_ctx ctx;
 
-    /* Initialize SK_SEED, SK_PRF and PUB_SEED from seed. */
+    // Initialize SK_SEED, SK_PRF and PUB_SEED from seed.
     memcpy(sk, seed, CRYPTO_SEEDBYTES);
 
     memcpy(pk, sk + (2 * SPX_N), SPX_N);
@@ -2587,11 +2670,11 @@ int crypto_sign_seed_keypair(uint8_t *pk, uint8_t *sk,
     memcpy(ctx.pub_seed, pk, SPX_N);
     memcpy(ctx.sk_seed, sk, SPX_N);
 
-    /* This hook allows the hash function instantiation to do whatever
-       preparation or computation it needs, based on the public seed. */
+    // This hook allows the hash function instantiation to do whatever
+    // preparation or computation it needs, based on the public seed.
     initialize_hash_function(&ctx);
 
-    /* Compute root node of the top-most subtree. */
+    // Compute root node of the top-most subtree.
     merkle_gen_root(sk + (3 * SPX_N), &ctx);
 
     // cleanup
@@ -2602,11 +2685,9 @@ int crypto_sign_seed_keypair(uint8_t *pk, uint8_t *sk,
     return 0;
 }
 
-/*
- * Generates an SPX key pair.
- * Format sk: [SK_SEED || SK_PRF || PUB_SEED || root]
- * Format pk: [PUB_SEED || root]
- */
+// Generates an SPX key pair.
+// Format sk: [SK_SEED || SK_PRF || PUB_SEED || root]
+// Format pk: [PUB_SEED || root]
 int crypto_sign_keypair(uint8_t *pk, uint8_t *sk) {
     uint8_t seed[CRYPTO_SEEDBYTES];
     if(randombytes(seed, CRYPTO_SEEDBYTES) != 0) {
@@ -2619,9 +2700,14 @@ int crypto_sign_keypair(uint8_t *pk, uint8_t *sk) {
     return 0;
 }
 
-/**
- * Returns an array containing a detached signature.
- */
+
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @fn         int crypto_sign_signature(uint8_t *sig, size_t *siglen, const uint8_t *m, size_t mlen, const uint8_t *sk)
+* @brief      Returns an array containing a detached signature.
+* @ingroup    CIPHER
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
 int crypto_sign_signature(uint8_t *sig, size_t *siglen,
                           const uint8_t *m, size_t mlen, const uint8_t *sk) {
     spx_ctx ctx;
@@ -2641,32 +2727,32 @@ int crypto_sign_signature(uint8_t *sig, size_t *siglen,
     memcpy(ctx.sk_seed, sk, SPX_N);
     memcpy(ctx.pub_seed, pk, SPX_N);
 
-    /* This hook allows the hash function instantiation to do whatever
-       preparation or computation it needs, based on the public seed. */
+    // This hook allows the hash function instantiation to do whatever
+    // preparation or computation it needs, based on the public seed.
     initialize_hash_function(&ctx);
 
     set_type(wots_addr, SPX_ADDR_TYPE_WOTS);
     set_type(tree_addr, SPX_ADDR_TYPE_HASHTREE);
 
-    /* Optionally, signing can be made non-deterministic using optrand.
-       This can help counter side-channel attacks that would benefit from
-       getting a large number of traces when the signer uses the same nodes. */
+    // Optionally, signing can be made non-deterministic using optrand.
+    // This can help counter side-channel attacks that would benefit from
+    // getting a large number of traces when the signer uses the same nodes.
     if(randombytes(optrand, SPX_N) != 0) {
         free_hash_function(&ctx);
         memset(optrand, 0, sizeof(optrand));
         return -1;
     }
-    /* Compute the digest randomization value. */
+    // Compute the digest randomization value.
     gen_message_random(sig, sk_prf, optrand, m, mlen, &ctx);
 
-    /* Derive the message digest and leaf index from R, PK and M. */
+    // Derive the message digest and leaf index from R, PK and M.
     hash_message(mhash, &tree, &idx_leaf, sig, pk, m, mlen, &ctx);
     sig += SPX_N;
 
     set_tree_addr(wots_addr, tree);
     set_keypair_addr(wots_addr, idx_leaf);
 
-    /* Sign the message hash using FORS. */
+    // Sign the message hash using FORS.
     fors_sign(sig, root, mhash, &ctx, wots_addr);
     sig += SPX_FORS_BYTES;
 
@@ -2680,7 +2766,7 @@ int crypto_sign_signature(uint8_t *sig, size_t *siglen,
         merkle_sign(sig, root, &ctx, wots_addr, tree_addr, idx_leaf);
         sig += SPX_WOTS_BYTES + SPX_TREE_HEIGHT * SPX_N;
 
-        /* Update the indices for the next layer. */
+        // Update the indices for the next layer.
         idx_leaf = (tree & ((1 << SPX_TREE_HEIGHT) - 1));
         tree = tree >> SPX_TREE_HEIGHT;
     }
@@ -2692,9 +2778,14 @@ int crypto_sign_signature(uint8_t *sig, size_t *siglen,
     return 0;
 }
 
-/**
- * Verifies a detached signature and message under a given public key.
- */
+
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @fn         int crypto_sign_verify(const uint8_t *sig, size_t siglen, const uint8_t *m, size_t mlen, const uint8_t *pk)
+* @brief      Verifies a detached signature and message under a given public key.
+* @ingroup    CIPHER
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
 int crypto_sign_verify(const uint8_t *sig, size_t siglen,
                        const uint8_t *m, size_t mlen, const uint8_t *pk) {
     spx_ctx ctx;
@@ -2716,27 +2807,27 @@ int crypto_sign_verify(const uint8_t *sig, size_t siglen,
 
     memcpy(ctx.pub_seed, pk, SPX_N);
 
-    /* This hook allows the hash function instantiation to do whatever
-       preparation or computation it needs, based on the public seed. */
+    // This hook allows the hash function instantiation to do whatever
+    // preparation or computation it needs, based on the public seed.
     initialize_hash_function(&ctx);
 
     set_type(wots_addr, SPX_ADDR_TYPE_WOTS);
     set_type(tree_addr, SPX_ADDR_TYPE_HASHTREE);
     set_type(wots_pk_addr, SPX_ADDR_TYPE_WOTSPK);
 
-    /* Derive the message digest and leaf index from R || PK || M. */
-    /* The additional SPX_N is a result of the hash domain separator. */
+    // Derive the message digest and leaf index from R || PK || M.
+    // The additional SPX_N is a result of the hash domain separator.
     hash_message(mhash, &tree, &idx_leaf, sig, pk, m, mlen, &ctx);
     sig += SPX_N;
 
-    /* Layer correctly defaults to 0, so no need to set_layer_addr */
+    // Layer correctly defaults to 0, so no need to set_layer_addr
     set_tree_addr(wots_addr, tree);
     set_keypair_addr(wots_addr, idx_leaf);
 
     fors_pk_from_sig(root, sig, mhash, &ctx, wots_addr);
     sig += SPX_FORS_BYTES;
 
-    /* For each subtree.. */
+    // For each subtree..
     for (i = 0; i < SPX_D; i++) {
         set_layer_addr(tree_addr, i);
         set_tree_addr(tree_addr, tree);
@@ -2746,21 +2837,21 @@ int crypto_sign_verify(const uint8_t *sig, size_t siglen,
 
         copy_keypair_addr(wots_pk_addr, wots_addr);
 
-        /* The WOTS public key is only correct if the signature was correct. */
-        /* Initially, root is the FORS pk, but on subsequent iterations it is
-           the root of the subtree below the currently processed subtree. */
+        // The WOTS public key is only correct if the signature was correct.
+        // Initially, root is the FORS pk, but on subsequent iterations it is
+        // the root of the subtree below the currently processed subtree.
         wots_pk_from_sig(wots_pk, sig, root, &ctx, wots_addr);
         sig += SPX_WOTS_BYTES;
 
-        /* Compute the leaf node using the WOTS public key. */
+        // Compute the leaf node using the WOTS public key.
         thash(leaf, wots_pk, SPX_WOTS_LEN, &ctx, wots_pk_addr);
 
-        /* Compute the root node of this subtree. */
+        // Compute the root node of this subtree.
         compute_root(root, leaf, idx_leaf, 0, sig, SPX_TREE_HEIGHT,
                      &ctx, tree_addr);
         sig += SPX_TREE_HEIGHT * SPX_N;
 
-        /* Update the indices for the next layer. */
+        // Update the indices for the next layer.
         idx_leaf = (tree & ((1 << SPX_TREE_HEIGHT) - 1));
         tree = tree >> SPX_TREE_HEIGHT;
     }
@@ -2768,7 +2859,7 @@ int crypto_sign_verify(const uint8_t *sig, size_t siglen,
     // cleanup
     free_hash_function(&ctx);
 
-    /* Check if the root node equals the root node in the public key. */
+    // Check if the root node equals the root node in the public key.
     if (memcmp(root, pub_root, SPX_N) != 0) {
         return -1;
     }
@@ -2777,9 +2868,13 @@ int crypto_sign_verify(const uint8_t *sig, size_t siglen,
 }
 
 
-/**
- * Returns an array containing the signature followed by the message.
- */
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @fn         int crypto_sign(uint8_t *sm, size_t *smlen, const uint8_t *m, size_t mlen, const uint8_t *sk)
+* @brief      Returns an array containing the signature followed by the message.
+* @ingroup    CIPHER
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
 int crypto_sign(uint8_t *sm, size_t *smlen,
                 const uint8_t *m, size_t mlen,
                 const uint8_t *sk) {
@@ -2796,14 +2891,19 @@ int crypto_sign(uint8_t *sm, size_t *smlen,
     return 0;
 }
 
-/**
- * Verifies a given signature-message pair under a given public key.
- */
+
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @fn         int crypto_sign_open(uint8_t *m, size_t *mlen, const uint8_t *sm, size_t smlen, const uint8_t *pk)
+* @brief      Verifies a given signature-message pair under a given public key.
+* @ingroup    CIPHER
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
 int crypto_sign_open(uint8_t *m, size_t *mlen,
                      const uint8_t *sm, size_t smlen,
                      const uint8_t *pk) {
-    /* The API caller does not necessarily know what size a signature should be
-       but SPHINCS+ signatures are always exactly SPX_BYTES. */
+    // The API caller does not necessarily know what size a signature should be
+    // but SPHINCS+ signatures are always exactly SPX_BYTES.
     if (smlen < SPX_BYTES) {
         memset(m, 0, smlen);
         *mlen = 0;
@@ -2818,7 +2918,7 @@ int crypto_sign_open(uint8_t *m, size_t *mlen,
         return -1;
     }
 
-    /* If verification was successful, move the message to the right place. */
+    // If verification was successful, move the message to the right place.
     memmove(m, sm + SPX_BYTES, *mlen);
 
     return 0;
@@ -2826,11 +2926,13 @@ int crypto_sign_open(uint8_t *m, size_t *mlen,
 
 }
 
+
 bool CIPHERSLHDSA_SHA2_128SCORE::KeyPair(uint8_t publickey[CIPHERSLHDSA_SHA2_128S_PUBLICKEYSIZE], uint8_t privatekey[CIPHERSLHDSA_SHA2_128S_PRIVATEKEYSIZE])
 {
   if(!publickey || !privatekey) return false;
   return PQCLEAN_SPHINCSSHA2128SSIMPLE_CLEAN_crypto_sign_keypair(publickey, privatekey) == 0;
 }
+
 
 bool CIPHERSLHDSA_SHA2_128SCORE::Sign(const uint8_t* message, size_t messagelen,
                                       const uint8_t privatekey[CIPHERSLHDSA_SHA2_128S_PRIVATEKEYSIZE],
@@ -2841,6 +2943,7 @@ bool CIPHERSLHDSA_SHA2_128SCORE::Sign(const uint8_t* message, size_t messagelen,
   if(PQCLEAN_SPHINCSSHA2128SSIMPLE_CLEAN_crypto_sign_signature(signature, &siglen, message, messagelen, privatekey) != 0) return false;
   return siglen == CIPHERSLHDSA_SHA2_128S_SIGNATURESIZE;
 }
+
 
 bool CIPHERSLHDSA_SHA2_128SCORE::Verify(const uint8_t* message, size_t messagelen,
                                         const uint8_t publickey[CIPHERSLHDSA_SHA2_128S_PUBLICKEYSIZE],

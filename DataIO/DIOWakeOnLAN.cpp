@@ -13,10 +13,10 @@
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
 * the rights to use, copy, modify, merge, publish, distribute, sublicense, and/ or sell copies of the Software,
 * and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
-* 
+*
 * The above copyright notice and this permission notice shall be included in all copies or substantial portions of
 * the Software.
-* 
+*
 * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO
 * THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.IN NO EVENT SHALL THE
 * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
@@ -31,7 +31,6 @@
 #include "GEN_Defines.h"
 
 
-
 /*---- INCLUDES ------------------------------------------------------------------------------------------------------*/
 
 #include "DIOWakeOnLAN.h"
@@ -42,16 +41,12 @@
 #include "DIOStreamUDP.h"
 
 
-
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
 #include "GEN_Control.h"
 
 
-
-
 /*---- GENERAL VARIABLE ----------------------------------------------------------------------------------------------*/
-
 
 
 /*---- CLASS MEMBERS -------------------------------------------------------------------------------------------------*/
@@ -127,7 +122,7 @@ bool DIOWAKEONLAN::SendActivation(DIOMAC* MAC, DIOIP* broadcastIP, int timeout)
       XBYTE tosend[ SIZEALL];
 
       memset(tosend, 0, SIZEALL);
-                
+
       memcpy(&tosend[0], MACfull, DIOMAC_MAXSIZE);
 
       for(XDWORD c=1; c<DIOWAKEONLAN_NPACKETS+1; c++)
@@ -140,7 +135,7 @@ bool DIOWAKEONLAN::SendActivation(DIOMAC* MAC, DIOIP* broadcastIP, int timeout)
         {
           status = diostreamudp->WaitToFlushOutXBuffer(timeout);
         }
-      
+
       diostreamudp->Close();
     }
 
@@ -149,7 +144,7 @@ bool DIOWAKEONLAN::SendActivation(DIOMAC* MAC, DIOIP* broadcastIP, int timeout)
   return status;
 }
 
- 
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         void DIOWAKEONLAN::Clean()
@@ -162,6 +157,4 @@ void DIOWAKEONLAN::Clean()
 {
 
 }
-
-
 

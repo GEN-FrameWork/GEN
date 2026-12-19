@@ -5,10 +5,7 @@
 * @class      DIOCAMERA
 * @brief      Data Input/Output Camera class (capture / receive)
 * @ingroup    DATAIO
-*
-* Hierarchy (USB): DIOCAMERA -> DIOCAMERAUSB -> DIOLINUXCAMERAV4L2 (Linux) / DIOWINDOWSCAMERAMF (Windows).
-* Activate/Deactivate: exclusive local device ownership; IP is session-only; enum does not lock.
-*
+* 
 * @copyright  EndoraSoft. All rights reserved.
 * 
 * @cond
@@ -16,10 +13,10 @@
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
 * the rights to use, copy, modify, merge, publish, distribute, sublicense, and/ or sell copies of the Software,
 * and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
-* 
+*
 * The above copyright notice and this permission notice shall be included in all copies or substantial portions of
 * the Software.
-* 
+*
 * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO
 * THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.IN NO EVENT SHALL THE
 * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
@@ -28,6 +25,9 @@
 * @endcond
 * 
 * --------------------------------------------------------------------------------------------------------------------*/
+
+// Hierarchy (USB): DIOCAMERA -> DIOCAMERAUSB -> DIOLINUXCAMERAV4L2 (Linux) / DIOWINDOWSCAMERAMF (Windows).
+// Activate/Deactivate: exclusive local device ownership; IP is session-only; enum does not lock.
 
 #pragma once
 
@@ -43,9 +43,7 @@
 #include "DIOCameraFrame.h"
 
 
-
 /*---- DEFINES & ENUMS  ----------------------------------------------------------------------------------------------*/
-
 
 
 /*---- CLASS ---------------------------------------------------------------------------------------------------------*/
@@ -84,33 +82,14 @@ class DIOCAMERA : public XSUBJECT
 
     virtual bool            GetLastFrame                  (DIOCAMERAFRAME& frame);
 
-    /**
-    * @brief      Fills @p resolutions with unique native WxH modes for this camera.
-    *             Clears/deletes any previous entries in @p resolutions first.
-    *             Requires an open device for backends that probe via the active handle.
-    *             Returns false when the backend cannot enumerate (caller may use presets).
-    */
     virtual bool            GetNativeResolutions          (XVECTOR<DIOCAMERARESOLUTION*>& resolutions);
 
     XSTRING*                GetLastError                  ();
     XDWORD                  GetLastErrorCode              ();
 
-    /**
-    * @brief      Enables/disables capture clipping (ROI). When enabled, `GetLastFrame()` returns only
-    *             that cropped rectangle (RGB24 path only; ignored for MJPEG_COMPRESSED frames).
-    *
-    *             Coordinates are expressed in *raw camera frame pixels* (before UI rotation).
-    */
     void                    SetCaptureClippingEnabled    (bool enabled);
     bool                    GetCaptureClippingEnabled    () const;
 
-    /**
-    * @brief      Sets clipping rectangle in raw camera frame coordinates.
-    * @param[in]  x         Left pixel (0..frame_w-1)
-    * @param[in]  y         Top pixel  (0..frame_h-1)
-    * @param[in]  width     ROI width  (>0)
-    * @param[in]  height    ROI height (>0)
-    */
     void                    SetCaptureClippingRect       (XDWORD x, XDWORD y, XDWORD width, XDWORD height);
     void                    GetCaptureClippingRect       (XDWORD* x, XDWORD* y, XDWORD* width, XDWORD* height) const;
 
@@ -153,11 +132,7 @@ class DIOCAMERA : public XSUBJECT
 };
 
 
-
 /*---- INLINE FUNCTIONS + PROTOTYPES ---------------------------------------------------------------------------------*/
-
-
-
 
 
 #endif

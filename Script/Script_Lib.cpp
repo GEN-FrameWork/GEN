@@ -13,10 +13,10 @@
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
 * the rights to use, copy, modify, merge, publish, distribute, sublicense, and/ or sell copies of the Software,
 * and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
-* 
+*
 * The above copyright notice and this permission notice shall be included in all copies or substantial portions of
 * the Software.
-* 
+*
 * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO
 * THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.IN NO EVENT SHALL THE
 * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
@@ -31,7 +31,6 @@
 #include "GEN_Defines.h"
 
 
-
 /*---- INCLUDES ------------------------------------------------------------------------------------------------------*/
 
 #include "Script_Lib.h"
@@ -39,17 +38,12 @@
 #include "XVariant.h"
 
 
-
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
 #include "GEN_Control.h"
 
 
-
-
 /*---- GENERAL VARIABLE ----------------------------------------------------------------------------------------------*/
-
-
 
 
 /*---- CLASS MEMBERS -------------------------------------------------------------------------------------------------*/
@@ -142,7 +136,7 @@ bool SCRIPT_LIB::GetParamConverted(XVARIANT* variant, bool& value)
 
       case XVARIANT_TYPE_BOOLEAN        : value = (bool)(*variant)?true:false;
                                           break;
-      
+
       case XVARIANT_TYPE_INTEGER        : value = (int)(*variant)?true:false;
                                           break;
 
@@ -159,7 +153,7 @@ bool SCRIPT_LIB::GetParamConverted(XVARIANT* variant, bool& value)
       case XVARIANT_TYPE_TIME           :
       case XVARIANT_TYPE_DATETIME       : 
                             default     : return false;
-                      
+
 
     }
 
@@ -190,7 +184,7 @@ bool SCRIPT_LIB::GetParamConverted(XVARIANT* variant, int& value)
       case XVARIANT_TYPE_NULL           : break;
 
       case XVARIANT_TYPE_BOOLEAN        : value = (bool)(*variant)?1:0;
-      
+
       case XVARIANT_TYPE_INTEGER        : value = (*variant);
                                           break;
 
@@ -311,7 +305,7 @@ bool SCRIPT_LIB::GetParamConverted(XVARIANT* variant, double& value)
   switch(variant->GetType())
     {
       case XVARIANT_TYPE_NULL           :
-      
+
       case XVARIANT_TYPE_INTEGER        : { int ivalue = (*variant);
                                             value = (double)ivalue;
                                           }
@@ -394,6 +388,4 @@ void SCRIPT_LIB::Clean()
 {
   script = NULL;
 }
-
-
 

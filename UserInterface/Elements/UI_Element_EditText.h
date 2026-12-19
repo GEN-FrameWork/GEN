@@ -13,10 +13,10 @@
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
 * the rights to use, copy, modify, merge, publish, distribute, sublicense, and/ or sell copies of the Software,
 * and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
-* 
+*
 * The above copyright notice and this permission notice shall be included in all copies or substantial portions of
 * the Software.
-* 
+*
 * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO
 * THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.IN NO EVENT SHALL THE
 * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
@@ -85,19 +85,17 @@ class UI_ELEMENT_EDITTEXT : public UI_ELEMENT_TEXT, public UI_PROPERTY_SELECTABL
     bool                              StepNumericValue            (int direction);
     bool                              BuildDisplayText            (XSTRING& display);
 
-    // Horizontal view offset (typically <= 0): scrolls long text without a scrollbar UI.
     double                            GetViewOffsetX              ();
     void                              SetViewOffsetX              (double offset);
 
     virtual double                    GetSpinWidth                ();
-    // Returns 1 = up (+), -1 = down (-), 0 = not in spin zone. Coords are absolute design space.
     virtual int                       HitTestSpin                 (int design_x, int design_y);
 
-    
+
   private:
 
 		void															Clean												();
-    
+
     bool                              cursor_isvisible;
     XTIMER*                           cursor_xtimerblink;
     XDWORD                            cursor_timeblink;  
@@ -108,7 +106,7 @@ class UI_ELEMENT_EDITTEXT : public UI_ELEMENT_TEXT, public UI_PROPERTY_SELECTABL
     int                               valuemax;
     int                               valuestep;
     double                            view_offset_x;
-          
+
 };
 
 

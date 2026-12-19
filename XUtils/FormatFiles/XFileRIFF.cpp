@@ -13,10 +13,10 @@
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
 * the rights to use, copy, modify, merge, publish, distribute, sublicense, and/ or sell copies of the Software,
 * and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
-* 
+*
 * The above copyright notice and this permission notice shall be included in all copies or substantial portions of
 * the Software.
-* 
+*
 * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO
 * THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.IN NO EVENT SHALL THE
 * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
@@ -31,7 +31,6 @@
 #include "GEN_Defines.h"
 
 
-
 /*---- INCLUDES ------------------------------------------------------------------------------------------------------*/
 
 #include "XFileRIFF.h"
@@ -41,21 +40,15 @@
 #include "XVector.h"
 
 
-
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
 #include "GEN_Control.h"
 
 
-
-
 /*---- GENERAL VARIABLE ----------------------------------------------------------------------------------------------*/
 
 
-
 /*---- CLASS MEMBERS -------------------------------------------------------------------------------------------------*/
-
-
 
 
 /**-------------------------------------------------------------------------------------------------------------------
@@ -69,7 +62,7 @@ XFILERIFF_LIST::XFILERIFF_LIST()
 {
   Clean();
 }
-  
+
 
 /**-------------------------------------------------------------------------------------------------------------------
 * 
@@ -83,7 +76,7 @@ XFILERIFF_LIST::~XFILERIFF_LIST()
 {
   Clean();
 }
-  
+
 
 /**-------------------------------------------------------------------------------------------------------------------
 * 
@@ -114,13 +107,13 @@ void XFILERIFF_LIST::SetType(XDWORD type)
   this->type = type; 
 
   #ifdef DEBUG_ACTIVE    
-  
+
   typestr[0] = (type & 0x000000FF);
   typestr[1] = (type & 0x0000FF00) >> 8;
   typestr[2] = (type & 0x00FF0000) >> 16;
   typestr[3] = (type & 0xFF000000) >> 24;
   typestr[4] = 0;  
-  
+
   #endif
 
 } 
@@ -156,7 +149,7 @@ XDWORD XFILERIFF_LIST::GetSize()
 {
   return size;
 }
-    
+
 
 /**-------------------------------------------------------------------------------------------------------------------
 * 
@@ -171,7 +164,7 @@ void XFILERIFF_LIST::SetSize(XDWORD size)
 {
   this->size = size;   
 }
-    
+
 
 /**-------------------------------------------------------------------------------------------------------------------
 * 
@@ -186,7 +179,7 @@ XDWORD XFILERIFF_LIST::GetTypeList()
 {
   return typelist;
 }
-    
+
 
 /**-------------------------------------------------------------------------------------------------------------------
 * 
@@ -202,16 +195,16 @@ void XFILERIFF_LIST::SetTypeList(XDWORD typelist)
   this->typelist = typelist;  
 
   #ifdef DEBUG_ACTIVE    
-  
+
   typeliststr[0] = (typelist & 0x000000FF);
   typeliststr[1] = (typelist & 0x0000FF00) >> 8;
   typeliststr[2] = (typelist & 0x00FF0000) >> 16;
   typeliststr[3] = (typelist & 0xFF000000) >> 24;
   typeliststr[4] = 0;  
-  
+
   #endif
 }
-     
+
 
 /**-------------------------------------------------------------------------------------------------------------------
 * 
@@ -259,10 +252,10 @@ void XFILERIFF_LIST::Clean()
   positionfiledata  = 0;
 
   #ifdef DEBUG_ACTIVE    
-  
+
   memset(typestr, 0, 5);
   memset(typeliststr  , 0, 5);  
-  
+
   #endif
 }
 
@@ -338,7 +331,7 @@ bool XFILERIFF::Create(XCHAR* xpath)
   bool status;
 
   status = xfilebase->Create(xpath);
- 
+
   xtreelist.DeleteContents();
   xtreelist.DeleteAll();  
 
@@ -373,13 +366,13 @@ bool XFILERIFF::ReadAllLists()
     {
       return false;
     }
-   
+
   if(!xfilebase->Read((XBYTE*)&type, sizeof(XDWORD)))                   
     { 
       GEN_DELETE root_data;
       return false;
     }    
- 
+
   if((type != XFILERIFF_TYPE_RIFF) && (type != XFILERIFF_TYPE_LIST))    
     {
       GEN_DELETE root_data;
@@ -401,19 +394,19 @@ bool XFILERIFF::ReadAllLists()
   if(xfilebase->Read((XBYTE*)&typelist, sizeof(XDWORD)))  
     {          
       XQWORD positionfiledata = 0;
-    
+
       xfilebase->GetPosition(positionfiledata);
 
       root_data->SetType(type);
       root_data->SetSize(size - sizeof(XDWORD));
       root_data->SetTypeList(typelist);
       root_data->SetPositionFileData(positionfiledata);
-  
+
       XSTRING string;
       ConvertDWORDtoString(typelist, string);
 
       //XTRACE_PRINTCOLOR(XTRACE_COLOR_BLUE, NL("[LIST] %s"), string.Get());   
- 
+
       root = GEN_NEW XFILERIFF_LIST_NODE(root_data);
       if(root) 
         {        
@@ -426,7 +419,7 @@ bool XFILERIFF::ReadAllLists()
             }
         }
     }
- 
+
   GEN_DELETE root_data;
 
   return false;
@@ -457,7 +450,7 @@ XQWORD XFILERIFF::ReadNodeLists(XFILERIFF_LIST_NODE* node)
 //static XSTRING        tabulated;
 
 //tabulated.Add(NL("  "));
-   
+
   do{ if(!xfilebase->Read((XBYTE*)data, sizeof(XDWORD)*2)) return 0;
       currentsizenode += (sizeof(XDWORD)*2);
 
@@ -465,12 +458,12 @@ XQWORD XFILERIFF::ReadNodeLists(XFILERIFF_LIST_NODE* node)
         { 
           if(!xfilebase->Read((XBYTE*)&data[2], sizeof(XDWORD))) return 0;   
           currentsizenode += sizeof(XDWORD);
-          
+
           xfilebase->GetPosition(positionfiledata);
 
           list = GEN_NEW XFILERIFF_LIST();
           if(!list) return 0;
-      
+
           list->SetType(data[0]);
           list->SetSize(data[1] - sizeof(XDWORD));
           list->SetTypeList(data[2]);
@@ -483,9 +476,9 @@ XQWORD XFILERIFF::ReadNodeLists(XFILERIFF_LIST_NODE* node)
 
           XSTRING string;
           ConvertDWORDtoString(data[2], string);
-       
+
           //XTRACE_PRINTCOLOR(XTRACE_COLOR_BLUE, NL("%s[LIST] %s"), tabulated.Get(), string.Get());  
-       
+
           XQWORD inc = ReadNodeLists(subnode);               
           currentsizenode += inc;                           
         }
@@ -495,7 +488,7 @@ XQWORD XFILERIFF::ReadNodeLists(XFILERIFF_LIST_NODE* node)
 
           list = GEN_NEW XFILERIFF_LIST();
           if(!list) return 0;
-     
+
           list->SetType(data[0]);
           list->SetSize(data[1]);          
           list->SetPositionFileData(positionfiledata);
@@ -509,19 +502,19 @@ XQWORD XFILERIFF::ReadNodeLists(XFILERIFF_LIST_NODE* node)
           ConvertDWORDtoString(data[0], string);
 
           //XTRACE_PRINTCOLOR(XTRACE_COLOR_BLUE, NL("%s%s"), tabulated.Get(), string.Get()); 
-                 
+
           XDWORD inc = list->GetSize(); 
           if(inc % 2) inc++;
 
           xfilebase->SetPosition(positionfiledata + list->GetSize() + ((list->GetSize() % 2) ? 1 : 0)); 
-                   
+
           currentsizenode += inc;            
         }
 
     } while(currentsizenode < sizenode);   
-  
+
  //tabulated.DeleteCharacters(0, 2);
-    
+
  return currentsizenode;
 }
 
@@ -547,10 +540,10 @@ XDWORD XFILERIFF::GetTypeFromString(XCHAR* string)
   str = string;
 
   XBUFFER charstr;
-  
+
   str.ConvertToASCII(charstr);  
   memcpy((XBYTE*)&result, (XBYTE*)charstr.Get(), sizeof(XDWORD));  
-  
+
   return result;  
 }
 
@@ -594,7 +587,7 @@ XFILERIFF_LIST* XFILERIFF::GetList(XCHAR* typestr, XCHAR* fathertypeliststr)
 
   type = GetTypeFromString(typestr);  
   if(fathertypeliststr)  fathertypelist = GetTypeFromString(fathertypeliststr);
-  
+
   return GetList(false, xtreelist.GetRoot(), type, fathertypelist);
 }
 
@@ -638,7 +631,7 @@ XFILERIFF_LIST* XFILERIFF::GetChunk(XCHAR* typestr, XCHAR* fathertypeliststr)
 
   type = GetTypeFromString(typestr);  
   if(fathertypeliststr)  fathertypelist = GetTypeFromString(fathertypeliststr);
-  
+
   return GetList(true, xtreelist.GetRoot(), type, fathertypelist);
 }
 
@@ -663,7 +656,7 @@ bool XFILERIFF::GetChunkData(XFILERIFF_LIST* chunkinfo, XBYTE* data, XDWORD& dat
   datasize = 0;
 
   xfilebase->SetPosition(chunkinfo->GetPositionFileData());
-    
+
   if(!xfilebase->Read(data, chunkinfo->GetSize())) return false;
 
   datasize = chunkinfo->GetSize();
@@ -737,7 +730,7 @@ XFILERIFF_LIST_NODE* XFILERIFF::GetListNode(XCHAR* typestr, XCHAR* fathertypelis
 
   type = GetTypeFromString(typestr);  
   if(fathertypeliststr)  fathertypelist = GetTypeFromString(fathertypeliststr);
-  
+
   return GetListNode(false, xtreelist.GetRoot(), type, fathertypelist);
 }
 
@@ -759,7 +752,7 @@ XFILERIFF_LIST_NODE* XFILERIFF::GetListNode(XCHAR* typestr, XCHAR* fathertypelis
   return GetListNode(true, xtreelist.GetRoot(), type, fathertypelist);
 }
 
- 
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         XFILERIFF_LIST_NODE* XFILERIFF::GetChunkNode(XCHAR* typestr, XCHAR* fathertypeliststr)
@@ -781,7 +774,7 @@ XFILERIFF_LIST_NODE* XFILERIFF::GetChunkNode(XCHAR* typestr, XCHAR* fathertypeli
 
   type = GetTypeFromString(typestr);  
   if(fathertypeliststr)  fathertypelist = GetTypeFromString(fathertypeliststr);
-  
+
   return GetListNode(true, xtreelist.GetRoot(), type, fathertypelist);
 }
 
@@ -839,7 +832,7 @@ XFILERIFF_LIST_NODE* XFILERIFF::CreateListNode(XCHAR* typestr, XCHAR* typelistst
 
   type = GetTypeFromString(typestr);  
   if(typeliststr)  typelist = GetTypeFromString(typeliststr);
-  
+
   return CreateListNode(type, typelist);
 }
 
@@ -893,9 +886,9 @@ XFILERIFF_LIST_NODE* XFILERIFF::CreateChunkNode(XCHAR* typestr, XDWORD datasize)
   if(!typestr) return NULL;
 
   XDWORD type = 0;
-  
+
   type = GetTypeFromString(typestr);  
-   
+
   return CreateChunkNode(type, datasize);  
 }
 
@@ -947,7 +940,7 @@ bool XFILERIFF::WriteListToFile(XFILERIFF_LIST* list, XBYTE* data, XDWORD datasi
 
   listdata[0] = list->GetType();
   listdata[1] = list->GetSize();
-  
+
   if(list->IsTypeList())
     {      
       listdata[2] = list->GetTypeList();
@@ -1281,8 +1274,4 @@ void XFILERIFF::Clean()
 
   iscreatefile  = false;
 }
-
-
-
-
 

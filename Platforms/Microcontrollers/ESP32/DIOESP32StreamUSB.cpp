@@ -1,13 +1,13 @@
 /**-------------------------------------------------------------------------------------------------------------------
-*
+* 
 * @file       DIOESP32StreamUSB.cpp
-*
+* 
 * @class      DIOESP32STREAMUSB
 * @brief      Data Input/Output ESP32 Stream USB class
 * @ingroup    PLATFORM_ESP32
-*
+* 
 * @copyright  EndoraSoft. All rights reserved.
-*
+* 
 * @cond
 * Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
@@ -23,7 +23,7 @@
 * TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 * SOFTWARE.
 * @endcond
-*
+* 
 * --------------------------------------------------------------------------------------------------------------------*/
 
 /*---- PRECOMPILATION CONTROL ----------------------------------------------------------------------------------------*/
@@ -53,7 +53,6 @@
 DIOESP32STREAMUSB*      diostreamusbptrhandle =  NULL;
 
 /*---- CLASS MEMBERS -------------------------------------------------------------------------------------------------*/
-
 
 
 /**-------------------------------------------------------------------------------------------------------------------
@@ -89,7 +88,6 @@ DIOESP32STREAMUSB::DIOESP32STREAMUSB() : DIOSTREAMUSB(), XFSMACHINE(0)
 
   threadconnection = CREATEXTHREAD(XTHREADGROUPID_DIOSTREAMUSB, NL("DIOESP32STREAMUSB::DIOESP32STREAMUSB"), ThreadConnection, (void*)this);
 }
-
 
 
 /**-------------------------------------------------------------------------------------------------------------------
@@ -402,6 +400,4 @@ void DIOESP32STREAMUSB::Clean()
 
 
 #endif
-
-
 

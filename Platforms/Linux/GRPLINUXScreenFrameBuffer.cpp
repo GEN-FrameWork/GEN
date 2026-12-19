@@ -13,10 +13,10 @@
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
 * the rights to use, copy, modify, merge, publish, distribute, sublicense, and/ or sell copies of the Software,
 * and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
-* 
+*
 * The above copyright notice and this permission notice shall be included in all copies or substantial portions of
 * the Software.
-* 
+*
 * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO
 * THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.IN NO EVENT SHALL THE
 * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
@@ -29,7 +29,6 @@
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
 #include "GEN_Defines.h"
-
 
 
 /*---- INCLUDES ------------------------------------------------------------------------------------------------------*/
@@ -53,16 +52,12 @@
 #include "GRP2DCanvas.h"
 
 
-
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
 #include "GEN_Control.h"
 
 
-
-
 /*---- GENERAL VARIABLE ----------------------------------------------------------------------------------------------*/
-
 
 
 /*---- CLASS MEMBERS -------------------------------------------------------------------------------------------------*/
@@ -155,12 +150,12 @@ bool GRPLINUXSCREENFRAMEBUFFER::Create(bool show)
             {
               XTRACE_PRINTCOLOR(XTRACE_COLOR_RED, NL("[LINUX FrameBuffer] Change screen mode: error [%d]"), errno);
             }
-         
+
           int zero = 0;
           if(ioctl(handlefb, FBIO_WAITFORVSYNC, &zero) == -1) 
             {
               XSTRING errorstr;
-              
+
               errorstr = strerror(errno);
 
               XTRACE_PRINTCOLOR(XTRACE_COLOR_RED, NL("[LINUX FrameBuffer] Frame Buffer VSYNC: %s"), errorstr.Get());
@@ -193,7 +188,7 @@ bool GRPLINUXSCREENFRAMEBUFFER::Update(GRP2DCANVAS* canvas)
     {
       return false;
     }
-  
+
   if(ioctl(handlefb, FBIO_WAITFORVSYNC, 0)) 
     {
       //printf("VSync failed.\n");
@@ -204,9 +199,9 @@ bool GRPLINUXSCREENFRAMEBUFFER::Update(GRP2DCANVAS* canvas)
     {
       return false;
     }
-  
+
   memcpy(fbp, (XBYTE*)canvas->Buffer_Get(), canvas->Buffer_GetSize());
- 
+
   munmap((XBYTE*)fbp, canvas->Buffer_GetSize());
 
   return true;
@@ -373,16 +368,13 @@ bool GRPLINUXSCREENFRAMEBUFFER::ScreenResolution(int width, int height)
       return false;
     }
 
-  /*
-  variable_info.xres = width;
-  variable_info.yres = height;
-
-  if(ioctl(handlefb, FBIOPAN_DISPLAY    , &variable_info) == -1)
-    {
-      XTRACE_PRINTCOLOR(4, NL("ERROR! 4"));
-      return false;
-    }
-  */
+  // variable_info.xres = width;
+  // variable_info.yres = height;
+  // if(ioctl(handlefb, FBIOPAN_DISPLAY    , &variable_info) == -1)
+  // {
+  // XTRACE_PRINTCOLOR(4, NL("ERROR! 4"));
+  // return false;
+  // }
 
   return true;
 }
@@ -401,7 +393,7 @@ bool GRPLINUXSCREENFRAMEBUFFER::ScreenResolution(int width, int height)
 bool GRPLINUXSCREENFRAMEBUFFER::ClearScreen()
 {
   if(handlefb == -1) return false;
-  
+
   if(screencanvas)
     {
       XBYTE* fbp = (XBYTE *)mmap(0, screencanvas->Buffer_GetSize(), PROT_READ | PROT_WRITE, MAP_SHARED, handlefb, 0);
@@ -429,6 +421,4 @@ void GRPLINUXSCREENFRAMEBUFFER::Clean()
 {
   handlefb  = -1;
 }
-
-
 

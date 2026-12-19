@@ -13,10 +13,10 @@
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
 * the rights to use, copy, modify, merge, publish, distribute, sublicense, and/ or sell copies of the Software,
 * and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
-* 
+*
 * The above copyright notice and this permission notice shall be included in all copies or substantial portions of
 * the Software.
-* 
+*
 * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO
 * THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.IN NO EVENT SHALL THE
 * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
@@ -29,7 +29,6 @@
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
 #include "GEN_Defines.h"
-
 
 
 /*---- INCLUDES ------------------------------------------------------------------------------------------------------*/
@@ -45,18 +44,14 @@
 #include "Script.h"
 
 
-
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
 #include "GEN_Control.h"
 
 
-
-
 /*---- GENERAL VARIABLE ----------------------------------------------------------------------------------------------*/
 
 SCRIPT_CACHE*  SCRIPT_CACHE::instance = NULL;
-
 
 
 /*---- CLASS MEMBERS -------------------------------------------------------------------------------------------------*/
@@ -178,11 +173,11 @@ bool SCRIPT_CACHE::Cache_Add(XDWORD ID, XSTRING* script)
       GEN_DELETE _script;
       return false;
     }
-  
+
   (*_script) = script->Get();
 
   cache.Add(ID, _script);
-  
+
   return true;
 }
 
@@ -317,8 +312,8 @@ bool SCRIPT_CACHE::Cache_Del(XDWORD ID)
 
   return cache.Delete(ID);
 }
-    
-    
+
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         XMAP<XDWORD, XSTRING*>* SCRIPT_CACHE::Cache_GetAll()
@@ -372,13 +367,13 @@ bool SCRIPT_CACHE::Cache_AllDirectory(XPATH& xpath)
 {
   XDIR*         xdir;
   XDIRELEMENT   element;
- 
+
   xdir = GEN_XFACTORY.Create_Dir();
   if(!xdir) 
     {
       return false;
     }
-      
+
   if(xdir->FirstSearch(xpath.Get(), NL("*"), &element))
     {
       do{ SCRIPT_TYPE type = SCRIPT::GetTypeByExtension(element.GetNameFile()->Get());
@@ -392,21 +387,21 @@ bool SCRIPT_CACHE::Cache_AllDirectory(XPATH& xpath)
                   xpathnamefile = xpath.Get();
                   xpathnamefile.Slash_Add();  
                   xpathnamefile.Add(element.GetNameFile()->Get());
-                    
+
                   script->Load(xpathnamefile);                                      
                 } 
 
                GEN_DELETE script;
             }
-           
+
         } while(xdir->NextSearch(&element));
     }            
-    
+
   GEN_XFACTORY.Delete_Dir(xdir);
 
   return true;
 }
- 
+
 
 /**-------------------------------------------------------------------------------------------------------------------
 * 
@@ -427,7 +422,7 @@ bool SCRIPT_CACHE::Cache_AllList(XVECTOR<XSTRING*>* listscripts)
     }
 
   bool status = false;
-                                                                                                     
+
   for(XDWORD c=0; c<listscripts->GetSize(); c++)
     {  
       XSTRING* linescripts = listscripts->Get(c);    
@@ -462,9 +457,9 @@ bool SCRIPT_CACHE::Cache_AllList(XVECTOR<XSTRING*>* listscripts)
                       XPATH       allpath;
                       XDWORD      ID = 0;
                       bool        incache = false;
-                      
+
                       GEN_XPATHSMANAGER.GetPathOfSection(XPATHSMANAGERSECTIONTYPE_SCRIPTS, allpath);
-    
+
                       for(XDWORD d=0; d<namescripts.GetSize(); d++)
                         {  
                           XSTRING* nameentry = namescripts.Get(d);
@@ -473,7 +468,7 @@ bool SCRIPT_CACHE::Cache_AllList(XVECTOR<XSTRING*>* listscripts)
                           allpath += _C(',');  
                           allpath += nameentry->Get();  
                         }
-                    
+
                       ID = GEN_SCRIPT_CACHE.GenerateID(allpath);
 
                       #ifdef SCRIPT_CACHE_ACTIVE
@@ -497,7 +492,7 @@ bool SCRIPT_CACHE::Cache_AllList(XVECTOR<XSTRING*>* listscripts)
                               if(namescript)
                                 {                          
                                   XPATH xpath;   
-                  
+
                                   GEN_XPATHSMANAGER.GetPathOfSection(XPATHSMANAGERSECTIONTYPE_SCRIPTS, xpath);
                                   xpath.Slash_Add();
                                   xpath += namescript->Get();
@@ -510,14 +505,14 @@ bool SCRIPT_CACHE::Cache_AllList(XVECTOR<XSTRING*>* listscripts)
                                 }
                             }  
                         }
-          
+
                       #ifdef SCRIPT_CACHE_ACTIVE
                       if(status && !incache)
                         {                          
                           GEN_SCRIPT_CACHE.Cache_Add(ID, script->GetScript());
                         }
                       #endif                                          
-                      
+
                       GEN_DELETE script;
                       script = NULL;
 
@@ -526,11 +521,11 @@ bool SCRIPT_CACHE::Cache_AllList(XVECTOR<XSTRING*>* listscripts)
 
               namescripts.DeleteContents();
               namescripts.DeleteAll();              
-            
+
             } 
         } 
     }
-  
+
   return status;
 }
 
@@ -576,7 +571,4 @@ void SCRIPT_CACHE::Clean()
 {
 
 }
-
-
-
 

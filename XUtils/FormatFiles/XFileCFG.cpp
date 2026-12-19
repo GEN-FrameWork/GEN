@@ -13,10 +13,10 @@
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
 * the rights to use, copy, modify, merge, publish, distribute, sublicense, and/ or sell copies of the Software,
 * and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
-* 
+*
 * The above copyright notice and this permission notice shall be included in all copies or substantial portions of
 * the Software.
-* 
+*
 * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO
 * THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.IN NO EVENT SHALL THE
 * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
@@ -29,7 +29,6 @@
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
 #include "GEN_Defines.h"
-
 
 
 /*---- INCLUDES ------------------------------------------------------------------------------------------------------*/
@@ -45,21 +44,15 @@
 #include "XVariant.h"
 
 
-
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
 #include "GEN_Control.h"
 
 
-
-
 /*---- GENERAL VARIABLE ----------------------------------------------------------------------------------------------*/
 
 
-
 /*---- CLASS MEMBERS -------------------------------------------------------------------------------------------------*/
-
-
 
 
 /**-------------------------------------------------------------------------------------------------------------------
@@ -229,7 +222,7 @@ XDWORD XFILECFGVALUE::GetMinSecuences()
   return minsecuences;
 }
 
-    
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         void XFILECFGVALUE::SetMinSecuences(XDWORD minsecuences)
@@ -244,7 +237,7 @@ void XFILECFGVALUE::SetMinSecuences(XDWORD minsecuences)
   this->minsecuences = minsecuences;
 }
 
-    
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         XDWORD XFILECFGVALUE::GetMaxSecuences()
@@ -258,7 +251,7 @@ XDWORD XFILECFGVALUE::GetMaxSecuences()
 {
   return maxsecuences;
 }
-    
+
 
 /**-------------------------------------------------------------------------------------------------------------------
 * 
@@ -304,7 +297,7 @@ void XFILECFGVALUE::SetIndexSecuence(int index)
   this->indexsecuence = index;
 }
 
-    
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         XDWORD XFILECFGVALUE::GetNSecuences()
@@ -318,7 +311,7 @@ XDWORD XFILECFGVALUE::GetNSecuences()
 {
   return nsecuences;
 }
-    
+
 
 /**-------------------------------------------------------------------------------------------------------------------
 * 
@@ -378,7 +371,7 @@ void XFILECFGVALUE::SetRemarkXPos(XDWORD remark_xpos)
 {
   this->remark_xpos = remark_xpos;
 }
-    
+
 
 /**-------------------------------------------------------------------------------------------------------------------
 * 
@@ -393,7 +386,7 @@ void* XFILECFGVALUE::GetValuesVector()
 {
   return valuesvector;
 }
-    
+
 
 /**-------------------------------------------------------------------------------------------------------------------
 * 
@@ -454,7 +447,7 @@ void XFILECFGVALUE::Clean()
   group.Empty();
   ID.Empty();
   value           = NULL;
-    
+
   IDbasic.Empty();
   mask.Empty();
   minsecuences    = 0;    
@@ -515,7 +508,7 @@ XFILECFG::~XFILECFG()
 
   DeleteAllRemarks();
   DeleteAllValues();
-  
+
   Clean();
 }
 
@@ -533,7 +526,7 @@ bool XFILECFG::DoVariableMapping()
 {
   return true;
 }
-    
+
 
 /**-------------------------------------------------------------------------------------------------------------------
 * 
@@ -603,7 +596,7 @@ bool XFILECFG::Load(XPATH& xpath)
     {
       EndFile();
     }
-    
+
   if(IniFile(xpath)) 
     {
       AjustRemarks();
@@ -712,7 +705,7 @@ bool XFILECFG::Save(XPATH& xpath, XFILETXTFORMATCHAR formatchar)
   bool status = false;
 
   if(values.IsEmpty()) return status;
-  
+
   if(fileini->IsOpen())
     {
       EndFile();
@@ -944,7 +937,7 @@ XVARIANT* XFILECFG::GetValue(XCHAR* group, XCHAR* ID)
             }
         }
     }
-  
+
   return value;
 }
 
@@ -971,7 +964,7 @@ XVARIANT* XFILECFG::GetValue(XFILECFGVALUE* CFGvalue)
 
   value = GEN_NEW XVARIANT();
   if(!value) return NULL;
-      
+
   switch(CFGvalue->GetType())
     {
       case XFILECFG_VALUETYPE_UNKNOWN :
@@ -990,7 +983,7 @@ XVARIANT* XFILECFG::GetValue(XFILECFGVALUE* CFGvalue)
 
       case XFILECFG_VALUETYPE_BOOLEAN : (*value) = (*(bool*)(CFGvalue->GetValue()));    break; 
     }
- 
+
   return value;
 }
 
@@ -1114,7 +1107,7 @@ bool XFILECFG::AddRemark(XCHAR* group, XCHAR* text, XDWORD xpos, XDWORD relative
 
   XFILEINIREMARK* remark =  GEN_NEW XFILEINIREMARK();
   if(!remark) return false;
-  
+
   remark->SetType(XFILEINI_TYPEREMARK_ALL_LINE);
   remark->GetRelativeSection()->Set(group);
   remark->GetRelativeKey()->Empty();
@@ -1128,7 +1121,7 @@ bool XFILECFG::AddRemark(XCHAR* group, XCHAR* text, XDWORD xpos, XDWORD relative
   return true;
 }
 
-    
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         bool XFILECFG::AddRemark(XCHAR* group, XCHAR* ID, XCHAR* text, XDWORD xpos, XDWORD relativeypos)
@@ -1150,7 +1143,7 @@ bool XFILECFG::AddRemark(XCHAR* group, XCHAR* ID, XCHAR* text, XDWORD xpos, XDWO
 
   XFILEINIREMARK* remark =  GEN_NEW XFILEINIREMARK();
   if(!remark) return false;
-  
+
   remark->SetType(XFILEINI_TYPEREMARK_IN_KEY);
   remark->GetRelativeSection()->Set(group);
   remark->GetRelativeKey()->Set(ID);
@@ -1200,7 +1193,7 @@ bool XFILECFG::DelCFGValue(XCHAR* group, XCHAR* ID)
   values.Delete(CFGvalue);
 
   GEN_DELETE CFGvalue;
-  
+
   return true;
 }
 
@@ -1410,7 +1403,7 @@ int XFILECFG::GetCountKeys(XCHAR* group, XCHAR* IDbasic, XCHAR* mask, int maxcou
 {
   XSTRING   section       = group;      
   int       enumeratekeys = -1;
-  
+
   if(!fileini->IsOpen())
     {
       if(!fileini->Open(xpathfile, true))
@@ -1425,7 +1418,7 @@ int XFILECFG::GetCountKeys(XCHAR* group, XCHAR* IDbasic, XCHAR* mask, int maxcou
     {    
       XSTRING key;       
       GenerateKeySecuence(IDbasic, mask, c, key);
-      
+
       XFILEINIKEY* inikey = GetFileINI()->GetKey(section, key);
       if(inikey) enumeratekeys++;
     }      
@@ -1451,18 +1444,18 @@ int XFILECFG::GetCountKeys(XCHAR* group, XCHAR* IDbasic, XCHAR* mask, int maxcou
 bool XFILECFG::GenerateKeySecuence(XCHAR* IDbase, XCHAR* mask, int index, XSTRING& key)
 {
   XSTRING keymask;      
-  
+
   key.Empty();     
-  
+
   if(!IDbase) return false;
-    
+
   if(mask)  
     {
       keymask.Format(NL("%s%s"), IDbase, mask);
       key.Format(keymask.Get(), index);
 
     } else key.Format(NL("%s%d"), IDbase, index);
-  
+
   return true;
 }
 
@@ -1481,6 +1474,4 @@ void XFILECFG::Clean()
 
   namefile.Empty();
 }
-
-
 

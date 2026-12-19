@@ -13,10 +13,10 @@
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
 * the rights to use, copy, modify, merge, publish, distribute, sublicense, and/ or sell copies of the Software,
 * and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
-* 
+*
 * The above copyright notice and this permission notice shall be included in all copies or substantial portions of
 * the Software.
-* 
+*
 * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO
 * THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.IN NO EVENT SHALL THE
 * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
@@ -29,7 +29,6 @@
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
 #include "GEN_Defines.h"
-
 
 
 /*---- INCLUDES ------------------------------------------------------------------------------------------------------*/
@@ -51,11 +50,7 @@
 #include "GEN_Control.h"
 
 
-
-
 /*---- GENERAL VARIABLE ----------------------------------------------------------------------------------------------*/
-
-
 
 
 /*---- CLASS MEMBERS -------------------------------------------------------------------------------------------------*/
@@ -162,7 +157,7 @@ bool DIOWINDOWSSTREAMUDP::Open()
           config->GetResolvedRemoteURL()->Set(config->GetRemoteURL()->Get());      
         }
     }
-  
+
   SetEvent(DIOWINDOWSUDPFSMEVENT_GETTINGCONNECTION);
 
   status = DIOSTREAMSTATUS_GETTINGCONNECTION;
@@ -456,7 +451,7 @@ void DIOWINDOWSSTREAMUDP::ThreadConnection(void* data)
                                                                               SOCKADDR_IN  target_addr;
                                                                               int          size_addr = sizeof(SOCKADDR_IN);
                                                                               int          size;
-                                                                             
+
                                                                               memset(&target_addr, 0, size_addr);
 
                                                                               target_addr.sin_family = AF_INET;
@@ -473,9 +468,9 @@ void DIOWINDOWSSTREAMUDP::ThreadConnection(void* data)
                                                                                     }
 
                                                                                   XBUFFER charstr;
-                                                                                  
+
                                                                                   diostream->config->GetResolvedRemoteURL()->ConvertToASCII(charstr);
-                                                                                  
+
                                                                                   inet_pton(target_addr.sin_family, charstr.GetPtrChar(), &target_addr.sin_addr.s_addr);
                                                                                 }
 
@@ -512,7 +507,7 @@ void DIOWINDOWSSTREAMUDP::ThreadConnection(void* data)
                                                                           SOCKADDR_IN  target_addr;
                                                                           int          size_addr = sizeof(SOCKADDR_IN);
                                                                           int          size;
-                                                                          
+
                                                                           memset(&target_addr, 0, size_addr);
 
                                                                           target_addr.sin_family = AF_INET;
@@ -531,9 +526,9 @@ void DIOWINDOWSSTREAMUDP::ThreadConnection(void* data)
                                                                               if(!diostream->config->GetResolvedRemoteURL()->IsEmpty())
                                                                                 {
                                                                                   XBUFFER charstr;
-                                                                              
+
                                                                                   diostream->config->GetResolvedRemoteURL()->ConvertToASCII(charstr);
-                                                                                                                                                            
+
                                                                                   inet_pton(target_addr.sin_family, charstr.GetPtrChar(), &target_addr.sin_addr.s_addr);
 
                                                                                   target_addr.sin_port  = htons(diostream->config->GetRemotePort());
@@ -549,7 +544,7 @@ void DIOWINDOWSSTREAMUDP::ThreadConnection(void* data)
                                                                                   diostream->outbuffer->SetBlocked(true);
                                                                                 }
                                                                             }
-                                                                          
+
                                                                           if(esize)
                                                                             {
                                                                               diostream->outbuffer->Extract(NULL, 0 , esize);
@@ -605,9 +600,9 @@ void DIOWINDOWSSTREAMUDP::ThreadConnection(void* data)
                                                                     if(!diostream->config->GetLocalIP()->IsEmpty())
                                                                       {
                                                                         XBUFFER charstr;
- 
+
                                                                         IPstring.ConvertToASCII(charstr);
-                                                                                                                                               
+
                                                                         inet_pton(loc_addr.sin_family, charstr.GetPtrChar(), &loc_addr.sin_addr.s_addr);
                                                                       }
                                                                      else
@@ -616,7 +611,7 @@ void DIOWINDOWSSTREAMUDP::ThreadConnection(void* data)
                                                                       }
 
                                                                     loc_addr.sin_port = htons(diostream->config->GetRemotePort());
-                                                                    
+
                                                                     const int enable = 1;
                                                                     if(setsockopt(diostream->handle, SOL_SOCKET, SO_REUSEADDR, (const char*)&enable, sizeof(int)) < 0)
                                                                       {

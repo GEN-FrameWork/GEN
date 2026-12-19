@@ -5,19 +5,6 @@
 * @class      APPFLOWCFG
 * @brief      Application Flow Config class
 * @ingroup    APPFLOW
-*
-* @note       if use defines to active for the blocks of the config.
-*
-*             APPFLOW_CFG_REMOTEFILE_ACTIVE        : Active the remote file CFG
-*
-*             Active the block of CFG
-*
-*             APPFLOW_CFG_GENERAL_ACTIVE           : Default general (debug trace, memory check, etc..
-*             APPFLOW_CFG_INTERNETSERVICES_ACTIVE  : Inter
-*             APPFLOW_CFG_DIOLOCATION_ACTIVE       : Location info (street, postal code, etc..)
-*             APPFLOW_CFG_APPUPDATE_ACTIVE         : Application update
-*             APPFLOW_CFG_ALERTS_ACTIVE            : Alerts
-*             APPFLOW_CFG_LOG_ACTIVE               : Log
 * 
 * @copyright  EndoraSoft. All rights reserved.
 * 
@@ -26,10 +13,10 @@
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
 * the rights to use, copy, modify, merge, publish, distribute, sublicense, and/ or sell copies of the Software,
 * and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
-* 
+*
 * The above copyright notice and this permission notice shall be included in all copies or substantial portions of
 * the Software.
-* 
+*
 * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO
 * THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.IN NO EVENT SHALL THE
 * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
@@ -38,6 +25,16 @@
 * @endcond
 * 
 * --------------------------------------------------------------------------------------------------------------------*/
+
+// @note       if use defines to active for the blocks of the config.
+// APPFLOW_CFG_REMOTEFILE_ACTIVE        : Active the remote file CFG
+// Active the block of CFG
+// APPFLOW_CFG_GENERAL_ACTIVE           : Default general (debug trace, memory check, etc..
+// APPFLOW_CFG_INTERNETSERVICES_ACTIVE  : Inter
+// APPFLOW_CFG_DIOLOCATION_ACTIVE       : Location info (street, postal code, etc..)
+// APPFLOW_CFG_APPUPDATE_ACTIVE         : Application update
+// APPFLOW_CFG_ALERTS_ACTIVE            : Alerts
+// APPFLOW_CFG_LOG_ACTIVE               : Log
 
 #pragma once
 
@@ -49,7 +46,6 @@
 #ifdef APPFLOW_CFG_REMOTEFILE_ACTIVE
 #include "DIORemoteFileCFG.h"
 #endif
-
 
 
 /*---- DEFINES & ENUMS  ----------------------------------------------------------------------------------------------*/
@@ -182,11 +178,11 @@
 
 #define APPFLOW_CFG_ALERTS_SMS_ISACTIVE                                               NL("sms_isactive")
 #define APPFLOW_CFG_ALERTS_SMS_RECIPIENT                                              NL("sms_recipient")
-                                                                                      
+
 #define APPFLOW_CFG_ALERTS_WEB_ISACTIVE                                               NL("web_isactive")
 #define APPFLOW_CFG_ALERTS_WEB_UISUSEGET                                              NL("web_isuseget")
 #define APPFLOW_CFG_ALERTS_WEB_RECIPIENT                                              NL("web_recipient")
-                                                                                      
+
 #define APPFLOW_CFG_ALERTS_UDP_ISACTIVE                                               NL("udp_isactive")
 #define APPFLOW_CFG_ALERTS_UDP_PORT                                                   NL("udp_port")
 #define APPFLOW_CFG_ALERTS_UDP_RECIPIENT                                              NL("udp_recipient")
@@ -356,7 +352,7 @@ class APPFLOWCFG
     XPATH*               WebServer_PathResources                                  ();
     XPATH*               WebServer_PathPHP                                        ();
     #ifdef DIO_STREAMTLS_ACTIVE
-    
+
     bool                 WebServer_IsTLS                                          ();
     XPATH*               WebServer_PathPrivateKey                                 ();
     XPATH*               WebServer_PathCertificate                                ();
@@ -514,10 +510,5 @@ class APPFLOWCFG
 };
 
 
-
 /*---- INLINE FUNCTIONS + PROTOTYPES ---------------------------------------------------------------------------------*/
-
-
-
-
 

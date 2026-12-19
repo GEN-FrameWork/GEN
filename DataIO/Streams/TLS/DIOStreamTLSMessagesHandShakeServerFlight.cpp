@@ -1,13 +1,13 @@
 /**-------------------------------------------------------------------------------------------------------------------
-*
+* 
 * @file       DIOStreamTLSMessagesHandShakeServerFlight.cpp
-*
+* 
 * @class      DIOSTREAMTLSMESSAGESHANDSHAKESERVERFLIGHT
 * @brief      Data Input/Output Stream TLS 1.3 Handshake Server Flight Messages classes
 * @ingroup    DATAIO
-*
+* 
 * @copyright  EndoraSoft. All rights reserved.
-*
+* 
 * @cond
 * Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
@@ -23,7 +23,7 @@
 * TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 * SOFTWARE.
 * @endcond
-*
+* 
 * --------------------------------------------------------------------------------------------------------------------*/
 
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
@@ -31,11 +31,9 @@
 #include "GEN_Defines.h"
 
 
-
 /*---- INCLUDES ------------------------------------------------------------------------------------------------------*/
 
 #include "DIOStreamTLSMessagesHandShakeServerFlight.h"
-
 
 
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
@@ -43,21 +41,10 @@
 #include "GEN_Control.h"
 
 
-
-
 /*---- GENERAL VARIABLE ----------------------------------------------------------------------------------------------*/
 
 
-
 /*---- CLASS MEMBERS -------------------------------------------------------------------------------------------------*/
-
-
-
-
-
-
-
-
 
 
 /**-------------------------------------------------------------------------------------------------------------------
@@ -257,6 +244,7 @@ bool DIOSTREAMTLS_MSG_HANDSHAKE_ENCRYPTEDEXTENSIONS::DIOSTREAMTLS_MSG_SERVERFLIG
   return extensions.Add(extension);
 }
 
+
 /**-------------------------------------------------------------------------------------------------------------------
 *
 * @fn         bool DIOSTREAMTLS_MSG_HANDSHAKE_ENCRYPTEDEXTENSIONS::DIOSTREAMTLS_MSG_SERVERFLIGHT_Extensions_DeleteAll(XVECTOR<DIOSTREAMTLS_MSG_EXTENSION*>& extensions)
@@ -276,6 +264,7 @@ bool DIOSTREAMTLS_MSG_HANDSHAKE_ENCRYPTEDEXTENSIONS::DIOSTREAMTLS_MSG_SERVERFLIG
 
   return true;
 }
+
 
 /**-------------------------------------------------------------------------------------------------------------------
 *
@@ -306,6 +295,7 @@ bool DIOSTREAMTLS_MSG_HANDSHAKE_ENCRYPTEDEXTENSIONS::DIOSTREAMTLS_MSG_SERVERFLIG
   return true;
 }
 
+
 bool DIOSTREAMTLS_MSG_HANDSHAKE_ENCRYPTEDEXTENSIONS::DIOSTREAMTLS_MSG_SERVERFLIGHT_Extensions_GetFromBuffer(XBUFFER& buffer, DIOSTREAMTLS_MSG_EXTENSION_CONTEXT context, XVECTOR<DIOSTREAMTLS_MSG_EXTENSION*>& extensions)
 {
   DIOSTREAMTLS_MSG_HANDSHAKE_ENCRYPTEDEXTENSIONS::DIOSTREAMTLS_MSG_SERVERFLIGHT_Extensions_DeleteAll(extensions);
@@ -330,6 +320,8 @@ bool DIOSTREAMTLS_MSG_HANDSHAKE_ENCRYPTEDEXTENSIONS::DIOSTREAMTLS_MSG_SERVERFLIG
 
   return true;
 }
+
+
 /**-------------------------------------------------------------------------------------------------------------------
 *
 * @fn         bool DIOSTREAMTLS_MSG_HANDSHAKE_ENCRYPTEDEXTENSIONS::DIOSTREAMTLS_MSG_SERVERFLIGHT_Extensions_GetFromBuffer(XBUFFER& buffer, DIOSTREAMTLS_MSG_EXTENSION_CONTEXT context, XVECTOR<DIOSTREAMTLS_MSG_EXTENSION*>& extensions)

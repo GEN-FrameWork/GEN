@@ -13,10 +13,10 @@
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
 * the rights to use, copy, modify, merge, publish, distribute, sublicense, and/ or sell copies of the Software,
 * and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
-* 
+*
 * The above copyright notice and this permission notice shall be included in all copies or substantial portions of
 * the Software.
-* 
+*
 * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO
 * THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.IN NO EVENT SHALL THE
 * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
@@ -29,7 +29,6 @@
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
 #include "GEN_Defines.h"
-
 
 
 /*---- INCLUDES ------------------------------------------------------------------------------------------------------*/
@@ -51,16 +50,12 @@
 #endif
 
 
-
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
 #include "GEN_Control.h"
 
 
-
-
 /*---- GENERAL VARIABLE ----------------------------------------------------------------------------------------------*/
-
 
 
 /*---- CLASS MEMBERS -------------------------------------------------------------------------------------------------*/
@@ -99,11 +94,11 @@ GRPVECTORFILE::~GRPVECTORFILE()
           xfile->Erase((*GetPathFile()));
           GEN_XFACTORY.Delete_File(xfile);
         }
-  
+
     }
-  
+
   DeRegisterEvent(GRPVECTORFILE_XEVENTTYPE_PARTUNKNOWN);
-  
+
   Clean();
 }
 
@@ -136,7 +131,7 @@ GRPVECTORFILETYPE GRPVECTORFILE::GetType()
 {
   return type;
 }
-  
+
 
 /**-------------------------------------------------------------------------------------------------------------------
 * 
@@ -429,20 +424,20 @@ bool GRPVECTORFILE::DetectFileFormatText(XPATH& pathfile)
 {  
   XFILETXTFORMATCHAR  formatchar  =  XFILETXTFORMATCHAR_UNKNOWN;
   bool                isText      = false;
-  
+
   XFILETXT* fileTXT = GEN_NEW XFILETXT();
   if(fileTXT)  
     {
       if(fileTXT->Open(pathfile))
         {
           formatchar = fileTXT->GetFormatCharFromFile();
-  
+
           fileTXT->Close();
         }
-  
+
       GEN_DELETE fileTXT;
     }
-  
+
   if(formatchar != XFILETXTFORMATCHAR_ASCII) return true;
 
   XFILE* file = GEN_XFACTORY.Create_File();
@@ -451,14 +446,14 @@ bool GRPVECTORFILE::DetectFileFormatText(XPATH& pathfile)
       if(file->Open(pathfile))
         {
           #define MAX_BUFFER_TEST 1024*5 
-  
+
           XBUFFER buffer;
           XDWORD  size = MAX_BUFFER_TEST;
           XDWORD  controlchars = 0;
-  
+
           buffer.Resize(MAX_BUFFER_TEST);
           file->Read(buffer.Get(), &size);
-  
+
           if(size)
             {
               for(XDWORD c=0; c<size; c++)
@@ -469,14 +464,14 @@ bool GRPVECTORFILE::DetectFileFormatText(XPATH& pathfile)
                       controlchars++;
                     }
                 }
-  
+
               int percent = (controlchars*100/size);
               if(percent < 10) isText = true;
             }
-     
+
           file->Close();
         }
-  
+
       GEN_DELETE file;
     }
 
@@ -532,11 +527,11 @@ bool GRPVECTORFILE::DetectFile(XPATH& pathfile)
     {
       return false;
     }
-  
+
   bool result = file->Exist(pathfile);  
-  
+
   GEN_DELETE file;
-  
+
   return result;
 }
 
@@ -556,7 +551,4 @@ void GRPVECTORFILE::Clean()
   type             = GRPVECTORFILETYPE_UNKNOWN;
   isconversionfile = false;
 }
-
-
-
 

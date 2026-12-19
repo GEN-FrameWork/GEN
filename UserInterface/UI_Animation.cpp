@@ -13,10 +13,10 @@
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
 * the rights to use, copy, modify, merge, publish, distribute, sublicense, and/ or sell copies of the Software,
 * and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
-* 
+*
 * The above copyright notice and this permission notice shall be included in all copies or substantial portions of
 * the Software.
-* 
+*
 * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO
 * THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.IN NO EVENT SHALL THE
 * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
@@ -29,7 +29,6 @@
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
 #include "GEN_Defines.h"
-
 
 
 /*---- INCLUDES ------------------------------------------------------------------------------------------------------*/
@@ -49,16 +48,12 @@
 #include "GRP2DVectorFileRenderAGG.h"
 
 
-
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
 #include "GEN_Control.h"
 
 
-
-
 /*---- GENERAL VARIABLE ----------------------------------------------------------------------------------------------*/
-
 
 
 /*---- CLASS MEMBERS -------------------------------------------------------------------------------------------------*/
@@ -117,13 +112,13 @@ bool UI_ANIMATION::LoadFromFile(XSTRING& resourcename, GRPPROPERTYMODE mode)
   GRPBITMAPFILE_TYPE  typefile  = bitmapfile.GetTypeFromExtenxion(resourcename.Get());
 
   modealpha = ChangeModeWithAlpha(typefile, mode);
-                                                                                                                                                                       
+
   while(1)
     {                                                                                                                               
       XSTRING namefile; 
 
       indexmask = resourcename.Copy(UI_ANIMATION_FRAME_INI, UI_ANIMATION_FRAME_END, true, 0, mask);  
-                                                               
+
       namefile = resourcename;    
 
       if(!mask.IsEmpty())
@@ -132,13 +127,13 @@ bool UI_ANIMATION::LoadFromFile(XSTRING& resourcename, GRPPROPERTYMODE mode)
           int     masksize = mask.GetSize()+3;
 
           namefile.DeleteCharacters(indexmask-masksize, masksize);  
-                                                                                                                                        
+
           mask.Insert(NL("%"), 0);
           mask.Add(NL("d"));
-                                                                
+
           result.Format(mask.Get(), indeximg);
           indeximg++;
-                                                                  
+
           namefile.Insert(result.Get(), indexmask-masksize);
         }                                               
 
@@ -181,7 +176,7 @@ bool UI_ANIMATION::LoadFromFile(XSTRING& resourcename, GRPPROPERTYMODE mode)
               pathnamefilecmp += namefile;
 
               pathnamefilecmp.GetNamefileExt(namefileonly);
-           
+
               bool status = unzipfile->DecompressFile(pathnamefilecmp, (*GEN_USERINTERFACE.GetUnzipPathFile()), namefileonly.Get());   
               if(status)
                 {  
@@ -384,7 +379,7 @@ XVECTOR<GRPBITMAP*>* UI_ANIMATION::GetBitmaps()
 {
   return &bitmaps;
 }
-    
+
 
 /**-------------------------------------------------------------------------------------------------------------------
 * 
@@ -418,7 +413,7 @@ bool UI_ANIMATION::DeleteAll()
 
   bitmaps.DeleteContents();
   bitmaps.DeleteAll();
-  
+
   return true;
 }
 
@@ -483,8 +478,6 @@ GRPPROPERTYMODE UI_ANIMATION::ChangeModeWithAlpha(GRPBITMAPFILE_TYPE typefile, G
 * --------------------------------------------------------------------------------------------------------------------*/
 void UI_ANIMATION::Clean()
 {
- 
+
 }
-
-
 

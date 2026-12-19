@@ -13,10 +13,10 @@
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
 * the rights to use, copy, modify, merge, publish, distribute, sublicense, and/ or sell copies of the Software,
 * and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
-* 
+*
 * The above copyright notice and this permission notice shall be included in all copies or substantial portions of
 * the Software.
-* 
+*
 * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO
 * THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.IN NO EVENT SHALL THE
 * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
@@ -34,7 +34,6 @@
 #include "XSubject.h"
 
 #include "GRPVectorFileConfig.h"
-
 
 
 /*---- DEFINES & ENUMS  ----------------------------------------------------------------------------------------------*/
@@ -73,7 +72,7 @@ class GRPVECTORFILE : public XSUBJECT
     static GRPVECTORFILE*             CreateInstance                (XPATH& pathfile);   
     static GRPVECTORFILE*             CreateInstance                (GRPVECTORFILETYPE type);
     static GRPVECTORFILE*             CreateInstance                (GRPVECTORFILETYPE type, XSTRING& content);
-     
+
     XPATH*                            GetPathFile                   ();
 
     GRPVECTORFILETYPE                 GetType                       ();
@@ -84,35 +83,29 @@ class GRPVECTORFILE : public XSUBJECT
 
     virtual GRPVECTORFILERESULT       Load                          ();
     virtual GRPVECTORFILERESULT       Load                          (XSTRING& content);
-          
+
     virtual GRPVECTORFILECONFIG*      GetConfig                     ();
 
   protected:
-    
+
     bool                              DetectFileFormatText          (XPATH& pathfile);
 
     static bool                       PopulateTextFileFromString    (XFILETXT* file, XSTRING& content);
-    
+
     XPATH                             pathfile;
     GRPVECTORFILETYPE                 type;
-      
+
   private:
 
     static bool                       DetectFile                    (XPATH& pathfile); 
     bool                              IsConversionFile              ();
     void                              SetIsConversionFile           (bool isconversionfile);
-    
+
     void                              Clean                         ();
 
     bool                              isconversionfile;
 };
 
 
-
-
 /*---- INLINE FUNCTIONS + PROTOTYPES ---------------------------------------------------------------------------------*/
-
-
-
-
 

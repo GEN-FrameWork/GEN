@@ -13,10 +13,10 @@
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
 * the rights to use, copy, modify, merge, publish, distribute, sublicense, and/ or sell copies of the Software,
 * and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
-* 
+*
 * The above copyright notice and this permission notice shall be included in all copies or substantial portions of
 * the Software.
-* 
+*
 * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO
 * THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.IN NO EVENT SHALL THE
 * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
@@ -41,7 +41,6 @@
 
 #include "Script.h"
 #include "Script_ErrorCode.h"
-
 
 
 /*---- DEFINES & ENUMS  ----------------------------------------------------------------------------------------------*/
@@ -137,7 +136,6 @@ union SCRIPT_LNG_G_VARVALUE
 #define SCRIPT_LNG_G_NUMPARAMS                  41      // max params lenght
 
 #define SCRIPT_LNG_G_EXTENSION                  NL(".g")
-
 
 
 /*---- CLASS ---------------------------------------------------------------------------------------------------------*/
@@ -280,12 +278,12 @@ class SCRIPT_LNG_G : public SCRIPT
 
     void                                EvalExp                     (SCRIPT_LNG_G_VAR& value);
     void                                EvalExp0                    (SCRIPT_LNG_G_VAR& value);
-    void                                EvalExpOr                   (SCRIPT_LNG_G_VAR& value);   // ||
-    void                                EvalExpAnd                  (SCRIPT_LNG_G_VAR& value);   // &&
+    void                                EvalExpOr                   (SCRIPT_LNG_G_VAR& value);
+    void                                EvalExpAnd                  (SCRIPT_LNG_G_VAR& value);
     void                                EvalExp1                    (SCRIPT_LNG_G_VAR& value);
     void                                EvalExp2                    (SCRIPT_LNG_G_VAR& value);
     void                                EvalExp3                    (SCRIPT_LNG_G_VAR& value);
-    void                                EvalExp4                    (SCRIPT_LNG_G_VAR& value);   // unary + - !
+    void                                EvalExp4                    (SCRIPT_LNG_G_VAR& value);
     void                                EvalExp5                    (SCRIPT_LNG_G_VAR& value);
     void                                Atom                        (SCRIPT_LNG_G_VAR& value);
 
@@ -352,10 +350,5 @@ class SCRIPT_LNG_G : public SCRIPT
 };
 
 
-
-
-
 /*---- INLINE FUNCTIONS + PROTOTYPES ---------------------------------------------------------------------------------*/
-
-
 

@@ -13,10 +13,10 @@
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
 * the rights to use, copy, modify, merge, publish, distribute, sublicense, and/ or sell copies of the Software,
 * and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
-* 
+*
 * The above copyright notice and this permission notice shall be included in all copies or substantial portions of
 * the Software.
-* 
+*
 * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO
 * THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.IN NO EVENT SHALL THE
 * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
@@ -110,7 +110,7 @@ bool DIONODEITEMHANDLER_SENSORAM2315::Open()
     {
       return false;
     }
-    
+
   #ifndef WINDOWS
   isopen = am2315->Ini(port, remoteitemaddress, timeout);  
   #else
@@ -137,7 +137,7 @@ bool DIONODEITEMHANDLER_SENSORAM2315::Open()
 bool DIONODEITEMHANDLER_SENSORAM2315::Update()
 {
   float value[2] = { 0.0f, 0.0f };
-  
+
   isworking = am2315->Read(value[0], value[1]);
 
   DIONODEITEM* nodeitem = GetNodeItem();
@@ -160,7 +160,7 @@ bool DIONODEITEMHANDLER_SENSORAM2315::Update()
         {
           float      differencevalue = 0.0f;
           XVARIANT*  nodeitemdifferencevalue = nodeitemvalue->GetDifferenceForChange();
- 
+
           if(nodeitemdifferencevalue)
             {
               if(!nodeitemdifferencevalue->IsNull())
@@ -184,13 +184,13 @@ bool DIONODEITEMHANDLER_SENSORAM2315::Update()
 
 
               DIONODE_XEVENT xevent(this, DIONODE_XEVENT_TYPE_UPDATEVALUE); 
-                  
+
               xevent.SetNodeItem(nodeitem);
               xevent.SetIndexValue(c);
-             
+
               PostEvent(&xevent);
-              
-              
+
+
               XTRACE_PRINTCOLOR(XTRACE_COLOR_BLUE, NL("[DIONODE item handler %s] %s %s [value %f]"), GetName()->Get(), nodeitem->GetDescription()->Get(), description.Get(), value[c]);  
             }
         }
@@ -212,7 +212,7 @@ bool DIONODEITEMHANDLER_SENSORAM2315::Update()
 bool DIONODEITEMHANDLER_SENSORAM2315::Close()
 {
   am2315->End();
-        
+
   isopen = false;
 
   return true;
@@ -243,7 +243,7 @@ bool DIONODEITEMHANDLER_SENSORAM2315::SetNodeItem(DIONODEITEM* nodeitem)
     }
 
   nodeitem->SetCategory(DIONODEITEM_CATEGORY_SENSORHUMIDITYTEMPERATURE);   
- 
+
   for(XDWORD c=0; c<2; c++)
     {
       DIONODEITEMVALUE* value = GEN_NEW DIONODEITEMVALUE();

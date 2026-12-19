@@ -13,10 +13,10 @@
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
 * the rights to use, copy, modify, merge, publish, distribute, sublicense, and/ or sell copies of the Software,
 * and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
-* 
+*
 * The above copyright notice and this permission notice shall be included in all copies or substantial portions of
 * the Software.
-* 
+*
 * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO
 * THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.IN NO EVENT SHALL THE
 * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
@@ -29,7 +29,6 @@
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
 #include "GEN_Defines.h"
-
 
 
 /*---- INCLUDES ------------------------------------------------------------------------------------------------------*/
@@ -54,16 +53,12 @@
 #include "XLINUXFactory.h"
 
 
-
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
 #include "GEN_Control.h"
 
 
-
-
 /*---- GENERAL VARIABLE ----------------------------------------------------------------------------------------------*/
-
 
 
 /*---- CLASS MEMBERS -------------------------------------------------------------------------------------------------*/
@@ -114,25 +109,22 @@ bool XLINUXDIR::Exist(XCHAR* path)
   bool    status = false;
 
   xpath = path;
-  
+
   XBUFFER pathchar;
-  
+
   xpath.ConvertToASCII(pathchar);    
   dir  = opendir(pathchar.GetPtrChar());  
   if(dir) 
     {    
       status = true; 
 
-      /*      
-      if( errno  == ENOENT)
-        {
-        
-        } 
-       else 
-        {
-          status = true;
-        }
-      */
+      // if( errno  == ENOENT)
+      // {
+      // }
+      // else
+      // {
+      // status = true;
+      // }
 
       closedir(dir);
     }
@@ -183,7 +175,7 @@ bool XLINUXDIR::Make(XCHAR* path, bool recursive)
             {
               xpathsequence.Slash_Add();
               xpathsequence += pathpart;
-              
+
               //if(!Exist(xpathsequence.Get()))
                 {
                   XBUFFER newpath;
@@ -201,7 +193,7 @@ bool XLINUXDIR::Make(XCHAR* path, bool recursive)
 
                   //if(status) return false;                    
                 }
-        
+
             } else break;
 
           index++;
@@ -408,7 +400,8 @@ bool XLINUXDIR::NextSearch(XDIRELEMENT* searchelement)
 
   while(entry != NULL)
     {
-      name.ConvertFromUTF8((XBYTE*)entry->d_name, strlen(entry->d_name) /*_MAXPATH*/ );
+      // _MAXPATH
+      name.ConvertFromUTF8((XBYTE*)entry->d_name, strlen(entry->d_name)  );
 
       if((name.Compare(NL("."))) && (name.Compare(NL(".."))))
         {
@@ -503,21 +496,18 @@ XDIRELEMENTTYPE XLINUXDIR::TypeOfEntry(XCHAR* path, XDIRELEMENT* searchelement)
         }
 
 
-      /*
-      struct tm* mod_time = gmtime(&(datafile.st_mtime);  
-      struct tm* cre_time = gmtime(&(datafile.st_ctime);  
-      struct tm* cre_time = gmtime(&(datafile.st_atime);  
-
-      int    tm_sec   seconds [0,61]
-      int    tm_min   minutes [0,59]
-      int    tm_hour  hour [0,23]
-      int    tm_mday  day of month [1,31]
-      int    tm_mon   month of year [0,11]
-      int    tm_year  years since 1900
-      int    tm_wday  day of week [0,6] (Sunday = 0)
-      int    tm_yday  day of year [0,365]
-      int    tm_isdst daylight savings flag
-      */
+      // struct tm* mod_time = gmtime(&(datafile.st_mtime);
+      // struct tm* cre_time = gmtime(&(datafile.st_ctime);
+      // struct tm* cre_time = gmtime(&(datafile.st_atime);
+      // int    tm_sec   seconds [0,61]
+      // int    tm_min   minutes [0,59]
+      // int    tm_hour  hour [0,23]
+      // int    tm_mday  day of month [1,31]
+      // int    tm_mon   month of year [0,11]
+      // int    tm_year  years since 1900
+      // int    tm_wday  day of week [0,6] (Sunday = 0)
+      // int    tm_yday  day of year [0,365]
+      // int    tm_isdst daylight savings flag
 
       //Link
       if(S_ISLNK(datafile.st_mode))
@@ -555,6 +545,4 @@ void XLINUXDIR::Clean()
 {
 
 }
-
-
 

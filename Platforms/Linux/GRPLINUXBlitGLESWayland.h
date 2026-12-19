@@ -1,15 +1,13 @@
 /**-------------------------------------------------------------------------------------------------------------------
-*
+* 
 * @file       GRPLINUXBlitGLESWayland.h
-*
+* 
 * @class      GRPLINUXBLITGLESWAYLAND
 * @brief      Linux Wayland specialisation of GRPBLITGLES (uses Mesa EGL via wl_egl_window).
-*             Works on PC Linux and Raspberry Pi 4/5 with Bullseye+ (KMS V3D), same as
-*             GRPLINUXBLITGLESX11's X11 path -- only the native display/window handles differ.
 * @ingroup    PLATFORM_LINUX
-*
+* 
 * @copyright  EndoraSoft. All rights reserved.
-*
+* 
 * @cond
 * Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
@@ -25,8 +23,11 @@
 * TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 * SOFTWARE.
 * @endcond
-*
+* 
 * --------------------------------------------------------------------------------------------------------------------*/
+
+// Works on PC Linux and Raspberry Pi 4/5 with Bullseye+ (KMS V3D), same as
+// GRPLINUXBLITGLESX11's X11 path -- only the native display/window handles differ.
 
 #pragma once
 
@@ -53,23 +54,9 @@ class GRPLINUXBLITGLESWAYLAND : public GRPBLITGLES
     bool                                   GetNativeWindowSize                (int& width, int& height);
 
 
-
-
-
-
-
-
-
     void                                   ComputePresentationScale          (GLsizei surfacewidth, GLsizei surfaceheight, float& scalex, float& scaley, float& translatex, float& translatey, bool& visible);
 
   private:
-
-
-
-
-
-
-
 
 
     struct wl_egl_window*                 eglwindow;

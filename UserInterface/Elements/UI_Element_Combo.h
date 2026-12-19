@@ -1,13 +1,13 @@
 /**-------------------------------------------------------------------------------------------------------------------
-*
+* 
 * @file       UI_Element_Combo.h
-*
+* 
 * @class      UI_ELEMENT_COMBO
 * @brief      Edit field with a trailing drop button that opens a selectable item menu.
 * @ingroup    USERINTERFACE
-*
+* 
 * @copyright  EndoraSoft. All rights reserved.
-*
+* 
 * @cond
 * Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
@@ -23,8 +23,8 @@
 * TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 * SOFTWARE.
 * @endcond
-*
-*---------------------------------------------------------------------------------------------------------------------*/
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
 
 #pragma once
 
@@ -64,9 +64,9 @@ class UI_ELEMENT_COMBO_ITEM
                                     UI_ELEMENT_COMBO_ITEM           ();
     virtual                        ~UI_ELEMENT_COMBO_ITEM           ();
 
-    XSTRING                         display;                        // single-column fallback (also columns[0] mirror)
+    XSTRING                         display;
     XSTRING                         value;
-    XVECTOR<XSTRING*>               columns;                        // owned column strings (tabulated row)
+    XVECTOR<XSTRING*>               columns;
 
     void                            ClearColumns                    ();
     bool                            AddColumn                       (XCHAR* text);
@@ -90,17 +90,14 @@ class UI_ELEMENT_COMBO : public UI_ELEMENT_EDITTEXT
 
     bool                            HitTestDropButton               (int design_x, int design_y);
 
-    // When false the field is display-only (no caret / keyboard); click opens the menu if CanOpenMenu().
     bool                            IsTextEditable                  ();
     void                            SetTextEditable                 (bool editable);
 
-    // Dropdown makes sense only with 2+ items (one choice needs no menu).
     bool                            CanOpenMenu                     ();
 
     void                            ClearItems                      ();
     bool                            AddItem                         (XCHAR* display, XCHAR* value);
     bool                            AddItem                         (XSTRING& display, XSTRING& value);
-    // Multi-column row: drawn at tab stops within the edit-field width (default menu width).
     bool                            AddItemColumns                  (XCHAR* value, XCHAR* col0, XCHAR* col1 = NULL, XCHAR* col2 = NULL);
     int                             GetItemCount                    ();
     UI_ELEMENT_COMBO_ITEM*          GetItem                         (int index);
@@ -115,9 +112,7 @@ class UI_ELEMENT_COMBO : public UI_ELEMENT_EDITTEXT
     bool                            IsMenuVisible                   ();
     bool                            IsPointInMenu                   (int design_x, int design_y);
 
-    // Apply menu option selection: numeric → value; else display (value kept for GetLastAppliedValue).
     bool                            ApplyMenuOption                 (UI_ELEMENT* option_element);
-    // Last applied item value (stable id); empty until a menu pick. Prefer this over GetText() for ids.
     XSTRING*                        GetLastAppliedValue             ();
     int                             GetLastAppliedIndex             ();
 
@@ -125,12 +120,9 @@ class UI_ELEMENT_COMBO : public UI_ELEMENT_EDITTEXT
     void                            SetMenuDirection                (UI_ELEMENT_COMBO_MENUDIRECTION direction);
     bool                            SetMenuDirectionFromString      (XCHAR* direction);
 
-    // Mini-modal helpers: close every open combo popup under root (except optional keep).
     static bool                     CloseAllVisibleMenus            (UI_ELEMENT* root, UI_ELEMENT_COMBO* keep_open = NULL);
     static UI_ELEMENT_COMBO*        FindOwnerOfMenu                 (UI_ELEMENT* menu_or_child);
     static bool                     ElementIsInsideOpenComboMenu    (UI_ELEMENT* element);
-    // Open dropdown under root whose AABB contains (design_x,design_y), or NULL.
-    // Used when the pointer is outside the host form AABB (modal overhang).
     static UI_ELEMENT_MENU*         FindOpenMenuUnderPoint          (UI_ELEMENT* root, int design_x, int design_y);
 
   private:
@@ -138,9 +130,7 @@ class UI_ELEMENT_COMBO : public UI_ELEMENT_EDITTEXT
     void                            Clean                           ();
     bool                            LayoutMenuUnderCombo            ();
     bool                            SnapshotRestoreHostFormSize     (bool restore);
-    // Re-apply tabulated column boxes after CalculeBoundaryLine (which recenters texts).
     bool                            ApplyOptionColumns              ();
-    // Popup plate/ink = edit idle (never focus / error wash on the live field).
     bool                            SyncMenuChrome                  ();
     bool                            ResolveMenuIdleColors           (XBYTE& fill_r, XBYTE& fill_g, XBYTE& fill_b,
                                                                      XBYTE& ink_r, XBYTE& ink_g, XBYTE& ink_b);
@@ -152,12 +142,10 @@ class UI_ELEMENT_COMBO : public UI_ELEMENT_EDITTEXT
     XVECTOR<UI_ELEMENT_COMBO_ITEM*> items;
     XSTRING                         last_applied_value;
     int                             last_applied_index;
-    // Idle option ink cached by SyncMenuChrome for RebuildMenu.
     XBYTE                           menu_idle_ink_r;
     XBYTE                           menu_idle_ink_g;
     XBYTE                           menu_idle_ink_b;
 
-    // Host form size lock while the popup is open (form must not resize for the menu).
     double                          host_lock_w;
     double                          host_lock_h;
     double                          host_lock_vis_w;

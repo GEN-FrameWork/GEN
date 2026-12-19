@@ -13,10 +13,10 @@
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
 * the rights to use, copy, modify, merge, publish, distribute, sublicense, and/ or sell copies of the Software,
 * and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
-* 
+*
 * The above copyright notice and this permission notice shall be included in all copies or substantial portions of
 * the Software.
-* 
+*
 * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO
 * THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.IN NO EVENT SHALL THE
 * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
@@ -31,7 +31,6 @@
 #include "GEN_Defines.h"
 
 
-
 /*---- INCLUDES ------------------------------------------------------------------------------------------------------*/
 
 #include "Script_Lib_Dir.h"
@@ -43,17 +42,12 @@
 #include "Script.h"
 
 
-
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
 #include "GEN_Control.h"
 
 
-
-
 /*---- GENERAL VARIABLE ----------------------------------------------------------------------------------------------*/
-
-
 
 
 /*---- CLASS MEMBERS -------------------------------------------------------------------------------------------------*/
@@ -108,7 +102,7 @@ bool SCRIPT_LIB_DIR::AddLibraryFunctions(SCRIPT* script)
   script->AddLibraryFunction(this, NL("ChangeDir"), Call_ChangeDir);
   script->AddLibraryFunction(this, NL("RemoveDir"), Call_RemoveDir);
   script->AddLibraryFunction(this, NL("MakeDir"), Call_MakeDir);
-  
+
   return true;
 }
 
@@ -123,7 +117,7 @@ bool SCRIPT_LIB_DIR::AddLibraryFunctions(SCRIPT* script)
 * --------------------------------------------------------------------------------------------------------------------*/
 void SCRIPT_LIB_DIR::Clean()
 {
-  
+
 }
 
 
@@ -197,7 +191,7 @@ void Call_ChangeDir(SCRIPT_LIB* library, SCRIPT* script, XVECTOR<XVARIANT*>* par
 {
   XDIR* dir     = NULL;
   bool  status  = false;
-  
+
   dir = GEN_XFACTORY.Create_Dir();
   if(dir)
     {     
@@ -215,7 +209,7 @@ void Call_ChangeDir(SCRIPT_LIB* library, SCRIPT* script, XVECTOR<XVARIANT*>* par
               status = dir->ChangeTo(string->Get());
             }        
         }
-    
+
       GEN_XFACTORY.Delete_Dir(dir);
     }
 
@@ -239,7 +233,7 @@ void Call_RemoveDir(SCRIPT_LIB* library, SCRIPT* script, XVECTOR<XVARIANT*>* par
 {
   XDIR* dir     = NULL;
   bool  status  = false;
-  
+
   dir = GEN_XFACTORY.Create_Dir();
   if(dir)
     {     
@@ -257,7 +251,7 @@ void Call_RemoveDir(SCRIPT_LIB* library, SCRIPT* script, XVECTOR<XVARIANT*>* par
               status = dir->Delete(string->Get(), true);
             }        
         }
-    
+
       GEN_XFACTORY.Delete_Dir(dir);
     }
 
@@ -281,7 +275,7 @@ void Call_MakeDir(SCRIPT_LIB* library, SCRIPT* script, XVECTOR<XVARIANT*>* param
 {
   XDIR* dir     = NULL;
   bool  status  = false;
-  
+
   dir = GEN_XFACTORY.Create_Dir();
   if(dir)
     {     
@@ -299,12 +293,10 @@ void Call_MakeDir(SCRIPT_LIB* library, SCRIPT* script, XVECTOR<XVARIANT*>* param
               status = dir->Make(string->Get(), true);
             }        
         }
-    
+
       GEN_XFACTORY.Delete_Dir(dir);
     }
 
   (*returnvalue) = status;
 }
-
-
 

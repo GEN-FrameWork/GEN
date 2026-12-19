@@ -13,10 +13,10 @@
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
 * the rights to use, copy, modify, merge, publish, distribute, sublicense, and/ or sell copies of the Software,
 * and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
-* 
+*
 * The above copyright notice and this permission notice shall be included in all copies or substantial portions of
 * the Software.
-* 
+*
 * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO
 * THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.IN NO EVENT SHALL THE
 * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
@@ -29,7 +29,6 @@
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
 #include "GEN_Defines.h"
-
 
 
 /*---- INCLUDES ------------------------------------------------------------------------------------------------------*/
@@ -46,17 +45,12 @@
 #include "Script.h"
 
 
-
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
 #include "GEN_Control.h"
 
 
-
-
 /*---- GENERAL VARIABLE ----------------------------------------------------------------------------------------------*/
-
-
 
 
 /*---- CLASS MEMBERS -------------------------------------------------------------------------------------------------*/
@@ -163,7 +157,7 @@ void Call_OpenURL(SCRIPT_LIB* library, SCRIPT* script, XVECTOR<XVARIANT*>* param
 
   XSTRING* string1 = (XSTRING*)params->Get(0)->GetData();
   bool     status  = false;
-  
+
   if(string1)
     {      
       status = GEN_XPROCESSMANAGER.OpenURL(string1->Get());      
@@ -202,12 +196,12 @@ void Call_MakeCommand(SCRIPT_LIB* library, SCRIPT* script, XVECTOR<XVARIANT*>* p
 
   XSTRING* command    = NULL;
   bool     status     = false;
-  
+
   if(params->Get(0))
     {
       command = (XSTRING*)params->Get(0)->GetData();
     }
-  
+
   if(command)
     {      
       status = GEN_XPROCESSMANAGER.MakeCommand(command->Get());                       
@@ -247,7 +241,7 @@ void Call_ExecApplication(SCRIPT_LIB* library, SCRIPT* script, XVECTOR<XVARIANT*
   XSTRING* app_path   = NULL;
   XSTRING* app_params = NULL;
   bool     status     = false;
-  
+
   if(params->Get(0))
     {
       app_path = (XSTRING*)params->Get(0)->GetData();
@@ -257,7 +251,7 @@ void Call_ExecApplication(SCRIPT_LIB* library, SCRIPT* script, XVECTOR<XVARIANT*
     {
       app_params = (XSTRING*)params->Get(1)->GetData();
     }
-  
+
   if(app_path)
     {    
       int returncode = 0;
@@ -302,12 +296,12 @@ void Call_TerminateApplication(SCRIPT_LIB* library, SCRIPT* script, XVECTOR<XVAR
 
   XSTRING* string  = NULL;
   bool     status  = false;
-  
+
   if(params->Get(0))
     {
       string = (XSTRING*)params->Get(0)->GetData();
     }
-  
+
   if(string)
     {      
       status = GEN_XPROCESSMANAGER.Application_Terminate(string->Get());                       
@@ -343,7 +337,7 @@ void Call_TerminateApplicationWithWindow(SCRIPT_LIB* library, SCRIPT* script, XV
       script->HaveError(SCRIPT_ERRORCODE_INSUF_PARAMS);
       return;
     }
- 
+
   XVECTOR<XPROCESS*>  applist;
   XSTRING             appname       = (*params->Get(0));
   XSTRING             windowstitle  = (*params->Get(1));
@@ -364,12 +358,10 @@ void Call_TerminateApplicationWithWindow(SCRIPT_LIB* library, SCRIPT* script, XV
             }
         }
     }
-    
+
   applist.DeleteContents();
   applist.DeleteAll();
-   
+
   (*returnvalue) = status;
 }
-
-
 

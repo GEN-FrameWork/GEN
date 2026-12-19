@@ -13,10 +13,10 @@
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
 * the rights to use, copy, modify, merge, publish, distribute, sublicense, and/ or sell copies of the Software,
 * and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
-* 
+*
 * The above copyright notice and this permission notice shall be included in all copies or substantial portions of
 * the Software.
-* 
+*
 * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO
 * THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.IN NO EVENT SHALL THE
 * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
@@ -29,7 +29,6 @@
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
 #include "GEN_Defines.h"
-
 
 
 #ifdef HW_RASPBERRYPI
@@ -45,17 +44,12 @@
 #include "XTrace.h"
 
 
-
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
 #include "GEN_Control.h"
 
 
-
-
 /*---- GENERAL VARIABLE ----------------------------------------------------------------------------------------------*/
-
-
 
 
 /*---- CLASS MEMBERS -------------------------------------------------------------------------------------------------*/
@@ -155,7 +149,7 @@ bool XLINUXIDRPI::DetectBoard(RPI_MODEL& model, int& megabytes, float& revision)
   bool      status = false;
 
   xpath = NL("/proc/cpuinfo");
-  
+
   xfiletxt = GEN_NEW XFILETXT();
   if(!xfiletxt) return false;
 
@@ -212,9 +206,9 @@ bool XLINUXIDRPI::DetectBoard(RPI_MODEL& model, int& megabytes, float& revision)
                       if(!line->Compare(NL("c03112") , true))  { model = RPI_MODEL_B_4;              megabytes = 4096;     revision = 1.2f; }
                       if(!line->Compare(NL("c04170") , true))  { model = RPI_MODEL_B_5;              megabytes = 4096;     revision = 1.0f; }
                       if(!line->Compare(NL("d04170") , true))  { model = RPI_MODEL_B_5;              megabytes = 8192;     revision = 1.0f; }                                                                        
-                            
+
                       // XTRACE_PRINTCOLOR(XTRACE_COLOR_BLUE, NL(" Rpi ID: %d"), model);
-   
+
                       if(model != RPI_MODEL_UNKNOWN)
                         {
                           status = true;
@@ -248,8 +242,6 @@ void XLINUXIDRPI::Clean()
   megabytes       = 0;
   revision        = 0.0f;  
 }
-
-
 
 
 #endif

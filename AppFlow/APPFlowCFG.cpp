@@ -13,10 +13,10 @@
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
 * the rights to use, copy, modify, merge, publish, distribute, sublicense, and/ or sell copies of the Software,
 * and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
-* 
+*
 * The above copyright notice and this permission notice shall be included in all copies or substantial portions of
 * the Software.
-* 
+*
 * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO
 * THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.IN NO EVENT SHALL THE
 * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
@@ -29,7 +29,6 @@
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
 #include "GEN_Defines.h"
-
 
 
 /*---- INCLUDES ------------------------------------------------------------------------------------------------------*/
@@ -67,10 +66,7 @@
 #include "GEN_Control.h"
 
 
-
-
 /*---- GENERAL VARIABLE ----------------------------------------------------------------------------------------------*/
-
 
 
 /*---- CLASS MEMBERS -------------------------------------------------------------------------------------------------*/
@@ -213,7 +209,7 @@ bool APPFLOWCFG::DoVariableMapping()
   #ifdef APPFLOW_CFG_DIOLOCATION_ACTIVE
   AddRemark(APPFLOW_CFG_SECTION_LOCATION, NL("--------------------------------------------------------------------------------------------------------------------------------------------"), 0, 1);
   AddRemark(APPFLOW_CFG_SECTION_LOCATION, NL(" Location info section of configuration"), 0, 2);
-  
+
   AddValue(XFILECFG_VALUETYPE_STRING, APPFLOW_CFG_SECTION_LOCATION, APPFLOW_CFG_LOCATION_STREET, &location_street, NL("Location street"), APPFLOW_CFG_DEFAULT_REMARK_COLUMN);
   AddValue(XFILECFG_VALUETYPE_STRING, APPFLOW_CFG_SECTION_LOCATION, APPFLOW_CFG_LOCATION_TOWN, &location_city, NL("Location city"), APPFLOW_CFG_DEFAULT_REMARK_COLUMN);
   AddValue(XFILECFG_VALUETYPE_STRING, APPFLOW_CFG_SECTION_LOCATION, APPFLOW_CFG_LOCATION_STATE, &location_state, NL("Location state"), APPFLOW_CFG_DEFAULT_REMARK_COLUMN);
@@ -260,7 +256,7 @@ bool APPFLOWCFG::DoVariableMapping()
   #ifdef APPFLOW_CFG_ALERTS_ACTIVE
   AddRemark(APPFLOW_CFG_SECTION_ALERTS, NL("--------------------------------------------------------------------------------------------------------------------------------------------"), 0, 1);
   AddRemark(APPFLOW_CFG_SECTION_ALERTS, NL(" Alerts section of configuration"), 0, 2);
-  
+
   AddValue(XFILECFG_VALUETYPE_BOOLEAN, APPFLOW_CFG_SECTION_ALERTS, APPFLOW_CFG_ALERTS_ISACTIVE, &alerts_isactive, NL("De/Activate all alerts"), APPFLOW_CFG_DEFAULT_REMARK_COLUMN);
   AddValueSecuence<XSTRING>(XFILECFG_VALUETYPE_STRING, APPFLOW_CFG_SECTION_ALERTS,  APPFLOW_CFG_ALERTS_CONDITION, NL("%02d")     , 3, XFILECFG_DEFAULTMAXSECUENCEENTRYS
                                                                                                                                   , alerts_conditions
@@ -275,7 +271,7 @@ bool APPFLOWCFG::DoVariableMapping()
   AddValueSecuence<XSTRING>(XFILECFG_VALUETYPE_STRING, APPFLOW_CFG_SECTION_ALERTS, APPFLOW_CFG_ALERTS_SMTP_RECIPIENT, NL("%02d") , 3, XFILECFG_DEFAULTMAXSECUENCEENTRYS
                                                                                                                                   , alerts_SMTP_recipients
                                                                                                                                   , alerts_SMTP_nrecipients                                                                   , NL("Recipient for sending by SMTP")                                      , APPFLOW_CFG_DEFAULT_REMARK_COLUMN);
-  
+
   AddValue(XFILECFG_VALUETYPE_BOOLEAN, APPFLOW_CFG_SECTION_ALERTS, APPFLOW_CFG_ALERTS_SMS_ISACTIVE, &alerts_SMS_isactive, NL("De/Activate alerts by SMS"), APPFLOW_CFG_DEFAULT_REMARK_COLUMN);
   AddValueSecuence<XSTRING>(XFILECFG_VALUETYPE_STRING, APPFLOW_CFG_SECTION_ALERTS, APPFLOW_CFG_ALERTS_SMS_RECIPIENT, NL("%02d")  , 3, XFILECFG_DEFAULTMAXSECUENCEENTRYS
                                                                                                                                   , alerts_SMS_recipients
@@ -305,7 +301,6 @@ bool APPFLOWCFG::DoVariableMapping()
                                                                                                                                   , scripts_nscripts                                                                          , NL("Scripts")                                                            , APPFLOW_CFG_DEFAULT_REMARK_COLUMN);
 
 
-
   #endif
 
 
@@ -313,7 +308,7 @@ bool APPFLOWCFG::DoVariableMapping()
 
   AddRemark(APPFLOW_CFG_SECTION_LOG, NL("--------------------------------------------------------------------------------------------------------------------------------------------"), 0, 1);
   AddRemark(APPFLOW_CFG_SECTION_LOG, NL(" Log section of configuration"), 0, 2);
-  
+
   AddValue(XFILECFG_VALUETYPE_BOOLEAN, APPFLOW_CFG_SECTION_LOG, APPFLOW_CFG_LOG_ISACTIVE, &log_isactive, NL("De/Activate log generation"), APPFLOW_CFG_DEFAULT_REMARK_COLUMN);
   AddValue(XFILECFG_VALUETYPE_BOOLEAN, APPFLOW_CFG_SECTION_LOG, APPFLOW_CFG_LOG_BACKUPISACTIVE, &log_backupisactive, NL("De/Activate backup for the log"), APPFLOW_CFG_DEFAULT_REMARK_COLUMN);
   AddValue(XFILECFG_VALUETYPE_INT, APPFLOW_CFG_SECTION_LOG, APPFLOW_CFG_LOG_BACKUPMAXFILES, &log_backupmaxfiles, NL("Maximum number of backup files (ZIP)"), APPFLOW_CFG_DEFAULT_REMARK_COLUMN);
@@ -326,7 +321,7 @@ bool APPFLOWCFG::DoVariableMapping()
 
   return true;
 }
-    
+
 
 /**-------------------------------------------------------------------------------------------------------------------
 * 
@@ -343,7 +338,7 @@ bool APPFLOWCFG::DoDefault()
     {
       return false;
     }
-  
+
 
   #ifdef APPFLOW_CFG_GENERAL_ACTIVE
   showdetailinfo = NL("0000");
@@ -413,7 +408,7 @@ bool APPFLOWCFG::DoDefault()
   log_activesectionsID                             += DIOWEBSERVER_LOGSECTIONID;
   log_activesectionsID                             += NL(",");
   #endif
-  
+
   #ifdef DIO_SSHREVERSE_ACTIVE
   log_activesectionsID                             += DIOSSHREVERSE_LOGSECTIONID;
   log_activesectionsID                             += NL(",");
@@ -513,7 +508,6 @@ bool APPFLOWCFG::End()
   return XFILECFG::End();
   #endif
 }
-
 
 
 #ifdef APPFLOW_CFG_GENERAL_ACTIVE
@@ -2021,7 +2015,7 @@ XVECTOR<XSTRING*>* APPFLOWCFG::Scripts_GetAll()
 {
   return &scripts_list;
 }
-    
+
 
 /**-------------------------------------------------------------------------------------------------------------------
 * 
@@ -2305,5 +2299,4 @@ void APPFLOWCFG::Clean()
 
   //-----------------------------------------------------------------------------------------------------
 }
-
 

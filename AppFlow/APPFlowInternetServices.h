@@ -13,10 +13,10 @@
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
 * the rights to use, copy, modify, merge, publish, distribute, sublicense, and/ or sell copies of the Software,
 * and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
-* 
+*
 * The above copyright notice and this permission notice shall be included in all copies or substantial portions of
 * the Software.
-* 
+*
 * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO
 * THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.IN NO EVENT SHALL THE
 * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
@@ -33,7 +33,6 @@
 #include "XString.h"
 #include "XObserver.h"
 #include "XSubject.h"
-
 
 
 /*---- DEFINES & ENUMS  ----------------------------------------------------------------------------------------------*/
@@ -76,11 +75,11 @@ class APPFLOWINTERNETSERVICES : public XOBSERVER, public XSUBJECT
     XSTRING*                        GetPublicIP                     ();
 
     bool                            ChangeCadenceCheck              (APPFLOWINTERNETSERVICES_TASKID taskID, int timecadenceseconds, bool startimmediatelycycles = false);
-    
+
     XDATETIME*                      DateTime_GetLocal               (bool active_daylightsave = true, bool active_meridian = true);
     XDATETIME*                      DateTime_GetUTC                 ();
     int                             DateTime_GetMeridian            ();
-    
+
     DIOCHECKTCPIPCONNECTIONS*       GetCheckTCPIPConnections        ();
     DIOCHECKINTERNETCONNECTION*     GetCheckInternetConnection      ();
     DIODYNDNS_MANAGER*              GetDynDNSManager                ();
@@ -96,7 +95,7 @@ class APPFLOWINTERNETSERVICES : public XOBSERVER, public XSUBJECT
 
     bool                            CheckInternetConnection         ();
     bool                            CheckInternetStatus             ();
-    
+
     bool                            UpdateIPs                       (XSTRING& actualpublicIP);
     #ifdef APPFLOW_CFG_DYNDNSMANAGER_ACTIVE
     bool                            UpdateDynDNSURLs                (XSTRING& actualpublicIP);
@@ -117,7 +116,7 @@ class APPFLOWINTERNETSERVICES : public XOBSERVER, public XSUBJECT
     XDWORD                          nchangesIP;
     XDWORD                          nchangeslocalIP;
     XDWORD                          nchangespublicIP;
-    
+
     DIOCHECKINTERNETCONNECTION*     checkinternetconnection;
 
     bool                            haveinternetconnection;
@@ -138,10 +137,5 @@ class APPFLOWINTERNETSERVICES : public XOBSERVER, public XSUBJECT
 };
 
 
-
 /*---- INLINE FUNCTIONS + PROTOTYPES ---------------------------------------------------------------------------------*/
-
-
-
-
 

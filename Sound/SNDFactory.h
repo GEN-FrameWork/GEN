@@ -13,10 +13,10 @@
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
 * the rights to use, copy, modify, merge, publish, distribute, sublicense, and/ or sell copies of the Software,
 * and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
-* 
+*
 * The above copyright notice and this permission notice shall be included in all copies or substantial portions of
 * the Software.
-* 
+*
 * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO
 * THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.IN NO EVENT SHALL THE
 * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
@@ -57,13 +57,13 @@ class SNDFACTORY : public XSUBJECT
     static SNDFACTORY&                GetInstance                 ();
     static bool                       SetInstance                 (SNDFACTORY* instance);
     static bool                       DelInstance                 ();
-    
+
     virtual bool                      Ini                         ();    
     virtual bool  		    						Update										  ();    
     virtual bool                      End                         (); 
 
     bool                              IsSoundActive               ();         
-  
+
     virtual bool                      Sound_Play                  (SNDITEM* item, SNDPLAYCFG* playCFG = NULL, int ntimestoplay = 1);
     virtual bool                      Sound_Pause                 (SNDITEM* item);    
     virtual bool                      Sound_Stop                  (SNDITEM* item);   
@@ -77,7 +77,7 @@ class SNDFACTORY : public XSUBJECT
     virtual float                     Sound_GetSecondsOffset      (SNDITEM* item);
 
     virtual bool                      DeleteAllItems              (); 
-        
+
     int                               MasterVolume_Get            ();
     bool                              MasterVolume_Set            (int volume);   
 
@@ -87,32 +87,25 @@ class SNDFACTORY : public XSUBJECT
     SNDITEM*                          CreateItemFromPCM           (XCHAR* id, XBYTE* pcm, XDWORD nbytes, XDWORD samplerate, XWORD channels);  
 
     XVECTOR<SNDITEM*>*                GetItems                    ();
-        
+
     bool                              Sound_IsAnyPlaying          ();
     bool                              Sound_IsAnyActive           ();
 
   protected: 
 
     bool                              soundactive;
-                
+
   private:
 
     void                              Clean                       ();
 
     static SNDFACTORY*                instance;
 
-    
+
     int                               mastervolume;
     XVECTOR<SNDITEM*>                 sounditems;
 };
 
 
-
-
 /*---- INLINE FUNCTIONS + PROTOTYPES ---------------------------------------------------------------------------------*/
-
-
-
-
-
 

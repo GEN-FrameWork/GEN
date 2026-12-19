@@ -13,10 +13,10 @@
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
 * the rights to use, copy, modify, merge, publish, distribute, sublicense, and/ or sell copies of the Software,
 * and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
-* 
+*
 * The above copyright notice and this permission notice shall be included in all copies or substantial portions of
 * the Software.
-* 
+*
 * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO
 * THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.IN NO EVENT SHALL THE
 * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
@@ -29,7 +29,6 @@
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
 #include "GEN_Defines.h"
-
 
 
 /*---- INCLUDES ------------------------------------------------------------------------------------------------------*/
@@ -58,16 +57,12 @@
 #include "DIOStreamEnumDevices.h"
 
 
-
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
 #include "GEN_Control.h"
 
 
-
-
 /*---- GENERAL VARIABLE ----------------------------------------------------------------------------------------------*/
-
 
 
 /*---- CLASS MEMBERS -------------------------------------------------------------------------------------------------*/
@@ -118,7 +113,7 @@ bool DIOLINUXWIFIMANAGERMODE::SetMode_AP(XCHAR* SSID, XCHAR* password, bool seri
   WPA_RemoveAllNetworks();
 
   APList_Reload();
-  
+
   return WPA_SetMode(2, SSID, password, -1, serialize);                                                                                                                      
 }
 
@@ -167,7 +162,7 @@ bool DIOLINUXWIFIMANAGERMODE::SetMode_Client(XCHAR* SSID, XCHAR* password, bool 
 bool DIOLINUXWIFIMANAGERMODE::IsDisconnected()
 {
   bool status = false;    
-  
+
   switch(modetype)
     {
       case DIOWIFIMANAGER_MODETYPE_DEFAULT              : status = WPA_IsDisconnected();    break;
@@ -190,13 +185,13 @@ bool DIOLINUXWIFIMANAGERMODE::IsDisconnected()
 bool DIOLINUXWIFIMANAGERMODE::Disconnect()
 {
   bool status = false;    
-  
+
   switch(modetype)
     {
       case DIOWIFIMANAGER_MODETYPE_DEFAULT            : status = WPA_Disconnect();    break;
       case DIOWIFIMANAGER_MODETYPE_LINUX_CLIENT_NM    : status = NM_Disconnect();     break;
     }
-  
+
   return status;
 }
 
@@ -240,7 +235,7 @@ bool DIOLINUXWIFIMANAGERMODE::WPA_SetMode(int mode, XCHAR* SSID, XCHAR* password
   XBUFFER   outputbuffer;
   int       indexnet;  
   bool      status;
-     
+
   prefixcommand.Format(DIOLINUXWIFIMANAGERMODE_PREFIXCOMMAND, netinterface.Get());
 
   indexnet = indexnetwork;
@@ -255,7 +250,7 @@ bool DIOLINUXWIFIMANAGERMODE::WPA_SetMode(int mode, XCHAR* SSID, XCHAR* password
 
       indexnet = output.ConvertToInt();
     }
-   
+
   status = WPA_SetValue(indexnet, NL("ssid"), SSID, true);
   if(!status) return false;
 
@@ -269,7 +264,7 @@ bool DIOLINUXWIFIMANAGERMODE::WPA_SetMode(int mode, XCHAR* SSID, XCHAR* password
       status = WPA_SetValue(indexnet, NL("key_mgmt"), NL("NONE"), false);
       if(!status) return false;
     }
-      
+
   modestr.Format(NL("%d"), mode);
 
   status = WPA_SetValue(indexnet, NL("mode"), modestr.Get(), false);
@@ -280,13 +275,13 @@ bool DIOLINUXWIFIMANAGERMODE::WPA_SetMode(int mode, XCHAR* SSID, XCHAR* password
       command.Format(NL("%s ap_scan 1"), prefixcommand.Get());
       WPA_CLI_Command(command, output);
     }  
-  
+
   command.Format(NL("%s enable_network %d"), prefixcommand.Get(), indexnet);
   status = WPA_CLI_Command(command, output);
 
   command.Format(NL("%s reconnect"), prefixcommand.Get(), indexnet);
   status = WPA_CLI_Command(command, output);
- 
+
   if(mode == 0)
     {
       XSTRING   param;
@@ -309,7 +304,7 @@ bool DIOLINUXWIFIMANAGERMODE::WPA_SetMode(int mode, XCHAR* SSID, XCHAR* password
       param.Format(NL("-4 -t 15 %s"), netinterface.Get());
 
       XTRACE_PRINTCOLOR(XTRACE_COLOR_PURPLE, NL("dhcpcd: %s"), param.Get());
- 
+
       GEN_XPROCESSMANAGER.Application_Execute(NL("/sbin/dhcpcd"), param.Get(), NULL, &outputbuffer, &returncode);
       XTRACE_PRINTCOLOR(XTRACE_COLOR_PURPLE, NL("dhclient %s %d"), output.Get(), returncode);
 
@@ -318,7 +313,7 @@ bool DIOLINUXWIFIMANAGERMODE::WPA_SetMode(int mode, XCHAR* SSID, XCHAR* password
       output = (char*)outputbuffer.Get();
 
       if(output.Find(NL("rebinding lease"), true) != XSTRING_NOTFOUND) status = true;
-      
+
 
       for(int c=0; c<10; c++)
         {      
@@ -335,41 +330,28 @@ bool DIOLINUXWIFIMANAGERMODE::WPA_SetMode(int mode, XCHAR* SSID, XCHAR* password
         }
     }  
 
-  /*
-  if(mode == 0)
-    {
-      XSTRING   input;
-      XSTRING   param;
-      int       returncode = 0;
+  // if(mode == 0)
+  // {
+  // XSTRING   input;
+  // XSTRING   param;
+  // int       returncode = 0;
+  // GEN_XSLEEP.Seconds(2);
+  // param = NL("-v wlan0");
+  // XTRACE_PRINTCOLOR(XTRACE_COLOR_PURPLE, NL("dhclient ... "));
+  // GEN_XPROCESSMANAGER.Application_Execute(NL("/sbin/dhclient"), param.Get(), &input, &output, &returncode);
+  // XTRACE_PRINTCOLOR(XTRACE_COLOR_PURPLE, NL("dhclient %s %d"), output.Get(), returncode);
+  // }
 
-      //GEN_XSLEEP.Seconds(2);
-
-      param = NL("-v wlan0");
-
-      XTRACE_PRINTCOLOR(XTRACE_COLOR_PURPLE, NL("dhclient ... "));
- 
-      GEN_XPROCESSMANAGER.Application_Execute(NL("/sbin/dhclient"), param.Get(), &input, &output, &returncode);
-
-      XTRACE_PRINTCOLOR(XTRACE_COLOR_PURPLE, NL("dhclient %s %d"), output.Get(), returncode);
-    }  
-  */
-
-  /*
-   if(mode == 0)
-    {
-      XSTRING   input;
-      XSTRING   command;
-      int       returncode = 0;
-   
-      command = NL("/sbin/dhclient -v wlan0");
-
-      XTRACE_PRINTCOLOR(XTRACE_COLOR_PURPLE, NL("dhclient ... "));
- 
-      GEN_XPROCESSMANAGER.MakeCommand(command.Get(), &output, &returncode);
-
-      XTRACE_PRINTCOLOR(XTRACE_COLOR_PURPLE, NL("dhclient %s %d"), output.Get(), returncode);
-    }  
-  */
+  // if(mode == 0)
+  // {
+  // XSTRING   input;
+  // XSTRING   command;
+  // int       returncode = 0;
+  // command = NL("/sbin/dhclient -v wlan0");
+  // XTRACE_PRINTCOLOR(XTRACE_COLOR_PURPLE, NL("dhclient ... "));
+  // GEN_XPROCESSMANAGER.MakeCommand(command.Get(), &output, &returncode);
+  // XTRACE_PRINTCOLOR(XTRACE_COLOR_PURPLE, NL("dhclient %s %d"), output.Get(), returncode);
+  // }
 
   if(serialize)
     {
@@ -377,7 +359,7 @@ bool DIOLINUXWIFIMANAGERMODE::WPA_SetMode(int mode, XCHAR* SSID, XCHAR* password
         {
           command.Format(NL("%s save_config"), prefixcommand.Get());
           status = WPA_CLI_Command(command, output);
-      
+
           if(status)
             {
               command.Format(NL("%s reconfigure"), prefixcommand.Get());
@@ -385,7 +367,7 @@ bool DIOLINUXWIFIMANAGERMODE::WPA_SetMode(int mode, XCHAR* SSID, XCHAR* password
             }
         }
     }
-  
+
   return status;
 }    
 
@@ -405,7 +387,7 @@ bool DIOLINUXWIFIMANAGERMODE::WPA_IsDisconnected()
   XSTRING   command;
   XSTRING   output;
   bool      status = false;    
-  
+
   prefixcommand.Format(DIOLINUXWIFIMANAGERMODE_PREFIXCOMMAND, netinterface.Get());
 
   command.Format(NL("%s status"), prefixcommand.Get());
@@ -449,7 +431,7 @@ bool DIOLINUXWIFIMANAGERMODE::WPA_Disconnect()
   XSTRING   command;
   XSTRING   output;
   bool      status = false;    
-  
+
   prefixcommand.Format(DIOLINUXWIFIMANAGERMODE_PREFIXCOMMAND, netinterface.Get());
 
   command.Format(NL("%s disconnect"), prefixcommand.Get());
@@ -484,10 +466,10 @@ bool DIOLINUXWIFIMANAGERMODE::WPA_RemoveAllNetworks()
       command.Format(NL("%s remove_network %d"), prefixcommand.Get(), c);    
       status = WPA_CLI_Command(command, output);     
     } 
-      
+
   command.Format(NL("%s save_config"), prefixcommand.Get());
   status = WPA_CLI_Command(command, output);
-  
+
   return status;
 }
 
@@ -612,7 +594,7 @@ bool DIOLINUXWIFIMANAGERMODE::WPA_GetListRemoteAP(XVECTOR<XSTRING*>& nameAPs)
             {
               output.Copy(indexstart+1, index, (*newstr));
               newstr->DeleteCharacter(_C('\t'), XSTRINGCONTEXT_FROM_FIRST);
-              
+
               nameAPs.Add(newstr);                 
             }
         }
@@ -651,12 +633,12 @@ bool DIOLINUXWIFIMANAGERMODE::WPA_CLI_Command(XSTRING& command, XSTRING& output)
   output = (char*)outputbuffer.Get();
 
   if(output.Find(NL("OK"), true) != XSTRING_NOTFOUND) status = true;
- 
+
   output.DeleteCharacter(_C('\n'));
   output.DeleteCharacter(_C('\r'));
 
   XTRACE_PRINTCOLOR(XTRACE_COLOR_PURPLE, NL("[WIFI manager] WPA CLI command [%s]: %s"), command.Get(), output.Get()); 
-    
+
   return status;
 }
 
@@ -682,26 +664,20 @@ bool DIOLINUXWIFIMANAGERMODE::NM_SetMode(int mode, XCHAR* SSID, XCHAR* password,
   XSTRING   output;
   bool      status = false;
 
-  /*
-  command = NL("radio wifi on");
-  status = NM_CLI_Command(command, output);
-  
-  if(!output.IsEmpty()) return false;
- 
-  for(int c=0; c<5; c++)
-    {
-      command = NL("device wifi rescan");
-      status = NM_CLI_Command(command, output);
-
-      command = NL("device wifi list");
-      status = NM_CLI_Command(command, output);
-
-      if(status)
-        {
-          if(output.Find(SSID, true) != XSTRING_NOTFOUND) break;
-        }
-    }
-  */
+  // command = NL("radio wifi on");
+  // status = NM_CLI_Command(command, output);
+  // if(!output.IsEmpty()) return false;
+  // for(int c=0; c<5; c++)
+  // {
+  // command = NL("device wifi rescan");
+  // status = NM_CLI_Command(command, output);
+  // command = NL("device wifi list");
+  // status = NM_CLI_Command(command, output);
+  // if(status)
+  // {
+  // if(output.Find(SSID, true) != XSTRING_NOTFOUND) break;
+  // }
+  // }
 
   command.Format(NL("device wifi connect %s"), SSID);  
   if(password) command.AddFormat(NL(" password %s"), password);
@@ -710,7 +686,7 @@ bool DIOLINUXWIFIMANAGERMODE::NM_SetMode(int mode, XCHAR* SSID, XCHAR* password,
     {
       if(output.Find(NL("successfully activated"), false) == XSTRING_NOTFOUND) status = false;
     }
-  
+
   lastSSID.Empty();
   if(status) lastSSID = SSID;
 
@@ -732,7 +708,7 @@ bool DIOLINUXWIFIMANAGERMODE::NM_IsDisconnected()
   XSTRING   command;
   XSTRING   output;
   bool      status = false;
-  
+
   if(lastSSID.IsEmpty()) return true;
 
   command.Format(NL("con show --active"));  
@@ -741,7 +717,7 @@ bool DIOLINUXWIFIMANAGERMODE::NM_IsDisconnected()
     {
       if(output.Find(lastSSID.Get(), false) == XSTRING_NOTFOUND) status = true; else status = false;
     }
-    
+
   return status;
 }
 
@@ -778,22 +754,18 @@ bool DIOLINUXWIFIMANAGERMODE::NM_Disconnect()
       status = false;
       if(output.Find(NL("successfully deleted"), false) != XSTRING_NOTFOUND) status = true;
     }
-  
+
   if(status) 
     {
       // After disconnecting you have to wait 3 seconds for the WIFIs list to be available  ? 
-      /*
-      for(int c=0; c<12; c++)
-        {
-          command = NL("device wifi rescan");
-          NM_CLI_Command(command, output);
-          command = NL("device wifi list");
-          NM_CLI_Command(command, output);
-
-
-          GEN_XSLEEP.Seconds(1);
-        }
-      */
+      // for(int c=0; c<12; c++)
+      // {
+      // command = NL("device wifi rescan");
+      // NM_CLI_Command(command, output);
+      // command = NL("device wifi list");
+      // NM_CLI_Command(command, output);
+      // GEN_XSLEEP.Seconds(1);
+      // }
       lastSSID.Empty();
     }
 
@@ -831,9 +803,9 @@ bool DIOLINUXWIFIMANAGERMODE::NM_CLI_Command(XSTRING& command, XSTRING& output)
       outputbuffer.Add((XBYTE)0x00);
       output = (char*)outputbuffer.Get();
     }
-   
+
   XTRACE_PRINTCOLOR(XTRACE_COLOR_PURPLE, NL("[WIFI manager] NM CLI command [%s]: %s"), command.Get(), output.Get()); 
-    
+
   return status;
 }
 
@@ -851,9 +823,4 @@ void DIOLINUXWIFIMANAGERMODE::Clean()
 
 
 }
-
-
-
-
-
 

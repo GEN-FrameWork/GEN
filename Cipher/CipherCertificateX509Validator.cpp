@@ -1,13 +1,13 @@
 /**-------------------------------------------------------------------------------------------------------------------
-*
+* 
 * @file       CipherCertificateX509Validator.cpp
-*
+* 
 * @class      CIPHERCERTIFICATEX509VALIDATOR
 * @brief      Cipher Certificate X.509 validation class
 * @ingroup    CIPHER
-*
+* 
 * @copyright  EndoraSoft. All rights reserved.
-*
+* 
 * @cond
 * Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
@@ -23,13 +23,12 @@
 * TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 * SOFTWARE.
 * @endcond
-*
+* 
 * --------------------------------------------------------------------------------------------------------------------*/
 
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
 #include "GEN_Defines.h"
-
 
 
 /*---- INCLUDES ------------------------------------------------------------------------------------------------------*/
@@ -42,23 +41,15 @@
 #include "CipherKeySymmetrical.h"
 
 
-
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
 #include "GEN_Control.h"
 
 
-
-
 /*---- GENERAL VARIABLE ----------------------------------------------------------------------------------------------*/
 
 
-
 /*---- CLASS MEMBERS -------------------------------------------------------------------------------------------------*/
-
-
-
-
 
 
 /**-------------------------------------------------------------------------------------------------------------------
@@ -1044,6 +1035,7 @@ bool CIPHERCERTIFICATEX509VALIDATOR::CIPHERCERTIFICATEX509VALIDATOR_IsSelfIssued
          certificate->GetIssuerData()->Compare((*certificate->GetSubjectData()));
 }
 
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         XDWORD CIPHERCERTIFICATEX509VALIDATOR::CIPHERCERTIFICATEX509VALIDATOR_NonSelfIssuedCABelow(XVECTOR<CIPHERCERTIFICATEX509*>& certificates, XDWORD issuerindex)
@@ -1074,6 +1066,7 @@ XDWORD CIPHERCERTIFICATEX509VALIDATOR::CIPHERCERTIFICATEX509VALIDATOR_NonSelfIss
   return count;
 }
 
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         bool CIPHERCERTIFICATEX509VALIDATOR::CIPHERCERTIFICATEX509VALIDATOR_IssuerIdentifierMatches(CIPHERCERTIFICATEX509* certificate, CIPHERCERTIFICATEX509* issuer)
@@ -1098,6 +1091,7 @@ bool CIPHERCERTIFICATEX509VALIDATOR::CIPHERCERTIFICATEX509VALIDATOR_IssuerIdenti
   return true;
 }
 
+
 bool CIPHERCERTIFICATEX509VALIDATOR::CIPHERCERTIFICATEX509VALIDATOR_RootConstraintsPermit(CIPHERCERTIFICATEX509* root, XVECTOR<CIPHERCERTIFICATEX509*>& certificates, bool rootisinchain)
 {
   if(!root || !root->HasNameConstraints()) return true;
@@ -1110,6 +1104,8 @@ bool CIPHERCERTIFICATEX509VALIDATOR::CIPHERCERTIFICATEX509VALIDATOR_RootConstrai
     }
   return true;
 }
+
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         bool CIPHERCERTIFICATEX509VALIDATOR::CIPHERCERTIFICATEX509VALIDATOR_RootConstraintsPermit(CIPHERCERTIFICATEX509* root, XVECTOR<CIPHERCERTIFICATEX509*>& certificates, bool rootisinchain)

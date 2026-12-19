@@ -5,7 +5,7 @@
 * @class      XSTM32_FATSD_SPI
 * @brief      eXtended STM32 FAT SD cards by SPI class
 * @ingroup    PLATFORM_STM32
-*
+* 
 * @copyright  EndoraSoft. All rights reserved.
 * 
 * @cond
@@ -13,10 +13,10 @@
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
 * the rights to use, copy, modify, merge, publish, distribute, sublicense, and/ or sell copies of the Software,
 * and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
-* 
+*
 * The above copyright notice and this permission notice shall be included in all copies or substantial portions of
 * the Software.
-* 
+*
 * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO
 * THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.IN NO EVENT SHALL THE
 * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
@@ -24,7 +24,7 @@
 * SOFTWARE.
 * @endcond
 * 
-* * --------------------------------------------------------------------------------------------------------------------*/
+* --------------------------------------------------------------------------------------------------------------------*/
 
 #pragma once
 
@@ -75,7 +75,7 @@ class XSTM32_FATSD_SPI
 
     SPI_HandleTypeDef*      GetHandleSPI            ();   
     void                    SetHandleSPI            (SPI_HandleTypeDef* handleSPI);
-    
+
     bool                    Disk_IsInserted         ();
 
     DSTATUS                 Disk_Initialize         (XBYTE drive);
@@ -120,7 +120,5 @@ class XSTM32_FATSD_SPI
 };
 
 
-
 /*---- INLINE FUNCTIONS + PROTOTYPES ---------------------------------------------------------------------------------*/
-
 

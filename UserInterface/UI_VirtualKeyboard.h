@@ -13,10 +13,10 @@
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
 * the rights to use, copy, modify, merge, publish, distribute, sublicense, and/ or sell copies of the Software,
 * and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
-* 
+*
 * The above copyright notice and this permission notice shall be included in all copies or substantial portions of
 * the Software.
-* 
+*
 * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO
 * THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.IN NO EVENT SHALL THE
 * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
@@ -32,7 +32,6 @@
 
 #include "XBase.h"
 #include "XString.h"
-
 
 
 /*---- DEFINES & ENUMS  ----------------------------------------------------------------------------------------------*/
@@ -75,7 +74,7 @@ class UI_VIRTUALKEYBOARD_KEYINFO
     double                        ypos;
     double                        width;
     double                        height;
-  
+
   private:
 
     void                          Clean                             ();
@@ -100,7 +99,7 @@ class UI_VIRTUALKEYBOARD
     bool                          SelectInput                       (UI_ELEMENT* key_select);      
 
     bool                          End                               ();
-  
+
   private:
 
     UI_ANIMATION*                 AddImageCache                     (XCHAR* name, XCHAR* resource);
@@ -110,7 +109,7 @@ class UI_VIRTUALKEYBOARD
     bool                          CreateAllKeys                     (double x, double y);
     bool                          DeleteAllKeys                     ();
     bool                          CommitInputToEditable             ();
-        
+
     void                          Clean                             ();
 
     GRPSCREEN*                    screen;
@@ -127,10 +126,5 @@ class UI_VIRTUALKEYBOARD
 };
 
 
-
-
 /*---- INLINE FUNCTIONS + PROTOTYPES ---------------------------------------------------------------------------------*/
-
-
-
 

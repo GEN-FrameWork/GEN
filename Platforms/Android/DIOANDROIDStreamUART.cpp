@@ -13,10 +13,10 @@
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
 * the rights to use, copy, modify, merge, publish, distribute, sublicense, and/ or sell copies of the Software,
 * and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
-* 
+*
 * The above copyright notice and this permission notice shall be included in all copies or substantial portions of
 * the Software.
-* 
+*
 * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO
 * THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.IN NO EVENT SHALL THE
 * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
@@ -29,7 +29,6 @@
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
 #include "GEN_Defines.h"
-
 
 
 #if defined(DIO_ACTIVE) && defined(DIO_STREAMUART_ACTIVE)
@@ -67,16 +66,12 @@
 #include "DIOANDROIDStreamUART.h"
 
 
-
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
 #include "GEN_Control.h"
 
 
-
-
 /*---- GENERAL VARIABLE ----------------------------------------------------------------------------------------------*/
-
 
 
 /*---- CLASS MEMBERS -------------------------------------------------------------------------------------------------*/
@@ -180,7 +175,7 @@ bool DIOANDROIDSTREAMUART::Open()
     }
 
   XBUFFER charstr;
-  
+
   ttyS.ConvertToASCII(charstr); 
   fd= open(charstr.GetPtrChar(), O_RDWR | O_NOCTTY | O_NONBLOCK);  
   if(fd<0) return false;
@@ -373,16 +368,13 @@ XDWORD DIOANDROIDSTREAMUART::ReadDirect(XBYTE* buffer, XDWORD size)
 
       if(br< 0)
         {
-          /*
-          if(errno == EAGAIN)
-            {
-
-            }
-          else
-            {
-              return 0;
-            }
-          */
+          // if(errno == EAGAIN)
+          // {
+          // }
+          // else
+          // {
+          // return 0;
+          // }
 
           return 0;
         }
@@ -732,8 +724,6 @@ void DIOANDROIDSTREAMUART::Clean()
   readtimeout   = 3000;
   writetimeout  = 3000;
 }
-
-
 
 
 #endif

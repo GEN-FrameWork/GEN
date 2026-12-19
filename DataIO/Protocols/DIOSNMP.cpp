@@ -13,10 +13,10 @@
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
 * the rights to use, copy, modify, merge, publish, distribute, sublicense, and/ or sell copies of the Software,
 * and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
-* 
+*
 * The above copyright notice and this permission notice shall be included in all copies or substantial portions of
 * the Software.
-* 
+*
 * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO
 * THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.IN NO EVENT SHALL THE
 * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
@@ -29,7 +29,6 @@
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
 #include "GEN_Defines.h"
-
 
 
 /*---- INCLUDES ------------------------------------------------------------------------------------------------------*/
@@ -46,21 +45,15 @@
 #include "DIOStreamUDP.h"
 
 
-
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
 #include "GEN_Control.h"
 
 
-
-
 /*---- GENERAL VARIABLE ----------------------------------------------------------------------------------------------*/
 
 
-
 /*---- CLASS MEMBERS -------------------------------------------------------------------------------------------------*/
-
-
 
 
 /**-------------------------------------------------------------------------------------------------------------------
@@ -106,51 +99,40 @@ bool DIOSNMP_XBER::SetIPADDRESS(XCHAR* IPstring)
   if(!IPstring)     return false;
   if(!IPstring[0])  return false;
 
-  /*
-  if(!data)         return false;
-
-  data->Delete();
-
-  XSTRING       string;
-  XVECTOR<int>  numbers;
-  int           start = 0;
-  int           end   = 0;
-
-  string = IPstring;
-
-  while(1)
-    {
-      XSTRING numberstring;
-      int     indexstring = string.Find(NL("."),true,start);
-
-      if(indexstring != XSTRING_NOTFOUND)
-        {
-          end = indexstring;
-          string.Copy(start,end,numberstring);
-          numbers.Add(numberstring.ConvertToInt());
-          start = end+1;
-        }
-       else
-        {
-          string.Copy(end+1,numberstring);
-          numbers.Add(numberstring.ConvertToInt());
-
-          break;
-        }
-    }
-
-  if(!numbers.GetSize()) return false;
-
-  for(XDWORD c=0;c<numbers.GetSize();c++)
-    {
-      size_t _number = (size_t)(numbers.Get(c));
-      int number = (int)(_number);
-      data->Add((XBYTE)(number));
-    }
-
-  this->type = (XBYTE)(DIOSNMPBERTYPE_IPADDRESS | XBER_TAGTYPE_ISAPPLICATION);
-  this->size = data->GetSize();
-  */
+  // if(!data)         return false;
+  // data->Delete();
+  // XSTRING       string;
+  // XVECTOR<int>  numbers;
+  // int           start = 0;
+  // int           end   = 0;
+  // string = IPstring;
+  // while(1)
+  // {
+  // XSTRING numberstring;
+  // int     indexstring = string.Find(NL("."),true,start);
+  // if(indexstring != XSTRING_NOTFOUND)
+  // {
+  // end = indexstring;
+  // string.Copy(start,end,numberstring);
+  // numbers.Add(numberstring.ConvertToInt());
+  // start = end+1;
+  // }
+  // else
+  // {
+  // string.Copy(end+1,numberstring);
+  // numbers.Add(numberstring.ConvertToInt());
+  // break;
+  // }
+  // }
+  // if(!numbers.GetSize()) return false;
+  // for(XDWORD c=0;c<numbers.GetSize();c++)
+  // {
+  // size_t _number = (size_t)(numbers.Get(c));
+  // int number = (int)(_number);
+  // data->Add((XBYTE)(number));
+  // }
+  // this->type = (XBYTE)(DIOSNMPBERTYPE_IPADDRESS | XBER_TAGTYPE_ISAPPLICATION);
+  // this->size = data->GetSize();
 
   return true;
 }
@@ -304,7 +286,7 @@ void DIOSNMP_BASE::SetVersion(DIOSNMP_VERSION version)
 {
   this->version = version;
 }
-    
+
 
 /**-------------------------------------------------------------------------------------------------------------------
 * 
@@ -396,7 +378,7 @@ bool DIOSNMP_BASE::Close()
   return true;
 }
 
-     
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         void DIOSNMP_BASE::Clean()
@@ -618,7 +600,7 @@ bool DIOSNMP::Get(DIOSNMP_OPERATION operation, XCHAR* community, XCHAR* OIDstr, 
 
   if(!diostreamudpcfg)  return false;
   if(!diostreamudp)     return false;
-  
+
   XBUFFER       xbuffer;
   XBUFFER       xbufferdata;  
   XDWORD        number = 0;
@@ -648,12 +630,12 @@ bool DIOSNMP::Get(DIOSNMP_OPERATION operation, XCHAR* community, XCHAR* OIDstr, 
 
   request.Sequence_AddTo(value);
   bindings.Sequence_AddTo(request);  
-  
+
   data_next_request.Sequence_AddCommandTo(DIOSNMP_OPERATION_GETNEXTREQUEST, bindings); 
 
   xber.SetINTEGER(version);                                   header.Sequence_AddTo(xber);        // Version 
   xber.SetOCTETSTRING(community);                             header.Sequence_AddTo(xber);        // Community   
-  
+
   header.Sequence_AddTo(data_next_request);     
 
   header.GetDump(xbuffer);
@@ -677,7 +659,7 @@ bool DIOSNMP::Get(DIOSNMP_OPERATION operation, XCHAR* community, XCHAR* OIDstr, 
               xbufferdata.Add(xbuffer.Get(), br);  
             }      
         }
-      
+
       if(timeout->GetMeasureSeconds() > 2) break; 
 
     } while(1);
@@ -690,7 +672,7 @@ bool DIOSNMP::Get(DIOSNMP_OPERATION operation, XCHAR* community, XCHAR* OIDstr, 
       xberout.SetSize(xbufferdata.Get()[1]);  
       xberout.GetData()->Add(&xbufferdata.Get()[2], xbufferdata.GetSize());
     }
-  
+
   return xbufferdata.GetSize()?true:false;
 }
 
@@ -823,10 +805,4 @@ void DIOSNMP::Clean()
 {
 
 }
-  
-
-
-
-
-
 

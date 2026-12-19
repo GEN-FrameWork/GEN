@@ -1,13 +1,13 @@
 /**-------------------------------------------------------------------------------------------------------------------
-*
+* 
 * @file       XSTM32Dir.cpp
-*
+* 
 * @class      XSTM32DIR
 * @brief      eXtended WINDOWS Directory class
 * @ingroup    PLATFORM_STM32
-*
+* 
 * @copyright  EndoraSoft. All rights reserved.
-*
+* 
 * @cond
 * Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
@@ -23,7 +23,7 @@
 * TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 * SOFTWARE.
 * @endcond
-*
+* 
 * --------------------------------------------------------------------------------------------------------------------*/
 
 /*---- PRECOMPILATION CONTROL ----------------------------------------------------------------------------------------*/
@@ -49,7 +49,6 @@
 /*---- CLASS MEMBERS -------------------------------------------------------------------------------------------------*/
 
 
-
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         XSTM32DIR::XSTM32DIR(): XDIR()
@@ -60,18 +59,17 @@
 XSTM32DIR::XSTM32DIR(): XDIR()
 {
   Clean();
-  
+
   XSTRING root;
-  
+
   root = NL("/");
-  
+
   XBUFFER xbufferexchange;
   root.ConvertToBufferExchange(xbufferexchange);
   fresult = f_mount(&userFATFS, xbufferexchange.Get(), 1);
-  
+
   if(fresult == FR_OK) ismount = true; 
 }
-
 
 
 /**-------------------------------------------------------------------------------------------------------------------
@@ -103,20 +101,20 @@ bool XSTM32DIR::Exist(XCHAR* path)
 {   
   XPATH  pathstring;
   DIR    dir;
- 
+
   pathstring = path;
   if(pathstring.IsEmpty()) return false; 
-  
+
   pathstring.Slash_Delete();
-  
+
   pathstring.Slash_Normalize(true);
-  
+
   XBUFFER xbufferexchange;
   pathstring.ConvertToBufferExchange(xbufferexchange);
   fresult = f_opendir(&dir, xbufferexchange.Get());					
-      
+
   if(fresult == FR_OK) fresult = f_closedir(&dir);	
-  
+
   return (fresult == FR_OK)?true:false;  
 }
 
@@ -153,7 +151,7 @@ bool XSTM32DIR::Make(XCHAR* path, bool recursive)
       int     index = 0;
 
       xpathsequence.Empty();
-    
+
       do{
           if(xpath.GetPathInSequence(index, pathpart))
             {
@@ -164,18 +162,18 @@ bool XSTM32DIR::Make(XCHAR* path, bool recursive)
               if(!Exist(xpathsequence.Get()) && (!xpathsequence.IsEmpty()))
                 {
                   //XTRACE_PRINTCOLOR(2, NL("---> Make: %s"), xpathsequence.Get());
-                      
+
                   xpathsequence.Slash_Delete(); 
-                  
+
                   XBUFFER xbufferexchange;
                   xpathsequence.ConvertToBufferExchange(xbufferexchange);                  
                   fresult = f_mkdir(xbufferexchange.Get());
-                  
+
                   xpathsequence.Slash_Add(); 
-                  
+
                   if(fresult != FR_OK) return false;  
                 }
-                
+
             } else break;
 
           index++;
@@ -187,7 +185,7 @@ bool XSTM32DIR::Make(XCHAR* path, bool recursive)
       XBUFFER xbufferexchange;
       xpath.ConvertToBufferExchange(xbufferexchange);      
       fresult = f_mkdir(xbufferexchange.Get());	
-      
+
       if(fresult != FR_OK) return false;  
     }
 
@@ -221,7 +219,7 @@ bool XSTM32DIR::ChangeTo(XCHAR* path)
   XBUFFER xbufferexchange;
   xpath.ConvertToBufferExchange(xbufferexchange);  
   fresult = f_chdir(xbufferexchange.Get());	 
-  
+
   if(fresult != FR_OK) return false;  
 
   return true;
@@ -267,12 +265,12 @@ bool XSTM32DIR::Delete(XCHAR* path, bool all)
                   if(xfile) xfile->Erase(xpathname.Get());
                   GEN_XFACTORY.Delete_File(xfile);
                  }
-                
+
             } while(NextSearch(&search));
         }
     }
 
-  
+
   if(!path)       return false;
   if(!path[0])    return false; 
 
@@ -280,13 +278,13 @@ bool XSTM32DIR::Delete(XCHAR* path, bool all)
 
   xpath = path;
   xpath.Slash_Normalize(true);
-  
+
   XBUFFER xbufferexchange;
   xpath.ConvertToBufferExchange(xbufferexchange);  
   fresult = f_unlink(xbufferexchange.Get());	
-  
+
   if(fresult != FR_OK) return false;  
- 
+
   return true;
 }
 
@@ -305,16 +303,16 @@ bool XSTM32DIR::Delete(XCHAR* path, bool all)
 bool XSTM32DIR::GetActual(XPATH& xpath)
 {   
   XWORD buffer[_MAXPATH];
-  
+
   memset(buffer, 0, sizeof(buffer));
-  
+
   xpath.Empty();
-    
+
   fresult = f_getcwd(buffer, _MAXPATH);							
   if(fresult != FR_OK) return false;  
-  
+
   xpath.Set(buffer);
-    
+
   return true;
 }
 
@@ -348,27 +346,27 @@ bool XSTM32DIR::FirstSearch(XCHAR* xpath, XCHAR* patternsearch, XDIRELEMENT* sea
 
   XPATH   pathsearch_str;
   XSTRING patternsearch_str;
-  
+
   patternsearch_str = patternsearch;
   searchelement->GetPatternSearch()->Set(patternsearch_str);
-    
+
   //pathsearch_str.Slash_Add();  
   pathsearch_str  += xpath;
   pathsearch_str.Slash_Normalize(true);
-  
+
   pathsearch_str.Slash_Delete();  
-    
+
   searchelement->GetPathSearch()->Set(pathsearch_str);
-    
+
   XSTM32DIR_SEARCHINFO* searchinfo = (XSTM32DIR_SEARCHINFO*)searchelement->GetFindFileData();    
   XBUFFER               xbufferexchange_pathsearch;
   XBUFFER               xbufferexchange_patternsearch;
-  
+
   pathsearch_str.ConvertToBufferExchange(xbufferexchange_pathsearch);
   patternsearch_str.ConvertToBufferExchange(xbufferexchange_patternsearch);
-  
+
   fresult = f_findfirst(&searchinfo->dir, &searchinfo->fileinfo, xbufferexchange_pathsearch.Get(), xbufferexchange_patternsearch.Get());  
-    
+
   if(fresult != FR_OK || !searchinfo->fileinfo.fname[0]) 
     {      
       searchelement->DeleteFindFileData();
@@ -384,7 +382,7 @@ bool XSTM32DIR::FirstSearch(XCHAR* xpath, XCHAR* patternsearch, XDIRELEMENT* sea
     }
 
   ReconvertSearchData(searchelement, &searchinfo->fileinfo);
-  
+
   return true;
 }
 
@@ -404,18 +402,18 @@ bool XSTM32DIR::NextSearch(XDIRELEMENT* searchelement)
 {
   XSTM32DIR_SEARCHINFO* searchinfo = (XSTM32DIR_SEARCHINFO*)searchelement->GetFindFileData();
   if(!searchinfo) return false;
-  
+
   XBUFFER xbufferexchange;
   (*searchelement->GetPatternSearch()).ConvertToBufferExchange(xbufferexchange);
-   
+
   searchinfo->dir.pat = xbufferexchange.Get();   
   fresult = f_findnext(&searchinfo->dir, &searchinfo->fileinfo);
-  
+
   if(fresult != FR_OK || !searchinfo->fileinfo.fname[0]) 
     {
       searchelement->DeleteFindFileData();
       f_closedir(&searchinfo->dir);
-      
+
       return false;
     }
 
@@ -451,32 +449,32 @@ bool XSTM32DIR::ReconvertSearchData(XDIRELEMENT* searchelement, FILINFO* fileinf
   if(!fileinfo)       return false;
 
   searchelement->GetNameFile()->Set(fileinfo->fname);
-     
+
   XDATETIME*  datetime  = searchelement->GetDateTimeFile_Modificated();
   XWORD       date      = fileinfo->fdate;
   XWORD       time      = fileinfo->ftime;
-  
-  
+
+
   // bit31:25    Year origin from the 1980 (0..127, e.g. 37 for 2017)
   // bit24:21    Month (1..12)
   // bit20:16    Day of the month (1..31)
-    
+
   // bit15:11    Hour (0..23)
   // bit10:5     Minute (0..59)
   // bit4:0      Second / 2 (0..29, e.g. 25 for 50)
-  
+
   datetime->SetYear(((date >> 9) & 0x7F) + 1980);
   datetime->SetMonth((date >> 5) & 0x0F);
   datetime->SetDay((date & 0x1F));
-  
+
   datetime->SetHours((time >> 11) & 0x1F);
   datetime->SetMinutes((time >> 5) & 0x3F);
   datetime->SetSeconds((time & 0x1F) * 2);
-    
+
   if(fileinfo->fattrib & AM_DIR)
           searchelement->SetType(XDIRELEMENTTYPE_DIR);
     else  searchelement->SetType(XDIRELEMENTTYPE_FILE);
- 
+
   return true;
 }
 
@@ -492,7 +490,7 @@ bool XSTM32DIR::ReconvertSearchData(XDIRELEMENT* searchelement, FILINFO* fileinf
 void XSTM32DIR::Clean()
 {
   memset(&userFATFS, 0, sizeof(FATFS));
-  
+
   fresult = FR_OK; 
 }
 

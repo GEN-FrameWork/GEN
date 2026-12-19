@@ -13,10 +13,10 @@
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
 * the rights to use, copy, modify, merge, publish, distribute, sublicense, and/ or sell copies of the Software,
 * and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
-* 
+*
 * The above copyright notice and this permission notice shall be included in all copies or substantial portions of
 * the Software.
-* 
+*
 * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO
 * THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.IN NO EVENT SHALL THE
 * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
@@ -31,7 +31,6 @@
 #include "GEN_Defines.h"
 
 
-
 /*---- INCLUDES ------------------------------------------------------------------------------------------------------*/
 
 #include "CipherECDSAX25519.h"
@@ -44,18 +43,14 @@
 #include "XRand.h"
 
 
-
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
 #include "GEN_Control.h"
 
 
-
-
 /*---- GENERAL VARIABLE ----------------------------------------------------------------------------------------------*/
 
 const XBYTE CIPHERECDSAX25519::basepoint[CIPHERECDSAX25519_MAXKEY] = { 9 };
-
 
 
 /*---- CLASS MEMBERS -------------------------------------------------------------------------------------------------*/
@@ -104,7 +99,7 @@ bool CIPHERECDSAX25519::GenerateRandomPrivateKey()
     {
       return false;
     }
- 
+
   if(!xrand->Ini() || !xrand->IsCryptographicallySecure() ||
      !xrand->Generate(keys[CIPHERECDSAX25519_TYPEKEY_PRIVATE], CIPHERECDSAX25519_MAXKEY))
     {
@@ -451,7 +446,7 @@ XQWORDSIG CIPHERECDSAX25519::div_by_2_26(const XQWORDSIG v)
   const XDWORD highword     = (XDWORD)(((XQWORD) v) >> 32);   // High word of v; no shift needed
   const XDWORDSIG sign      = ((XDWORDSIG) highword) >> 31;   // Set to all 1s if v was negative; else set to 0s.   
   const XDWORDSIG roundoff  = ((XDWORD) sign) >> 6;           // Set to 0x3ffffff if v was negative; else set to 0. 
-  
+
   return (v + roundoff) >> 26;    // Should return v / (1<<26) 
 }
 
@@ -472,7 +467,7 @@ XQWORDSIG CIPHERECDSAX25519::div_by_2_25(const XQWORDSIG v)
   const XDWORD    highword  = (XDWORD)(((XQWORD) v) >> 32);   // High word of v; no shift needed  
   const XDWORDSIG sign      = ((XDWORDSIG) highword) >> 31;   // Set to all 1s if v was negative; else set to 0s.   
   const XDWORDSIG roundoff  = ((XDWORD) sign) >> 7;           // Set to 0x1ffffff if v was negative; else set to 0. 
- 
+
   return (v + roundoff) >> 25; // Should return v / (1<<25) 
 }
 
@@ -712,10 +707,10 @@ void CIPHERECDSAX25519::fcontract(XBYTE* output, XQWORDSIG* input)
           if((i & 1) == 1) 
             {
               // This calculation is a time-invariant way to make input[i] positive by borrowing from the next-larger XQWORDSIG.        
-              
+
               const XDWORDSIG mask  = (XDWORDSIG)(input[i]) >> 31;
               const XDWORDSIG carry = -(((XDWORDSIG)(input[i]) & mask) >> 25);
-        
+
               input[i]    = (XDWORDSIG)(input[i]) + (carry << 25);
               input[i+1]  = (XDWORDSIG)(input[i+1]) - carry;
 
@@ -724,12 +719,12 @@ void CIPHERECDSAX25519::fcontract(XBYTE* output, XQWORDSIG* input)
             {
               const XDWORDSIG mask  = (XDWORDSIG)(input[i]) >> 31;
               const XDWORDSIG carry = -(((XDWORDSIG)(input[i]) & mask) >> 26);
-        
+
               input[i]    = (XDWORDSIG)(input[i]) + (carry << 26);
               input[i+1]  = (XDWORDSIG)(input[i+1]) - carry;
             }
         }
-    
+
       const XDWORDSIG mask  = (XDWORDSIG)(input[9]) >> 31;
       const XDWORDSIG carry = -(((XDWORDSIG)(input[9]) & mask) >> 25);
 
@@ -742,7 +737,7 @@ void CIPHERECDSAX25519::fcontract(XBYTE* output, XQWORDSIG* input)
   // Since each input XQWORDSIG except input[0] is decreased by at most 1 by a borrow-propagation pass, the second borrow-propagation pass
   // could only have wrapped around to decrease input[0] again if the first pass left input[0] negative *and* input[1] through input[9]
   // were all zero.  In that case, input[1] is now 2^25 - 1, and this last borrow-propagation step will leave input[1] non-negative.
-  
+
   const XDWORDSIG mask  =  (XDWORDSIG)(input[0]) >> 31;
   const XDWORDSIG carry = -(((XDWORDSIG)(input[0]) & mask) >> 26);
 
@@ -751,7 +746,7 @@ void CIPHERECDSAX25519::fcontract(XBYTE* output, XQWORDSIG* input)
 
   // Both passes through the above loop, plus the last 0-to-1 step, are necessary: if input[9] is -1 and input[0] through input[8] are 0,
   //   negative values will remain in the array until the end.
-   
+
 
   input[1] <<= 2;
   input[2] <<= 3;
@@ -1096,5 +1091,4 @@ void CIPHERECDSAX25519::Clean()
 {
   CleanAllKeys();
 }
-
 

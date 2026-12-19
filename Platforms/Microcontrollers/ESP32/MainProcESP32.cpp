@@ -13,10 +13,10 @@
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
 * the rights to use, copy, modify, merge, publish, distribute, sublicense, and/ or sell copies of the Software,
 * and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
-* 
+*
 * The above copyright notice and this permission notice shall be included in all copies or substantial portions of
 * the Software.
-* 
+*
 * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO
 * THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.IN NO EVENT SHALL THE
 * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
@@ -29,7 +29,6 @@
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
 #include "GEN_Defines.h"
-
 
 
 /*---- INCLUDES ------------------------------------------------------------------------------------------------------*/
@@ -68,12 +67,9 @@
 #include "APPFlowMain.h"
 
 
-
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
 #include "GEN_Control.h"
-
-
 
 
 /*---- GENERAL VARIABLE ----------------------------------------------------------------------------------------------*/
@@ -224,9 +220,9 @@ bool MAINPROCESP32::End()
     }
 
   #endif
-  
+
   VERSION::DelInstance();
-  
+
   XFILE_DISPLAYNOTCLOSEFILES
   XFEEDBACK_CONTROL_DISPLAYFEEDBACK
   XFEEDBACK_CONTROL_DELETERESOURCES
@@ -248,19 +244,19 @@ bool MAINPROCESP32::End()
 bool MAINPROCESP32::Factorys_Ini()
 {
   if(!XFACTORY::SetInstance(GEN_NEW XESP32FACTORY())) return false;
-  
+
   #ifdef XSYSTEM_ACTIVE  
   if(!XSYSTEM::SetInstance(GEN_NEW XESP32SYSTEM()))  return false;
   XBUFFER::SetHardwareUseLittleEndian(GEN_XSYSTEM.HardwareUseLittleEndian());
   #endif
-  
+
   #ifdef XSLEEP_ACTIVE
   if(!XSLEEP::SetInstance(GEN_NEW XESP32SLEEP())) return false;
   #endif
 
   if(!XRAND::SetInstance(GEN_NEW XESP32RAND())) return false;
-  
-  
+
+
   #ifdef XEEPROMMEMORYMANAGER_ACTIVE  
   XEEPROMMEMORYMANAGER::SetInstance(GEN_NEW XESP32EEPROMMEMORYMANAGER());
   if(!XEEPROMMEMORYMANAGER::GetIsInstanced()) return false;  
@@ -306,20 +302,20 @@ bool MAINPROCESP32::Factorys_End()
 
   if(DIOFACTORY::GetIsInstanced()) DIOFACTORY::DelInstance();
   #endif
-    
+
   #ifdef XEEPROMMEMORYMANAGER_ACTIVE    
   if(XEEPROMMEMORYMANAGER::GetIsInstanced()) XEEPROMMEMORYMANAGER::DelInstance();
   #endif
-  
+
   #ifdef XEEPROMMEMORYMANAGER_ACTIVE
   XEEPROMMEMORYMANAGER::DelInstance();
   #endif
-  
+
   XPATHSMANAGER::DelInstance();
 
   XTRANSLATION::DelInstance();
   XTRANSLATION_GEN::DelInstance();
-  
+
   XRAND::DelInstance();
 
   #ifdef XSLEEP_ACTIVE
@@ -329,17 +325,17 @@ bool MAINPROCESP32::Factorys_End()
   #ifdef XSYSTEM_ACTIVE  
   XSYSTEM::DelInstance();
   #endif
-  
+
   #ifdef XPUBLISHER_ACTIVE
   XPUBLISHER::DelInstance();
   #endif
-    
+
   #ifdef XTHREADCOLLECTED_ACTIVE
   XTHREADSCOLLECTEDMANAGER::DelInstance();
   #endif
 
   XFACTORY::DelInstance();
-  
+
   return true;
 }
 
@@ -358,7 +354,6 @@ void MAINPROCESP32::Clean()
 }
 
 
-
 /*---- MAIN FUNCTIONS ------------------------------------------------------------------------------------------------*/
 
 
@@ -375,7 +370,7 @@ int main()
 {
   int status = 0;
 
-  
+
   #ifdef APPFLOW_ACTIVE
   if(!mainprocesp32.Ini(&GEN_appmain, APPFLOWBASE_MODE_TYPE_APPLICATION))
   #else

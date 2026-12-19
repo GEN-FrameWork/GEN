@@ -13,10 +13,10 @@
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
 * the rights to use, copy, modify, merge, publish, distribute, sublicense, and/ or sell copies of the Software,
 * and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
-* 
+*
 * The above copyright notice and this permission notice shall be included in all copies or substantial portions of
 * the Software.
-* 
+*
 * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO
 * THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.IN NO EVENT SHALL THE
 * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
@@ -38,7 +38,6 @@
 #include "MainLibrary.h"
 
 #include "APPFlowBase.h"
-
 
 
 /*---- DEFINES & ENUMS  ----------------------------------------------------------------------------------------------*/
@@ -84,7 +83,7 @@ class MAINPROC
 
     void*                         GetHandle               ();
     void                          SetHandle               (void* handle);
-	
+
 		#ifndef MICROCONTROLLER
     bool                          CreateParams            (int nparams, char* params[]);
     bool                          CreateParams            (int nparams, XCHAR* params[]);
@@ -93,10 +92,10 @@ class MAINPROC
 
     XVECTOR<XSTRING*>*            GetExecParams           ();
     bool                          DeleteAllExecParams     ();
-		
+
     XPATH*                        GetXPathExec            ();
 		#endif
-		
+
     virtual bool                  Factorys_Ini            ();
     virtual bool                  Factorys_End            ();
 
@@ -108,7 +107,7 @@ class MAINPROC
     XVECTOR<XSTRING*>             execparams;
     XPATH                         xpathexec;
 		#endif
-	
+
     APPFLOWMAIN*                  appmain;
 
   private:
@@ -120,8 +119,6 @@ class MAINPROC
 };
 
 
-
-
 /*---- INLINE FUNCTIONS + PROTOTYPES ---------------------------------------------------------------------------------*/
 
 extern    MAIN_FUNCTION_TYPE    Main_Proc_PlatformIni;
@@ -129,7 +126,4 @@ extern    MAIN_FUNCTION_TYPE    Main_Proc_Ini;
 extern    MAIN_FUNCTION_TYPE    Main_Proc_Update;
 extern    MAIN_FUNCTION_TYPE    Main_Proc_End;
 extern    MAIN_FUNCTION_TYPE    Main_Proc_PlatformEnd;
-
-
-
 

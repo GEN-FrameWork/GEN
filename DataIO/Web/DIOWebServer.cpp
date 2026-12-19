@@ -13,10 +13,10 @@
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
 * the rights to use, copy, modify, merge, publish, distribute, sublicense, and/ or sell copies of the Software,
 * and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
-* 
+*
 * The above copyright notice and this permission notice shall be included in all copies or substantial portions of
 * the Software.
-* 
+*
 * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO
 * THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.IN NO EVENT SHALL THE
 * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
@@ -30,7 +30,6 @@
 
 #include "GEN_Defines.h"
 #include "XTranslation_GEN.h"
-
 
 
 /*---- INCLUDES ------------------------------------------------------------------------------------------------------*/
@@ -60,21 +59,15 @@
 #include "DIOWebServer_XEvent.h"
 
 
-
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
 #include "GEN_Control.h"
 
 
-
-
 /*---- GENERAL VARIABLE ----------------------------------------------------------------------------------------------*/
 
 
-
 /*---- CLASS MEMBERS -------------------------------------------------------------------------------------------------*/
-
-
 
 
 /**-------------------------------------------------------------------------------------------------------------------
@@ -245,17 +238,15 @@ bool DIOWEBSERVER_HEADER::CreateContentType(XSTRING* resource, XSTRING& contentt
 * --------------------------------------------------------------------------------------------------------------------*/
 bool DIOWEBSERVER_HEADER::Create(XSTRING* resource, int version, int subversion, DIOWEBHEADER_RESULT result, int size, XSTRING* entitytag, bool isplayable, bool password, bool connectionkeepalive)
 {
-  /*
-      Accept - Ranges:bytes
-      Connection : Keep - Alive
-      Content - Length : 6
-      Content - Type : text / html
-      Date : Mon, 06 Nov 2017 11 : 21 : 24 GMT
-      ETag : "6-55d4e3b3b9f20"
-      Keep - Alive : timeout = 5, max = 93
-      Last - Modified : Mon, 06 Nov 2017 10 : 51 : 06 GMT
-      Server : Apache / 2.4.23 (Win64)PHP / 5.6.25
-  */
+  // Accept - Ranges:bytes
+  // Connection : Keep - Alive
+  // Content - Length : 6
+  // Content - Type : text / html
+  // Date : Mon, 06 Nov 2017 11 : 21 : 24 GMT
+  // ETag : "6-55d4e3b3b9f20"
+  // Keep - Alive : timeout = 5, max = 93
+  // Last - Modified : Mon, 06 Nov 2017 10 : 51 : 06 GMT
+  // Server : Apache / 2.4.23 (Win64)PHP / 5.6.25
 
   XSTRING line;
   line.Format(NL("HTTP/%d.%d %d "), version, subversion, result);
@@ -378,30 +369,23 @@ bool DIOWEBSERVER_HEADER::Create(XSTRING* resource, int version, int subversion,
 
     }
 
-  /*
-  AddLine(NL("Access-Control-Allow-Headers: DNT,X-CustomHeader,Keep-Alive,User-Agent,X-Requested-With,If-Modified-Since,Cache-Control,Content-Type,Content-Encoding,Vary"));
-  AddLine(NL("Vary : Accept-Encoding"));
-
-  connection->SetActualEncodingFlag(DIOWEBSERVER_ENCODINGFLAGS_NONE);
-
-  bool validsize = false;
-
-  if(size > 100)  validsize = true;
-  if(size == -1)  validsize = true;
-
-  if(request->IsAcceptedEncodingFlag(DIOWEBSERVER_ENCODINGFLAGS_GZIP))
-    {
-      if(webserver->IsIncludedEncodingFlag(DIOWEBSERVER_ENCODINGFLAGS_GZIP))
-        {
-          if((validsize) && (isplayable))
-            {
-              connection->SetActualEncodingFlag(DIOWEBSERVER_ENCODINGFLAGS_GZIP);
-              AddLine(NL("Content-Encoding: gzip"));
-
-            }
-        }
-    }
-  */
+  // AddLine(NL("Access-Control-Allow-Headers: DNT,X-CustomHeader,Keep-Alive,User-Agent,X-Requested-With,If-Modified-Since,Cache-Control,Content-Type,Content-Encoding,Vary"));
+  // AddLine(NL("Vary : Accept-Encoding"));
+  // connection->SetActualEncodingFlag(DIOWEBSERVER_ENCODINGFLAGS_NONE);
+  // bool validsize = false;
+  // if(size > 100)  validsize = true;
+  // if(size == -1)  validsize = true;
+  // if(request->IsAcceptedEncodingFlag(DIOWEBSERVER_ENCODINGFLAGS_GZIP))
+  // {
+  // if(webserver->IsIncludedEncodingFlag(DIOWEBSERVER_ENCODINGFLAGS_GZIP))
+  // {
+  // if((validsize) && (isplayable))
+  // {
+  // connection->SetActualEncodingFlag(DIOWEBSERVER_ENCODINGFLAGS_GZIP);
+  // AddLine(NL("Content-Encoding: gzip"));
+  // }
+  // }
+  // }
 
   return true;
 }
@@ -1396,10 +1380,10 @@ bool DIOWEBSERVER_CONNECTION::Ini(DIOWEBSERVER* webserver, DIOSTREAMTCPIPCONFIG*
 
   xtimerconnection=GEN_XFACTORY.CreateTimer();
   if(!xtimerconnection)      return false;
-  
+
   xtimerdisconnection=GEN_XFACTORY.CreateTimer();
   if(!xtimerdisconnection)   return false;
-    
+
   nresourcesprocessed = 0;
 
   diostream = (DIOSTREAMTCPIP*)GEN_DIOFACTORY.CreateStreamIO(diostreamcfg);
@@ -1604,7 +1588,7 @@ bool DIOWEBSERVER_CONNECTION::Receiver(XBYTE* buffer, XDWORD& size, int timeout)
 
   XTIMER* xtimerout=GEN_XFACTORY.CreateTimer();
   if(!xtimerout)  return false;
-  
+
   bool status = true;
 
   while(1)
@@ -1806,12 +1790,12 @@ bool DIOWEBSERVER_CONNECTION::WebSocket_Write(XCHAR* string, int timeout)
   _string = string;
 
   WebSocket_CreateHeader(DIOWEBSERVER_WEBSOCKET_OPCODE_TEXT_FRAME, _string.GetSize(), data);
-       
+
   XBUFFER charstr;
-  
+
   _string.ConvertToASCII(charstr); 
   data.Add((XBYTE*)charstr.Get(), _string.GetSize());
-  
+
   return Send(data, timeout);
 }
 
@@ -1900,10 +1884,10 @@ bool DIOWEBSERVER_CONNECTION::WebSocket_WritePingPong(bool isping, XCHAR* string
   WebSocket_CreateHeader((isping?DIOWEBSERVER_WEBSOCKET_OPCODE_PING:DIOWEBSERVER_WEBSOCKET_OPCODE_PONG), _string.GetSize(), data);
 
   XBUFFER charstr;
-  
+
   _string.ConvertToASCII(charstr);
   data.Add((XBYTE*)charstr.Get(), _string.GetSize());
-  
+
   return Send(data, timeout);
 }
 
@@ -2086,12 +2070,6 @@ int DIOWEBSERVER_CONNECTION::GetReferenceCount() const
 
   return count;
 }
-
-
-
-
-
-
 
 
 /**-------------------------------------------------------------------------------------------------------------------
@@ -2332,10 +2310,10 @@ bool DIOWEBSERVER_CONNECTION::WebSocket_CreateAcceptKey(XSTRING& key, XSTRING& r
   if(!sha1) return false;
 
   XBUFFER charstr;
-  
+
   resultbrute.ConvertToASCII(charstr);
   status = sha1->Do((XBYTE*)charstr.Get(), resultbrute.GetSize());
-  
+
   sha1->GetResult()->ConvertToBase64(result);
 
   GEN_DELETE sha1;
@@ -2835,6 +2813,7 @@ bool DIOWEBSERVER_CONNECTION::DIOWEBSERVER_HeaderNameIs(XSTRING& line, XDWORD co
   return true;
 }
 
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         bool DIOWEBSERVER_CONNECTION::DIOWEBSERVER_HeaderNameCharacterIsValid(XCHAR character)
@@ -2860,6 +2839,7 @@ bool DIOWEBSERVER_CONNECTION::DIOWEBSERVER_HeaderNameCharacterIsValid(XCHAR char
       default: return false;
     }
 }
+
 
 bool DIOWEBSERVER_CONNECTION::DIOWEBSERVER_RequestFraming_Get(DIOWEBHEADER& header, XDWORD maximumbodysize, XDWORD& contentlength)
 {
@@ -2918,6 +2898,8 @@ bool DIOWEBSERVER_CONNECTION::DIOWEBSERVER_RequestFraming_Get(DIOWEBHEADER& head
 
   return true;
 }
+
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         bool DIOWEBSERVER_CONNECTION::DIOWEBSERVER_RequestFraming_Get(DIOWEBHEADER& header, XDWORD maximumbodysize, XDWORD& contentlength)
@@ -3125,7 +3107,7 @@ bool DIOWEBSERVER::Ini_Internal(DIOSTREAMTCPIPCONFIG* newcfg, int port, bool doi
 
   xtimercontrol=GEN_XFACTORY.CreateTimer();
   if(!xtimercontrol) return false;
-  
+
   diostreamcfg->SetMode(DIOSTREAMMODE_SERVER);
   diostreamcfg->GetLocalIP()->Set(this->addrlocal);
   diostreamcfg->SetRemotePort(port);
@@ -3161,8 +3143,8 @@ bool DIOWEBSERVER::Ini_Internal(DIOSTREAMTCPIPCONFIG* newcfg, int port, bool doi
                 }
 
               diostream->Close();
-            
-          
+
+
             } else status = false;
 
           GEN_DIOFACTORY.DeleteStreamIO(diostream);
@@ -3837,7 +3819,7 @@ DIOWEBSERVER_CONNECTION* DIOWEBSERVER::Websocket_GetConnection(XCHAR* protocol)
 DIOWEBSERVER_CONNECTION* DIOWEBSERVER::Websocket_GetConnection(XCHAR* protocol, int version)
 {
   if(connections.IsEmpty()) return NULL;
- 
+
   websocket_search_indexconnection = 0;
   websocket_search_protocol        = protocol;
   websocket_search_version         = version;

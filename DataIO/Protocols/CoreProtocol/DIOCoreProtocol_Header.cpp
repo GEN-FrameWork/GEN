@@ -13,10 +13,10 @@
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
 * the rights to use, copy, modify, merge, publish, distribute, sublicense, and/ or sell copies of the Software,
 * and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
-* 
+*
 * The above copyright notice and this permission notice shall be included in all copies or substantial portions of
 * the Software.
-* 
+*
 * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO
 * THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.IN NO EVENT SHALL THE
 * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
@@ -29,7 +29,6 @@
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
 #include "GEN_Defines.h"
-
 
 
 /*---- INCLUDES ------------------------------------------------------------------------------------------------------*/
@@ -45,16 +44,12 @@
 #include "CompressManager.h"
 
 
-
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
 #include "GEN_Control.h"
 
 
-
-
 /*---- GENERAL VARIABLE ----------------------------------------------------------------------------------------------*/
-
 
 
 /*---- CLASS MEMBERS -------------------------------------------------------------------------------------------------*/
@@ -257,7 +252,7 @@ DIOCOREPROTOCOL_HEADER_OPERATION DIOCOREPROTOCOL_HEADER::GetOperation()
   return operation;
 }
 
-    
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         void DIOCOREPROTOCOL_HEADER::SetOperation(DIOCOREPROTOCOL_HEADER_OPERATION operation)
@@ -307,7 +302,7 @@ bool DIOCOREPROTOCOL_HEADER::GetOperationToString(XSTRING& operationstr)
 
   return operationstr.IsEmpty()?false:true;
 }
-    
+
 
 /**-------------------------------------------------------------------------------------------------------------------
 * 
@@ -837,9 +832,9 @@ bool DIOCOREPROTOCOL_HEADER::CopyFrom(DIOCOREPROTOCOL_HEADER* header)
     {
       return false;
     }
-  
+
   ID_message.CopyFrom((*header->GetIDMessage()));
-  
+
   message_type          = header->GetMessageType();
 
   operation             = header->GetOperation();
@@ -847,9 +842,9 @@ bool DIOCOREPROTOCOL_HEADER::CopyFrom(DIOCOREPROTOCOL_HEADER* header)
   protocol_id           = header->GetProtocolID()->Get();
 
   datetime_send->CopyFrom(header->GetDateTimeSend());
-    
+
   content_type          = header->GetContentType(); 
- 
+
   block_index           = header->GetBlockIndex();
   block_amount          = header->GetBlockAmount();
   content_size          = header->GetContentSize();
@@ -879,17 +874,17 @@ bool DIOCOREPROTOCOL_HEADER::CopyTo(DIOCOREPROTOCOL_HEADER* header)
     {
       return false;
     }
-  
+
   ID_message.CopyTo((*header->GetIDMessage()));  
-  
+
   header->SetMessageType(message_type);
-  
+
   header->SetOperation(operation);
   header->GetOperationParam()->Set(operation_param);
   header->GetProtocolID()->Set(protocol_id);
 
   datetime_send->CopyTo(header->GetDateTimeSend());
-    
+
   header->SetContentType(content_type); 
 
   header->SetBlockIndex(block_index);
@@ -925,7 +920,7 @@ bool DIOCOREPROTOCOL_HEADER::Compare(DIOCOREPROTOCOL_HEADER* header)
     {
       return false;
     }
- 
+
   if(message_type != header->GetMessageType())
     {
       return false;
@@ -950,12 +945,12 @@ bool DIOCOREPROTOCOL_HEADER::Compare(DIOCOREPROTOCOL_HEADER* header)
     {
       return false;
     }
-    
+
   if(content_type != header->GetContentType())
     {
       return false;
     }
- 
+
   if(block_index != header->GetBlockIndex())
     {
       return false;
@@ -1013,14 +1008,14 @@ bool DIOCOREPROTOCOL_HEADER::Serialize()
   #else    
     Primitive_Add<int>(message_type, DIOCOREPROTOCOL_HEADER_VAR_MESSAGE_TYPE);
   #endif
-  
+
   #ifdef DIOCOREPROTOCOL_HUMANFORMAT_ACTIVE           
     GetOperationToString(string);  
     Primitive_Add<XSTRING*>(&string, DIOCOREPROTOCOL_HEADER_VAR_OPERATION);    
   #else    
     Primitive_Add<int>(operation, DIOCOREPROTOCOL_HEADER_VAR_OPERATION);
   #endif
-  
+
   Primitive_Add<XSTRING*>(&operation_param, DIOCOREPROTOCOL_HEADER_VAR_OPERATION_PARAM);
 
   Primitive_Add<XSTRING*>(&protocol_id, DIOCOREPROTOCOL_HEADER_VAR_PROTOCOL_ID);
@@ -1035,15 +1030,15 @@ bool DIOCOREPROTOCOL_HEADER::Serialize()
   #else
     Primitive_Add<int>(content_type, DIOCOREPROTOCOL_HEADER_VAR_CONTENT_TYPE);
   #endif  
-  
+
   Primitive_Add<XDWORD>(block_index, DIOCOREPROTOCOL_HEADER_VAR_BLOCK_INDEX);
 
   Primitive_Add<XDWORD>(block_amount, DIOCOREPROTOCOL_HEADER_VAR_BLOCK_AMOUNT);
-      
+
   Primitive_Add<XDWORD>(content_size, DIOCOREPROTOCOL_HEADER_VAR_CONTENT_SIZE);
 
   Primitive_Add<XDWORD>(content_compresssize, DIOCOREPROTOCOL_HEADER_VAR_CONTENT_COMPRESSSIZE);
-   
+
   string.Format(NL("%08X"), content_CRC32);
   Primitive_Add<XSTRING*>(&string, DIOCOREPROTOCOL_HEADER_VAR_CONTENT_CRC32);
 
@@ -1063,7 +1058,7 @@ bool DIOCOREPROTOCOL_HEADER::Serialize()
 bool DIOCOREPROTOCOL_HEADER::Deserialize()
 {
   XSTRING string;
-  
+
   string.Empty();
   Primitive_Extract<XSTRING>(string, DIOCOREPROTOCOL_HEADER_VAR_ID_MESSAGE);
   ID_message.SetFromString(string);
@@ -1074,7 +1069,7 @@ bool DIOCOREPROTOCOL_HEADER::Deserialize()
   #else
     Primitive_Extract<int>((int&)message_type, DIOCOREPROTOCOL_HEADER_VAR_MESSAGE_TYPE);
   #endif
-  
+
   #ifdef DIOCOREPROTOCOL_HUMANFORMAT_ACTIVE
     Primitive_Extract<XSTRING>(string, DIOCOREPROTOCOL_HEADER_VAR_OPERATION);
     GetOperationFromString(&string, operation);    
@@ -1091,7 +1086,7 @@ bool DIOCOREPROTOCOL_HEADER::Deserialize()
   datetime_send->SetIsLocal(false);
   datetime_send->GetDateTimeFromStringISO8601(string, XDATETIME_FORMAT_ISO8601_STANDARD | XDATETIME_FORMAT_TIMEWITHMILLISECONDS | XDATETIME_FORMAT_ISO8601_UTC);
   datetime_send->SetIsLocal(false);
-  
+
   #ifdef DIOCOREPROTOCOL_HUMANFORMAT_ACTIVE
     Primitive_Extract<XSTRING>(string, DIOCOREPROTOCOL_HEADER_VAR_CONTENT_TYPE);
     GetContentTypeFromString(&string, content_type); 
@@ -1104,13 +1099,13 @@ bool DIOCOREPROTOCOL_HEADER::Deserialize()
   Primitive_Extract<XDWORD>(block_amount, DIOCOREPROTOCOL_HEADER_VAR_BLOCK_AMOUNT);
 
   Primitive_Extract<XDWORD>(content_size, DIOCOREPROTOCOL_HEADER_VAR_CONTENT_SIZE);
-         
+
   Primitive_Extract<XDWORD>(content_compresssize, DIOCOREPROTOCOL_HEADER_VAR_CONTENT_COMPRESSSIZE);
-  
+
   string.Empty();
   Primitive_Extract<XSTRING>(string, DIOCOREPROTOCOL_HEADER_VAR_CONTENT_CRC32);
   string.UnFormat(NL("%08X"), &content_CRC32);
-   
+
   return true;
 }
 
@@ -1139,7 +1134,4 @@ void DIOCOREPROTOCOL_HEADER::Clean()
   serializationformat   = DIOCOREPROTOCOL_SERIALIZATIONFORMAT_JSON;
   serializationmethod   = NULL;
 }
-
-    
-
 

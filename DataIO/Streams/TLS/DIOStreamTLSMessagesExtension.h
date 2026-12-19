@@ -13,10 +13,10 @@
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
 * the rights to use, copy, modify, merge, publish, distribute, sublicense, and/ or sell copies of the Software,
 * and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
-* 
+*
 * The above copyright notice and this permission notice shall be included in all copies or substantial portions of
 * the Software.
-* 
+*
 * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO
 * THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.IN NO EVENT SHALL THE
 * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
@@ -31,7 +31,6 @@
 /*---- INCLUDES ------------------------------------------------------------------------------------------------------*/
 
 #include "DIOStreamTLSMessages.h"
-
 
 
 /*---- DEFINES & ENUMS  ----------------------------------------------------------------------------------------------*/
@@ -76,20 +75,20 @@ class DIOSTREAMTLS_MSG_EXTENSION : public DIOSTREAMTLS_MSG_INTERFACE
   public:
                                                           DIOSTREAMTLS_MSG_EXTENSION                        ();
     virtual                                              ~DIOSTREAMTLS_MSG_EXTENSION                        ();
-                                                          
+
     XWORD                                                 GetType                                           ();                                            
     void                                                  SetType                                           (XWORD type);
-                                                          
+
     XWORD                                                 GetLength                                         ();                                          
     void                                                  SetLength                                         (XWORD length);
-    
+
     virtual bool                                          SetToBuffer                                       (XBUFFER& buffer, bool showdebug);                                           
     virtual bool                                          GetFromBuffer                                     (XBUFFER& buffer, bool showdebug);
-     
+
   private:
 
     void                                                  Clean                                             ();
-    
+
     XWORD                                                 type;
     XWORD                                                 length;    
 };   
@@ -112,17 +111,17 @@ class DIOSTREAMTLS_MSG_EXTENSION_LIST : public DIOSTREAMTLS_MSG_EXTENSION
                                                           {
                                                             return list_length;
                                                           }
-                                                         
+
     void                                                  List_SetLength                                    (S list_length)
                                                           {
                                                             this->list_length = list_length;
                                                           }
-    
+
     XVECTOR<T>*                                           List_Get                                          ()  
                                                           {
                                                             return &list;
                                                           }
-                                                       
+
     bool                                                  List_Add                                          (T element)
                                                           {
                                                             XDWORD size = (list.GetSize() + 1) * sizeof(T);
@@ -153,7 +152,7 @@ class DIOSTREAMTLS_MSG_EXTENSION_LIST : public DIOSTREAMTLS_MSG_EXTENSION
 
                                                             return true;
                                                           }
-    
+
     bool                                                  CopyTo                                            (DIOSTREAMTLS_MSG_EXTENSION_LIST* extension)
                                                           {
                                                             if(!extension)
@@ -199,7 +198,7 @@ class DIOSTREAMTLS_MSG_EXTENSION_LIST : public DIOSTREAMTLS_MSG_EXTENSION
 
                                                             return true;
                                                           }
-                                                                                                                
+
     bool                                                  SetToBuffer                                       (XBUFFER& buffer, bool showdebug)
                                                           {
                                                             XDWORD size = list.GetSize() * sizeof(T);
@@ -279,7 +278,7 @@ class DIOSTREAMTLS_MSG_EXTENSION_LIST : public DIOSTREAMTLS_MSG_EXTENSION
 
                                                             return buffer.IsEmpty();
                                                           }                                                        
-                                               
+
   private:
 
     void                                                  Clean                                             ()
@@ -287,7 +286,7 @@ class DIOSTREAMTLS_MSG_EXTENSION_LIST : public DIOSTREAMTLS_MSG_EXTENSION
                                                             list.DeleteAll();
                                                             list_length = 0;
                                                           }
-                                                           
+
     S                                                     list_length;
     XVECTOR<T>                                            list;
 };   
@@ -300,7 +299,7 @@ class DIOSTREAMTLS_MSG_EXTENSION_SNI_SERVERNAME : public DIOSTREAMTLS_MSG_INTERF
 
     XWORD                                                 Name_GetType                                      ();                                            
     void                                                  Name_SetType                                      (XWORD name_type);
-                                                          
+
     XWORD                                                 Name_GetLength                                    ();                                          
     void                                                  Name_SetLength                                    (XWORD name_length);
 
@@ -336,10 +335,10 @@ class DIOSTREAMTLS_MSG_EXTENSION_SNI : public DIOSTREAMTLS_MSG_EXTENSION
 
     bool                                                  CopyTo                                            (DIOSTREAMTLS_MSG_EXTENSION_SNI* extension);  
     bool                                                  CopyFrom                                          (DIOSTREAMTLS_MSG_EXTENSION_SNI* extension);  
-                                                       
+
     bool                                                  SetToBuffer                                       (XBUFFER& buffer, bool showdebug);                                           
     bool                                                  GetFromBuffer                                     (XBUFFER& buffer, bool showdebug);
-                                               
+
   private:
 
     void                                                  Clean                                             ();   
@@ -354,7 +353,7 @@ class DIOSTREAMTLS_MSG_EXTENSION_SUPPORTEDGROUPS : public DIOSTREAMTLS_MSG_EXTEN
   public:
                                                           DIOSTREAMTLS_MSG_EXTENSION_SUPPORTEDGROUPS        ();
     virtual                                              ~DIOSTREAMTLS_MSG_EXTENSION_SUPPORTEDGROUPS        ();
-                                                
+
 };
 
 
@@ -363,7 +362,7 @@ class DIOSTREAMTLS_MSG_EXTENSION_ECPOINTFORMATS : public DIOSTREAMTLS_MSG_EXTENS
   public:
                                                           DIOSTREAMTLS_MSG_EXTENSION_ECPOINTFORMATS         ();
     virtual                                              ~DIOSTREAMTLS_MSG_EXTENSION_ECPOINTFORMATS         ();
-                                                
+
 };
 
 class DIOSTREAMTLS_MSG_EXTENSION_SIGNATUREALGORITHMS : public DIOSTREAMTLS_MSG_EXTENSION_LIST<XWORD, XWORD>
@@ -371,7 +370,7 @@ class DIOSTREAMTLS_MSG_EXTENSION_SIGNATUREALGORITHMS : public DIOSTREAMTLS_MSG_E
   public:
                                                           DIOSTREAMTLS_MSG_EXTENSION_SIGNATUREALGORITHMS    ();
     virtual                                              ~DIOSTREAMTLS_MSG_EXTENSION_SIGNATUREALGORITHMS    ();
-                                                
+
 };
 
 class DIOSTREAMTLS_MSG_EXTENSION_SIGNATUREALGORITHMSCERT : public DIOSTREAMTLS_MSG_EXTENSION_LIST<XWORD, XWORD>
@@ -403,14 +402,14 @@ class DIOSTREAMTLS_MSG_EXTENSION_ALPN : public DIOSTREAMTLS_MSG_EXTENSION
 
     bool                                                  CopyTo                                            (DIOSTREAMTLS_MSG_EXTENSION_ALPN* extension);  
     bool                                                  CopyFrom                                          (DIOSTREAMTLS_MSG_EXTENSION_ALPN* extension);  
-                                                       
+
     bool                                                  SetToBuffer                                       (XBUFFER& buffer, bool showdebug);                                           
     bool                                                  GetFromBuffer                                     (XBUFFER& buffer, bool showdebug);
-                                               
+
   private:
 
     void                                                  Clean                                             ();   
-    
+
     XWORD                                                 list_length;
     XBUFFER                                               list_buffer;                                                
 };
@@ -424,10 +423,10 @@ class DIOSTREAMTLS_MSG_EXTENSION_EMS : public DIOSTREAMTLS_MSG_EXTENSION
 
     bool                                                  CopyTo                                            (DIOSTREAMTLS_MSG_EXTENSION_EMS* extension);  
     bool                                                  CopyFrom                                          (DIOSTREAMTLS_MSG_EXTENSION_EMS* extension);  
-                                                       
+
     bool                                                  SetToBuffer                                       (XBUFFER& buffer, bool showdebug);                                           
     bool                                                  GetFromBuffer                                     (XBUFFER& buffer, bool showdebug);
-                                              
+
   private:
 
     void                                                  Clean                                             ();   
@@ -438,7 +437,7 @@ class DIOSTREAMTLS_MSG_EXTENSION_SUPPORTEDVERSIONS : public DIOSTREAMTLS_MSG_EXT
   public:
                                                           DIOSTREAMTLS_MSG_EXTENSION_SUPPORTEDVERSIONS      ();
     virtual                                              ~DIOSTREAMTLS_MSG_EXTENSION_SUPPORTEDVERSIONS      ();
-                                                
+
 };
 
 class DIOSTREAMTLS_MSG_EXTENSION_SUPPORTEDVERSIONS_SERVER : public DIOSTREAMTLS_MSG_EXTENSION
@@ -465,7 +464,7 @@ class DIOSTREAMTLS_MSG_EXTENSION_PSKKEYEXCHANGEMODES : public DIOSTREAMTLS_MSG_E
   public:
                                                           DIOSTREAMTLS_MSG_EXTENSION_PSKKEYEXCHANGEMODES    ();
     virtual                                              ~DIOSTREAMTLS_MSG_EXTENSION_PSKKEYEXCHANGEMODES    ();
-                                                
+
 };
 
 class DIOSTREAMTLS_MSG_EXTENSION_KEY
@@ -474,7 +473,6 @@ class DIOSTREAMTLS_MSG_EXTENSION_KEY
                                                           DIOSTREAMTLS_MSG_EXTENSION_KEY                    ();
     virtual                                              ~DIOSTREAMTLS_MSG_EXTENSION_KEY                    ();
 
-    
 
     XWORD                                                 GetKeyType                                        ();
     void                                                  SetKeyType                                        (XWORD keytype);
@@ -514,10 +512,10 @@ class DIOSTREAMTLS_MSG_EXTENSION_KEYSHARE : public DIOSTREAMTLS_MSG_EXTENSION
 
     bool                                                  CopyTo                                            (DIOSTREAMTLS_MSG_EXTENSION_KEYSHARE* extension);  
     bool                                                  CopyFrom                                          (DIOSTREAMTLS_MSG_EXTENSION_KEYSHARE* extension);  
-                                                       
+
     bool                                                  SetToBuffer                                       (XBUFFER& buffer, bool showdebug);                                           
     bool                                                  GetFromBuffer                                     (XBUFFER& buffer, bool showdebug);
-                                               
+
   private:
 
     void                                                  Clean                                             ();   
@@ -666,8 +664,6 @@ class DIOSTREAMTLS_MSG_EXTENSION_UNKNOWN : public DIOSTREAMTLS_MSG_EXTENSION
 
     XBUFFER                                               data;
 };
-
-
 
 
 /*---- INLINE FUNCTIONS + PROTOTYPES ---------------------------------------------------------------------------------*/

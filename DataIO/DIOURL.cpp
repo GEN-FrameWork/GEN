@@ -13,10 +13,10 @@
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
 * the rights to use, copy, modify, merge, publish, distribute, sublicense, and/ or sell copies of the Software,
 * and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
-* 
+*
 * The above copyright notice and this permission notice shall be included in all copies or substantial portions of
 * the Software.
-* 
+*
 * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO
 * THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.IN NO EVENT SHALL THE
 * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
@@ -31,7 +31,6 @@
 #include "GEN_Defines.h"
 
 
-
 /*---- INCLUDES ------------------------------------------------------------------------------------------------------*/
 
 #include "DIOURL.h"
@@ -41,28 +40,15 @@
 #include "DIODNSResolver.h"
 
 
-
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
 #include "GEN_Control.h"
 
 
-
-
 /*---- GENERAL VARIABLE ----------------------------------------------------------------------------------------------*/
 
 
-
 /*---- CLASS MEMBERS -------------------------------------------------------------------------------------------------*/
-
-
-
-
-
-
-
-
-
 
 
 /**-------------------------------------------------------------------------------------------------------------------
@@ -404,10 +390,10 @@ bool DIOURL::IsAURL()
   for(XDWORD c=0; c<size; c++)
     {
       if(!text[c]) break;
-  
+
       if((text[c] >= _C('0')) && (text[c] <= '9') || (text[c] == _C('.'))) 
         {
-          
+
 
         }
        else
@@ -458,7 +444,7 @@ bool DIOURL::ResolveURL(XSTRING& IPstring)
 
   DIOIP IP;
   bool  status = false;
- 
+
   status = GEN_DIODNSRESOLVER.ResolveURL(Get(), IP, DIODNSPROTOCOL_TYPEQUERY_A);
   if(status)  IP.GetXString(IPstring);
 
@@ -1126,6 +1112,7 @@ bool DIOURL::DIOURL_IsIPv4Range(const XCHAR* host, XDWORD length)
   return (parts == 3) && digits;
 }
 
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         bool DIOURL::DIOURL_IsIPv4(XCHAR* host)
@@ -1144,6 +1131,7 @@ bool DIOURL::DIOURL_IsIPv4(XCHAR* host)
   while(host[length]) length++;
   return DIOURL::DIOURL_IsIPv4Range(host, length);
 }
+
 
 /**-------------------------------------------------------------------------------------------------------------------
 * 
@@ -1234,6 +1222,7 @@ bool DIOURL::DIOURL_IsIPv6(XCHAR* host)
   return compressed?(groups < 8):(groups == 8);
 }
 
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         bool DIOURL::DIOURL_IDNACodePointAllowed(XDWORD point, bool first)
@@ -1261,6 +1250,7 @@ bool DIOURL::DIOURL_IDNACodePointAllowed(XDWORD point, bool first)
   return true;
 }
 
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         XBYTE DIOURL::DIOURL_PunycodeDigit(XDWORD digit)
@@ -1276,6 +1266,7 @@ XBYTE DIOURL::DIOURL_PunycodeDigit(XDWORD digit)
 {
   return (XBYTE)((digit < 26)?(_C('a') + digit):(_C('0') + digit - 26));
 }
+
 
 /**-------------------------------------------------------------------------------------------------------------------
 * 
@@ -1298,6 +1289,7 @@ XDWORD DIOURL::DIOURL_PunycodeAdapt(XDWORD delta, XDWORD points, bool first)
   while(delta > 455) { delta /= 35; k += 36; }
   return k + ((36 * delta) / (delta + 38));
 }
+
 
 bool DIOURL::DIOURL_PunycodeLabel(XSTRING& label, XSTRING& output)
 {
@@ -1386,6 +1378,8 @@ bool DIOURL::DIOURL_PunycodeLabel(XSTRING& label, XSTRING& output)
   output = encoded;
   return true;
 }
+
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         bool DIOURL::DIOURL_PunycodeLabel(XSTRING& label, XSTRING& output)

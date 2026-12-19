@@ -1,13 +1,13 @@
 /**-------------------------------------------------------------------------------------------------------------------
-*
+* 
 * @file       UI_Element_PropertyList.h
-*
+* 
 * @class      UI_ELEMENT_PROPERTYLIST
 * @brief      Name / Value property list (two columns, header, scrollable body, draggable column splitter)
 * @ingroup    USERINTERFACE
-*
+* 
 * @copyright  EndoraSoft. All rights reserved.
-*
+* 
 * @cond
 * Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
@@ -23,7 +23,7 @@
 * TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 * SOFTWARE.
 * @endcond
-*
+* 
 * --------------------------------------------------------------------------------------------------------------------*/
 
 #pragma once
@@ -56,7 +56,7 @@ struct UI_ELEMENT_PROPERTYLIST_ROW
 
   XSTRING                             name;
   XSTRING                             value;
-  XTIMER*                             xtimer_changed;             // Reset on Add/SetValue; draw uses GetMeasureSeconds()
+  XTIMER*                             xtimer_changed;
 
   bool                                MarkChanged                   ();
   bool                                IsChangedWithinSeconds        (XQWORD seconds);
@@ -93,7 +93,6 @@ class UI_ELEMENT_PROPERTYLIST : public UI_ELEMENT, public UI_PROPERTY_SCROLLEABL
     bool                              Add                           (XCHAR* name, XCHAR* value, bool markchanged = true);
     bool                              SetValue                      (XCHAR* name, XCHAR* value, bool markchanged = true);
 
-    // True while any row's change timer is still within the window (keeps redraw alive for red→normal).
     bool                              HasChangedHighlight           (XQWORD seconds);
 
     XDWORD                            GetRowCount                   ();
@@ -102,13 +101,12 @@ class UI_ELEMENT_PROPERTYLIST : public UI_ELEMENT, public UI_PROPERTY_SCROLLEABL
     double                            GetNameColumnWidth            ();
     void                              SetNameColumnWidth            (double namecolumnwidth);
 
-    // Splitter (all coordinates local to the element box: x from the left edge, y from the top edge, in design px).
     bool                              HitTestSplitter               (double local_x, double local_y, double box_w, double box_h);
     bool                              ScreenToLocal                 (int screen_x, int screen_y, double& local_x, double& local_y);
 
     bool                              IsSplitDragging               ();
     bool                              Split_BeginDrag               ();
-    bool                              Split_DragTo                  (double abs_x);                  // abs_x relative to element left
+    bool                              Split_DragTo                  (double abs_x);
     bool                              Split_EndDrag                 ();
 
   private:

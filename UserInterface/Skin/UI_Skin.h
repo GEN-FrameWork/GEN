@@ -13,10 +13,10 @@
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
 * the rights to use, copy, modify, merge, publish, distribute, sublicense, and/ or sell copies of the Software,
 * and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
-* 
+*
 * The above copyright notice and this permission notice shall be included in all copies or substantial portions of
 * the Software.
-* 
+*
 * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO
 * THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.IN NO EVENT SHALL THE
 * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
@@ -35,7 +35,6 @@
 
 #include "UI_Element.h"
 #include "UI_Background.h"
-
 
 
 /*---- DEFINES & ENUMS  ----------------------------------------------------------------------------------------------*/
@@ -140,13 +139,10 @@ class UI_SKIN
 
     XSTRING*                          GetRasterFont                         ();
     XSTRING*                          GetVectorFont                         ();
-    // Phase 1 font catalog (does not replace skin@vectorfont = default).
     bool                              FontCatalog_Add                       (XCHAR* logicalname, XCHAR* filename);
     XDWORD                            FontCatalog_GetSize                   ();
     UI_SKIN_FONT_ENTRY*               FontCatalog_Get                       (XDWORD index);
-    // Phase 4: true for "default" or a catalog logical name (not the TTF filename).
     bool                              FontCatalog_Has                       (XCHAR* logicalname);
-    // Phase 3: language → catalog logical face (empty / false = use default for that language).
     bool                              LanguageFont_Add                      (XDWORD languagecode, XCHAR* fontface);
     XDWORD                            LanguageFont_GetSize                  ();
     bool                              FontForLanguage                       (XDWORD languagecode, XSTRING& outface);
@@ -156,9 +152,9 @@ class UI_SKIN
     virtual double                    GetWidthString                        (XSTRING& string, XDWORD sizefont = 12);  
     virtual double                    GetHeightString                       (XCHAR* string, XDWORD sizefont = 12);  
     virtual double                    GetHeightString                       (XSTRING& string, XDWORD sizefont = 12);   
-	
+
     bool                              CalculateBoundaryLine                 (UI_ELEMENT* element, bool adjustsizemargin = false);
-        
+
     virtual bool                      CalculateBoundaryLine_Scroll          (UI_ELEMENT* element, bool adjustsizemargin = false);    
 	  virtual bool                      CalculateBoundaryLine_Text		        (UI_ELEMENT* element, bool adjustsizemargin = false);
     virtual bool                      CalculateBoundaryLine_TextBox	        (UI_ELEMENT* element, bool adjustsizemargin = false);
@@ -183,9 +179,9 @@ class UI_SKIN
     virtual bool                      CalculateBoundaryLine_ProgressRadial  (UI_ELEMENT* element, bool adjustsizemargin = false);
     virtual bool                      CalculateBoundaryLine_ProgressImage   (UI_ELEMENT* element, bool adjustsizemargin = false);
     virtual bool                      CalculateBoundaryLine_StatisticsChart (UI_ELEMENT* element, bool adjustsizemargin = false);
- 
+
     bool											        CalculeBoundaryLine_AllElements			  (UI_ELEMENT* element, bool recursive = true);
-      
+
     bool                              GetAddPositionScrollSteps             (UI_ELEMENT* element, double& x_positionwithscroll, double& y_positionwithscroll);
 
     virtual bool                      SetElementPosition                    (UI_ELEMENT* element, double x_position, double y_position);
@@ -194,7 +190,7 @@ class UI_SKIN
     bool                              Draw                                  (UI_ELEMENT* element);
 
     virtual bool                      RestoreOnHide                         (UI_ELEMENT* element);
-	  
+
     virtual bool                      Draw_Scroll                           (UI_ELEMENT* element);
 	  virtual bool                      Draw_Text		                          (UI_ELEMENT* element);	
     virtual bool                      Draw_TextBox	                        (UI_ELEMENT* element);
@@ -236,11 +232,5 @@ class UI_SKIN
 };
 
 
-
-
 /*---- INLINE FUNCTIONS + PROTOTYPES ---------------------------------------------------------------------------------*/
-
-
-
-
 

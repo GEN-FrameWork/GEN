@@ -3,7 +3,7 @@
 * @file       XTrace.h
 * 
 * @class      XTRACE
-* @brief      eXtended Utils Trace class 
+* @brief      eXtended Utils Trace class
 * @ingroup    XUTILS
 * 
 * @copyright  EndoraSoft. All rights reserved.
@@ -13,10 +13,10 @@
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
 * the rights to use, copy, modify, merge, publish, distribute, sublicense, and/ or sell copies of the Software,
 * and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
-* 
+*
 * The above copyright notice and this permission notice shall be included in all copies or substantial portions of
 * the Software.
-* 
+*
 * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO
 * THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.IN NO EVENT SHALL THE
 * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
@@ -43,7 +43,6 @@
 #include "XString.h"
 #include "XBuffer.h"
 #include "XMap.h"
-
 
 
 /*---- DEFINES & ENUMS  ----------------------------------------------------------------------------------------------*/
@@ -117,8 +116,6 @@ enum XTRACE_TYPE_STATUS_MSG
 
 #define XTRACE_IDMSGTESTS                   NL("#[TESTS_RESULT]# :")    
 
- 
-
 
 #define XTRACE_MAXCACHEREMOTEUDPIP          100
 
@@ -134,7 +131,6 @@ enum XTRACE_TYPE_STATUS_MSG
 #define XTRACE_COLOR_INFO                   XTRACE_COLOR_BLACK
 #define XTRACE_COLOR_WARNING                XTRACE_COLOR_PURPLE
 #define XTRACE_COLOR_ERROR                  XTRACE_COLOR_RED
-
 
 
 #define XTRACE_CRC16(ptrbuffer, buffersize, crc) { XBYTE*   buffer = ptrbuffer;                                                  \
@@ -173,7 +169,7 @@ enum XTRACE_TYPE_STATUS_MSG
   #define XTRACE_TESTS_EXISTS(ID)                                                                         XTRACE::instance->Tests_Exists(ID)
   #define XTRACE_TESTS_GETDESCRIPTION(ID, description)                                                    XTRACE::instance->Tests_GetDescription(ID, description)
   #define XTRACE_TESTS_DELETEALL                                                                          XTRACE::instance->Tests_DeleteAll()
-  
+
   #define XTRACE_CLEARSCREEN                                                                              XTRACE::instance->ClearScreen(0)
   #define XTRACE_CLEARALLSCREENS                                                                          XTRACE::instance->ClearScreen(1)
   #define XTRACE_CLEARMSGSSTATUS                                                                          XTRACE::instance->ClearMsgsStatus(0)
@@ -206,12 +202,12 @@ enum XTRACE_TYPE_STATUS_MSG
   #define XTRACE_SETLOCALIP(IP)
   #define XTRACE_RESOLVEALLRESOURCES
   #define XTRACE_PRINTHEADER(header)
-  
+
   #define XTRACE_CLEARSCREEN  
   #define XTRACE_CLEARALLSCREENS                                                                              
   #define XTRACE_CLEARMSGSSTATUS
   #define XTRACE_CLEARALLMSGSSTATUS
-  
+
   #define XTRACE_PRINT(level, mask, ...)
   #define XTRACE_PRINTLEVEL(level, mask, ...)
   #define XTRACE_PRINTCOLOR(level, mask, ...)
@@ -262,7 +258,7 @@ class XTRACE_TARGET
     void                            AddNSendings                      ();
 
     #if (defined(DIO_ACTIVE) && defined(DIO_STREAMUDP_ACTIVE))
-    
+
     XWORD                           GetPort                           ();
     void                            SetPort                           (XWORD port);
 
@@ -304,7 +300,7 @@ class XTRACE_STATUS_MSG
     XSTRING*                        GetName                            ();
 
     XTIMER*                         GetXTimerLastUpdate                ();
-    
+
     bool                            Value_GetBoolean                   ();
     void                            Value_SetBoolean                   (bool value);
 
@@ -355,7 +351,7 @@ class XTRACE_STATUS_MSGS
   private:
 
     void                            Clean                             ();
-    
+
     XVECTOR<XTRACE_STATUS_MSG*>     statusmsgs;
 };
 
@@ -389,7 +385,7 @@ class XTRACE
     bool                            Print                             (XBYTE level, XCHAR* mask, ...);
     bool                            PrintDataBlock                    (XBYTE level, XBYTE* data, XDWORD _size, XDWORD marginsize = 0, XDWORD sizeline = 32, bool showoffset = true, bool showtext = true);
     bool                            PrintDataBlock                    (XBYTE level, XBUFFER& data, XDWORD marginsize = 0, XDWORD sizeline = 32, bool showoffset = true, bool showtext = true);
-    
+
     bool                            ClearMsgsStatus                   (XBYTE level);
     bool                            PrintMsgStatus                    (XBYTE level, XCHAR* name, bool value);
     bool                            PrintMsgStatus                    (XBYTE level, XCHAR* name, int value);
@@ -414,7 +410,6 @@ class XTRACE
     virtual bool                    GetHandleNet                      (XTRACE_TARGET* target);
     virtual bool                    CloseHandleNet                    (XTRACE_TARGET* target);
 
-    // Packet parse helpers (static): usable by XTRACESERVER without an XTRACE send instance.
     static XDWORD                   GetTraceFromXBuffer               (XBUFFER& xbufferpacket, XDWORD& publicIP, XDWORD& localIP, XBYTE& level, XDWORD& sequence, XDATETIME* xtime, XBUFFER& data);
     static XDWORD                   GetTraceFromDIOStream             (DIOSTREAM* DIOstream, XDWORD& publicIP, XDWORD& localIP, XBYTE& level, XDWORD& sequence, XDATETIME* xtime, XBUFFER& data);
     static bool                     SetTraceDataToText                (XBUFFER& data, XSTRING& string);
@@ -462,7 +457,7 @@ class XTRACE
 
     XBYTE                           localIPfilter;
     XDWORD                          localIP;
-    
+
     bool                            openheader;
     XDWORD                          sequence;
 
@@ -474,11 +469,5 @@ class XTRACE
 };
 
 
-
-
 /*---- INLINE FUNCTIONS + PROTOTYPES ---------------------------------------------------------------------------------*/
-
-
-
-
 

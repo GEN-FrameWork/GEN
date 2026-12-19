@@ -1,13 +1,13 @@
 /**-------------------------------------------------------------------------------------------------------------------
-*
+* 
 * @file       CipherMLKEM1024Core.cpp
-*
+* 
 * @class      CIPHERMLKEM1024CORE
 * @brief      Load64 le
 * @ingroup    CIPHER
-*
+* 
 * @copyright  EndoraSoft. All rights reserved.
-*
+* 
 * @cond
 * Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
@@ -23,7 +23,7 @@
 * TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 * SOFTWARE.
 * @endcond
-*
+* 
 * --------------------------------------------------------------------------------------------------------------------*/
 
 #include "CipherMLKEM1024Core.h"
@@ -440,6 +440,7 @@ namespace
   static bool ConstantEqual(const uint8_t* a, const uint8_t* b, size_t n)
   { uint8_t d=0;for(size_t i=0;i<n;i++)d|=a[i]^b[i];return d==0; }
 }
+
 
 /**-------------------------------------------------------------------------------------------------------------------
 * 

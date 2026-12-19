@@ -13,10 +13,10 @@
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
 * the rights to use, copy, modify, merge, publish, distribute, sublicense, and/ or sell copies of the Software,
 * and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
-* 
+*
 * The above copyright notice and this permission notice shall be included in all copies or substantial portions of
 * the Software.
-* 
+*
 * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO
 * THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.IN NO EVENT SHALL THE
 * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
@@ -29,7 +29,6 @@
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
 #include "GEN_Defines.h"
-
 
 
 /*---- INCLUDES ------------------------------------------------------------------------------------------------------*/
@@ -71,21 +70,15 @@
 //#pragma comment(lib, "wlanapi.lib")
 
 
-
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
 #include "GEN_Control.h"
 
 
-
-
 /*---- GENERAL VARIABLE ----------------------------------------------------------------------------------------------*/
 
 
-
 /*---- CLASS MEMBERS -------------------------------------------------------------------------------------------------*/
-
-
 
 
 /**-------------------------------------------------------------------------------------------------------------------
@@ -251,9 +244,9 @@ ULONGLONG XWINDOWSSYSTEM_CPUUSAGE::SubtractTimes(const FILETIME& fta, const FILE
 int XWINDOWSSYSTEM_CPUUSAGE::GetNumberOfProcessors() 
 {
   SYSTEM_INFO sysInfo;
-  
+
   GetSystemInfo(&sysInfo);
-  
+
   return sysInfo.dwNumberOfProcessors;
 }
 
@@ -270,7 +263,7 @@ void XWINDOWSSYSTEM_CPUUSAGE::Clean()
 {
   lastsystemtime    = 0;
   lastprocesstime   = 0;
-	      
+
   ZeroMemory(&lastsysidletime, sizeof(FILETIME));
   ZeroMemory(&lastsyskerneltime, sizeof(FILETIME));
   ZeroMemory(&lastsysusertime, sizeof(FILETIME));
@@ -305,7 +298,7 @@ XWINDOWSSYSTEM_CPUUSAGESTATUS::~XWINDOWSSYSTEM_CPUUSAGESTATUS()
   Clean();
 }
 
-	
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         void XWINDOWSSYSTEM_CPUUSAGESTATUS::Clean()
@@ -322,10 +315,6 @@ void XWINDOWSSYSTEM_CPUUSAGESTATUS::Clean()
 	oldvalue                    = 0;
   oldperftime100nsec.QuadPart = 0;
 }
-
-
-
-
 
 
 /**-------------------------------------------------------------------------------------------------------------------
@@ -549,14 +538,10 @@ float XWINDOWSSYSTEM::GetCPUTemperature()
 * --------------------------------------------------------------------------------------------------------------------*/
 bool XWINDOWSSYSTEM::GetMemoryInfo(XDWORD& total, XDWORD& free)
 {
-  /*
-  MEMORYSTATUS mem;
-
-  GlobalMemoryStatus(&mem);
-
-  total = (XDWORD)(mem.dwTotalPhys/1024);
-  free  = (XDWORD)(mem.dwAvailPhys/1024);
-  */
+  // MEMORYSTATUS mem;
+  // GlobalMemoryStatus(&mem);
+  // total = (XDWORD)(mem.dwTotalPhys/1024);
+  // free  = (XDWORD)(mem.dwAvailPhys/1024);
 
   total = 0;
   free  = 0;
@@ -699,7 +684,7 @@ bool XWINDOWSSYSTEM::GetVolumesInfo(XVECTOR<XSYSTEM_VOLUMEINFO*>& volumes)
 int XWINDOWSSYSTEM::GetCPUUsageTotal()
 {
   int				                              cpuusage            = 0;
-  
+
   XWINDOWSSYSTEM_PERFCOUNTERS<LONGLONG>   perfcounters;
   DWORD                                   objectindex;
   DWORD                                   cpuusageindex;	
@@ -991,13 +976,13 @@ bool XWINDOWSSYSTEM::GetUserAndDomain(XSTRING& user, XSTRING& domain)
   bool          status   = false;
 
   XSTRING       userextend;
-    
+
   ULONG         size     = 1024;
 
   userextend.AdjustSize(size);  
   GetUserNameEx(NameUserPrincipal, userextend.Get(), &size);
   userextend.AdjustSize();  
-    
+
   if(!OpenThreadToken(GetCurrentThread(), TOKEN_QUERY, TRUE, &htoken)) 
     {
       if(GetLastError() == ERROR_NO_TOKEN)
@@ -1016,7 +1001,7 @@ bool XWINDOWSSYSTEM::GetUserAndDomain(XSTRING& user, XSTRING& domain)
                           TCHAR   _domain[1024];
                           DWORD   sizeuser      = sizeof(user);
                           DWORD   sizedomain    = sizeof(domain);
-    
+
                           // Retrieve user name and domain name based on user's SID.
                           if(LookupAccountSid(NULL, ptiuser->User.Sid, _user, &sizeuser, _domain, &sizedomain, &snu))
                             {  
@@ -1029,7 +1014,7 @@ bool XWINDOWSSYSTEM::GetUserAndDomain(XSTRING& user, XSTRING& domain)
                               status = true;
                             }
                         } 
-                      
+
                       if(ptiuser)  HeapFree(GetProcessHeap(), 0, ptiuser);                                     
                     }             
                 }
@@ -1487,14 +1472,14 @@ XWINDOWSSYSTEM_CPUUSAGESTATUS* XWINDOWSSYSTEM::AddCPUUsageStatus(XCHAR* processn
 {
   XWINDOWSSYSTEM_CPUUSAGESTATUS* cus = GetCPUUsageStatus(processname);
   if(cus) return cus;
-  
+
   cus = GEN_NEW XWINDOWSSYSTEM_CPUUSAGESTATUS();
   if(!cus) return NULL;
 
   cus->processname = processname;
-  
+
   cpuusagestatus.Add(cus);
-  
+
   return cus;
 }
 
@@ -1563,14 +1548,14 @@ XWINDOWSSYSTEM_CPUUSAGESTATUS* XWINDOWSSYSTEM::AddCPUUsageStatus(XDWORD processI
 {
   XWINDOWSSYSTEM_CPUUSAGESTATUS* cus = GetCPUUsageStatus(processID);
   if(cus) return cus;
-  
+
   cus = GEN_NEW XWINDOWSSYSTEM_CPUUSAGESTATUS();
   if(!cus) return NULL;
 
   cus->processID = processID;
 
   cpuusagestatus.Add(cus);
-  
+
   return cus;
 }
 
@@ -1656,9 +1641,4 @@ void XWINDOWSSYSTEM::Clean()
 {
 
 }
-
-
-
-
-
 

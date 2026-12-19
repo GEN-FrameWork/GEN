@@ -13,10 +13,10 @@
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
 * the rights to use, copy, modify, merge, publish, distribute, sublicense, and/ or sell copies of the Software,
 * and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
-* 
+*
 * The above copyright notice and this permission notice shall be included in all copies or substantial portions of
 * the Software.
-* 
+*
 * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO
 * THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.IN NO EVENT SHALL THE
 * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
@@ -31,11 +31,9 @@
 #include "GEN_Defines.h"
 
 
-
 /*---- INCLUDES ------------------------------------------------------------------------------------------------------*/
 
 #include "DIOCoreProtocol_CFG.h"
-
 
 
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
@@ -43,10 +41,7 @@
 #include "GEN_Control.h"
 
 
-
-
 /*---- GENERAL VARIABLE ----------------------------------------------------------------------------------------------*/
-
 
 
 /*---- CLASS MEMBERS -------------------------------------------------------------------------------------------------*/
@@ -489,8 +484,8 @@ void DIOCOREPROTOCOL_CFG::SetTimeToEliminateConnectionDisconnect(XDWORD timetoel
 {
   this->timetoeliminateconnectiondisconnect = timetoeliminateconnectiondisconnect;
 }  
- 
-  
+
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         XDWORD DIOCOREPROTOCOL_CFG::GetTimeToCheckConnection()
@@ -883,7 +878,7 @@ void DIOCOREPROTOCOL_CFG::SetMediaMaxFrameSize(XDWORD media_maxframesize)
 {
   this->media_maxframesize = media_maxframesize;
 }
-#endif /* DIO_COREPROTOCOL_MEDIAFRAME_ACTIVE */
+#endif // DIO_COREPROTOCOL_MEDIAFRAME_ACTIVE
 
 
 /**-------------------------------------------------------------------------------------------------------------------
@@ -975,8 +970,8 @@ void DIOCOREPROTOCOL_CFG::SetMaxFileSize(XDWORD maxfilesize)
 {
   this->maxfilesize = maxfilesize;
 }
-#endif /* DIO_COREPROTOCOL_FILETRANSFER_ACTIVE */
-    
+#endif // DIO_COREPROTOCOL_FILETRANSFER_ACTIVE
+
 
 /**-------------------------------------------------------------------------------------------------------------------
 * 
@@ -1029,6 +1024,4 @@ void DIOCOREPROTOCOL_CFG::Clean()
   maxfilesize                           = DIOCOREPROTOCOL_CFG_DEFAULT_MAXFILESIZE;
   #endif
 }
-
-
 

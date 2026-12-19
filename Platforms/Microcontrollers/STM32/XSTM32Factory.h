@@ -1,13 +1,13 @@
 /**-------------------------------------------------------------------------------------------------------------------
-*
+* 
 * @file       XSTM32Factory.h
-*
+* 
 * @class      XSTM32FACTORY
 * @brief      eXtended utils STM32 platform factory class
 * @ingroup    PLATFORM_STM32
-*
+* 
 * @copyright  EndoraSoft. All rights reserved.
-*
+* 
 * @cond
 * Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
@@ -23,7 +23,7 @@
 * TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 * SOFTWARE.
 * @endcond
-*
+* 
 * --------------------------------------------------------------------------------------------------------------------*/
 
 #pragma once
@@ -48,10 +48,10 @@ class XSTM32FACTORY : public XFACTORY
 
     virtual XRAND*              CreateRand              ();
     virtual bool                DeleteRand              (XRAND* rand);
-    
+
     XFILE*                      Create_File             ();
     bool                        Delete_File             (XFILE* file);
-       
+
     XDIR*                       Create_Dir              ();
     bool                        Delete_Dir              (XDIR* dir);
 
@@ -66,6 +66,4 @@ class XSTM32FACTORY : public XFACTORY
 };
 
 /*---- INLINE FUNCTIONS + PROTOTYPES ---------------------------------------------------------------------------------*/
-
-
 

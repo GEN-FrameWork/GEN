@@ -13,10 +13,10 @@
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
 * the rights to use, copy, modify, merge, publish, distribute, sublicense, and/ or sell copies of the Software,
 * and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
-* 
+*
 * The above copyright notice and this permission notice shall be included in all copies or substantial portions of
 * the Software.
-* 
+*
 * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO
 * THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.IN NO EVENT SHALL THE
 * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
@@ -31,7 +31,6 @@
 #include "GEN_Defines.h"
 
 
-
 /*---- INCLUDES ------------------------------------------------------------------------------------------------------*/
 
 #include "GRPBitmapFileJPG.h"
@@ -40,20 +39,15 @@
 #include "GRPBitmap.h"
 
 
-
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
 #include "GEN_Control.h"
 
 
-
-
 /*---- GENERAL VARIABLE ----------------------------------------------------------------------------------------------*/
 
 
-
 /*---- CLASS MEMBERS -------------------------------------------------------------------------------------------------*/
-
 
 
 /**-------------------------------------------------------------------------------------------------------------------
@@ -72,8 +66,6 @@ METHODDEF(void) GRPBITMAPFILEJPG_ErrorExit(j_common_ptr info)
   (*info->err->output_message)(info);
   longjmp(myerr->setjmp_buffer, 1);
 }
-
-
 
 
 /**-------------------------------------------------------------------------------------------------------------------
@@ -460,7 +452,7 @@ bool GRPBITMAPFILEJPG::ReadHeaderBuffer(XBYTE* buffer, XDWORD size, GRPBITMAPFIL
 
   jpeg_create_decompress(&dinfo);                                         // Now we can initialize the JPEG decompression object. 
 //jpeg_stdio_src(&dinfo, GetPrimaryFile()->GetFileStructHandle());        // Step 2: specify data source (eg, a file) 
-  
+
   jpeg_mem_src(&dinfo, buffer, size);
   jpeg_read_header(&dinfo, TRUE);
 
@@ -497,8 +489,8 @@ bool GRPBITMAPFILEJPG::DecodeToBufferFromFile(XBYTE* buffer)
       return false;
     }
 
-  JSAMPARRAY  line;         /* Output row buffer */
-  int         rowstride;    /* physical row width in output buffer */
+  JSAMPARRAY  line; // Output row buffer
+  int         rowstride; // physical row width in output buffer
 
   struct GRPBITMAPFILEJPG_ERROR jerr;
 
@@ -517,7 +509,7 @@ bool GRPBITMAPFILEJPG::DecodeToBufferFromFile(XBYTE* buffer)
   jpeg_create_decompress(&dinfo);                                           // Now we can initialize the JPEG decompression object. 
 //jpeg_stdio_src(&dinfo, GetPrimaryFile()->GetFileStructHandle());          // Step 2: specify data source (eg, a file) 
 
-  
+
   XQWORD file_size = GetPrimaryFile()->GetSize();
   XBYTE* file_buffer=GEN_NEW XBYTE[(XDWORD)file_size];
 
@@ -790,8 +782,4 @@ void GRPBITMAPFILEJPG::Clean()
 {
 
 }
-
-
-
-
 

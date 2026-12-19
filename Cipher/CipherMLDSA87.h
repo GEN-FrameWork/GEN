@@ -1,13 +1,13 @@
 /**-------------------------------------------------------------------------------------------------------------------
-*
+* 
 * @file       CipherMLDSA87.h
-*
+* 
 * @class      CIPHERMLDSA87
 * @brief      ML-DSA-87 (FIPS 204) signature scheme
 * @ingroup    CIPHER
-*
+* 
 * @copyright  EndoraSoft. All rights reserved.
-*
+* 
 * @cond
 * Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
@@ -23,7 +23,7 @@
 * TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 * SOFTWARE.
 * @endcond
-*
+* 
 * --------------------------------------------------------------------------------------------------------------------*/
 
 #pragma once
@@ -34,9 +34,7 @@
 #include "CipherMLDSA87Core.h"
 
 
-
 /*---- DEFINES & ENUMS  ----------------------------------------------------------------------------------------------*/
-
 
 
 /*---- CLASS ---------------------------------------------------------------------------------------------------------*/
@@ -55,7 +53,6 @@ class CIPHERMLDSA87
     bool                                    Random                           (XBYTE* data, XDWORD size);
     void                                    Clean                            ();
 };
-
 
 
 /*---- INLINE FUNCTIONS + PROTOTYPES ---------------------------------------------------------------------------------*/

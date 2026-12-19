@@ -13,10 +13,10 @@
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
 * the rights to use, copy, modify, merge, publish, distribute, sublicense, and/ or sell copies of the Software,
 * and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
-* 
+*
 * The above copyright notice and this permission notice shall be included in all copies or substantial portions of
 * the Software.
-* 
+*
 * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO
 * THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.IN NO EVENT SHALL THE
 * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
@@ -31,7 +31,6 @@
 #include "GEN_Defines.h"
 
 
-
 #ifdef DIO_PCAP_ACTIVE
 
 /*---- INCLUDES ------------------------------------------------------------------------------------------------------*/
@@ -39,21 +38,15 @@
 #include "DIOPCap_Filters.h"
 
 
-
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
 #include "GEN_Control.h"
 
 
-
-
 /*---- GENERAL VARIABLE ----------------------------------------------------------------------------------------------*/
 
 
-
 /*---- CLASS MEMBERS -------------------------------------------------------------------------------------------------*/
-
-
 
 
 /**-------------------------------------------------------------------------------------------------------------------
@@ -438,7 +431,7 @@ bool DIOPCAP_FILTERS::Entrys_Set(XCHAR* name, XDWORD typeprotocol, int nports, .
     }
 
   va_end(arg);
-  
+
   return true;
 }
 
@@ -530,7 +523,7 @@ bool DIOPCAP_FILTERS::Entrys_Check(DIOPCAPFRAME* frame)
     {
       return false;
     }
-  
+
   if(!entrys.GetSize())
     {
       return true;
@@ -542,7 +535,7 @@ bool DIOPCAP_FILTERS::Entrys_Check(DIOPCAPFRAME* frame)
       if(entry)
         {
           XDWORD protocoltype = entry->GetProtocolType();
-         
+
           if((protocoltype & DIOPCAPPROTOCOL_TYPE_ICMP) == frame->GetProtocolType())
             {
               valid = true; 
@@ -557,7 +550,7 @@ bool DIOPCAP_FILTERS::Entrys_Check(DIOPCAPFRAME* frame)
             {
               valid = true; 
             }
-        
+
           if(valid)
             {
               if(!entry->Ports_GetAll()->GetSize())
@@ -569,7 +562,7 @@ bool DIOPCAP_FILTERS::Entrys_Check(DIOPCAPFRAME* frame)
                 {
                   XDWORD port_target  = entry->Ports_GetAll()->Get(d);
                   XDWORD port_source  = (port_target & ~DIOPCAP_FILTERS_PORT_TARGET);
-                                      
+
                   if(port_source == frame->GetSourcePort())
                     {
                       return valid;
@@ -623,8 +616,6 @@ void DIOPCAP_FILTERS::Clean()
 {
 
 }
-
-
 
 
 #endif

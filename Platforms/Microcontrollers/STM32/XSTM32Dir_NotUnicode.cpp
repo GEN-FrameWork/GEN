@@ -1,13 +1,13 @@
 /**-------------------------------------------------------------------------------------------------------------------
-*
+* 
 * @file       XSTM32Dir_NotUnicode.cpp
-*
+* 
 * @class      XSTM32DIR_NOTUNICODE
 * @brief      STM32 eXtended Not Unicode Directory class
 * @ingroup    PLATFORM_STM32
-*
+* 
 * @copyright  EndoraSoft. All rights reserved.
-*
+* 
 * @cond
 * Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
@@ -23,7 +23,7 @@
 * TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 * SOFTWARE.
 * @endcond
-*
+* 
 * --------------------------------------------------------------------------------------------------------------------*/
 
 /*---- PRECOMPILATION CONTROL ----------------------------------------------------------------------------------------*/
@@ -59,11 +59,10 @@
 XSTM32DIR_NOTUNICODE::XSTM32DIR_NOTUNICODE(): XDIR()
 {
   Clean();
-  
+
   fresult = f_mount(&userFATFS, "/", 1);
   if(fresult == FR_OK) ismount = true; 
 }
-
 
 
 /**-------------------------------------------------------------------------------------------------------------------
@@ -95,16 +94,16 @@ bool XSTM32DIR_NOTUNICODE::Exist(XCHAR* path)
 {   
   XSTRING pathstring;
   DIR     dir;
- 
+
   pathstring = path;
   if(pathstring.IsEmpty()) return false; 
-   
+
   XBUFFER charstr;
-  
+
   pathstring.ConvertToASCII(charstr);  
   fresult = f_opendir(&dir, charstr.GetPtrChar());						
   if(fresult) fresult = f_closedir(&dir);	
-  
+
   return (fresult == FR_OK)?true:false;  
 }
 
@@ -141,7 +140,7 @@ bool XSTM32DIR_NOTUNICODE::Make(XCHAR* path, bool recursive)
       int     index = 0;
 
       xpathsequence.Empty();
-    
+
       do{
           if(xpath.GetPathInSequence(index, pathpart))
             {
@@ -151,17 +150,17 @@ bool XSTM32DIR_NOTUNICODE::Make(XCHAR* path, bool recursive)
               if(!Exist(xpathsequence.Get()))
                 {
                   //XTRACE_PRINTCOLOR(2, NL("---> Make: %s"), xpathsequence.Get());
-                      
+
                   xpathsequence.Slash_Delete();
-                      
+
                   XBUFFER charstr;
-                  
+
                   xpathsequence.ConvertToASCII(charstr);                  
                   fresult = f_mkdir(charpath.GetPtrChar());						
-                  
+
                   if(fresult != FR_OK) return false;  
                 }
-                
+
             } else break;
 
           index++;
@@ -171,7 +170,7 @@ bool XSTM32DIR_NOTUNICODE::Make(XCHAR* path, bool recursive)
    else
     {      
       XBUFFER charstr;
-      
+
       xpath.ConvertToASCII(charstr);
       fresult = f_mkdir(charstr.GetPtrChar());						      
       if(fresult != FR_OK) return false;  
@@ -204,9 +203,9 @@ bool XSTM32DIR_NOTUNICODE::ChangeTo(XCHAR* path)
   xpath = path;
 
   xpath.Slash_Normalize(true);
-  
+
   XBUFFER charstr;
-  
+
   xpath.ConvertToASCII(charstr);
   fresult = f_chdir(charstr.GetPtrChar());	  
   if(fresult != FR_OK) return false;  
@@ -254,12 +253,12 @@ bool XSTM32DIR_NOTUNICODE::Delete(XCHAR* path, bool all)
                   if(xfile) xfile->Erase(xpathname.Get());
                   GEN_XFACTORY.Delete_File(xfile);
                  }
-                
+
             } while(NextSearch(&search));
         }
     }
 
-  
+
   if(!path)       return false;
   if(!path[0])    return false; 
 
@@ -268,13 +267,13 @@ bool XSTM32DIR_NOTUNICODE::Delete(XCHAR* path, bool all)
   xpath = path;
 
   xpath.Slash_Normalize(true);
-  
+
   XBUFFER charstr;
-  
+
   xpath.ConvertToASCII(charstr);
   fresult = f_rmdir(charstr.GetPtrChar());	
   if(fresult != FR_OK) return false;  
- 
+
   return true;
 }
 
@@ -293,12 +292,12 @@ bool XSTM32DIR_NOTUNICODE::Delete(XCHAR* path, bool all)
 bool XSTM32DIR_NOTUNICODE::GetActual(XPATH& xpath)
 { 
   char path[_MAXPATH];
-  
+
   memset(path, 0, _MAXPATH);
-  
+
   fresult = f_getcwd(path, _MAXPATH);							
   if(fresult != FR_OK) return false;  
-  
+
   xpath = path;
 
   return true;
@@ -334,21 +333,21 @@ bool XSTM32DIR_NOTUNICODE::FirstSearch(XCHAR* xpath, XCHAR* patternsearch, XDIRE
 
   XPATH   pathsearch;
   XSTRING _patternsearch;
-  
+
   _patternsearch = patternsearch;
-  
+
   searchelement->GetPatternSearch()->Set(_patternsearch);
 
   pathsearch  = xpath;
   pathsearch.Slash_Add();
-  
+
   searchelement->GetPathSearch()->Set(pathsearch);
-    
+
   XSTM32DIR_NOTUNICODE_SEARCHINFO* searchinfo = (XSTM32DIR_NOTUNICODE_SEARCHINFO*)searchelement->GetFindFileData();
 
   XBUFFER charpathsearch;
   XBUFFER charpatternsearch;
-  
+
   pathsearch.ConvertToASCII(charpathsearch);
   _patternsearch.ConvertToASCII(charpatternsearch);
 
@@ -368,7 +367,7 @@ bool XSTM32DIR_NOTUNICODE::FirstSearch(XCHAR* xpath, XCHAR* patternsearch, XDIRE
     }
 
    ReconvertSearchData(searchelement, &searchinfo->fileinfo);
-  
+
   return true;
 }
 
@@ -388,9 +387,9 @@ bool XSTM32DIR_NOTUNICODE::NextSearch(XDIRELEMENT* searchelement)
 {
   XSTM32DIR_NOTUNICODE_SEARCHINFO* searchinfo = (XSTM32DIR_NOTUNICODE_SEARCHINFO*)searchelement->GetFindFileData();
   if(!searchinfo) return false;
-  
+
   XBUFFER charstr;
-  
+
   (*searchelement->GetPatternSearch()).ConvertToASCII(charstr);  
   searchinfo->dir.pat = charstr.GetPtrChar(); 
   fresult = f_findnext(&searchinfo->dir, &searchinfo->fileinfo);  
@@ -436,7 +435,7 @@ bool XSTM32DIR_NOTUNICODE::ReconvertSearchData(XDIRELEMENT* searchelement, FILIN
   if(fileinfo->fattrib & AM_DIR)
           searchelement->SetType(XDIRELEMENTTYPE_DIR);
     else  searchelement->SetType(XDIRELEMENTTYPE_FILE);
- 
+
   return true;
 }
 
@@ -452,7 +451,7 @@ bool XSTM32DIR_NOTUNICODE::ReconvertSearchData(XDIRELEMENT* searchelement, FILIN
 void XSTM32DIR_NOTUNICODE::Clean()
 {
   memset(&userFATFS, 0, sizeof(FATFS));
-  
+
   fresult = FR_OK; 
 }
 

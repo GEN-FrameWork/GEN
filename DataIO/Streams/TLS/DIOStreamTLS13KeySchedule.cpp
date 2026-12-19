@@ -1,13 +1,13 @@
 /**-------------------------------------------------------------------------------------------------------------------
-*
+* 
 * @file       DIOStreamTLS13KeySchedule.cpp
-*
+* 
 * @class      DIOSTREAMTLS13KEYSCHEDULE
 * @brief      Data Input/Output Stream TLS Key Schedule (TLS 1.3, RFC 8446 section 7.1) class
 * @ingroup    DATAIO
-*
+* 
 * @copyright  EndoraSoft. All rights reserved.
-*
+* 
 * @cond
 * Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
@@ -23,13 +23,12 @@
 * TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 * SOFTWARE.
 * @endcond
-*
+* 
 * --------------------------------------------------------------------------------------------------------------------*/
 
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
 #include "GEN_Defines.h"
-
 
 
 /*---- INCLUDES ------------------------------------------------------------------------------------------------------*/
@@ -43,19 +42,12 @@
 #include "HashHMAC.h"
 
 
-
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
 #include "GEN_Control.h"
 
 
-
-
 /*---- GENERAL VARIABLE ----------------------------------------------------------------------------------------------*/
-
-
-
-
 
 
 /*---- CLASS MEMBERS -------------------------------------------------------------------------------------------------*/
@@ -156,8 +148,8 @@ bool DIOSTREAMTLS13KEYSCHEDULE::Ini(XWORD ciphersuite, DIOSTREAMTLSKEYSCHEDULE_R
 
   isini             = true;
 
-  /* XTRACE_PRINTCOLOR(XTRACE_COLOR_BLUE, NL("[TLS Key Schedule] Ini: cipher suite %04X, %s, hash %d, key %d, iv %d"), ciphersuite,
-                                       (role == DIOSTREAMTLSKEYSCHEDULE_ROLE_CLIENT)?NL("client"):NL("server"), hashsize, keysize, IVsize); */
+  // XTRACE_PRINTCOLOR(XTRACE_COLOR_BLUE, NL("[TLS Key Schedule] Ini: cipher suite %04X, %s, hash %d, key %d, iv %d"), ciphersuite,
+  // (role == DIOSTREAMTLSKEYSCHEDULE_ROLE_CLIENT)?NL("client"):NL("server"), hashsize, keysize, IVsize);
 
   return true;
 }
@@ -398,7 +390,7 @@ bool DIOSTREAMTLS13KEYSCHEDULE::EarlySecret_Calculate(XBUFFER* PSK)
 
   bool status = HKDF->Extract(salt, PSK?(*PSK):zeroPSK, earlysecret);
 
-  /* XTRACE_PRINTCOLOR(XTRACE_COLOR_CHECKERROR(status), NL("[TLS Key Schedule] Early Secret: %s"), status?NL("Ok"):NL("Error!")); */
+  // XTRACE_PRINTCOLOR(XTRACE_COLOR_CHECKERROR(status), NL("[TLS Key Schedule] Early Secret: %s"), status?NL("Ok"):NL("Error!"));
 
   #ifdef DIOSTREAMTLS13KEYSCHEDULE_TRACE_SECRETS
   if(status)
@@ -448,7 +440,7 @@ bool DIOSTREAMTLS13KEYSCHEDULE::HandshakeSecret_Calculate(XBUFFER& sharedsecret)
 
   bool status = HKDF->Extract(derivedsecret, sharedsecret, handshakesecret);
 
-  /* XTRACE_PRINTCOLOR(XTRACE_COLOR_CHECKERROR(status), NL("[TLS Key Schedule] Handshake Secret: %s"), status?NL("Ok"):NL("Error!")); */
+  // XTRACE_PRINTCOLOR(XTRACE_COLOR_CHECKERROR(status), NL("[TLS Key Schedule] Handshake Secret: %s"), status?NL("Ok"):NL("Error!"));
 
   #ifdef DIOSTREAMTLS13KEYSCHEDULE_TRACE_SECRETS
   if(status)
@@ -499,7 +491,7 @@ bool DIOSTREAMTLS13KEYSCHEDULE::MasterSecret_Calculate()
 
   bool status = HKDF->Extract(derivedsecret, zerokeymaterial, mastersecret);
 
-  /* XTRACE_PRINTCOLOR(XTRACE_COLOR_CHECKERROR(status), NL("[TLS Key Schedule] Master Secret: %s"), status?NL("Ok"):NL("Error!")); */
+  // XTRACE_PRINTCOLOR(XTRACE_COLOR_CHECKERROR(status), NL("[TLS Key Schedule] Master Secret: %s"), status?NL("Ok"):NL("Error!"));
 
   #ifdef DIOSTREAMTLS13KEYSCHEDULE_TRACE_SECRETS
   if(status)
@@ -562,7 +554,7 @@ bool DIOSTREAMTLS13KEYSCHEDULE::HandshakeTrafficSecrets_Calculate(XBUFFER& trans
 
   bool status = HKDF->ExpandLabel(handshakesecret, DIOSTREAMTLS13KEYSCHEDULE_LABEL_SERVERHANDSHAKE, transcripthash, hashsize, serverhandshaketrafficsecret);
 
-  /* XTRACE_PRINTCOLOR(XTRACE_COLOR_CHECKERROR(status), NL("[TLS Key Schedule] Handshake traffic secrets: %s"), status?NL("Ok"):NL("Error!")); */
+  // XTRACE_PRINTCOLOR(XTRACE_COLOR_CHECKERROR(status), NL("[TLS Key Schedule] Handshake traffic secrets: %s"), status?NL("Ok"):NL("Error!"));
 
   return status;
 }
@@ -598,7 +590,7 @@ bool DIOSTREAMTLS13KEYSCHEDULE::ApplicationTrafficSecrets_Calculate(XBUFFER& tra
 
   bool status = HKDF->ExpandLabel(mastersecret, DIOSTREAMTLS13KEYSCHEDULE_LABEL_SERVERAPPLICATION, transcripthash, hashsize, serverapplicationtrafficsecret);
 
-  /* XTRACE_PRINTCOLOR(XTRACE_COLOR_CHECKERROR(status), NL("[TLS Key Schedule] Application traffic secrets: %s"), status?NL("Ok"):NL("Error!")); */
+  // XTRACE_PRINTCOLOR(XTRACE_COLOR_CHECKERROR(status), NL("[TLS Key Schedule] Application traffic secrets: %s"), status?NL("Ok"):NL("Error!"));
 
   return status;
 }
@@ -942,9 +934,9 @@ bool DIOSTREAMTLS13KEYSCHEDULE::VerifyFinished(DIOSTREAMTLSKEYSCHEDULE_DIRECTION
 
   bool status = CIPHER::CompareConstantTime(calculatedverifydata, verifydata);
 
-  /* XTRACE_PRINTCOLOR(XTRACE_COLOR_CHECKERROR(status), NL("[TLS Key Schedule] Finished of the %s end: %s"),
-                                       (direction == DIOSTREAMTLSKEYSCHEDULE_DIRECTION_LOCAL)?NL("local"):NL("remote"),
-                                       status?NL("verified"):NL("NOT VALID!")); */
+  // XTRACE_PRINTCOLOR(XTRACE_COLOR_CHECKERROR(status), NL("[TLS Key Schedule] Finished of the %s end: %s"),
+  // (direction == DIOSTREAMTLSKEYSCHEDULE_DIRECTION_LOCAL)?NL("local"):NL("remote"),
+  // status?NL("verified"):NL("NOT VALID!"));
 
   return status;
 }
@@ -1062,6 +1054,7 @@ void DIOSTREAMTLS13KEYSCHEDULE::DIOStreamTLS_BufferErase(XBUFFER& buffer)
 
   buffer.Delete();
 }
+
 
 /**-------------------------------------------------------------------------------------------------------------------
 *

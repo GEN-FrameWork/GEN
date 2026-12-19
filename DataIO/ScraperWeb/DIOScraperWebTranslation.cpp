@@ -13,10 +13,10 @@
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
 * the rights to use, copy, modify, merge, publish, distribute, sublicense, and/ or sell copies of the Software,
 * and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
-* 
+*
 * The above copyright notice and this permission notice shall be included in all copies or substantial portions of
 * the Software.
-* 
+*
 * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO
 * THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.IN NO EVENT SHALL THE
 * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
@@ -44,22 +44,15 @@
 #include "DIOURL.h"
 
 
-
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
 #include "GEN_Control.h"
 
 
-
-
 /*---- GENERAL VARIABLE ----------------------------------------------------------------------------------------------*/
 
 
-
-
 /*---- CLASS MEMBERS -------------------------------------------------------------------------------------------------*/
-
-
 
 
 /**-------------------------------------------------------------------------------------------------------------------
@@ -241,18 +234,6 @@ void DIOTRANSLATION_RESULT::Clean()
 }
 
 
-
-
-
-
-
-
-
-
-
-
-
-
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         DIOSCRAPERWEBTRANSLATION::DIOSCRAPERWEBTRANSLATION()
@@ -293,10 +274,6 @@ DIOSCRAPERWEBTRANSLATION::~DIOSCRAPERWEBTRANSLATION()
 
   Clean();
 }
-
-
-
-
 
 
 /**-------------------------------------------------------------------------------------------------------------------
@@ -607,6 +584,7 @@ bool DIOSCRAPERWEBTRANSLATION::DIOSCRAPERWEBTRANSLATION_IsPrintfConversion(XCHAR
     }
 }
 
+
 /**-------------------------------------------------------------------------------------------------------------------
 *
 * @fn         static int DIOSCRAPERWEBTRANSLATION::DIOSCRAPERWEBTRANSLATION_GetPrintfFormatLength(XSTRING& text, int start)
@@ -711,6 +689,7 @@ int DIOSCRAPERWEBTRANSLATION::DIOSCRAPERWEBTRANSLATION_GetPrintfFormatLength(XST
   return 0;
 }
 
+
 /**-------------------------------------------------------------------------------------------------------------------
 *
 * @fn         static bool DIOSCRAPERWEBTRANSLATION::DIOSCRAPERWEBTRANSLATION_IsPercentHex(XSTRING& text, int start)
@@ -734,6 +713,7 @@ bool DIOSCRAPERWEBTRANSLATION::DIOSCRAPERWEBTRANSLATION_IsPercentHex(XSTRING& te
 
   return (h1hex && h2hex);
 }
+
 
 /**-------------------------------------------------------------------------------------------------------------------
 *
@@ -759,6 +739,7 @@ bool DIOSCRAPERWEBTRANSLATION::DIOSCRAPERWEBTRANSLATION_IsClassicPrintfConv(XCHA
            default  : return false;
     }
 }
+
 
 /**-------------------------------------------------------------------------------------------------------------------
 *
@@ -799,6 +780,7 @@ bool DIOSCRAPERWEBTRANSLATION::DIOSCRAPERWEBTRANSLATION_ShouldProtectPrintf(XSTR
   return false;
 }
 
+
 /**-------------------------------------------------------------------------------------------------------------------
 *
 * @fn         static int DIOSCRAPERWEBTRANSLATION::DIOSCRAPERWEBTRANSLATION_HexDigit(XCHAR character)
@@ -813,6 +795,7 @@ int DIOSCRAPERWEBTRANSLATION::DIOSCRAPERWEBTRANSLATION_HexDigit(XCHAR character)
   if((character >= _C('A')) && (character <= _C('F'))) return (int)(character - _C('A')) + 10;
   return -1;
 }
+
 
 void DIOSCRAPERWEBTRANSLATION::DIOSCRAPERWEBTRANSLATION_UnescapeJSONString(XSTRING& text)
 {
@@ -872,6 +855,8 @@ void DIOSCRAPERWEBTRANSLATION::DIOSCRAPERWEBTRANSLATION_UnescapeJSONString(XSTRI
 
   text = out;
 }
+
+
 /**-------------------------------------------------------------------------------------------------------------------
 *
 * @fn         static void DIOSCRAPERWEBTRANSLATION::DIOSCRAPERWEBTRANSLATION_UnescapeJSONString(XSTRING& text)

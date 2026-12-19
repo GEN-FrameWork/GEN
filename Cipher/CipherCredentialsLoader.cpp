@@ -1,13 +1,13 @@
 /**-------------------------------------------------------------------------------------------------------------------
-*
+* 
 * @file       CipherCredentialsLoader.cpp
-*
+* 
 * @class      CIPHERCREDENTIALSLOADER
 * @brief      Central certificate/private-key format loader for TLS and other Cipher consumers
 * @ingroup    CIPHER
-*
+* 
 * @copyright  EndoraSoft. All rights reserved.
-*
+* 
 * @cond
 * Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
@@ -23,7 +23,7 @@
 * TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 * SOFTWARE.
 * @endcond
-*
+* 
 * --------------------------------------------------------------------------------------------------------------------*/
 
 #include "GEN_Defines.h"
@@ -61,6 +61,7 @@
 
 /**-------------------------------------------------------------------------------------------------------------------
 * 
+* @fn         void CIPHERCREDENTIALSLOADER::Certificates_Delete(XVECTOR<XBUFFER*>& certificatechain)
 * @brief      Certificates delete
 * @ingroup    CIPHER
 * 
@@ -75,6 +76,7 @@ void CIPHERCREDENTIALSLOADER::Certificates_Delete(XVECTOR<XBUFFER*>& certificate
 
 /**-------------------------------------------------------------------------------------------------------------------
 * 
+* @fn         void CIPHERCREDENTIALSLOADER::PrivateKey_Delete(CIPHERKEY*& privatekey)
 * @brief      Private key delete
 * @ingroup    CIPHER
 * 
@@ -87,21 +89,10 @@ void CIPHERCREDENTIALSLOADER::PrivateKey_Delete(CIPHERKEY*& privatekey)
   privatekey=NULL;
 }
 
-/** @cond INTERNAL_FILE_HELPERS */
-/** @endcond */
-
-/** @cond INTERNAL_FILE_HELPERS */
-/** @endcond */
-
-/** @cond INTERNAL_FILE_HELPERS */
-/** @endcond */
-
-/** @cond INTERNAL_FILE_HELPERS */
-/** @endcond */
-
 
 /**-------------------------------------------------------------------------------------------------------------------
 * 
+* @fn         bool CIPHERCREDENTIALSLOADER::PEMBlocks_Decode(XBUFFER& filedata, const char* label, XVECTOR<XBUFFER*>& blocks)
 * @brief      Pem blocks decode
 * @ingroup    CIPHER
 * 
@@ -146,6 +137,7 @@ bool CIPHERCREDENTIALSLOADER::PEMBlocks_Decode(XBUFFER& filedata, const char* la
 
 /**-------------------------------------------------------------------------------------------------------------------
 * 
+* @fn         bool CIPHERCREDENTIALSLOADER::Certificates_Load(XBUFFER& filedata, XVECTOR<XBUFFER*>& certificatechain)
 * @brief      Certificates load
 * @ingroup    CIPHER
 * 
@@ -213,6 +205,7 @@ bool CIPHERCREDENTIALSLOADER::Certificates_Load(XBUFFER& filedata, XVECTOR<XBUFF
 
 /**-------------------------------------------------------------------------------------------------------------------
 * 
+* @fn         bool CIPHERCREDENTIALSLOADER::PrivateKeyDER_Decode(XBUFFER& DER, CIPHERKEYTYPE expectedpublickeytype, CIPHERKEY*& privatekey)
 * @brief      Private key der decode
 * @ingroup    CIPHER
 * 
@@ -369,11 +362,9 @@ bool CIPHERCREDENTIALSLOADER::PrivateKeyDER_Decode(XBUFFER& DER, CIPHERKEYTYPE e
 }
 
 
-/** @cond INTERNAL_FILE_HELPERS */
-/** @endcond */
-
 /**-------------------------------------------------------------------------------------------------------------------
 * 
+* @fn         bool CIPHERCREDENTIALSLOADER::PrivateKey_Load(XBUFFER& filedata, XCHAR* password, CIPHERKEYTYPE expectedpublickeytype, CIPHERKEY*& privatekey)
 * @brief      Private key load
 * @ingroup    CIPHER
 * 
@@ -429,6 +420,7 @@ bool CIPHERCREDENTIALSLOADER::PrivateKey_Load(XBUFFER& filedata, XCHAR* password
 
 /**-------------------------------------------------------------------------------------------------------------------
 * 
+* @fn         bool CIPHERCREDENTIALSLOADER::Credentials_Load(XBUFFER& certificatedata, XBUFFER& privatekeydata, XCHAR* password, XVECTOR<XBUFFER*>& certificatechain, CIPHERKEY*& privatekey)
 * @brief      Credentials load
 * @ingroup    CIPHER
 * 
@@ -491,8 +483,10 @@ bool CIPHERCREDENTIALSLOADER::Credentials_Load(XBUFFER& certificatedata, XBUFFER
   return true;
 }
 
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
+* @fn         void CIPHERCREDENTIALSLOADER::CIPHERCREDENTIALSLOADER_StringWipe(XSTRING& string)
 * @brief      String wipe
 * @ingroup    CIPHER
 * 
@@ -509,8 +503,10 @@ void CIPHERCREDENTIALSLOADER::CIPHERCREDENTIALSLOADER_StringWipe(XSTRING& string
   string.Empty();
 }
 
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
+* @fn         bool CIPHERCREDENTIALSLOADER::CIPHERCREDENTIALSLOADER_LegacyHexLine(XBUFFER& filedata, XDWORD requested, XSTRING& line)
 * @internal
 * 
 * @brief      Legacy hex line
@@ -566,8 +562,10 @@ bool CIPHERCREDENTIALSLOADER::CIPHERCREDENTIALSLOADER_LegacyHexLine(XBUFFER& fil
   return false;
 }
 
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
+* @fn         bool CIPHERCREDENTIALSLOADER::CIPHERCREDENTIALSLOADER_LegacyPrivateKey(XBUFFER& filedata, CIPHERKEYTYPE expectedpublickeytype, CIPHERKEY*& privatekey)
 * @internal
 * 
 * @brief      Legacy private key
@@ -645,8 +643,10 @@ bool CIPHERCREDENTIALSLOADER::CIPHERCREDENTIALSLOADER_LegacyPrivateKey(XBUFFER& 
   return status;
 }
 
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
+* @fn         int CIPHERCREDENTIALSLOADER::CIPHERCREDENTIALSLOADER_Find(XBYTE* data, XDWORD size, const char* marker, XDWORD from)
 * @internal
 * 
 * @brief      Find
@@ -668,8 +668,10 @@ int CIPHERCREDENTIALSLOADER::CIPHERCREDENTIALSLOADER_Find(XBYTE* data, XDWORD si
   return -1;
 }
 
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
+* @fn         bool CIPHERCREDENTIALSLOADER::CIPHERCREDENTIALSLOADER_PrivateKeyMatchesPublic(CIPHERKEY* privatekey, CIPHERKEY* publickey)
 * @brief      Private key matches public
 * @ingroup    CIPHER
 * 

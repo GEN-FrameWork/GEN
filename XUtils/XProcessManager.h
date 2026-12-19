@@ -4,7 +4,6 @@
 * 
 * @class      XPROCESSMANAGER
 * @brief      eXtended Utils process manager class
-* @note       Cant be construct Factory + singelton without depends of system. ITS NOT A SINGLETON.
 * @ingroup    XUTILS
 * 
 * @copyright  EndoraSoft. All rights reserved.
@@ -14,10 +13,10 @@
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
 * the rights to use, copy, modify, merge, publish, distribute, sublicense, and/ or sell copies of the Software,
 * and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
-* 
+*
 * The above copyright notice and this permission notice shall be included in all copies or substantial portions of
 * the Software.
-* 
+*
 * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO
 * THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.IN NO EVENT SHALL THE
 * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
@@ -26,6 +25,8 @@
 * @endcond
 * 
 * --------------------------------------------------------------------------------------------------------------------*/
+
+// @note       Cant be construct Factory + singelton without depends of system. ITS NOT A SINGLETON.
 
 #pragma once
 
@@ -53,20 +54,20 @@ class XPROCESS
     void                            SetID                             (XDWORD handle);
 
     XVECTOR<XDWORD>*                GetProcessIDs                     ();
-  
+
     XPATH*                          GetPath                           ();
     XSTRING*                        GetName                           ();
 
     void*                           GetWindowHandle                   ();
     void                            SetWindowHandle                   (void* windowhandle);
-    
+
     XSTRING*                        GetWindowTitle                    ();  
     GRPRECTINT*                     GetWindowRect                     ();      
     int                             GetWindowTitleHeight              ();    
     void                            SetWindowTitleHeight              (int windowtitleheight);    
     int                             GetWindowBorderWidth              (); 
     void                            SetWindowBorderWidth              (int windowborderwidth);
-  
+
     bool                            CopyTo                            (XPROCESS& xprocess);    
     bool                            CopyFrom                          (XPROCESS& xprocess);    
 
@@ -121,11 +122,6 @@ class XPROCESSMANAGER
 
     virtual bool                    Application_GetRunningList        (XVECTOR<XPROCESS*>& applist, bool onlywithvalidwindow = false);
 
-    /**
-     * @brief Resolve the top-level window under a desktop point into an XPROCESS snapshot
-     *        (handle, title, rect, chrome metrics, name, path, ID). Platform hit-test
-     *        (e.g. WindowFromPoint); not a Z-order approximation over the running list.
-     */
     virtual bool                    Application_FindWindowAtPoint     (int screenx, int screeny, XPROCESS& outprocess);
 
     virtual bool                    Application_Terminate             (XDWORD processID, XDWORD exitcode = 0);
@@ -134,7 +130,7 @@ class XPROCESSMANAGER
     bool                            Application_Terminate             (XSTRING& processname, XDWORD exitcode = 0);
 
     static XPROCESS*                Application_GetProcessByID        (XDWORD processID, XVECTOR<XPROCESS*>& applist);
-  
+
   private:
 
     void                            Clean                             ();
@@ -143,11 +139,5 @@ class XPROCESSMANAGER
 };
 
 
-
-
 /*---- INLINE FUNCTIONS + PROTOTYPES ---------------------------------------------------------------------------------*/
-
-
-
-
 

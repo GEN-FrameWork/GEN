@@ -13,10 +13,10 @@
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
 * the rights to use, copy, modify, merge, publish, distribute, sublicense, and/ or sell copies of the Software,
 * and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
-* 
+*
 * The above copyright notice and this permission notice shall be included in all copies or substantial portions of
 * the Software.
-* 
+*
 * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO
 * THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.IN NO EVENT SHALL THE
 * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
@@ -29,7 +29,6 @@
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
 #include "GEN_Defines.h"
-
 
 
 /*---- INCLUDES ------------------------------------------------------------------------------------------------------*/
@@ -48,16 +47,12 @@
 #include "DIOStreamUART.h"
 
 
-
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
 #include "GEN_Control.h"
 
 
-
-
 /*---- GENERAL VARIABLE ----------------------------------------------------------------------------------------------*/
-
 
 
 /*---- CLASS MEMBERS -------------------------------------------------------------------------------------------------*/
@@ -206,7 +201,7 @@ DIOATCMDS::DIOATCMDS(DIOSTREAM* diostream) : XFSMACHINE(0)
 
   xtimer=GEN_XFACTORY.CreateTimer();  
   mutexreadwriteprocess=GEN_XFACTORY.Create_Mutex();
-  
+
   threadconnection = CREATEXTHREAD(XTHREADGROUPID_DIOATCMS, NL("DIOATCMDS::DIOATCMDS"), ThreadConnection, (void*)this);
 
   AddCommand(DIOATCMD_TYPE_BASIC      , NL(""));
@@ -308,19 +303,16 @@ bool DIOATCMDS::Ini(int timeout, bool echomode, bool verbosemode, int minimumbau
 
   if(threadconnection) threadconnection->Ini();
 
-  /*
-  DIOSTREAMUARTCONFIG* diostreamcfg = (DIOSTREAMUARTCONFIG*)diostream->GetConfig();
-  if(!diostreamcfg) return 0;
-
-  if(!diostreamcfg->GetBaudRate())
-    {
-      if(!CalculeBaudRate(timeout/2)) return false;
-    }
-   else
-    {
-      if(!diostream->Open()) return false;
-    }
-  */
+  // DIOSTREAMUARTCONFIG* diostreamcfg = (DIOSTREAMUARTCONFIG*)diostream->GetConfig();
+  // if(!diostreamcfg) return 0;
+  // if(!diostreamcfg->GetBaudRate())
+  // {
+  // if(!CalculeBaudRate(timeout/2)) return false;
+  // }
+  // else
+  // {
+  // if(!diostream->Open()) return false;
+  // }
 
   if(!diostream->Open()) return false;
 
@@ -812,7 +804,7 @@ DIOATCMD_ERROR DIOATCMDS::SendCommand(XDWORD type, XCHAR* param)
   if(mutexreadwriteprocess) mutexreadwriteprocess->Lock();
 
   XBUFFER charstr;
-  
+
   command.ConvertToASCII(charstr); 
   bool status = diostream->WriteStr(charstr.GetPtrChar());  
   if(status) status = diostream->WaitToFlushOutXBuffer(10);
@@ -869,10 +861,10 @@ DIOATCMD_ERROR DIOATCMDS::SendParam(XCHAR* param)
   if(mutexreadwriteprocess) mutexreadwriteprocess->Lock();
 
   XBUFFER charstr;
-  
+
   _param.ConvertToASCII(charstr);
   bool status = diostream->WriteStr(charstr.GetPtrChar());
-  
+
   if(mutexreadwriteprocess) mutexreadwriteprocess->UnLock();
 
   if(!status) return DIOATCMD_ERROR_WRITECMD;
@@ -908,18 +900,14 @@ DIOATCMD_ERROR DIOATCMDS::SendParam(XBUFFER& xbuffer)
 
   if(!status) return DIOATCMD_ERROR_WRITECMD;
 
-  /*
-  #ifdef XTRACE_ACTIVE
-  XSTRING string;
-
-  for(int c=0;c<(int)xbuffer.GetSize();c++)
-    {
-      string.Add((XBYTE)xbuffer.GetByte(c));
-    }
-
-  XTRACE_PRINT(NL("1< %s"),string.Get());
-  #endif
-  */
+  // #ifdef XTRACE_ACTIVE
+  // XSTRING string;
+  // for(int c=0;c<(int)xbuffer.GetSize();c++)
+  // {
+  // string.Add((XBYTE)xbuffer.GetByte(c));
+  // }
+  // XTRACE_PRINT(NL("1< %s"),string.Get());
+  // #endif
 
   return DIOATCMD_ERROR_NONE;
 }
@@ -1159,11 +1147,9 @@ bool DIOATCMDS::ReadAnswer(XSTRING& answer, int timeout)
             }
         }
 
-      /*
-      #ifdef XTRACE_ACTIVE
-      if(!answer.IsEmpty()) XTRACE_PRINT(NL("2< %s"),answer.Get());
-      #endif
-      */
+      // #ifdef XTRACE_ACTIVE
+      // if(!answer.IsEmpty()) XTRACE_PRINT(NL("2< %s"),answer.Get());
+      // #endif
 
     }
 
@@ -1237,11 +1223,9 @@ bool DIOATCMDS::ReadAnswerWithOutEndChar(XSTRING& answer, int timeout)
       if(!br) status = false;
     }
 
-  /*
-  #ifdef XTRACE_ACTIVE
-  if(!answer.IsEmpty()) XTRACE_PRINT(NL("3< %s"),answer.Get());
-  #endif
-  */
+  // #ifdef XTRACE_ACTIVE
+  // if(!answer.IsEmpty()) XTRACE_PRINT(NL("3< %s"),answer.Get());
+  // #endif
 
   return status;
 }
@@ -1713,10 +1697,10 @@ bool DIOATCMDS::CheckUnsolicitedAnswer(XSTRING& answer)
                                                                               if(!line.IsEmpty())
                                                                                 {
                                                                                   XBUFFER charstr;
-                                                                                  
+
                                                                                   line.ConvertToASCII(charstr);
                                                                                   additionalparam.Add((XBYTE*)charstr.Get(), (XDWORD)line.GetSize());
-                                                                                  
+
                                                                                   d++;
                                                                                 }
                                                                             }
@@ -1762,6 +1746,4 @@ void DIOATCMDS::Clean()
   answerchar              = 10;
   delchar                 =  8;
 }
-
-
 

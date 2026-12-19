@@ -13,10 +13,10 @@
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
 * the rights to use, copy, modify, merge, publish, distribute, sublicense, and/ or sell copies of the Software,
 * and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
-* 
+*
 * The above copyright notice and this permission notice shall be included in all copies or substantial portions of
 * the Software.
-* 
+*
 * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO
 * THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.IN NO EVENT SHALL THE
 * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
@@ -31,7 +31,6 @@
 #include "GEN_Defines.h"
 
 
-
 /*---- INCLUDES ------------------------------------------------------------------------------------------------------*/
 
 #include "DIOWifiManagerMode.h"
@@ -44,16 +43,12 @@
 #include "DIOIP.h"
 
 
-
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
 #include "GEN_Control.h"
 
 
-
-
 /*---- GENERAL VARIABLE ----------------------------------------------------------------------------------------------*/
-
 
 
 /*---- CLASS MEMBERS -------------------------------------------------------------------------------------------------*/
@@ -190,7 +185,7 @@ bool DIOWIFIMANAGERMODE::CheckNetInterface(DIOIP* IP)
   bool status = false;
 
   DIOSTREAMENUMDEVICES* enumdevicesIPlocal = NULL;
-  
+
   enumdevicesIPlocal = GEN_DIOFACTORY.CreateStreamEnumDevices(DIOSTREAMENUMTYPE_IP_LOCAL);
 	if(enumdevicesIPlocal)
 	  {				      
@@ -225,7 +220,7 @@ bool DIOWIFIMANAGERMODE::CheckNetInterface(DIOIP* IP)
                   if(!deviceIP->GetIP()->IsLocal())  status = false;
 
                   if(IP) IP->Set(deviceIP->GetIP()->Get());
-                       
+
                   break;  
                 }              
             }
@@ -236,7 +231,7 @@ bool DIOWIFIMANAGERMODE::CheckNetInterface(DIOIP* IP)
 
   return status;
 }
-    
+
 
 /**-------------------------------------------------------------------------------------------------------------------
 * 
@@ -282,7 +277,7 @@ bool DIOWIFIMANAGERMODE::SetMode_AP(XCHAR* SSID, XCHAR* password, bool serialize
 {
   return true;
 }
-   
+
 
 /**-------------------------------------------------------------------------------------------------------------------
 * 
@@ -423,7 +418,7 @@ bool DIOWIFIMANAGERMODE::APList_Reload()
   return false;
 }
 
-    
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         XVECTOR<XSTRING*>* DIOWIFIMANAGERMODE::APList_Get()
@@ -451,6 +446,4 @@ void DIOWIFIMANAGERMODE::Clean()
 {
   modetype   = DIOWIFIMANAGER_MODETYPE_DEFAULT;
 }
-
-
 

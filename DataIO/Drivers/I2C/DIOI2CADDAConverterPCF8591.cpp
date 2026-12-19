@@ -13,10 +13,10 @@
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
 * the rights to use, copy, modify, merge, publish, distribute, sublicense, and/ or sell copies of the Software,
 * and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
-* 
+*
 * The above copyright notice and this permission notice shall be included in all copies or substantial portions of
 * the Software.
-* 
+*
 * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO
 * THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.IN NO EVENT SHALL THE
 * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
@@ -29,7 +29,6 @@
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
 #include "GEN_Defines.h"
-
 
 
 /*---- INCLUDES ------------------------------------------------------------------------------------------------------*/
@@ -45,16 +44,12 @@
 #include "DIOStreamI2C.h"
 
 
-
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
 #include "GEN_Control.h"
 
 
-
-
 /*---- GENERAL VARIABLE ----------------------------------------------------------------------------------------------*/
-
 
 
 /*---- CLASS MEMBERS -------------------------------------------------------------------------------------------------*/
@@ -181,9 +176,9 @@ bool DIOI2CADDACONVERTERPCF8591::End()
       GEN_DIOFACTORY.DeleteStreamIO(diostream);
       diostream = NULL;
     }
-    
+
   if(!DIODEVICE::End()) return false;
-  
+
   return true;
 }
 
@@ -204,13 +199,13 @@ bool DIOI2CADDACONVERTERPCF8591::IniDevice()
 
   diostreamcfg->SetMode(DIOSTREAMMODE_MASTER);
   diostreamcfg->SetAddressSize(DIOSTREAMI2CCONFIG_ADDRESSSIZE_7BITS);
-  
+
   if(diostream->Open())  
     {
       if(!diostream->WaitToConnected(timeout)) return false;
-     
+
       if(!DIODEVICE::Ini()) return false;
-      
+
       return WriteDAChannel(0x00);      
     }
 
@@ -230,7 +225,4 @@ void DIOI2CADDACONVERTERPCF8591::Clean()
 {
   diostream  = NULL;
 }
-
-
-
 

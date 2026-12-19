@@ -13,10 +13,10 @@
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
 * the rights to use, copy, modify, merge, publish, distribute, sublicense, and/ or sell copies of the Software,
 * and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
-* 
+*
 * The above copyright notice and this permission notice shall be included in all copies or substantial portions of
 * the Software.
-* 
+*
 * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO
 * THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.IN NO EVENT SHALL THE
 * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
@@ -29,7 +29,6 @@
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
 #include "GEN_Defines.h"
-
 
 
 /*---- INCLUDES ------------------------------------------------------------------------------------------------------*/
@@ -126,18 +125,14 @@
 #include "GRP2DRebuildAreas.h"
 
 
-
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
 #include "GEN_Control.h"
 
 
-
-
 /*---- GENERAL VARIABLE ----------------------------------------------------------------------------------------------*/
 
 UI_MANAGER* UI_MANAGER::instance = NULL;
-
 
 
 /*---- CLASS MEMBERS -------------------------------------------------------------------------------------------------*/
@@ -425,7 +420,7 @@ bool UI_MANAGER::DeleteTemporalUnZipFile(XPATH& pathfile)
     {
       return false;
     }
-                
+
   xfile->Erase(pathfile);
 
   GEN_XFACTORY.Delete_File(xfile);
@@ -520,7 +515,7 @@ UI_LAYOUT* UI_MANAGER::Layouts_Get(int index)
     {
       return NULL;
     }
-  
+
   return layouts.Get(index);    
 }
 
@@ -702,7 +697,7 @@ bool UI_MANAGER::Layout_PutBackgroundColor(XCHAR* layoutname)
     {
       return false;
     }
- 
+
   switch(skin->GetDrawMode())
     {
       case UI_SKIN_DRAWMODE_UNKNOWN  :  break;
@@ -718,7 +713,7 @@ bool UI_MANAGER::Layout_PutBackgroundColor(XCHAR* layoutname)
                                                   color.CopyFrom(layout->GetBackground()->GetColor()); 
 
                                                   GRP2DCOLOR_RGBA8 color_canvas(color.GetRed(), color.GetGreen(), color.GetBlue(), color.GetAlpha());  
-                                                                                                                    
+
                                                   canvas->Clear(&color_canvas);
 
                                                   status = true;                                                        
@@ -729,7 +724,7 @@ bool UI_MANAGER::Layout_PutBackgroundColor(XCHAR* layoutname)
 
       case UI_SKIN_DRAWMODE_CONTEXT  :  break;
     }
-                      
+
   return status;
 }
 
@@ -762,7 +757,7 @@ bool UI_MANAGER::Layout_PutBackgroundImage(XCHAR* layoutname)
     {
       return false;
     }
- 
+
   switch(skin->GetDrawMode())
     {
       case UI_SKIN_DRAWMODE_UNKNOWN  :  break;
@@ -787,8 +782,8 @@ bool UI_MANAGER::Layout_PutBackgroundImage(XCHAR* layoutname)
 
       case UI_SKIN_DRAWMODE_CONTEXT  :  break;
     }
-   
-                      
+
+
   return status;
 }
 
@@ -828,7 +823,7 @@ bool UI_MANAGER::Layout_PutBackgroundSeamlessPattern(XCHAR* layoutname)
     {
       return false;
     }
- 
+
   switch(skin->GetDrawMode())
     {
       case UI_SKIN_DRAWMODE_UNKNOWN  :  break;
@@ -846,8 +841,8 @@ bool UI_MANAGER::Layout_PutBackgroundSeamlessPattern(XCHAR* layoutname)
 
       case UI_SKIN_DRAWMODE_CONTEXT  :  break;
     }
-   
-                      
+
+
   return status;
 }
 
@@ -982,7 +977,7 @@ void UI_MANAGER::Elements_SetToRedrawForScreen(GRPSCREEN* screen, bool exclude_c
 bool UI_MANAGER::Layout_PutBackgroundColor()
 {
   bool status = false;
-  
+
   for(XDWORD c=0; c<Layouts_GetAll()->GetSize(); c++)
     { 
       UI_LAYOUT*  layout = NULL;
@@ -996,7 +991,7 @@ bool UI_MANAGER::Layout_PutBackgroundColor()
             {
               return false;
             }
- 
+
           switch(skin->GetDrawMode())
             {
               case UI_SKIN_DRAWMODE_UNKNOWN  :  break;
@@ -1012,7 +1007,7 @@ bool UI_MANAGER::Layout_PutBackgroundColor()
                                                           color.CopyFrom(layout->GetBackground()->GetColor()); 
 
                                                           GRP2DCOLOR_RGBA8 color_canvas(color.GetRed(), color.GetGreen(), color.GetBlue(), color.GetAlpha());  
-                                                                                                                    
+
                                                           canvas->Clear(&color_canvas);
 
                                                           status = true;                                                        
@@ -1025,7 +1020,7 @@ bool UI_MANAGER::Layout_PutBackgroundColor()
             }
         }
     }
-                      
+
   return status;
 }
 
@@ -1058,7 +1053,7 @@ bool UI_MANAGER::Layout_PutBackgroundImage(bool scale)
             {
               return false;
             }
- 
+
           switch(skin->GetDrawMode())
             {
               case UI_SKIN_DRAWMODE_UNKNOWN  :  break;
@@ -1087,7 +1082,7 @@ bool UI_MANAGER::Layout_PutBackgroundImage(bool scale)
             }
         }
     }   
-                      
+
   return status;
 }
 
@@ -1122,7 +1117,7 @@ bool UI_MANAGER::Layout_PutBackgroundSeamlessPattern()
             {
               return false;
             }
- 
+
           switch(skin->GetDrawMode())
             {
               case UI_SKIN_DRAWMODE_UNKNOWN  :  break;
@@ -1145,7 +1140,7 @@ bool UI_MANAGER::Layout_PutBackgroundSeamlessPattern()
             }
         }
     }   
-                      
+
   return status;
 }
 
@@ -1209,7 +1204,7 @@ bool UI_MANAGER::PutBitmapAsSeamlessPattern(GRP2DCANVAS* canvas, GRPSCREEN* scre
 bool UI_MANAGER::Update(UI_LAYOUT* layout)
 {
   bool status = false;
-  
+
   if(!layout)
     {
       return false;
@@ -1711,7 +1706,7 @@ UI_LAYOUT* UI_MANAGER::Element_GetLayout(UI_ELEMENT* element)
             {
               bool    found = false;
               XDWORD  index = 0;
- 
+
               do{ UI_ELEMENT* _element = layout_elements->Get(index);
                   if(_element) 
                     {
@@ -1725,7 +1720,7 @@ UI_LAYOUT* UI_MANAGER::Element_GetLayout(UI_ELEMENT* element)
                   index++;
 
                 } while(index < layout_elements->GetSize());    
-                               
+
               if(found) 
                 {
                   return layout;              
@@ -1870,7 +1865,7 @@ bool UI_MANAGER::Element_PutToLastPositionLayout(XCHAR* name, UI_ELEMENT_TYPE ty
     {
       return false;
     }
-  
+
   bool    found = false;
   XDWORD  index = 0;
 
@@ -2147,8 +2142,6 @@ bool UI_MANAGER::ModalLayer_PadComboMenuRect(GRP2DCANVAS* live, double& rx, doub
 
 // Phosphor-lime / named-green poison signature (live GetBitmap was measured inventing ~18,255,12
 // while GetPixel still saw page charcoal). Used only to reject a bad underlay snapshot.
-
-
 
 
 // Scoped combo underlay capture via GetBitmap (row memcpy). GetBitmap used to invent phosphor-lime
@@ -3252,7 +3245,7 @@ bool UI_MANAGER::Elements_SetToRedraw(UI_ELEMENT* element, bool recursive)
             }                                                         // descendants own no areas, see PreDrawFunction)
         }
     }
-  
+
   return status;
 }
 
@@ -3583,7 +3576,7 @@ bool UI_MANAGER::Elements_RebuildDrawAreas(UI_LAYOUT* layout)
 bool UI_MANAGER::Elements_RebuildDrawAreas(UI_LAYOUT* layout, UI_ELEMENT* element)
 {
   bool status = false; 
-  
+
   if(!layout)
     {
       return false;
@@ -3629,13 +3622,13 @@ bool UI_MANAGER::Elements_RebuildDrawAreas(UI_LAYOUT* layout, UI_ELEMENT* elemen
 bool UI_MANAGER::Elements_RebuildDrawAreas(XCHAR* layoutname)
 { 
   UI_LAYOUT* layout = NULL;
-  
+
   layout = Layouts_Get(layoutname);
   if(!layout)
     {
       return false;
     }
-  
+
   return Elements_RebuildDrawAreas(layout);
 }
 
@@ -3655,13 +3648,13 @@ bool UI_MANAGER::Elements_RebuildDrawAreas(XCHAR* layoutname)
 bool UI_MANAGER::Elements_RebuildDrawAreas(XCHAR* layoutname, UI_ELEMENT* element)
 {
   UI_LAYOUT* layout = NULL;
-  
+
   layout = Layouts_Get(layoutname);
   if(!layout)
     {
       return false;
     }
-  
+
   return Elements_RebuildDrawAreas(layout, element);
 }
 
@@ -3685,7 +3678,7 @@ int UI_MANAGER::GetOutputTextChangeID(XSTRING* text, int start, XSTRING& value)
     {
       return false;
     }
-  
+
   int ini_mask;
   int end_mask;
 
@@ -3765,9 +3758,9 @@ UI_ANIMATION* UI_MANAGER::GetOrAddAnimationCache(UI_SKIN_DRAWMODE drawmode, GRPP
     {
       return NULL;
     }
-  
+
   XSTRING resourcename;
-  
+
   resourcename = resource;
 
   if(isvectorsized)
@@ -3809,7 +3802,7 @@ UI_ANIMATION* UI_MANAGER::GetOrAddAnimationCache(UI_SKIN_DRAWMODE drawmode, GRPP
 
       return animation;
     }
-  
+
   GEN_DELETE animation;
 
   return NULL;  
@@ -3934,8 +3927,6 @@ bool UI_MANAGER::ForgetPreselectIfUnder(UI_ELEMENT* root)
 }
 
 
-
-
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         bool UI_MANAGER::ResetPreselect()
@@ -3990,7 +3981,7 @@ bool UI_MANAGER::SendEvent(int event, ...)
     }
 
   va_start(arg, event);
-  
+
   switch(event)
     {
       case UI_XEVENT_TYPE_INPUT_CURSOR_MOVE         : 
@@ -4024,7 +4015,7 @@ bool UI_MANAGER::SendEvent(int event, ...)
                                                             if(element) 
                                                               {
                                                                 UI_ELEMENT* element_father = element->GetFather();
-                                                        
+
                                                                 if(element_father) 
                                                                   {
                                                                     if(!element_father->IsVisible())
@@ -4054,17 +4045,14 @@ bool UI_MANAGER::SendEvent(int event, ...)
                                                                 XSTRING* maskvalue = (XSTRING*)va_arg(arg, void*);
                                                                 if(maskvalue)  xevent.GetMaskTextValue()->Set(maskvalue->Get());
 
-                                                                /*
-                                                                ChangeAutomaticLiteralText((UI_ELEMENT_TEXT*)element, maskvalue, xevent.GetMaskText());
-                                                                
-                                                                if(!xevent.GetMaskText()->IsEmpty())
-                                                                  {
-                                                                    XSTRING* maskresolve = (XSTRING*)va_arg(arg, void*);
-                                                                    if(maskresolve) maskresolve->Set(xevent.GetMaskText()->Get()); 
-                                                                    postevent = false;
-                                                                  }
-                                                                 else   
-                                                                 */
+                                                                // ChangeAutomaticLiteralText((UI_ELEMENT_TEXT*)element, maskvalue, xevent.GetMaskText());
+                                                                // if(!xevent.GetMaskText()->IsEmpty())
+                                                                // {
+                                                                // XSTRING* maskresolve = (XSTRING*)va_arg(arg, void*);
+                                                                // if(maskresolve) maskresolve->Set(xevent.GetMaskText()->Get());
+                                                                // postevent = false;
+                                                                // }
+                                                                // else
                                                                   {
                                                                     xevent.SetElement(element);  
                                                                     postevent = true;    
@@ -4090,9 +4078,8 @@ bool UI_MANAGER::SendEvent(int event, ...)
                                       default       : break;
 
 
-
     }
-  
+
   if(postevent) 
     {          
       status = PostEvent(&xevent);         
@@ -4212,16 +4199,16 @@ bool UI_MANAGER::ChangeTextElementValue(UI_ELEMENT* element, XSTRING* text, XSTR
   int      start      = 0;
   int      new_start  = 0;
   bool     change     = false;
-  
+
   do{ new_start = GEN_USERINTERFACE.GetOutputTextChangeID(text, start, maskvalue);
 
       if(new_start != XSTRING_NOTFOUND)
         {
           XSTRING subtext;
-       
+
           text->Copy(start, new_start, subtext);
           if(!subtext.IsEmpty()) value.Add(subtext);
-           
+
           maskresolve.Empty();
 
           if(ChangeAutomaticTextElementValue(element, &maskvalue, &maskresolve))
@@ -4311,7 +4298,7 @@ bool UI_MANAGER::ChangeTextElementValue(UI_LAYOUT* layout, UI_ELEMENT* element)
                                             {
                                               change = ChangeTextElementValue(element_text, element_text->GetMaskText(), resolve);
                                             }
-                                                                                                            
+
                                           if(change)
                                             {                                                                                                                                                                                                                                                                                                                                                                                                                    
                                               switch(layout->GetSkin()->GetDrawMode())
@@ -4320,7 +4307,7 @@ bool UI_MANAGER::ChangeTextElementValue(UI_LAYOUT* layout, UI_ELEMENT* element)
 
                                                   case UI_SKIN_DRAWMODE_CANVAS    : { double width  = 0.0f;
                                                                                       double height = 0.0f;
-                                                                                      
+
                                                                                       UI_SKINCANVAS* ui_skincanvas = (UI_SKINCANVAS*)layout->GetSkin(); 
 
                                                                                       UI_ELEMENT* father =(UI_ELEMENT_TEXT*)element->GetFather();
@@ -4377,7 +4364,7 @@ bool UI_MANAGER::ChangeTextElementValue(UI_LAYOUT* layout, UI_ELEMENT* element)
                                                                                               ui_skincanvas->CalculateBoundaryLine(father, false);   // re-apply progress allocationtext/boundary with the new text size (don't leave the text mis-placed by the plain CalculePosition above)
                                                                                             }
 
-                                                                                          // Phase 4 ("migración del ejemplo", second sub-step, live-update follow-up): CalculePosition() just above is
+                                                                                          // Phase 4 ("example migration", second sub-step, live-update follow-up): CalculePosition() just above is
                                                                                           // the LEGACY (pre-Flexbox) positioning pass -- it knows nothing about "display: flex" and simply drops the
                                                                                           // element back near its father's origin using xpos/margin alone, ignoring every sibling. That is harmless for
                                                                                           // a non-flex father (its only caller before this sub-step), but for a flex father it silently undid
@@ -4469,7 +4456,7 @@ bool UI_MANAGER::ChangeTextElementValue(UI_LAYOUT* layout, UI_ELEMENT* element)
           ChangeTextElementValue(layout, subelement);
         }
     }
-  
+
   return true;
  }
 
@@ -4491,7 +4478,7 @@ bool UI_MANAGER::ChangeTextElementValue(UI_LAYOUT* layout, UI_ELEMENT* element)
     {
       return false;
     }
- 
+
   for(XDWORD c=0; c<layout->Elements_Get()->GetSize(); c++)
     {
       UI_ELEMENT* element = layout->Elements_Get()->Get(c);
@@ -4918,7 +4905,7 @@ bool UI_MANAGER::CreaterVirtualKeyboard(UI_LAYOUT* layout, GRPSCREEN* screen)
     {
       return false;
     }
-  
+
   if(!screen)         
     {
       return false;
@@ -4998,7 +4985,7 @@ UI_MANAGER::~UI_MANAGER()
   ModalLayer_Release();
 
   Layouts_DeleteAll(); 
-  
+
   if(unzipfile)
     {
       GEN_DELETE unzipfile;
@@ -5053,7 +5040,7 @@ UI_SKIN* UI_MANAGER::Skin_Create(XSTRING& skintypename, UI_SKIN_DRAWMODE drawmod
   switch(drawmode)
     {
       case UI_SKIN_DRAWMODE_UNKNOWN     : return NULL;
-                                         
+
       case UI_SKIN_DRAWMODE_CANVAS      : { UI_SKINCANVAS* skincanvas = NULL;
 
                                             if(!skintypename.Compare(UI_SKIN_NAME_DEFAULT, true) || !skintypename.Compare(UI_SKIN_NAME_UNKNOWN, true))
@@ -5073,7 +5060,7 @@ UI_SKIN* UI_MANAGER::Skin_Create(XSTRING& skintypename, UI_SKIN_DRAWMODE drawmod
       case UI_SKIN_DRAWMODE_CONTEXT     : break;
 
     }
-  
+
   return ui_skin;
 }
 
@@ -6309,7 +6296,7 @@ UI_ELEMENT* UI_MANAGER::GetLayoutElement_Text(XFILEXMLELEMENT* node, UI_LAYOUT* 
   double            sizefont      = 0;
   bool              havemask      = false;
   UI_ELEMENT_TEXT*  element_text  = NULL;
-  
+
   if(element_legacy)
     {
       element_text = (UI_ELEMENT_TEXT*)element_legacy;
@@ -6406,7 +6393,7 @@ UI_ELEMENT* UI_MANAGER::GetLayoutElement_Text(XFILEXMLELEMENT* node, UI_LAYOUT* 
           if(text.Find(UI_MANAGER_LAYOUT_TEXT_END, true) != XSTRING_NOTFOUND)  havemask = true;
         }
     }
-  
+
   if(havemask)
     {
       // Keep the source mask (including #[TRANSLATE_N]) so language changes can re-resolve without reload.
@@ -6433,9 +6420,9 @@ UI_ELEMENT* UI_MANAGER::GetLayoutElement_Text(XFILEXMLELEMENT* node, UI_LAYOUT* 
     {
       element_text->SetMaxSizeText((XDWORD)maxsizetext);
     }
-  
+
   GetLayoutElement_CalculateBoundaryLine(layout, element_text);
-   
+
   return element_text;
 }
 
@@ -6568,7 +6555,7 @@ UI_ELEMENT* UI_MANAGER::GetLayoutElement_TextBox(XFILEXMLELEMENT* node, UI_LAYOU
           allow_translate = translateattr.ConvertToBoolean();
       }
   }
-  
+
   if(allow_translate)
     {
       // Keep #[TRANSLATE_N] in MaskText so language changes can re-resolve without reload.
@@ -7036,7 +7023,7 @@ UI_ELEMENT* UI_MANAGER::GetLayoutElement_Image(XFILEXMLELEMENT* node, UI_LAYOUT*
 
   namefileimg = node->GetValue().Get();
 
- 
+
   if(!namefileimg.IsEmpty()) 
     {
       GRPPROPERTYMODE   grppropertymode = GRPPROPERTYMODE_XX_UNKNOWN;
@@ -7059,7 +7046,7 @@ UI_ELEMENT* UI_MANAGER::GetLayoutElement_Image(XFILEXMLELEMENT* node, UI_LAYOUT*
                                                     }
                                                 }
                                                 break;
-   
+
               case UI_SKIN_DRAWMODE_CONTEXT   : break;
             }  
         }
@@ -7080,9 +7067,9 @@ UI_ELEMENT* UI_MANAGER::GetLayoutElement_Image(XFILEXMLELEMENT* node, UI_LAYOUT*
           if(bitmap) element_image->SetImage(bitmap);             
         }
     }
-     
+
   GetLayoutElement_CalculateBoundaryLine(layout, element_image);
-  
+
   return element_image;
 }
 
@@ -7194,7 +7181,7 @@ UI_ELEMENT* UI_MANAGER::GetLayoutElement_Animation(XFILEXMLELEMENT* node, UI_LAY
                                                             }
                                                         }
                                                         break;
-   
+
                       case UI_SKIN_DRAWMODE_CONTEXT   : break;
                     }  
                 }      
@@ -7229,7 +7216,7 @@ UI_ELEMENT* UI_MANAGER::GetLayoutElement_Animation(XFILEXMLELEMENT* node, UI_LAY
                           if(bitmap) 
                             { 
                               element_img->SetImage(bitmap);
-                              
+
                               if(layout->GetSkin())
                                 {
                                   switch(layout->GetSkin()->GetDrawMode())
@@ -7240,14 +7227,14 @@ UI_ELEMENT* UI_MANAGER::GetLayoutElement_Animation(XFILEXMLELEMENT* node, UI_LAY
                                                                           if(skincanvas) skincanvas->CalculateBoundaryLine(element_img); 
                                                                         }
                                                                         break;
-   
+
                                       case UI_SKIN_DRAWMODE_CONTEXT   : break;
 
                                     }
                                  }
 
                               element_img->SetAlpha(element_animation->GetAlpha());
-                                                                  
+
                               element_animation->GetComposeElements()->Add(element_img);                                                                                                
                             } 
                         }
@@ -7430,7 +7417,7 @@ UI_ELEMENT* UI_MANAGER::GetLayoutElement_Option(XFILEXMLELEMENT* node, UI_LAYOUT
 	    if(!allocationtextstr.Compare(NL("left")     , true)) element_option->SetAllocationTextType(UI_ELEMENT_OPTION_ALLOCATION_TEXT_TYPE_LEFT); 
       if(!allocationtextstr.Compare(NL("center")   , true)) element_option->SetAllocationTextType(UI_ELEMENT_OPTION_ALLOCATION_TEXT_TYPE_CENTER); 
     }
-  
+
   element_option->SetVisibleLimitType(UI_ELEMENT_OPTION_VISIBLE_LIMIT_NONE);
 
   XSTRING visiblelimittypestr;
@@ -7456,7 +7443,7 @@ UI_ELEMENT* UI_MANAGER::GetLayoutElement_Option(XFILEXMLELEMENT* node, UI_LAYOUT
           element_option->SetVisibleLimitType(element_option->GetVisibleLimitType() | UI_ELEMENT_OPTION_VISIBLE_LIMIT_SELECT);
         }
     }
-  
+
 
   for(int c=0; c<node->GetNElements(); c++)
     {
@@ -7485,7 +7472,7 @@ UI_ELEMENT* UI_MANAGER::GetLayoutElement_Option(XFILEXMLELEMENT* node, UI_LAYOUT
             }
         }  
     }
-  
+
   GetLayoutElement_CalculateBoundaryLine(layout, element_option);
 
   return element_option;
@@ -7522,7 +7509,7 @@ UI_ELEMENT* UI_MANAGER::GetLayoutElement_MultiOption(XFILEXMLELEMENT* node, UI_L
     }
 
   element_multioption->SetFather(father);
- 
+
   if(!GetLayoutElement_Base(node, layout, element_multioption))
     {
       GEN_DELETE element_multioption;
@@ -7530,7 +7517,7 @@ UI_ELEMENT* UI_MANAGER::GetLayoutElement_MultiOption(XFILEXMLELEMENT* node, UI_L
     }
 
   SetLevelAuto(element_multioption, father);
-    
+
   for(int c=0; c<node->GetNElements(); c++)
     {
       XFILEXMLELEMENT* nodeelement =  node->GetElement(c);
@@ -7544,7 +7531,7 @@ UI_ELEMENT* UI_MANAGER::GetLayoutElement_MultiOption(XFILEXMLELEMENT* node, UI_L
             }       
         }  
     }
-  
+
   GetLayoutElement_CalculateBoundaryLine(layout, element_multioption);
 
   for(XDWORD c=0; c<element_multioption->GetComposeElements()->GetSize(); c++)
@@ -7552,7 +7539,7 @@ UI_ELEMENT* UI_MANAGER::GetLayoutElement_MultiOption(XFILEXMLELEMENT* node, UI_L
       UI_ELEMENT* element = element_multioption->GetComposeElements()->Get(c);
       if(element) GetLayoutElement_CalculateBoundaryLine(layout, element);
     }
- 
+
   return element_multioption;  
 }
 
@@ -7655,7 +7642,7 @@ UI_ELEMENT* UI_MANAGER::GetLayoutElement_RadioGroup(XFILEXMLELEMENT* node, UI_LA
     }
 
   element_radiogroup->SetFather(father);
- 
+
   if(!GetLayoutElement_Base(node, layout, element_radiogroup))
     {
       GEN_DELETE element_radiogroup;
@@ -7667,7 +7654,7 @@ UI_ELEMENT* UI_MANAGER::GetLayoutElement_RadioGroup(XFILEXMLELEMENT* node, UI_LA
   if(!titlestr.IsEmpty()) element_radiogroup->SetTitle(titlestr);
 
   SetLevelAuto(element_radiogroup, father);
-    
+
   for(int c=0; c<node->GetNElements(); c++)
     {
       XFILEXMLELEMENT* nodeelement =  node->GetElement(c);
@@ -7681,7 +7668,7 @@ UI_ELEMENT* UI_MANAGER::GetLayoutElement_RadioGroup(XFILEXMLELEMENT* node, UI_LA
             }       
         }  
     }
-  
+
   GetLayoutElement_CalculateBoundaryLine(layout, element_radiogroup);
 
   for(XDWORD c=0; c<element_radiogroup->GetComposeElements()->GetSize(); c++)
@@ -7689,7 +7676,7 @@ UI_ELEMENT* UI_MANAGER::GetLayoutElement_RadioGroup(XFILEXMLELEMENT* node, UI_LA
       UI_ELEMENT* element = element_radiogroup->GetComposeElements()->Get(c);
       if(element) GetLayoutElement_CalculateBoundaryLine(layout, element);
     }
- 
+
   return element_radiogroup;  
 }
 
@@ -8152,7 +8139,7 @@ UI_ELEMENT* UI_MANAGER::GetLayoutElement_ProgressBar(XFILEXMLELEMENT* node, UI_L
               if(element) 
                 {            
                   element->SetFather(element_progressbar);  
-       
+
                   switch(element->GetType())
                     {
                       case UI_ELEMENT_TYPE_ANIMATION  : element_progressbar->Set_UIAnimation((UI_ELEMENT_ANIMATION*)element);                    
@@ -8698,12 +8685,12 @@ UI_ELEMENT* UI_MANAGER::CreatePartialLayout(XFILEXMLELEMENT* nodeelement, UI_LAY
         {
           element = GetLayoutElement_ProgressBar(nodeelement, layout, father);      
         }
-        
+
       if(!value.Compare(NL("progressradial") , true))
         {
           element = GetLayoutElement_ProgressRadial(nodeelement, layout, father);
         }
-  
+
       if(!value.Compare(NL("progressimage")     , true))
         {
           element = GetLayoutElement_ProgressImage(nodeelement, layout, father);
@@ -8813,7 +8800,7 @@ bool UI_MANAGER::CreateLayouts(XFILEXML& xml, XPATH& xmlpathfile, GRPSCREEN* scr
               XSTRING   drawmodestr;
 
               skinnode = nodeskin;
-                 
+
               value = nodeskin->GetValueAttribute(NL("name"));
               if(value) nametypeskin = value;
 
@@ -8823,7 +8810,7 @@ bool UI_MANAGER::CreateLayouts(XFILEXML& xml, XPATH& xmlpathfile, GRPSCREEN* scr
 
               value = nodeskin->GetValueAttribute(NL("rasterfont"));                          
               if(value) raster_fontname = value;
-                                          
+
               value = nodeskin->GetValueAttribute(NL("vectorfont"));                          
               if(value) vector_fontname = value;    
 
@@ -8850,7 +8837,7 @@ bool UI_MANAGER::CreateLayouts(XFILEXML& xml, XPATH& xmlpathfile, GRPSCREEN* scr
     {
       return false;
     }
-       
+
   ui_skin->GetRasterFont()->Set(raster_fontname);
   ui_skin->GetVectorFont()->Set(vector_fontname);
 
@@ -8982,7 +8969,7 @@ bool UI_MANAGER::CreateLayouts(XFILEXML& xml, XPATH& xmlpathfile, GRPSCREEN* scr
                                                         }
                                                     }
                                                     break;
-   
+
                   case UI_SKIN_DRAWMODE_CONTEXT   : break;
                 }  
             }
@@ -9118,7 +9105,7 @@ bool UI_MANAGER::CreateLayouts(XFILEXML& xml, XPATH& xmlpathfile, GRPSCREEN* scr
                                 }
                             }
                         }
-                      
+
                       if(!background_color[0].IsEmpty())
                         {
                           bckcolor = background_color[0];   
@@ -9130,7 +9117,7 @@ bool UI_MANAGER::CreateLayouts(XFILEXML& xml, XPATH& xmlpathfile, GRPSCREEN* scr
                               bckcolor = background_color[1];   
                             }
                         }
-                        
+
                       if(!background_namefile[0].IsEmpty())
                         {
                           bcknamefile = background_namefile[0];   
@@ -9220,7 +9207,7 @@ bool UI_MANAGER::CreateLayouts(XFILEXML& xml, XPATH& xmlpathfile, GRPSCREEN* scr
                         }
 
                       Layouts_Add(layout); 
-                    
+
                       for(int d=0 ; d<nodelayout->GetNElements(); d++)
                         {
                           XFILEXMLELEMENT* nodeelement =  nodelayout->GetElement(d);
@@ -9237,7 +9224,7 @@ bool UI_MANAGER::CreateLayouts(XFILEXML& xml, XPATH& xmlpathfile, GRPSCREEN* scr
                                   // trigger a re-resolve. Cheap walk, runs once per layout.
                                   PrepareElementStyleState(element);
 
-                                  // Post-load hook, Phase 4 ("migración del ejemplo", first sub-step -- see
+                                  // Post-load hook, Phase 4 ("example migration", first sub-step -- see
                                   // UI_LayoutEngine.h's RunLayout()/BuildTree() SCOPE ADDENDUM): "element"'s own
                                   // subtree (every nested <element> child, built recursively by
                                   // CreatePartialLayout() above before this point) is already fully resolved by
@@ -9247,7 +9234,7 @@ bool UI_MANAGER::CreateLayouts(XFILEXML& xml, XPATH& xmlpathfile, GRPSCREEN* scr
                                   // use "display: flex".
                                   UI_LAYOUTENGINE::RunLayout(element, UI_LAYOUTSTRATEGY_CSS);
 
-                                  // Post-load hook, Phase 4 ("migración del ejemplo", fifth sub-step follow-up):
+                                  // Post-load hook, Phase 4 ("example migration", fifth sub-step follow-up):
                                   // re-sync any ProgressBar's "track" sub-element to its now flex-resolved
                                   // position -- see RefreshFlexProgressBarTracks()'s own banner for the bug this
                                   // fixes ("ram_linear_bar" drawing nothing after becoming a flex item).
@@ -9260,7 +9247,7 @@ bool UI_MANAGER::CreateLayouts(XFILEXML& xml, XPATH& xmlpathfile, GRPSCREEN* scr
             }                  
         }
     }
-    
+
   return true;
 }
 
@@ -9314,7 +9301,7 @@ GRPBITMAP* UI_MANAGER::LoadBackgroundBitmap(XSTRING& namefilebitmap, GRPPROPERTY
           pathnamefilecmp = APPFLOW_DEFAULT_DIRECTORY_GRAPHICS;
           pathnamefilecmp.Slash_Add();
           pathnamefilecmp += namefilebitmap;
- 
+
           status = unzipfile->DecompressFile(pathnamefilecmp, unzippathfile, namefilebitmap.Get());   
           if(status)
             {  
@@ -9324,7 +9311,7 @@ GRPBITMAP* UI_MANAGER::LoadBackgroundBitmap(XSTRING& namefilebitmap, GRPPROPERTY
               unzippathfile_tmp += namefilebitmap;          
 
               bitmap = bitmapfile->Load(unzippathfile_tmp, mode);
-    
+
               DeleteTemporalUnZipFile(unzippathfile_tmp);  
             }
         }
@@ -9479,14 +9466,14 @@ bool UI_MANAGER::CreateCacheElements(XFILEXMLELEMENT* nodeelement, UI_SKIN_DRAWM
         {
           name = value;
         }
-              
+
       value = nodeelement->GetValue().Get();
       if(value) 
         {
           status = GEN_UI_COLORS.Add(name.Get(), value);                                                                       
         }
     }                  
-    
+
   if(!nodeelement->GetName().Compare(NL("text"), true))
     {                                      
       value = nodeelement->GetValueAttribute(NL("name"));
@@ -9494,14 +9481,14 @@ bool UI_MANAGER::CreateCacheElements(XFILEXMLELEMENT* nodeelement, UI_SKIN_DRAWM
         {
           name = value;
         }
-              
+
       value = nodeelement->GetValue().Get();
       if(value) 
         {
           status = GEN_UI_TEXTS.Add(name.Get(), value);                                                                       
         }
     }                      
-  
+
   if(!nodeelement->GetName().Compare(NL("animation"), true))
     {                     
       value = nodeelement->GetValueAttribute(NL("name"));
@@ -9509,7 +9496,7 @@ bool UI_MANAGER::CreateCacheElements(XFILEXMLELEMENT* nodeelement, UI_SKIN_DRAWM
         { 
           name = value;
         }
-              
+
       value = nodeelement->GetValue().Get();
       if(value) 
         {
@@ -9531,7 +9518,7 @@ bool UI_MANAGER::CreateCacheElements(XFILEXMLELEMENT* nodeelement, UI_SKIN_DRAWM
             }
         }
     }
-                  
+
   return status;
 }
 
@@ -9593,7 +9580,7 @@ UI_ELEMENT* UI_MANAGER::PreSelectElement(UI_ELEMENT* element, int x, int y)
   // preselectable; SelectElement walks layout order and the hidden one can win first while
   // OUTPUT_SELECTED is then dropped on the invisible father — the visible twin never fires.
   if(!element || !element->IsVisible()) return NULL;
-  
+
   if(dynamic_cast<UI_PROPERTY_SELECTABLE*>(element))                                                                                                                                                                                                                                          
     {    
       if(element->IsActive() && element->IsVisible())
@@ -9611,7 +9598,7 @@ UI_ELEMENT* UI_MANAGER::PreSelectElement(UI_ELEMENT* element, int x, int y)
               double m = hitlayout->GetMinHitSize();
               if(m > 0.0) hit.ExpandCenteredToMin(m, m);
             }
-          
+
           preselect = hit.IsWithin(x, y);
           if(preselect)
             {
@@ -9736,7 +9723,7 @@ UI_ELEMENT* UI_MANAGER::PreSelectElement(UI_ELEMENT* element, int x, int y)
       bline.y       = element->GetYPosition();
       bline.width   = element->GetBoundaryLine()->width;
       bline.height  = element->GetBoundaryLine()->height;
-          
+
       intofather = bline.IsWithin(x, y);     
     }
 
@@ -9803,7 +9790,7 @@ bool UI_MANAGER::SelectElement(UI_ELEMENT* element)
           return true;      
         }
     } 
-                                                                                                                                     
+
   if(element->GetComposeElements()->GetSize())
     {                                                                      
       for(XDWORD d=0; d<element->GetComposeElements()->GetSize(); d++)   
@@ -9947,11 +9934,11 @@ bool UI_MANAGER::SelectedElement(UI_ELEMENT* element)
           bool status = element_checkbox->GetStatus();
 
           // XTRACE_PRINTCOLOR(XTRACE_COLOR_BLUE, NL("[Checkbox select] name %s status: %s"), element_checkbox->GetName()->Get(), (status?NL("true"):NL("false"))); 
-          
+
           status=!status;
 
           element_checkbox->SetStatus(status);
-          
+
           // XTRACE_PRINTCOLOR(XTRACE_COLOR_BLUE, NL("[Checkbox select] name %s status: %s"), element_checkbox->GetName()->Get(), (status?NL("true"):NL("false"))); 
 
           Elements_SetToRedraw(element);
@@ -10017,12 +10004,12 @@ bool UI_MANAGER::SelectedElement(UI_ELEMENT* element)
               if(element_menu)
                 {           
                   Element_SetModal(element_menu);  
-       
+
                   element_menu->SetVisible(!element_menu->IsVisible());     
                 }
             }
         }
-      
+
       element->SetPreSelect(false);     
       element->SetSelected(true);
 
@@ -10030,7 +10017,7 @@ bool UI_MANAGER::SelectedElement(UI_ELEMENT* element)
         {
           element_selectable->GetXTimerSelected()->Reset();
         }
-                      
+
       SendEvent(UI_XEVENT_TYPE_OUTPUT_SELECTED, element); 
 
       // Momentary (TimeSelected > 0): keep IsSelected until UnSelectedElement() expires the timer
@@ -11343,7 +11330,7 @@ bool UI_MANAGER::UnSelectedElement(UI_ELEMENT* element)
         {
           return false;
         }
-                        
+
       if(element_selectable->GetXTimerSelected())
         {
           // 0 = latched selection (stylesheet :selected nav, etc.). Do not treat as "already expired".
@@ -11357,7 +11344,7 @@ bool UI_MANAGER::UnSelectedElement(UI_ELEMENT* element)
             }
         }                 
     }
-                                                                                                                                     
+
   if(element->GetComposeElements()->GetSize())
     {                                                                      
       for(XDWORD d=0; d<element->GetComposeElements()->GetSize(); d++)   
@@ -11989,7 +11976,7 @@ void UI_MANAGER::UIScale_ResetLiveComposition(UI_LAYOUT* layout)
 /**-------------------------------------------------------------------------------------------------------------------
 *
 * @fn         bool UI_MANAGER::Layouts_SetUIScale(UI_LAYOUT* layout, double scale)
-* @brief      Runtime zoom: clamp+set uiScale and reclamar paint (Fase 4). No XML reload.
+* @brief      Runtime zoom: clamp+set uiScale and reclamar paint (Phase 4). No XML reload.
 * @ingroup    USERINTERFACE
 *
 * @param[in]  layout : Layout to zoom.
@@ -12599,7 +12586,7 @@ void UI_MANAGER::HandleEvent_UI(UI_XEVENT* event)
                                                         // Stored in SCREEN px; MapScreenToDesign converts per layout on use.
                                                         last_xposition = screen_x;
                                                         last_yposition = screen_y;
-                                                  
+
                                                         if(element_modal)
                                                           {
                                                             int design_x = screen_x;
@@ -12986,7 +12973,7 @@ void UI_MANAGER::PrepareElementStyleState(UI_ELEMENT* element)
 /**-------------------------------------------------------------------------------------------------------------------
 *
 * @fn         void UI_MANAGER::RefreshFlexProgressBarTracks(UI_ELEMENT* element, UI_SKIN* skin)
-* @brief      Phase 4 ("migración del ejemplo", fifth sub-step: "card bodies") follow-up fix. A ProgressBar's
+* @brief      Phase 4 ("example migration", fifth sub-step: "card bodies") follow-up fix. A ProgressBar's
 *             "track" (the sub-element auto-created from its "progressrect" attribute) is positioned by
 *             UI_SKINCANVAS::CalculePosition() using its FATHER's (the ProgressBar's own) GetXPosition()/
 *             GetYPosition() as the anchor -- see CalculateBoundaryLine_ProgressBar(). That call happens once,
@@ -13088,6 +13075,7 @@ bool UI_MANAGER::UI_Manager_IsComboPoisonLime(GRP2DCOLOR* px)
   return (c->r <= 40) && (c->g >= 200) && (c->b <= 40) && (c->g > (XBYTE)(c->r + 100));
 }
 
+
 bool UI_MANAGER::UI_Manager_BitmapHasComboPoisonLime(GRPBITMAP* bmp)
 {
   if(!bmp) return false;
@@ -13118,6 +13106,7 @@ bool UI_MANAGER::UI_Manager_BitmapHasComboPoisonLime(GRPBITMAP* bmp)
   return false;
 }
 
+
 GRPBITMAP* UI_MANAGER::UI_Manager_CaptureComboRect(GRP2DCANVAS* live, double rx, double ry, double rw, double rh)
 {
   if(!live) return NULL;
@@ -13142,6 +13131,7 @@ GRPBITMAP* UI_MANAGER::UI_Manager_CaptureComboRect(GRP2DCANVAS* live, double rx,
   return live->GetBitmap(x, y, w, h);
 }
 
+
 bool UI_MANAGER::UI_Element_HoverNeedsRedraw(UI_ELEMENT* element)
 {
   if(!element) return false;
@@ -13165,6 +13155,7 @@ bool UI_MANAGER::UI_Element_HoverNeedsRedraw(UI_ELEMENT* element)
   return false;
 }
 
+
 /**-------------------------------------------------------------------------------------------------------------------
 *
 * @fn         void UI_MANAGER::Clean()
@@ -13177,7 +13168,7 @@ void UI_MANAGER::Clean()
 {
   iszippedfile        = false;
   unzipfile           = NULL;  
-  
+
   layout_commonindex  = UI_MANAGER_LAYOUT_NOTFOUND;
 
   xmutex_modal        = NULL;
@@ -13234,6 +13225,4 @@ void UI_MANAGER::Clean()
 
   layout_translate_language = XLANGUAGE_ISO_639_3_CODE_INVALID;
 }
-
-
 

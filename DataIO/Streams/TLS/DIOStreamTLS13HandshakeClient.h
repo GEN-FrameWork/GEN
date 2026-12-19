@@ -1,13 +1,13 @@
 /**-------------------------------------------------------------------------------------------------------------------
-*
+* 
 * @file       DIOStreamTLS13HandshakeClient.h
-*
+* 
 * @class      DIOSTREAMTLS13HANDSHAKECLIENT
 * @brief      Data Input/Output Stream TLS 1.3 Client Handshake class
 * @ingroup    DATAIO
-*
+* 
 * @copyright  EndoraSoft. All rights reserved.
-*
+* 
 * @cond
 * Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
@@ -23,7 +23,7 @@
 * TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 * SOFTWARE.
 * @endcond
-*
+* 
 * --------------------------------------------------------------------------------------------------------------------*/
 
 #pragma once
@@ -34,7 +34,6 @@
 #include "DIOStreamTLSMessagesHandShakeServerFlight.h"
 
 #include "CipherCertificateX509Validator.h"
-
 
 
 /*---- DEFINES & ENUMS  ----------------------------------------------------------------------------------------------*/
@@ -209,8 +208,6 @@ class DIOSTREAMTLS13HANDSHAKECLIENT
     DIOSTREAMTLS_MSG_HANDSHAKE_CERTIFICATE* servercertificate;
     DIOSTREAMTLS_MSG_HANDSHAKE_CERTIFICATEVERIFY* servercertificateverify;
 };
-
-
 
 
 /*---- INLINE FUNCTIONS + PROTOTYPES ---------------------------------------------------------------------------------*/

@@ -13,10 +13,10 @@
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
 * the rights to use, copy, modify, merge, publish, distribute, sublicense, and/ or sell copies of the Software,
 * and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
-* 
+*
 * The above copyright notice and this permission notice shall be included in all copies or substantial portions of
 * the Software.
-* 
+*
 * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO
 * THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.IN NO EVENT SHALL THE
 * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
@@ -35,7 +35,6 @@
 
 #include "XBase.h"
 #include "DIODeviceI2C.h"
-
 
 
 /*---- DEFINES & ENUMS  ----------------------------------------------------------------------------------------------*/
@@ -595,7 +594,7 @@
 #define BMI2_NO_MOT_INT_MASK                                    (XBYTE)(0x20)
 
 // Bit position definitions for BMI2 any and no-motion feature configuration
- 
+
 #define BMI2_ANY_NO_MOT_X_SEL_POS                               (XBYTE)(0x0D)
 #define BMI2_ANY_NO_MOT_Y_SEL_POS                               (XBYTE)(0x0E)
 #define BMI2_ANY_NO_MOT_Z_SEL_POS                               (XBYTE)(0x0F)
@@ -631,12 +630,12 @@
 #define BMI2_STEP_ACT_INT_MASK                                  (XBYTE)(0x04)
 
 // Bit position definitions for BMI2 step-counter/detector feature configuration
- 
+
 #define BMI2_STEP_COUNT_RST_CNT_POS                             (XBYTE)(0x0A)
 #define BMI2_STEP_BUFFER_SIZE_POS                               (XBYTE)(0X08)
 
 // Mask definitions for BMI2 gyroscope user gain feature configuration
- 
+
 #define BMI2_GYR_USER_GAIN_RATIO_X_MASK                         (XWORD)(0x07FF)
 #define BMI2_GYR_USER_GAIN_RATIO_Y_MASK                         (XWORD)(0x07FF)
 #define BMI2_GYR_USER_GAIN_RATIO_Z_MASK                         (XWORD)(0x07FF)
@@ -762,7 +761,7 @@
 #define BMI2_WRIST_WAKE_UP_MIN_DUR_QUITE_POS                    (XWORD)(0x0008)
 
 // Macros to define values of BMI2 axis and its sign for re-map settings
- 
+
 #define BMI2_MAP_X_AXIS                                         (XBYTE)(0x00)
 #define BMI2_MAP_Y_AXIS                                         (XBYTE)(0x01)
 #define BMI2_MAP_Z_AXIS                                         (XBYTE)(0x02)
@@ -886,7 +885,7 @@
 #define BMI2_ACC_SELF_TEST_RANGE                                (XBYTE)(16)
 
 // Self test macro to show resulting minimum and maximum difference * signal of the axes in mg
- 
+
 #define BMI2_ST_ACC_X_SIG_MIN_DIFF                              (XWORDSIG)(16000)
 #define BMI2_ST_ACC_Y_SIG_MIN_DIFF                              (XWORDSIG)(-15000)
 #define BMI2_ST_ACC_Z_SIG_MIN_DIFF                              (XWORDSIG)(10000)
@@ -1259,7 +1258,6 @@
 #define BMI2_ASDA_PUPSEL_2K                                     (XBYTE)(0x03)
 
 
-
 // Macro definitions                                         
 #define BMI2XY_SHUTTLE_ID                                       (XWORD)(0x1B8)
 
@@ -1269,81 +1267,20 @@
 
 // Function Pointers                             
 
-/*!
- * @brief Bus communication function pointer which should be mapped to
- * the platform specific read functions of the user
- *
- * @param[in] reg_addr       : Register address from which data is read.
- * @param[out] reg_data     : Pointer to data buffer where read data is stored.
- * @param[in] len            : Number of bytes of data to be read.
- * @param[in, out] intf_ptr  : Void pointer that can enable the linking of descriptors
- *                                  for interface related call backs.
- *
- *  retval =  BMA4_INTF_RET_SUCCESS -> Success
- *  retval != BMA4_INTF_RET_SUCCESS -> Failure
- *
- */
+// Bus communication function pointer which should be mapped to the platform specific read functions of the user for interface related call backs.
 typedef BMI2_INTF_RETURN_TYPE (*bmi2_read_fptr_t)(XBYTE reg_addr, XBYTE *reg_data, XDWORD len, void *intf_ptr);
 
-/*!
- * @brief Bus communication function pointer which should be mapped to
- * the platform specific write functions of the user
- *
- * @param[in] reg_addr      : Register address to which the data is written.
- * @param[in] reg_data     : Pointer to data buffer in which data to be written
- *                            is stored.
- * @param[in] len           : Number of bytes of data to be written.
- * @param[in, out] intf_ptr : Void pointer that can enable the linking of descriptors
- *                            for interface related call backs
- *
- * retval  = BMA4_INTF_RET_SUCCESS -> Success
- * retval != BMA4_INTF_RET_SUCCESS -> Failure
- *
- */
+// Bus communication function pointer which should be mapped to the platform specific write functions of the user is stored. for interface related call backs
 typedef BMI2_INTF_RETURN_TYPE (*bmi2_write_fptr_t)(XBYTE reg_addr, const XBYTE *reg_data, XDWORD len,
                                                    void *intf_ptr);
 
-/*!
- * @brief Delay function pointer which should be mapped to
- * delay function of the user
- *
- * @param[in] period              : Delay in microseconds.
- * @param[in, out] intf_ptr       : Void pointer that can enable the linking of descriptors
- *                                  for interface related call backs
- *
- */
+// Delay function pointer which should be mapped to delay function of the user for interface related call backs
 typedef void (*bmi2_delay_fptr_t)(XDWORD period, void *intf_ptr);
 
-/*!
- * @brief To get the configurations for wake_up feature, since wakeup feature is different for bmi260 and bmi261.
- *
- * @param[out]      wake_up    : Void pointer to store bmi2_wake_up_config structure.
- * @param[in, out]  bmi2_dev   : Void pointer to store bmi2_dev structure.
- *
- * @return Result of API execution status
- *
- * @retval BMI2_OK - Success.
- * @retval BMI2_E_COM_FAIL - Error: Communication fail
- * @retval BMI2_E_NULL_PTR - Error: Null pointer error
- * @retval BMI2_E_INVALID_PAGE - Error: Invalid Page
- *
- */
+// To get the configurations for wake_up feature, since wakeup feature is different for bmi260 and bmi261.
 typedef XBYTESIG (*bmi2_wake_up_fptr_t)(void *wake_up, void *bmi2_dev);
 
-/*!
- * @brief To get the configurations for tap feature.
- *
- * @param[out]      tap        : Void pointer to store bmi2_tap_config structure.
- * @param[in, out]  bmi2_dev   : Void pointer to store bmi2_dev structure.
- *
- * @return Result of API execution status
- *
- * @retval BMI2_OK - Success.
- * @retval BMI2_E_COM_FAIL - Error: Communication fail
- * @retval BMI2_E_NULL_PTR - Error: Null pointer error
- * @retval BMI2_E_INVALID_PAGE - Error: Invalid Page
- *
- */
+// To get the configurations for tap feature.
 typedef XBYTESIG (*bmi2_tap_fptr_t)(void *tap, void *bmi2_dev);
 
 // Enum Declarations                                  
@@ -1400,8 +1337,6 @@ enum bmi2_act_recog_stat
   BMI2_ACT_START          = 1 ,
   BMI2_ACT_END
 };
-
-
 
 
 // Structure Declarations                            
@@ -1983,7 +1918,7 @@ class DIOI2C6AXISTRACKINGBMI270: public DIODEVICEI2C
 
     bool                      IsNecessaryUpdate                     ();  
     void                      SetIsNecessaryUpdate                  (bool isnecessaryupdate);  
-    
+
     bool                      GetSetAnyMove                         ();
     bool                      GetSignificantMotion                  ();
     bool                      GetStep_AddOne                        ();
@@ -2001,20 +1936,20 @@ class DIOI2C6AXISTRACKINGBMI270: public DIODEVICEI2C
     bool                      IniDevice                             ();
 
     bool                      Inicializate                          ();
-        
+
     bool                      ReadRegister                          (XBYTE offset, XBYTE* data, XDWORD sizedata);    
     bool                      WriteRegister                         (XBYTE offset, XBYTE* data, XDWORD sizedata);
-      
+
     BMI2_INTF_RETURN_TYPE     bmi2_i2c_write                        (XBYTE reg_addr, const XBYTE *reg_data, XDWORD len, void *intf_ptr);
     BMI2_INTF_RETURN_TYPE     bmi2_i2c_read                         (XBYTE reg_addr, XBYTE *reg_data, XDWORD len, void *intf_ptr);
- 
+
     XBYTESIG                  SetFeatureConfig                      (struct bmi2_dev *bmi2_dev);      
-    
+
     void                      bmi2_delay_us                         (XDWORD period, void *intf_ptr);
     XBYTESIG                  bmi2_interface_init                   (struct bmi2_dev *bmi, XBYTE intf);
     void                      bmi2_error_codes_print_result         (XBYTESIG rslt);
     XBYTESIG                  null_ptr_check                        (const struct bmi2_dev *dev);
-     
+
     XBYTESIG                  bmi2_sec_init                         (struct bmi2_dev *dev);
     XBYTESIG                  bmi2_get_regs                         (XBYTE reg_addr, XBYTE *data, XWORD len, struct bmi2_dev *dev);
     XBYTESIG                  bmi2_set_regs                         (XBYTE reg_addr, const XBYTE *data, XWORD len, struct bmi2_dev *dev);
@@ -2191,7 +2126,7 @@ class DIOI2C6AXISTRACKINGBMI270: public DIODEVICEI2C
     XBYTESIG                  bmi270_update_gyro_user_gain          (const struct bmi2_gyro_user_gain_config *user_gain, struct bmi2_dev *dev);
     XBYTESIG                  bmi270_read_gyro_user_gain            (struct bmi2_gyro_user_gain_data *gyr_usr_gain, struct bmi2_dev *dev);
     XBYTESIG                  bmi270_map_feat_int                   (const struct bmi2_sens_int_config *sens_int, XBYTE n_sens, struct bmi2_dev *dev);
-    
+
     XBYTESIG                  set_any_motion                        (XBYTE enable, struct bmi2_dev *dev);
     XBYTESIG                  set_no_motion                         (XBYTE enable, struct bmi2_dev *dev);
     XBYTESIG                  set_step_detector                     (XBYTE enable, struct bmi2_dev *dev);
@@ -2223,18 +2158,18 @@ class DIOI2C6AXISTRACKINGBMI270: public DIODEVICEI2C
     XBYTESIG                  get_step_activity_output              (XBYTE *step_act, struct bmi2_dev *dev);
     XBYTESIG                  get_vfrm_error_status                 (struct bmi2_vfrm_err_status *vfrm_err_stat, struct bmi2_dev *dev);
     XBYTESIG                  enable_gyro_gain                      (XBYTE enable, struct bmi2_dev *dev);
-    
+
     static void               Handler_Interrupt                     (void* param);
 
     void                      Clean                                 ();
-    
+
     XDWORD                    GPIOinterruptentryID;    
     bool                      isnecessaryupdate;  
 
     XBYTE                     dev_addr;
     struct bmi2_dev           bmi2_dev;
     XBYTE                     sens_list[5];
-    
+
     XBYTE                     sig_motion;
     XBYTE                     highGmotion;
     XBYTE                     lowGmotion;
@@ -2242,18 +2177,10 @@ class DIOI2C6AXISTRACKINGBMI270: public DIODEVICEI2C
     XBYTE                     tap_event;
     XBYTE                     any_motion;
     XBYTE                     no_motion;    
-    
+
     XDWORD                    prev_status;        
 };
 
 
-
-
 /*---- INLINE FUNCTIONS + PROTOTYPES ---------------------------------------------------------------------------------*/
-
-
-
-
-
-
 

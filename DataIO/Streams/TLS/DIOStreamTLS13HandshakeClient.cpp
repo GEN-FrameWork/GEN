@@ -1,13 +1,13 @@
 /**-------------------------------------------------------------------------------------------------------------------
-*
+* 
 * @file       DIOStreamTLS13HandshakeClient.cpp
-*
+* 
 * @class      DIOSTREAMTLS13HANDSHAKECLIENT
 * @brief      Data Input/Output Stream TLS 1.3 Client Handshake class
 * @ingroup    DATAIO
-*
+* 
 * @copyright  EndoraSoft. All rights reserved.
-*
+* 
 * @cond
 * Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
@@ -23,13 +23,12 @@
 * TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 * SOFTWARE.
 * @endcond
-*
+* 
 * --------------------------------------------------------------------------------------------------------------------*/
 
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
 #include "GEN_Defines.h"
-
 
 
 /*---- INCLUDES ------------------------------------------------------------------------------------------------------*/
@@ -52,24 +51,12 @@
 #include "DIOStreamTLSAIAFetcher.h"
 
 
-
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
 #include "GEN_Control.h"
 
 
-
-
 /*---- GENERAL VARIABLE ----------------------------------------------------------------------------------------------*/
-
-
-
-
-
-
-
-
-
 
 
 /*---- CLASS MEMBERS -------------------------------------------------------------------------------------------------*/
@@ -3083,6 +3070,7 @@ bool DIOSTREAMTLS13HANDSHAKECLIENT::DIOSTREAMTLS13_HANDSHAKECLIENT_SignatureSche
   return false;
 }
 
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         XWORD DIOSTREAMTLS13HANDSHAKECLIENT::DIOSTREAMTLS13_HANDSHAKECLIENT_CertificateSignatureScheme(CIPHERCERTIFICATEX509& certificate)
@@ -3123,6 +3111,7 @@ XWORD DIOSTREAMTLS13HANDSHAKECLIENT::DIOSTREAMTLS13_HANDSHAKECLIENT_CertificateS
     }
   return 0;
 }
+
 
 /**-------------------------------------------------------------------------------------------------------------------
 * 
@@ -3166,6 +3155,7 @@ bool DIOSTREAMTLS13HANDSHAKECLIENT::DIOSTREAMTLS13_HANDSHAKECLIENT_CertificateCh
   return true;
 }
 
+
 bool DIOSTREAMTLS13HANDSHAKECLIENT::DIOSTREAMTLS13_HANDSHAKECLIENT_CertificateAuthorityCompatible(XVECTOR<XBUFFER*>* chain, XVECTOR<XBUFFER*>& authorities)
 {
   if(authorities.IsEmpty()) return true;
@@ -3189,6 +3179,8 @@ bool DIOSTREAMTLS13HANDSHAKECLIENT::DIOSTREAMTLS13_HANDSHAKECLIENT_CertificateAu
     }
   return false;
 }
+
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         bool DIOSTREAMTLS13HANDSHAKECLIENT::DIOSTREAMTLS13_HANDSHAKECLIENT_CertificateAuthorityCompatible(XVECTOR<XBUFFER*>* chain, XVECTOR<XBUFFER*>& authorities)

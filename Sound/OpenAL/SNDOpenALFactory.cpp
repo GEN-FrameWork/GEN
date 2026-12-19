@@ -13,10 +13,10 @@
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
 * the rights to use, copy, modify, merge, publish, distribute, sublicense, and/ or sell copies of the Software,
 * and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
-* 
+*
 * The above copyright notice and this permission notice shall be included in all copies or substantial portions of
 * the Software.
-* 
+*
 * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO
 * THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.IN NO EVENT SHALL THE
 * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
@@ -29,7 +29,6 @@
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
 #include "GEN_Defines.h"
-
 
 
 /*---- INCLUDES ------------------------------------------------------------------------------------------------------*/
@@ -46,16 +45,12 @@
 #include "SNDPlayCFG.h"
 
 
-
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
 #include "GEN_Control.h"
 
 
-
-
 /*---- GENERAL VARIABLE ----------------------------------------------------------------------------------------------*/
-
 
 
 /*---- CLASS MEMBERS -------------------------------------------------------------------------------------------------*/
@@ -106,9 +101,9 @@ bool SNDOPENALFACTORY::Ini()
     {
       return false;
     }
-      
+
   ALCenum error;
-  
+
   context = alcCreateContext(device, NULL);
   error   = alcGetError(device);
 
@@ -134,7 +129,7 @@ bool SNDOPENALFACTORY::Ini()
     {
       return false;
     }
-  
+
   playthread = GEN_XFACTORY.CreateThread(XTHREADGROUPID_SOUND, NL("SNDOPENALFACTORY::SNDOPENALFACTORY"), SNDOPENALFACTORY::ThreadPlay, this);  
   if(!playthread)
     {
@@ -147,7 +142,7 @@ bool SNDOPENALFACTORY::Ini()
     }
 
   soundactive = true;
-  
+
   return true;
 }
 
@@ -195,7 +190,7 @@ bool SNDOPENALFACTORY::Update()
                   case SNDITEM_TYPE_FILE    : soundfile = playitem->GetItem()->GetSoundFile();
                                               break;              
                 }
-              
+
               if(!soundnote && !soundfile)
                 {
                   continue;
@@ -234,7 +229,7 @@ bool SNDOPENALFACTORY::Update()
                                                                         if(outoftime)
                                                                           {
                                                                             item->SetCurrentPlayingTime(0);  
-                                                                          
+
                                                                             if(!item->GetCounterPlay())
                                                                               {
                                                                                 playitem->SetEvent(SNDOPENALPLAYITEM_XFSMEVENT_STOP); 
@@ -305,7 +300,7 @@ bool SNDOPENALFACTORY::Update()
 
                           case SNDOPENALPLAYITEM_XFSMSTATE_PAUSE    : { source->Pause();
                                                                         item->SetStatus(SNDITEM_STATUS_PAUSE);
-                                                                        
+
                                                                         SNDFACTORY_XEVENT xevent(this, SNDFACTORY_XEVENT_TYPE_SOUND_PAUSE);      
                                                                         xevent.SetItem(item);
                                                                         PostEvent(&xevent); 
@@ -339,7 +334,7 @@ bool SNDOPENALFACTORY::Update()
                                                                           {
                                                                             playmutex->Lock();
                                                                           } 
-                                                          
+
                                                                         soundplayitems.Delete(playitem);
                                                                         GEN_DELETE playitem;
 
@@ -396,7 +391,7 @@ bool SNDOPENALFACTORY::End()
       GEN_XFACTORY.DeleteThread(XTHREADGROUPID_SOUND, playthread);
       playthread = NULL;
     }
-    
+
   if(playmutex)
     {
       GEN_XFACTORY.Delete_Mutex(playmutex);
@@ -683,7 +678,7 @@ bool SNDOPENALFACTORY::Sound_WaitToEnd(SNDITEM* item, int maxtimeout, SNDFACTORY
 
   XTIMER* timeout = NULL;
   bool    status  =  true;
-  
+
   timeout = GEN_XFACTORY.CreateTimer();
   if(!timeout)
     {
@@ -752,7 +747,7 @@ bool SNDOPENALFACTORY::Sound_WaitAllToEnd(int maxtimeout, SNDFACTORY_WAITFUNCTIO
 
   XTIMER* timeout = NULL;
   bool    status  =  true;
-  
+
   timeout = GEN_XFACTORY.CreateTimer();
   if(!timeout)
     {
@@ -988,7 +983,7 @@ bool SNDOPENALFACTORY::DeleteAllItems()
   Sound_StopAll();
 
   Sound_WaitAllToEnd(3000);  
-  
+
   SNDFACTORY::DeleteAllItems();
 
   return true;
@@ -1097,7 +1092,7 @@ bool SNDOPENALFACTORY::GenerateBuffer(SNDOPENALPLAYITEM* playitem, SNDNOTE* soun
 
   size += source->GetBuffer()->GenerateNote(soundnote->GetFrequency(), soundnote->GetDuration()*2, samplerate);
   size += source->GetBuffer()->GenerateNote(soundnote->GetFrequency(), 2000, samplerate);
-                                                            
+
   source->GetBuffer()->Assign(1, size, samplerate);
 
   return true;
@@ -1175,10 +1170,8 @@ void SNDOPENALFACTORY::Clean()
 
   mastervolume  = 0.0f;
   maxchannels   = 0;
-                                        
+
   playthread    = NULL;
   playmutex     = NULL;                                                    
 }
-
-
 

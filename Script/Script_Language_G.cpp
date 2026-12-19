@@ -13,10 +13,10 @@
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
 * the rights to use, copy, modify, merge, publish, distribute, sublicense, and/ or sell copies of the Software,
 * and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
-* 
+*
 * The above copyright notice and this permission notice shall be included in all copies or substantial portions of
 * the Software.
-* 
+*
 * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO
 * THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.IN NO EVENT SHALL THE
 * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
@@ -29,7 +29,6 @@
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
 #include "GEN_Defines.h"
-
 
 
 /*---- INCLUDES ------------------------------------------------------------------------------------------------------*/
@@ -52,21 +51,15 @@
 #include "Script_Lib.h"
 
 
-
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
 #include "GEN_Control.h"
 
 
-
-
 /*---- GENERAL VARIABLE ----------------------------------------------------------------------------------------------*/
 
 
-
-
 /*---- CLASS MEMBERS -------------------------------------------------------------------------------------------------*/
-
 
 
 /*---- LIBRARY FUNCTIONS ---------------------------------------------------------------------------------------------*/
@@ -186,8 +179,6 @@ void SCRIPT_LNG_G_COMMAND::Clean()
 }
 
 
-
-
 /*---- LIBRARY FUNCTIONS ---------------------------------------------------------------------------------------------*/
 
 
@@ -267,7 +258,7 @@ int SCRIPT_LNG_G_VAR::GetValueInteger()
 
   return value.integer;
 }
-  
+
 
 /**-------------------------------------------------------------------------------------------------------------------
 *
@@ -696,7 +687,7 @@ bool SCRIPT_LNG_G_VAR::ConvertToXVariant(XVARIANT& variant)
                                 default     : variant.Set();
                                               return false;
     }
- 
+
   return true;
 }
 
@@ -719,7 +710,7 @@ bool SCRIPT_LNG_G_VAR::ConvertFromXVariant(XVARIANT& variant)
   switch(variant.GetType())
     {
       case XVARIANT_TYPE_NULL           : break;
-      
+
       case XVARIANT_TYPE_INTEGER        : SetType(SCRIPT_LNG_G_TOKENIREPS_INT);
                                           SetValueInteger(variant);
                                           break;
@@ -780,7 +771,7 @@ bool SCRIPT_LNG_G_VAR::ConvertFromXVariant(XVARIANT& variant)
 
                               default   : break;
     }
- 
+
   return true;
 }
 
@@ -834,8 +825,6 @@ void SCRIPT_LNG_G_VAR::Clean()
   isarg               = false;
   isreturnvalue       = false;
 }
-
-
 
 
 /*---- LIBRARY FUNCTIONS ---------------------------------------------------------------------------------------------*/
@@ -1004,8 +993,6 @@ void SCRIPT_LNG_G_FUNCTIONTYPE::Clean()
 }
 
 
-
-
 /*---- LIBRARY FUNCTIONS ---------------------------------------------------------------------------------------------*/
 
 
@@ -1089,7 +1076,7 @@ int SCRIPT_LNG_G::Run(int* returnval)
   breakfound   = false;
   ipprg        = script.Get();
 
-  
+
   SCRIPT_LNG_G_VAR* versionvar = GEN_NEW SCRIPT_LNG_G_VAR();
   if(versionvar)
     {
@@ -1097,7 +1084,7 @@ int SCRIPT_LNG_G::Run(int* returnval)
       if(version)
         {
           version->Format(NL("%d.%d.%d"), SCRIPT_LNG_G_VERSION, SCRIPT_LNG_G_SUBVERSION, SCRIPT_LNG_G_SUBVERSIONERR);
-       
+
           versionvar->SetType(SCRIPT_LNG_G_TOKENIREPS_STRING);
           versionvar->SetName(NL("VERSION"));    
           versionvar->SetValueString(version);    
@@ -1111,7 +1098,7 @@ int SCRIPT_LNG_G::Run(int* returnval)
           GEN_DELETE versionvar;
         }
     }
-  
+
   PreScan();
 
   if(errorcode == SCRIPT_ERRORCODE_NONE)
@@ -1135,7 +1122,7 @@ int SCRIPT_LNG_G::Run(int* returnval)
         }
     }
 
-  
+
   DeleteVarsExec();
 
   return errorcode;
@@ -1847,7 +1834,7 @@ void SCRIPT_LNG_G::EvalExp0(SCRIPT_LNG_G_VAR& value)
                        value.SetHaveReservedSize(true);
 
                        AssignVariable(tempttoken.Get(), value);
-                    
+
                        GetToken();
                      }
                  }
@@ -1867,7 +1854,7 @@ void SCRIPT_LNG_G::EvalExp0(SCRIPT_LNG_G_VAR& value)
                    value.GetName()->Set(variable->GetName()->Get());
                    value.SetType(SCRIPT_LNG_G_TOKENIREPS_STRING);
                    value.SetValueString(variable->GetValueString());
-                   
+
                    return;
                  }
                 else
@@ -2362,7 +2349,7 @@ void SCRIPT_LNG_G::Atom(SCRIPT_LNG_G_VAR& value)
                                                           XVARIANT            funcreturnvalue;
                                                           SCRIPT_LNG_G_VAR    params[SCRIPT_LNG_G_NUMPARAMS];
                                                           XSTRING             outnames[SCRIPT_LNG_G_NUMPARAMS];
-                                                       
+
                                                           int nparams = GetFuncParams(params, outnames);
                                                           if(errorcode != SCRIPT_ERRORCODE_NONE)
                                                             {
@@ -2378,7 +2365,7 @@ void SCRIPT_LNG_G::Atom(SCRIPT_LNG_G_VAR& value)
                                                                   funcparams.Add(variant);
                                                                 }
                                                             }
-                                                          
+
                                                           (*function->GetFunctionLibrary())(function->GetLibrary(), this, &funcparams, &funcreturnvalue);
 
                                                           for(int c=0; c<nparams; c++)
@@ -2527,28 +2514,23 @@ void SCRIPT_LNG_G::Atom(SCRIPT_LNG_G_VAR& value)
                                                     }
 
 
-                                                  /*    
-                                                  if(value.GetValueString())
-                                                    {
-                                                      (*value.GetValueString()) = currenttoken;
-                                                    }
-                                                   else
-                                                    {
-                                                      string = GEN_NEW XSTRING();
-
-                                                      if(string) 
-                                                      value.SetValueString(string);
-
-                                                      SCRIPT_LNG_G_VAR* vt = GEN_NEW SCRIPT_LNG_G_VAR();
-                                                      if(vt)
-                                                        {
-                                                          vt->SetType(SCRIPT_LNG_G_TOKENIREPS_STRING);
-                                                          vt->SetValueString(string);
-
-                                                          localvarsstack.Add(vt);
-                                                        }
-                                                    }
-                                                  */
+                                                  // if(value.GetValueString())
+                                                  // {
+                                                  // (*value.GetValueString()) = currenttoken;
+                                                  // }
+                                                  // else
+                                                  // {
+                                                  // string = GEN_NEW XSTRING();
+                                                  // if(string)
+                                                  // value.SetValueString(string);
+                                                  // SCRIPT_LNG_G_VAR* vt = GEN_NEW SCRIPT_LNG_G_VAR();
+                                                  // if(vt)
+                                                  // {
+                                                  // vt->SetType(SCRIPT_LNG_G_TOKENIREPS_STRING);
+                                                  // vt->SetValueString(string);
+                                                  // localvarsstack.Add(vt);
+                                                  // }
+                                                  // }
 
                                                   GetToken();
                                                 }
@@ -3088,7 +3070,7 @@ void SCRIPT_LNG_G::DeclareGlobalVariable()
       vt->SetType(vartype);      
       vt->SetName(currenttoken);
       vt->SetHaveReservedSize(false);
-                  
+
       if((vartype==SCRIPT_LNG_G_TOKENIREPS_STRING)&&(!vt->GetValueString()))
         {
           XSTRING* string = GEN_NEW XSTRING();
@@ -3730,7 +3712,7 @@ void SCRIPT_LNG_G::PreScan()
             {
               break;
             }
-          
+
           if(tokenireps == SCRIPT_LNG_G_TOKENIREPS_END)
             {
               HaveError(SCRIPT_LNG_G_ERRORCODE_UNBAL_BRACES);
@@ -3749,7 +3731,7 @@ void SCRIPT_LNG_G::PreScan()
       tempposition = ipprg;
 
       GetToken(); 
-      
+
       if((iscancelexec) || (errorcode != SCRIPT_ERRORCODE_NONE))
         {
           break;
@@ -3763,13 +3745,13 @@ void SCRIPT_LNG_G::PreScan()
           datatype = tokenireps;
 
           GetToken();
-          
+
           if(tokentype == SCRIPT_LNG_G_TOKENTYPES_IDENTIFIER)
             {
               temptoken = currenttoken;
 
               GetToken();
-              
+
               if((iscancelexec) || (errorcode != SCRIPT_ERRORCODE_NONE))
                 {
                   break;
@@ -3805,7 +3787,7 @@ void SCRIPT_LNG_G::PreScan()
                       functiontable.Add(functiontype);
 
                       do{ GetToken();
-                          
+
                           if((iscancelexec) || (errorcode != SCRIPT_ERRORCODE_NONE))
                             {
                               break;
@@ -4013,7 +3995,7 @@ void SCRIPT_LNG_G::GetParams()
           GetToken();
 
           var->SetName(currenttoken);
-          
+
           GetToken();
 
           indexstack--;
@@ -4056,7 +4038,7 @@ void SCRIPT_LNG_G::FunctionReturn()
     {
       return;
     }
-  
+
   if(function->GetReturnType() == SCRIPT_LNG_G_TOKENIREPS_STRING)
     {
       if(value.GetType() != SCRIPT_LNG_G_TOKENIREPS_STRING)
@@ -4448,7 +4430,7 @@ bool SCRIPT_LNG_G::Interpret()
           EvalExp(value);
 
           if(errorcode != SCRIPT_ERRORCODE_NONE) return false;
-      
+
           if(currenttoken[0] != ';')
             {
               HaveError(SCRIPT_LNG_G_ERRORCODE_SEMI_EXPECTED);

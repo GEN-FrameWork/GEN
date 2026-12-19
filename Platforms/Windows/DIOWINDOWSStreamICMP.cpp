@@ -13,10 +13,10 @@
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
 * the rights to use, copy, modify, merge, publish, distribute, sublicense, and/ or sell copies of the Software,
 * and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
-* 
+*
 * The above copyright notice and this permission notice shall be included in all copies or substantial portions of
 * the Software.
-* 
+*
 * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO
 * THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.IN NO EVENT SHALL THE
 * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
@@ -50,20 +50,15 @@
 #pragma comment(lib, "winmm.lib")
 
 
-
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
 #include "GEN_Control.h"
 
 
-
-
 /*---- GENERAL VARIABLE ----------------------------------------------------------------------------------------------*/
 
 
-
 /*---- CLASS MEMBERS -------------------------------------------------------------------------------------------------*/
-
 
 
 /**-------------------------------------------------------------------------------------------------------------------
@@ -447,11 +442,11 @@ void DIOWINDOWSSTREAMICMP::ThreadConnection(void* data)
                                                                               }
 
                                                                             XBUFFER charstr;
-                                                                            
+
                                                                             diostream->config->GetResolvedRemoteURL()->ConvertToASCII(charstr);
-                                                                            
+
                                                                             inet_pton(target_addr.sin_family, charstr.GetPtrChar(), &target_addr.sin_addr.s_addr);
-                                                                            
+
                                                                             target_addr.sin_port  = 0;
 
                                                                             size = sendto(diostream->handle, (char*)datagram->GetData()->Get(), datagram->GetData()->GetSize(), 0, (sockaddr*)&target_addr, size_addr);
@@ -515,9 +510,9 @@ void DIOWINDOWSSTREAMICMP::ThreadConnection(void* data)
 
                                                                       if(!diostream->config->GetLocalIP()->IsEmpty())
                                                                         {
-                                                                          
+
                                                                           XBUFFER charstr;
-                                                                            
+
                                                                           IPstring.ConvertToASCII(charstr); 
                                                                           inet_pton(loc_addr.sin_family, charstr.GetPtrChar(), &loc_addr.sin_addr.s_addr);
 
@@ -532,14 +527,12 @@ void DIOWINDOWSSTREAMICMP::ThreadConnection(void* data)
                                                                         }
                                                                     }                                                                 
 
-                                                                  /*
-                                                                  int opt = 1;
-                                                                  if(setsockopt(diostream->handle, IPPROTO_IP, IP_HDRINCL, (char*)&opt, sizeof(opt)) == SOCKET_ERROR)
-                                                                    {
-                                                                      diostream->SetEvent(DIOWINDOWSICMPFSMEVENT_DISCONNECTING);
-                                                                      break;
-                                                                    }
-                                                                  */
+                                                                  // int opt = 1;
+                                                                  // if(setsockopt(diostream->handle, IPPROTO_IP, IP_HDRINCL, (char*)&opt, sizeof(opt)) == SOCKET_ERROR)
+                                                                  // {
+                                                                  // diostream->SetEvent(DIOWINDOWSICMPFSMEVENT_DISCONNECTING);
+                                                                  // break;
+                                                                  // }
 
                                                                   DWORD nonblock = 1;
                                                                   if (ioctlsocket(diostream->handle, FIONBIO, &nonblock) == SOCKET_ERROR)
@@ -577,9 +570,6 @@ void DIOWINDOWSSTREAMICMP::ThreadConnection(void* data)
         }
     }
 }
-
-
-
 
 
 #endif

@@ -13,10 +13,10 @@
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
 * the rights to use, copy, modify, merge, publish, distribute, sublicense, and/ or sell copies of the Software,
 * and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
-* 
+*
 * The above copyright notice and this permission notice shall be included in all copies or substantial portions of
 * the Software.
-* 
+*
 * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO
 * THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.IN NO EVENT SHALL THE
 * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
@@ -29,7 +29,6 @@
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
 #include "GEN_Defines.h"
-
 
 
 /*---- INCLUDES ------------------------------------------------------------------------------------------------------*/
@@ -54,16 +53,12 @@
 #include "XLINUXFile.h"
 
 
-
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
 #include "GEN_Control.h"
 
 
-
-
 /*---- GENERAL VARIABLE ----------------------------------------------------------------------------------------------*/
-
 
 
 /*---- CLASS MEMBERS -------------------------------------------------------------------------------------------------*/
@@ -100,7 +95,7 @@ XLINUXDATETIME::XLINUXDATETIME()
 * --------------------------------------------------------------------------------------------------------------------*/
 XLINUXDATETIME::~XLINUXDATETIME()
 {
- 
+
 }
 
 
@@ -194,11 +189,11 @@ bool XLINUXDATETIME::GetFileDateTime(XPATH& xpath, void* tmzip, XDWORD* dt)
   xpathfile = xpath;
 
   xpathfile.Slash_Delete();
-  
+
   XBUFFER charstr;
-  
+
   xpathfile.ConvertToASCII(charstr);
-  
+
   if(stat(charstr.GetPtrChar(), &s)==0)
     {
       tm_t = s.st_mtime;
@@ -206,14 +201,14 @@ bool XLINUXDATETIME::GetFileDateTime(XPATH& xpath, void* tmzip, XDWORD* dt)
     }
 
   filedate = localtime(&tm_t);
-  
+
   tmzip2->tm_year = filedate->tm_year + 1900;
   tmzip2->tm_mon  = filedate->tm_mon;
   tmzip2->tm_mday = filedate->tm_mday;
   tmzip2->tm_hour = filedate->tm_hour;
   tmzip2->tm_min  = filedate->tm_min;
   tmzip2->tm_sec  = filedate->tm_sec;
-  
+
   return status;
 }
 
@@ -243,7 +238,7 @@ bool XLINUXDATETIME::GetFileDateTime(XPATH& xpath)
   xpathfile.Slash_Delete();
 
   XBUFFER charstr;
-  
+
   xpathfile.ConvertToASCII(charstr);  
   if(stat(charstr.GetPtrChar(), &s)==0)
     {
@@ -427,6 +422,4 @@ bool XLINUXDATETIME::SetActualDateTime(XLINUXDATETIME* timed, bool islocal)
 
   return (settimeofday(&systime, NULL) == 0);
 }
-
-
 

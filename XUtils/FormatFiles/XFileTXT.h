@@ -13,10 +13,10 @@
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
 * the rights to use, copy, modify, merge, publish, distribute, sublicense, and/ or sell copies of the Software,
 * and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
-* 
+*
 * The above copyright notice and this permission notice shall be included in all copies or substantial portions of
 * the Software.
-* 
+*
 * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO
 * THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.IN NO EVENT SHALL THE
 * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
@@ -34,7 +34,6 @@
 #include "XFile.h"
 #include "XString.h"
 #include "XPath.h"
-
 
 
 /*---- DEFINES & ENUMS  ----------------------------------------------------------------------------------------------*/
@@ -59,7 +58,7 @@ enum XFILETXTTYPELF
 };
 
 // Streaming read/write chunk. Was 5MB — GEN_NEW of that often failed after ScriptRecord
-// (heap pressure in Debug / 32-bit), so SCRIPT::Load returned false → "No se puede cargar"
+// (heap pressure in Debug / 32-bit), so SCRIPT::Load returned false → "Cannot load"
 // even though Tests_Recorded.js existed and was valid. 256KB is enough per chunk.
 #define XFILETXT_MAXBUFFER      (256*1024)
 
@@ -154,10 +153,5 @@ class XFILETXT : public XFILECONTAINER
 };
 
 
-
-
 /*---- INLINE FUNCTIONS + PROTOTYPES ---------------------------------------------------------------------------------*/
-
-
-
 

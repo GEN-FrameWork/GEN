@@ -1,13 +1,13 @@
 /**-------------------------------------------------------------------------------------------------------------------
-*
+* 
 * @file       UI_Element_Console.h
-*
+* 
 * @class      UI_ELEMENT_CONSOLE
 * @brief      Graphical output console (line buffer with per-line color)
 * @ingroup    USERINTERFACE
-*
+* 
 * @copyright  EndoraSoft. All rights reserved.
-*
+* 
 * @cond
 * Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
@@ -23,7 +23,7 @@
 * TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 * SOFTWARE.
 * @endcond
-*
+* 
 * --------------------------------------------------------------------------------------------------------------------*/
 
 #pragma once
@@ -60,11 +60,11 @@ struct UI_ELEMENT_CONSOLE_LINE
                                  ~UI_ELEMENT_CONSOLE_LINE     ();
 
   XSTRING                         text;
-  XBYTE                           colorindex;                 // 0..5 or UI_ELEMENT_CONSOLE_COLOR_RGB
+  XBYTE                           colorindex;
   UI_COLOR                        rgb;
-  XDWORD                          visualrows;                 // cached wrap rows (0 = needs measure)
-  double                          measured_w;                 // pixel width when word-wrap is off (-1 = not measured)
-  XDWORD                          id;                         // monotonic id assigned on AddLine (never 0)
+  XDWORD                          visualrows;
+  double                          measured_w;
+  XDWORD                          id;
 
   private:
 
@@ -81,7 +81,6 @@ class UI_ELEMENT_CONSOLE : public UI_ELEMENT, public UI_PROPERTY_SCROLLEABLE
     XDWORD                        GetSizeFont                 ();
     void                          SetSizeFont                 (XDWORD sizefont);
 
-    // Optional catalog face (e.g. "mono"); empty = skin default + language stack.
     XSTRING*                      GetFontFace                 ();
     void                          SetFontFace                 (XCHAR* fontface);
 
@@ -112,7 +111,6 @@ class UI_ELEMENT_CONSOLE : public UI_ELEMENT, public UI_PROPERTY_SCROLLEABLE
     XDWORD                        GetLayoutSizeFont           ();
     void                          SetLayoutSizeFont           (XDWORD sizefont);
 
-    // Cached max line pixel width when wordwrap=false (-1 = needs remeasure).
     double                        GetLayoutMaxLineWidth       ();
     void                          SetLayoutMaxLineWidth       (double maxlinewidth);
 
@@ -126,16 +124,9 @@ class UI_ELEMENT_CONSOLE : public UI_ELEMENT, public UI_PROPERTY_SCROLLEABLE
 
     XDWORD                        ConsumeTrimmedRows          ();
 
-    // Replay clears the console and would leave the viewport at the top.
-    // The fraction (0 = start, 1 = end) is applied on the next paint when follow is off.
     void                          ArmScrollRestore            (double fraction);
     bool                          ConsumeScrollRestore        (double& fraction);
 
-    // While autoscroll is off, the viewport stays on this line instead of sliding
-    // with front-trims or snapping to the live tail.
-    // offset_from_top is that line's viewport row in line units (0 = its baseline
-    // on the top padding). Line units, not pixels: a resize that changes the
-    // pitch must not turn the saved target into a position past the tail.
     void                          FollowAnchor_Clear          ();
     bool                          FollowAnchor_IsValid        ();
     void                          FollowAnchor_Set            (XDWORD id, double offset_from_top);
@@ -189,19 +180,19 @@ class UI_ELEMENT_CONSOLE : public UI_ELEMENT, public UI_PROPERTY_SCROLLEABLE
     XDWORD                        linespacing;
     bool                          wordwrap;
     XDWORD                        maxlines;
-    XDWORD                        maxlines_off;               // hard cap while autoscroll is OFF (>= maxlines)
+    XDWORD                        maxlines_off;
     bool                          autoscroll;
     bool                          autoscrollpending;
     double                        contentheight;
     double                        contentwidth;
-    double                        layout_maxtextwidth;        // width used for cached visualrows
-    XDWORD                        layout_sizefont;            // font size used for cached visualrows
-    double                        layout_max_line_w;          // max line width (!wordwrap); -1 = dirty
+    double                        layout_maxtextwidth;
+    XDWORD                        layout_sizefont;
+    double                        layout_max_line_w;
     double                        layout_pad_x;
     double                        layout_pad_y;
     double                        layout_lineheight;
     double                        layout_fontheight;
-    XDWORD                        trimmedrows_pending;        // front-trim rows to compensate when OFF
+    XDWORD                        trimmedrows_pending;
     bool                          scroll_restore_valid;
     double                        scroll_restore_fraction;
     bool                          follow_anchor_valid;
@@ -209,7 +200,7 @@ class UI_ELEMENT_CONSOLE : public UI_ELEMENT, public UI_PROPERTY_SCROLLEABLE
     double                        follow_anchor_offset;
     bool                          follow_anchor_disp_valid;
     double                        follow_anchor_disp;
-    XDWORD                        next_line_id;               // next id to assign on AddLine
+    XDWORD                        next_line_id;
     bool                          selection_active;
     XDWORD                        selection_first;
     XDWORD                        selection_last;

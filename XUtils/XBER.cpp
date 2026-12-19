@@ -13,10 +13,10 @@
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
 * the rights to use, copy, modify, merge, publish, distribute, sublicense, and/ or sell copies of the Software,
 * and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
-* 
+*
 * The above copyright notice and this permission notice shall be included in all copies or substantial portions of
 * the Software.
-* 
+*
 * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO
 * THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.IN NO EVENT SHALL THE
 * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
@@ -31,7 +31,6 @@
 #include "GEN_Defines.h"
 
 
-
 /*---- INCLUDES ------------------------------------------------------------------------------------------------------*/
 
 #include "XBER.h"
@@ -42,16 +41,12 @@
 #include "XBER_XEvent.h"
 
 
-
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
 #include "GEN_Control.h"
 
 
-
-
 /*---- GENERAL VARIABLE ----------------------------------------------------------------------------------------------*/
-
 
 
 /*---- CLASS MEMBERS -------------------------------------------------------------------------------------------------*/
@@ -327,7 +322,7 @@ bool XBER::GetLevels(XSTRING& string)
         {
           break;
         }
-                                  
+
       if(levels[c])
         {
           string.AddFormat(NL("."));
@@ -399,7 +394,7 @@ bool XBER::SetFromDump(XBUFFER& buffer, XOBSERVER* observer)
 
   level = 0;
   memset(levels, 0, sizeof(XDWORD)*XBER_MAXLEVELS);
-  
+
   if(observer)
     {
       observer->SubscribeEvent(XBERXEVENT_TYPE_DECODE_START , this, observer);
@@ -588,7 +583,7 @@ bool XBER::SetINTEGER(XBUFFER& xbufferdata)
 bool XBER::SetBITSTRING(XBUFFER& xbuffer)
 {
   if(!xbuffer.GetSize()) return false;
-  
+
   data.Delete();
 
   data.Add(xbuffer);
@@ -616,7 +611,7 @@ bool XBER::SetBITSTRING(XBYTE* buffer, XDWORD size)
 {
   if(!buffer) return false;
   if(!size)   return false;
-  
+
   data.Delete();
 
   data.Add(buffer, size);
@@ -643,7 +638,7 @@ bool XBER::SetOCTETSTRING(XCHAR* string)
 {
   if(!string)    return false;
   if(!string[0]) return false;
-  
+
   data.Delete();
 
   XSTRING _string;
@@ -651,11 +646,11 @@ bool XBER::SetOCTETSTRING(XCHAR* string)
   _string = string;
 
   XBUFFER charstr;
-  
+
   _string.ConvertToASCII(charstr);
- 
+
   data.Add((XBYTE*)charstr.Get(), _string.GetSize());
-  
+
   tagtype = XBER_TAGTYPE_OCTET_STRING;
   size    = _string.GetSize();
 
@@ -677,7 +672,7 @@ bool XBER::SetOCTETSTRING(XCHAR* string)
 bool XBER::SetOCTETSTRING(XBUFFER& xbuffer)
 {
   if(!xbuffer.GetSize()) return false;
-  
+
   data.Delete();
 
   data.Add(xbuffer);
@@ -705,7 +700,7 @@ bool XBER::SetOCTETSTRING(XBYTE* buffer, XDWORD size)
 {
   if(!buffer) return false;
   if(!size)   return false;
-  
+
   data.Delete();
 
   data.Add(buffer, size);
@@ -732,7 +727,7 @@ bool XBER::SetOID(XCHAR* OIDstring)
 {
   if(!OIDstring)    return false;
   if(!OIDstring[0]) return false;
-  
+
   data.Delete();
 
   XSTRING       string;
@@ -812,10 +807,10 @@ bool XBER::SetOID(XCHAR* OIDstring)
 bool XBER::Copy(XBER* newxber)
 {
   if(!newxber)       return false;
- 
+
   newxber->tagtype  = tagtype;
   newxber->size     = size;
- 
+
   newxber->data.Delete();
   newxber->data.Add(data.Get(), data.GetSize());
 
@@ -1012,7 +1007,7 @@ bool XBER::SetFromDumpInternal(XBUFFER& buffer, XOBSERVER* observer, XBER* root)
     {
       return false;  
     }
-  
+
   tagclass = XBER_TAG_CLASS(buffer.Get()[0]);
 
   switch(tagclass)
@@ -1031,7 +1026,7 @@ bool XBER::SetFromDumpInternal(XBUFFER& buffer, XOBSERVER* observer, XBER* root)
     } 
 
   GetTagTypeName(nametagtype);
-  
+
   isconstructed =  ((buffer.Get()[0] & XBER_TAG_MASKISCONSTRUCTED) == XBER_TAG_MASKISCONSTRUCTED)?true:false;
 
   data.Delete();
@@ -1046,7 +1041,7 @@ bool XBER::SetFromDumpInternal(XBUFFER& buffer, XOBSERVER* observer, XBER* root)
                                              break;
 
      case XBER_TAGTYPE_OBJECT_IDENTIFIER  : { XSTRING valuestr;
-      
+
                                               ConvertToObjetIdentifier(data, value);
                                               value.ToString(valuestr);
 
@@ -1055,7 +1050,7 @@ bool XBER::SetFromDumpInternal(XBUFFER& buffer, XOBSERVER* observer, XBER* root)
                                               if(property)
                                                 {
                                                   line.AddFormat(NL(": %s :"), property->description);  
-                                                  
+
                                                   if(!property->isconstructed)
                                                     {
                                                       property = NULL;
@@ -1117,7 +1112,7 @@ bool XBER::SetFromDumpInternal(XBUFFER& buffer, XOBSERVER* observer, XBER* root)
       event.SetStatus(true);
 
       PostEvent(&event);  
-                         
+
       while(subdata.GetSize())
         {                  
           sub_ber = GEN_NEW XBER();
@@ -1133,24 +1128,24 @@ bool XBER::SetFromDumpInternal(XBUFFER& buffer, XOBSERVER* observer, XBER* root)
                else
                 {                
                   sequences.Add(sub_ber);
-                    
+
                   int addsize = sub_ber->GetSizeHead() + sub_ber->GetSize();    
-                  
+
                   position += addsize;                                                                                     
-                  
+
                   subdata.Extract(NULL, 0, addsize);
                 }            
-                
+
             } 
            else 
             {
               return false;
             }
         }
-            
+
       rootber->levels[rootber->level] = 0;
       rootber->level--;
-      
+
     } 
    else
     {       
@@ -1225,7 +1220,7 @@ bool XBER::SetFromDumpInternal(XBUFFER& buffer, XOBSERVER* observer, XBER* root)
               line.AddFormat(NL(" '%s' "), valuestr.Get());  
             }         
         }
-   
+
       rootber->totalposition += sizehead + size;
 
 
@@ -1270,9 +1265,9 @@ bool XBER::SetFromDumpInternal(XBUFFER& buffer, XOBSERVER* observer, XBER* root)
 bool XBER::ConvertToBoolean(XBUFFER& data, XVARIANT& variant)
 {
   XSTRING string; 
-    
+
   string.Format(NL("%s"), data.Get()[0]?NL("True"):NL("False"));
-  
+
   variant = string;
 
   return true;
@@ -1314,7 +1309,7 @@ bool XBER::ConvertToInteger(XBUFFER& data, XVARIANT& variant)
           string.AddFormat(NL("%02X"), data.Get()[c]);
         }
     }
-  
+
   variant = string;
 
   return true;
@@ -1409,14 +1404,14 @@ bool XBER::ConvertToObjetIdentifier(XBUFFER& data, XVARIANT& variant)
   XSTRING string;      
   int     length  = data.GetSize();
   XBYTE*  bits    = data.Get();
- 
+
   if(length < 2 && !(length == 1 && bits[0] == 0))
     {
       return false; 
     }
 
   string.Format(NL("%d.%d"), (data.Get()[0]/40), (data.Get()[0]%40));
-   
+
   size_t i = 0;
   while(i != length - 1)
     {
@@ -1425,14 +1420,14 @@ bool XBER::ConvertToObjetIdentifier(XBUFFER& data, XVARIANT& variant)
       while(i != length - 1)
         {
           ++i;
- 
+
           if(component >> (32-7))
             {
               return false;      
             }
- 
+
           component = (component << 7) + (bits[i] & 0x7F);
- 
+
           if(!(bits[i] & 0x80))
             {
               break;
@@ -1514,7 +1509,7 @@ bool XBER::ConvertToUTCTime(XBUFFER& data, XVARIANT& variant)
 bool XBER::CalculeSize(XBUFFER& buffer, XDWORD& sizedataber, XBYTE& sizehead)
 {  
   int mode = -1;
-  
+
   if(buffer.IsEmpty()) return false;
 
   if(!(buffer.Get()[1] & 0x80))
@@ -1524,11 +1519,11 @@ bool XBER::CalculeSize(XBUFFER& buffer, XDWORD& sizedataber, XBYTE& sizehead)
           if(tagtype == XBER_TAGTYPE_NULL)            
                  mode = 0;             
             else mode = 3;
-            
+
         } else mode  = 0;
 
     } else mode = 2;  
-    
+
 
   switch(mode)
     {
@@ -1544,7 +1539,7 @@ bool XBER::CalculeSize(XBUFFER& buffer, XDWORD& sizedataber, XBYTE& sizehead)
 
                   if(sizeofsize > 4)  return false;
                   if(!sizeofsize)     return false;                    
-                
+
                   memcpy((XBYTE*)&sizedataber, (XBYTE*)&buffer.Get()[2], sizeofsize);   
                   SWAPDWORD(sizedataber);
 
@@ -1556,15 +1551,13 @@ bool XBER::CalculeSize(XBUFFER& buffer, XDWORD& sizedataber, XBYTE& sizehead)
       case  3 : // Indefinite mode;                               
                 sizehead    = 2;
                 sizedataber = 0;
-                /*
-                for(XDWORD c=2; c<data.GetSize()-1; c++)
-                  {
-                    if(!data.Get()[c] && !data.Get()[c+1])  
-                      {
-                        sizedataber++;
-                      }
-                  }  
-                */
+                // for(XDWORD c=2; c<data.GetSize()-1; c++)
+                // {
+                // if(!data.Get()[c] && !data.Get()[c+1])
+                // {
+                // sizedataber++;
+                // }
+                // }
                 break;
 
       default : break;
@@ -1733,6 +1726,4 @@ void XBER::Clean()
   sequences.DeleteContents();
   sequences.DeleteAll();
 }
-
-
 

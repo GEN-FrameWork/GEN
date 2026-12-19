@@ -13,10 +13,10 @@
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
 * the rights to use, copy, modify, merge, publish, distribute, sublicense, and/ or sell copies of the Software,
 * and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
-* 
+*
 * The above copyright notice and this permission notice shall be included in all copies or substantial portions of
 * the Software.
-* 
+*
 * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO
 * THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.IN NO EVENT SHALL THE
 * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
@@ -24,12 +24,12 @@
 * SOFTWARE.
 * @endcond
 * 
-* Integration (Fase 4 — apps TBD):
-*   Emisor:  camera MJPEG config → connection->Frame_Send(stream_id, frame) when Active.
-*   Receptor: listen DIOCOREPROTOCOL_CONNECTIONSMANAGER_XEVENT_TYPE_MEDIAFRAME → GetLastMediaFrame.
-*   Start/Stop: app Commands (no new protocol channel). Decode JPEG outside CoreProtocol.
-* 
 * --------------------------------------------------------------------------------------------------------------------*/
+
+// Integration (Phase 4 — apps TBD):
+// Sender:  camera MJPEG config → connection->Frame_Send(stream_id, frame) when Active.
+// Receiver: listen DIOCOREPROTOCOL_CONNECTIONSMANAGER_XEVENT_TYPE_MEDIAFRAME → GetLastMediaFrame.
+// Start/Stop: app Commands (no new protocol channel). Decode JPEG outside CoreProtocol.
 
 #pragma once
 
@@ -42,10 +42,9 @@
 #include "XSerializable.h"
 
 
-
 /*---- DEFINES & ENUMS  ----------------------------------------------------------------------------------------------*/
 
-#define DIOCOREPROTOCOL_MEDIAFRAME_MAGIC                          0x43504D46u   /* 'CPMF' */
+#define DIOCOREPROTOCOL_MEDIAFRAME_MAGIC                          0x43504D46u // 'CPMF'
 #define DIOCOREPROTOCOL_MEDIAFRAME_VERSION                        1
 
 #define DIOCOREPROTOCOL_MEDIAFRAME_VAR_STREAM_ID                  NL("stream_id")
@@ -55,7 +54,6 @@
 #define DIOCOREPROTOCOL_MEDIAFRAME_VAR_SEQUENCE                   NL("sequence")
 #define DIOCOREPROTOCOL_MEDIAFRAME_VAR_TIMESTAMP                  NL("timestamp")
 #define DIOCOREPROTOCOL_MEDIAFRAME_VAR_PAYLOAD_SIZE               NL("payload_size")
-
 
 
 /*---- CLASS ---------------------------------------------------------------------------------------------------------*/
@@ -111,12 +109,8 @@ class DIOCOREPROTOCOL_MEDIAFRAME : public XSERIALIZABLE
 };
 
 
-
 /*---- INLINE FUNCTIONS + PROTOTYPES ---------------------------------------------------------------------------------*/
 
 
-
-
-
-#endif  /* DIO_COREPROTOCOL_MEDIAFRAME_ACTIVE */
+#endif // DIO_COREPROTOCOL_MEDIAFRAME_ACTIVE
 

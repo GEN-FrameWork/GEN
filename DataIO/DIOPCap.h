@@ -13,10 +13,10 @@
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
 * the rights to use, copy, modify, merge, publish, distribute, sublicense, and/ or sell copies of the Software,
 * and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
-* 
+*
 * The above copyright notice and this permission notice shall be included in all copies or substantial portions of
 * the Software.
-* 
+*
 * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO
 * THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.IN NO EVENT SHALL THE
 * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
@@ -161,7 +161,7 @@ class DIOPCAPFRAME
     XDWORD                            GetProtocolType               ();
     void                              GetProtocolTypeString         (XSTRING& protocoltypestr);
     bool                              SetProtocolType               (DIOPCAPPROTOCOL_TYPE protocoltype);
-   
+
     DIOMAC*                           GetSourceMAC                  ();   
     DIOMAC*                           GetTargetMAC                  ();   
 
@@ -176,7 +176,7 @@ class DIOPCAPFRAME
 
     XBYTE*                            GetDataPayload                ();
     int                               GetDataPayLoadSize            (); 
- 
+
     XDWORD                            GetAllHeadersSize             ();
     void                              SetAllHeadersSize             (XDWORD sizeheader);
 
@@ -192,7 +192,7 @@ class DIOPCAPFRAME
     bool                              Set                           (XBYTE* data_payload, XDWORD size);
 
     bool                              IsValid                       (XDWORD protocoltype, XWORD sourceport = 0, XWORD targetport = 0, XDWORD minimumplayloadsize = 0);
-    
+
   protected:
 
     bool                              hardwareuselittleendian;
@@ -203,14 +203,14 @@ class DIOPCAPFRAME
     void                              Clean                         ();
 
     XBUFFER*                          data; 
- 
+
     DIOPCAPETHERNETHEADER*            ethernet_header; 
     DIOPCAPIPHEADER*                  IP_header;
     DIOPCAPUDPHEADER*                 UDP_header;
     DIOPCAPTCPHEADER*                 TCP_header;  
 
     XDWORD                            protocoltype;
-    
+
     DIOMAC                            sourceMAC;   
     DIOMAC                            targetMAC;   
 
@@ -219,7 +219,7 @@ class DIOPCAPFRAME
 
     XWORD                             sourceport;
     XWORD                             targetport;
-  
+
     XBYTE*                            data_payload;
     XDWORD                            data_payloadsize;  
 
@@ -273,13 +273,8 @@ class DIOPCAP
 };
 
 
-
-
 /*---- INLINE FUNCTIONS + PROTOTYPES ---------------------------------------------------------------------------------*/
 
 
-
-
 #endif
-
 

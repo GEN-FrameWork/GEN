@@ -13,10 +13,10 @@
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
 * the rights to use, copy, modify, merge, publish, distribute, sublicense, and/ or sell copies of the Software,
 * and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
-* 
+*
 * The above copyright notice and this permission notice shall be included in all copies or substantial portions of
 * the Software.
-* 
+*
 * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO
 * THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.IN NO EVENT SHALL THE
 * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
@@ -39,7 +39,6 @@
 #include "XVector.h"
 
 
-
 /*---- DEFINES & ENUMS  ----------------------------------------------------------------------------------------------*/
 
 typedef wchar_t XCHAR;
@@ -54,7 +53,7 @@ enum XSTRINGCODING
   XSTRINGCODING_UTF16                    ,
   XSTRINGCODING_UTF32                    ,
 };                                   
-                                     
+
 enum XSTRINGCONTEXT                  
 {                                    
   XSTRINGCONTEXT_FROM_FIRST          = 0 ,
@@ -106,7 +105,7 @@ typedef struct
   XBYTE              windows1254;
 
 } ASCCICODEENTRY;
-           
+
 
 #pragma            pack(push, r1, 1)
 typedef struct
@@ -184,7 +183,7 @@ class GEN_API_LIB_EXP XSTRING
     static XDWORD         GetSize                         (XWORD* string);
 
     XSTRINGCODING         GetTypeCoding                   ();
-    
+
     bool                  Set                             (XDWORD size);
     bool                  Set                             (const char* string);
     bool                  Set                             (const XCHAR* string);
@@ -295,12 +294,12 @@ class GEN_API_LIB_EXP XSTRING
     bool                  ConvertFromQWord                (XQWORD value, const XCHAR* mask = NULL);    
     bool                  ConvertFromFloat                (float value, const XCHAR* mask = NULL);
     bool                  ConvertFromDouble               (double value, const XCHAR* mask = NULL);
-        
+
     bool                  ConvertHexFormatChars           ();
     bool                  ConvertToHexString              (XSTRING& string, bool uppercase = true);
     bool                  ConvertHexStringToBuffer        (XBUFFER& xbuffer);
     bool                  ConvertHexStringFromBuffer      (XBUFFER& xbuffer, bool upercase = true);
-    
+
     bool                  ConvertToBoolean                ();
     int                   ConvertToInt                    (int index = 0, const XCHAR* mask = NULL, bool checkvalidchars = true);
     XDWORD                ConvertToDWord                  (int index = 0, const XCHAR* mask = NULL, bool checkvalidchars = true);
@@ -308,14 +307,14 @@ class GEN_API_LIB_EXP XSTRING
     XQWORD                ConvertToQWord                  (int index = 0, const XCHAR* mask = NULL, bool checkvalidchars = true);
     float                 ConvertToFloat                  (int index = 0, const XCHAR* mask = NULL, bool checkvalidchars = true);
     double                ConvertToDouble                 (int index = 0, const XCHAR* mask = NULL, bool checkvalidchars = true);
-        
+
     bool                  IsValidASCII                    ();
     bool                  ConvertCharacterUnicodeToASCII  (XCHAR character, XBYTE& asciicharacter, XSTRINGASCIICODE asccicode = XSTRINGASCIICODE_7BIT);
     bool                  ConvertASCIICharacterToUnicode  (XBYTE asciicharacter, XCHAR& character, XSTRINGASCIICODE asccicode = XSTRINGASCIICODE_7BIT);
     bool                  ConvertToASCII                  (XBUFFER& xbuffer, XSTRINGASCIICODE asccicode = XSTRINGASCIICODE_7BIT);
     bool                  ConvertFromASCII                (XBUFFER& xbuffer, XSTRINGASCIICODE asccicode = XSTRINGASCIICODE_7BIT);
     XSTRINGASCIICODE      ConsoleCodePageToConvertASCII   (XDWORD symbolused);
-    
+
     bool                  ConvertToXBuffer                (XBUFFER& xbuffer);
     bool                  ConvertFromXBuffer              (XBUFFER& xbuffer, XSTRINGCODING buffercoding);
 
@@ -332,7 +331,7 @@ class GEN_API_LIB_EXP XSTRING
 
     bool                  ConvertFromUTF32                (XBUFFER& xbuffer);
     bool                  ConvertToUTF32                  (XBUFFER& xbuffer);
-       
+
     bool                  ConvertToBase64                 (XSTRING& string);
     bool                  ConvertBinaryToBase64           (XBUFFER& inbuffer);
     bool                  ConvertBase64ToBinary           (XBUFFER& outbuffer);
@@ -361,9 +360,9 @@ class GEN_API_LIB_EXP XSTRING
     bool                  Explode                         (XCHAR character, XVECTOR<XSTRING*>* receive);
 
     bool                  GetTypeOfLineEnd                (XSTRING& lineend);
-    
+
   protected: 
-    
+
     bool                  ReAllocBuffer                   (XDWORD sizechar);
     bool                  FreeBuffer                      ();
 
@@ -400,10 +399,5 @@ class GEN_API_LIB_EXP XSTRING
 };
 
 
-
 /*---- INLINE FUNCTIONS + PROTOTYPES ---------------------------------------------------------------------------------*/
-
-
-
-
 

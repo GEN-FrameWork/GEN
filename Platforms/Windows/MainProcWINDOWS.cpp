@@ -13,10 +13,10 @@
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
 * the rights to use, copy, modify, merge, publish, distribute, sublicense, and/ or sell copies of the Software,
 * and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
-* 
+*
 * The above copyright notice and this permission notice shall be included in all copies or substantial portions of
 * the Software.
-* 
+*
 * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO
 * THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.IN NO EVENT SHALL THE
 * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
@@ -29,7 +29,6 @@
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
 #include "GEN_Defines.h"
-
 
 
 /*---- INCLUDES ------------------------------------------------------------------------------------------------------*/
@@ -156,7 +155,6 @@
 #include "GEN_Control.h"
 
 
-
 /*---- GENERAL VARIABLE ----------------------------------------------------------------------------------------------*/
 
 #ifdef XTRACE_ACTIVE
@@ -167,15 +165,12 @@ MAINPROCWINDOWS         mainprocwindows;
 XSTRING*                allexceptiontext  = NULL;
 
 
-
 /*---- CLASS MEMBERS -------------------------------------------------------------------------------------------------*/
 
 DWORD WINAPI            Service_WorkerThread          (LPVOID lpParam);
 
 bool                    Exception_Printf              (bool iserror, XCHAR* title, XCHAR* mask, ...);
 BOOL WINAPI             Exception_ConsoleHandler      (DWORD fdwctrltype);
-
-
 
 
 /**-------------------------------------------------------------------------------------------------------------------
@@ -308,7 +303,7 @@ bool MAINPROCWINDOWS::Update()
                                     break;
 
             }
-          
+
           TranslateMessage(&msg);
           DispatchMessage(&msg);
         }
@@ -386,7 +381,7 @@ bool MAINPROCWINDOWS::End()
     }
 
   #endif
-  
+
   #ifdef APPFLOW_ACTIVE
 
   if(appmain) 
@@ -448,7 +443,7 @@ bool MAINPROCWINDOWS::Factorys_Ini()
     }
 
   XFEEDBACK_CONTROL_CREATE
-  
+
   #ifdef XSYSTEM_ACTIVE  
   if(!XSYSTEM::SetInstance(GEN_NEW XWINDOWSSYSTEM()))  
     {
@@ -464,7 +459,7 @@ bool MAINPROCWINDOWS::Factorys_Ini()
     } 
   DIOOSPIPELINE::GetInstance().Open(); 
   #endif
-  
+
   #ifdef XSLEEP_ACTIVE
   if(!XSLEEP::SetInstance(GEN_NEW XWINDOWSSLEEP())) 
     {
@@ -483,14 +478,14 @@ bool MAINPROCWINDOWS::Factorys_Ini()
     {
       return false;
     }
-  
+
   #ifdef XPROCESSMANAGER_ACTIVE
   if(!XPROCESSMANAGER::SetInstance(GEN_NEW XWINDOWSPROCESSMANAGER())) 
     {
       return false;
     }
   #endif
-  
+
   #ifdef XSHAREDMEMORYMANAGER_ACTIVE
   if(!XSHAREDMEMORYMANAGER::SetInstance(GEN_NEW XWINDOWSSHAREDMEMORYMANAGER())) 
     {
@@ -532,7 +527,7 @@ bool MAINPROCWINDOWS::Factorys_Ini()
     {
       return false;
     }
-  
+
     #ifdef DIO_GPIO_ACTIVE
 
       #ifdef DIO_GPIO_PCPARALLEL_ACTIVE
@@ -679,7 +674,7 @@ bool MAINPROCWINDOWS::Factorys_End()
   #ifdef XTRANSLATION_ACTIVE
   XTRANSLATION::DelInstance();
   #endif  
-  
+
   #ifdef XTRANSLATION_GEN_ACTIVE
   XTRANSLATION_GEN::DelInstance();
   #endif  
@@ -701,11 +696,11 @@ bool MAINPROCWINDOWS::Factorys_End()
   #ifdef DIO_OSPIPELINE_ACTIVE  
   DIOOSPIPELINE::DelInstance();
   #endif
-  
+
   #ifdef XPUBLISHER_ACTIVE
   XPUBLISHER::DelInstance();
   #endif
-    
+
   #ifdef XTHREADCOLLECTED_ACTIVE
   XTHREADSCOLLECTEDMANAGER::DelInstance();
   #endif
@@ -835,11 +830,7 @@ void MAINPROCWINDOWS::Clean()
 }
 
 
-
-
 #if !defined(APPMODE_LIBRARY_STATIC_ACTIVE) && !defined(APPMODE_LIBRARY_DINAMIC_ACTIVE)
-
-
 
 
 /**-------------------------------------------------------------------------------------------------------------------
@@ -978,10 +969,10 @@ void WINDOWSSERVICE::On_Stop()
           Sleep(5*1000);          
         }
     }
-  
+
   if(MustRestartService())
     {
-     
+
     }
 }
 
@@ -1123,13 +1114,13 @@ DWORD WINAPI Service_WorkerThread(LPVOID lpparam)
         }
     }
 
-  
+
   APPFLOWBASE_EXITTYPE exittype = APPFLOWBASE_EXITTYPE_UNKNOWN;
 
   #ifdef APPFLOW_ACTIVE  
   exittype =  mainprocwindows.GetAppMain()->GetApplication()->GetExitType();
   #endif
-  
+
   mainprocwindows.GetXPathExec()->Empty();
   mainprocwindows.End();
 
@@ -1153,13 +1144,10 @@ DWORD WINAPI Service_WorkerThread(LPVOID lpparam)
 }
 
 
-
-
-
 /*--------------------------------------------------------------------------------------------------------------------*/
-/*  wmain    : Windows UNICODE entry  /CONSOLE mode                                                                   */
-/*  WinMain  : Windows entry          /WINDOWS mode                                                                   */
-/*  DllMain  : Windows DLL entry                                                                                      */
+// wmain    : Windows UNICODE entry  /CONSOLE mode
+// WinMain  : Windows entry          /WINDOWS mode
+// DllMain  : Windows DLL entry
 /*--------------------------------------------------------------------------------------------------------------------*/
 
 
@@ -1366,7 +1354,7 @@ BOOL WINAPI DllMain(HINSTANCE hinstDLL, XDWORD fdwReason, LPVOID lpvReserved)
                                   mainprocwindows.GetXPathExec()->Set(xpathexecutable);
                                   xpathexecutable.Empty();                                 
                                 }
-                                
+
                                 break;
 
       case DLL_THREAD_ATTACH  : break;
@@ -1393,7 +1381,7 @@ BOOL WINAPI DllMain(HINSTANCE hinstDLL, XDWORD fdwReason, LPVOID lpvReserved)
 void LIBRARY_Ini(void)
 { 
   XMEMORY_CONTROL_ACTIVATED                                  
-                                      
+
   #ifdef APPFLOW_ACTIVE
   mainprocwindows.Ini(&GEN_appmain, APPFLOWBASE_MODE_TYPE_DINAMICLIBRARY);
   #else
@@ -1414,10 +1402,6 @@ void LIBRARY_End(void)
   mainprocwindows.GetXPathExec()->Empty();
   mainprocwindows.End();
 }
-
-
-
-
 
 
 #ifdef WINDOWS_STACKWALKER_ACTIVE
@@ -1802,8 +1786,4 @@ bool Exception_Printf(bool iserror, XCHAR* title, XCHAR* mask, ...)
 
   return true;
 }
-
-
-
-
 

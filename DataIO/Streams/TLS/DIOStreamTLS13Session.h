@@ -1,13 +1,13 @@
 /**-------------------------------------------------------------------------------------------------------------------
-*
+* 
 * @file       DIOStreamTLS13Session.h
-*
+* 
 * @class      DIOSTREAMTLS13SESSION
 * @brief      Data Input/Output Stream TLS 1.3 role-neutral Session class
 * @ingroup    DATAIO
-*
+* 
 * @copyright  EndoraSoft. All rights reserved.
-*
+* 
 * @cond
 * Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
@@ -23,7 +23,7 @@
 * TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 * SOFTWARE.
 * @endcond
-*
+* 
 * --------------------------------------------------------------------------------------------------------------------*/
 
 #pragma once
@@ -49,7 +49,6 @@
 
 #include "DIOStreamTLS13KeySchedule.h"
 #include "DIOStreamTLSRecord.h"
-
 
 
 /*---- DEFINES & ENUMS  ----------------------------------------------------------------------------------------------*/
@@ -224,8 +223,6 @@ class DIOSTREAMTLS13SESSION
     DIOSTREAMTLS_ALERT_LEVEL                receivedalertlevel;
     DIOSTREAMTLS_ALERT_DESCRIPTION          receivedalertdescription;
 };
-
-
 
 
 /*---- INLINE FUNCTIONS + PROTOTYPES ---------------------------------------------------------------------------------*/

@@ -13,10 +13,10 @@
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
 * the rights to use, copy, modify, merge, publish, distribute, sublicense, and/ or sell copies of the Software,
 * and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
-* 
+*
 * The above copyright notice and this permission notice shall be included in all copies or substantial portions of
 * the Software.
-* 
+*
 * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO
 * THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.IN NO EVENT SHALL THE
 * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
@@ -31,7 +31,6 @@
 #include "GEN_Defines.h"
 
 
-
 /*---- INCLUDES ------------------------------------------------------------------------------------------------------*/
 
 #include "XESP32File.h"
@@ -43,16 +42,12 @@
 #include "Cipher.h"
 
 
-
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
 #include "GEN_Control.h"
 
 
-
-
 /*---- GENERAL VARIABLE ----------------------------------------------------------------------------------------------*/
-
 
 
 /*---- CLASS MEMBERS -------------------------------------------------------------------------------------------------*/
@@ -99,7 +94,7 @@ XESP32FILE::~XESP32FILE()
 bool XESP32FILE::Exist(XCHAR* path)
 {  
   bool status = false;
- 
+
   return status;
 }
 
@@ -176,7 +171,7 @@ bool XESP32FILE::SetSize(XQWORD size)
 bool XESP32FILE::GetPosition(XQWORD& position)
 {
   position = 0;
- 
+
   return true;
 }
 
@@ -195,7 +190,7 @@ bool XESP32FILE::GetPosition(XQWORD& position)
 bool XESP32FILE::SetPosition(XQWORD position)
 {  
   bool status = false;
- 
+
   return status;
 }
 
@@ -237,7 +232,7 @@ bool XESP32FILE::Read(XBYTE* buffer, XDWORD size, CIPHER* cipher)
 bool XESP32FILE::Read(XBYTE* buffer, XDWORD* size, CIPHER* cipher)
 { 
   bool  status = false;
-    
+
   return status;
 }
 
@@ -258,7 +253,7 @@ bool XESP32FILE::Read(XBYTE* buffer, XDWORD* size, CIPHER* cipher)
 bool XESP32FILE::Write(XBYTE* buffer, XDWORD size, CIPHER* cipher)
 {
   bool  status = false;
-    
+
   return status;
 }
 
@@ -275,7 +270,7 @@ bool XESP32FILE::Write(XBYTE* buffer, XDWORD size, CIPHER* cipher)
 bool XESP32FILE::Flush()
 {  
   bool status = false;
-  
+
   return status;
 }
 
@@ -310,7 +305,7 @@ bool XESP32FILE::Close()
 bool XESP32FILE::Erase(XCHAR* path, bool overwrite)
 {
   bool status = false;
- 
+
   return status;
 }
 
@@ -330,7 +325,7 @@ bool XESP32FILE::Erase(XCHAR* path, bool overwrite)
 bool XESP32FILE::Rename(XCHAR* pathold, XCHAR* pathnew)
 {  
   bool status = false;
-    
+
   return status;
 }
 
@@ -390,8 +385,6 @@ bool XESP32FILE::ActualizeSize()
 * --------------------------------------------------------------------------------------------------------------------*/
 void XESP32FILE::Clean()
 {
-  
+
 }
-
-
 

@@ -5,9 +5,7 @@
 * @class      DIOMIC
 * @brief      Data Input/Output Mic class (capture)
 * @ingroup    DATAIO
-*
-* Hierarchy: DIOMIC -> DIOWINDOWSMIC (Windows) / DIOLINUXMIC (Linux) / DIOANDROIDMIC (Android).
-*
+* 
 * @copyright  EndoraSoft. All rights reserved.
 * 
 * @cond
@@ -15,10 +13,10 @@
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
 * the rights to use, copy, modify, merge, publish, distribute, sublicense, and/ or sell copies of the Software,
 * and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
-* 
+*
 * The above copyright notice and this permission notice shall be included in all copies or substantial portions of
 * the Software.
-* 
+*
 * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO
 * THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.IN NO EVENT SHALL THE
 * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
@@ -27,6 +25,8 @@
 * @endcond
 * 
 * --------------------------------------------------------------------------------------------------------------------*/
+
+// Hierarchy: DIOMIC -> DIOWINDOWSMIC (Windows) / DIOLINUXMIC (Linux) / DIOANDROIDMIC (Android).
 
 #pragma once
 
@@ -42,9 +42,7 @@
 #include "DIOMicSample.h"
 
 
-
 /*---- DEFINES & ENUMS  ----------------------------------------------------------------------------------------------*/
-
 
 
 /*---- CLASS ---------------------------------------------------------------------------------------------------------*/
@@ -75,8 +73,6 @@ class DIOMIC : public XSUBJECT
 
     virtual bool            GetLastSample                 (DIOMICSAMPLE& sample);
 
-    // Steal accumulated PCM since the last Take (capture thread appends every buffer).
-    // Avoids dropping audio when the UI polls slower than the WASAPI/ALSA period.
     bool                    TakePendingPCM                (XBUFFER& out, XDWORD& samplerate, XDWORD& channels, XDWORD& nsamples);
     bool                    ClearPendingPCM               ();
 
@@ -105,7 +101,7 @@ class DIOMIC : public XSUBJECT
     XMUTEX*                 samplemutex;
     XQWORD                  samplesequence;
 
-    XBUFFER                 pendingpcm;          // interleaved S16LE queued by capture thread
+    XBUFFER                 pendingpcm;
     XDWORD                  pendingsamplerate;
     XDWORD                  pendingchannels;
     XDWORD                  pendingnsamples;
@@ -121,10 +117,7 @@ class DIOMIC : public XSUBJECT
 };
 
 
-
 /*---- INLINE FUNCTIONS + PROTOTYPES ---------------------------------------------------------------------------------*/
-
-
 
 
 #endif

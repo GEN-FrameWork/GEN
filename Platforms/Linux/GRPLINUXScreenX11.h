@@ -13,10 +13,10 @@
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
 * the rights to use, copy, modify, merge, publish, distribute, sublicense, and/ or sell copies of the Software,
 * and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
-* 
+*
 * The above copyright notice and this permission notice shall be included in all copies or substantial portions of
 * the Software.
-* 
+*
 * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO
 * THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.IN NO EVENT SHALL THE
 * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
@@ -47,8 +47,6 @@
 #ifdef GRP_OPENGL_ACTIVE
 class GRPLINUXBLITGLESX11;
 #endif
-
-
 
 
 /*---- DEFINES & ENUMS  ----------------------------------------------------------------------------------------------*/
@@ -143,7 +141,7 @@ class GRPLINUXSCREENX11 : public GRPSCREEN
     GRPBITMAP*                            CaptureContent                    (GRPRECTINT* rect = NULL, void* handle_window = NULL);
 
     void*                                 GetHandle                         ();
-    
+
     bool                                  IsDesktop                         ();
     void                                  SetIsDesktop                      (bool isdesktop);
 
@@ -204,13 +202,6 @@ class GRPLINUXSCREENX11 : public GRPSCREEN
     void                                  ResolveViewportMax                (float& maxw, float& maxh);
 
 
-
-
-
-
-
-
-
     void                                  ApplyWMNormalHints                ();
 
     bool                                  ChangeScreenResolution            (int width, int height);
@@ -233,14 +224,8 @@ class GRPLINUXSCREENX11 : public GRPSCREEN
 };
 
 
-
-
 /*---- INLINE FUNCTIONS + PROTOTYPES ---------------------------------------------------------------------------------*/
 
 
-
-
 #endif
-
-
 

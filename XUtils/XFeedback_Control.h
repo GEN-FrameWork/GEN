@@ -13,10 +13,10 @@
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
 * the rights to use, copy, modify, merge, publish, distribute, sublicense, and/ or sell copies of the Software,
 * and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
-* 
+*
 * The above copyright notice and this permission notice shall be included in all copies or substantial portions of
 * the Software.
-* 
+*
 * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO
 * THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.IN NO EVENT SHALL THE
 * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
@@ -40,7 +40,6 @@
 #include "XVector.h"
 #include "XMap.h"
 #include "XString.h"
-
 
 
 /*---- DEFINES & ENUMS  ----------------------------------------------------------------------------------------------*/
@@ -74,7 +73,7 @@ enum XFEEDBACK_CODE
                                                       GEN_DELETE XFeedback_Control;                         \
                                                       XFeedback_Control = NULL;                         \
                                                     }
-  
+
 #define XFEEDBACK_CODE_REFTEXT                    feedback_code_text_temporal                                 
 #define XFEEDBACK_CODE_TEXT                       feedback_code_text_temporal.Get()                                 
 #define XFEEDBACK_CODE_CREATETEXT(text, ...)      XSTRING XFEEDBACK_CODE_REFTEXT;                          \
@@ -100,11 +99,11 @@ public:
     void                              SetModuleLine               (int moduleline);
 
     XSTRING*                          GetText                     ();
-    
+
   private:
 
     void                              Clean                       ();
-  
+
     XFEEDBACK_CODE                    code;
     XSTRING*                          modulename;
     int                               moduleline;
@@ -121,7 +120,7 @@ class XFEEDBACK_CONTROL
     bool                              Activate                    (bool isactive);
 
     bool                              AddFeedbak                  (char const* namefile, XFEEDBACK_CODE code, int line, ...); 
-  
+
     bool                              DisplayAll                  ();
 
     bool                              DeleteAllResources          ();
@@ -137,8 +136,6 @@ class XFEEDBACK_CONTROL
     XVECTOR<XFEEDBACK*>               feedbacks;   
     XMAP<XFEEDBACK_CODE, XSTRING*>    feedbacks_text;   
 };
-
-
 
 
 /*---- INLINE FUNCTIONS + PROTOTYPES ---------------------------------------------------------------------------------*/
@@ -160,6 +157,4 @@ extern XFEEDBACK_CONTROL* XFeedback_Control;
 #define XFEEDBACK_CODE_CREATETEXT(text, ...)
 
 #endif
-
-
 

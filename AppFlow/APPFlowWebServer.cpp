@@ -13,10 +13,10 @@
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
 * the rights to use, copy, modify, merge, publish, distribute, sublicense, and/ or sell copies of the Software,
 * and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
-* 
+*
 * The above copyright notice and this permission notice shall be included in all copies or substantial portions of
 * the Software.
-* 
+*
 * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO
 * THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.IN NO EVENT SHALL THE
 * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
@@ -29,7 +29,6 @@
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
 #include "GEN_Defines.h"
-
 
 
 /*---- INCLUDES ------------------------------------------------------------------------------------------------------*/
@@ -61,16 +60,12 @@
 #endif
 
 
-
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
 #include "GEN_Control.h"
 
 
-
-
 /*---- GENERAL VARIABLE ----------------------------------------------------------------------------------------------*/
-
 
 
 /*---- CLASS MEMBERS -------------------------------------------------------------------------------------------------*/
@@ -158,13 +153,11 @@ bool APPFLOWWEBSERVER::Ini(APPFLOWCFG* cfg, bool doinitialconnectitivitytest, bo
 
   //-------------------------------------------------------------------------------------------------------------------------------
 
-  /*
-  if(chekuseragentid)
-    {
-      useragentID = GEN_NEW DIOSCRAPERWEBUSERAGENTID();
-      if(!useragentID) return false;
-    }
-  */
+  // if(chekuseragentid)
+  // {
+  // useragentID = GEN_NEW DIOSCRAPERWEBUSERAGENTID();
+  // if(!useragentID) return false;
+  // }
 
 
   if(!cfg->WebServer_PathPHP()->IsEmpty())
@@ -837,7 +830,7 @@ bool APPFLOWWEBSERVER::SendRequest(DIOWEBSERVER_CONNECTION* connection, DIOWEBHE
   XBUFFER xbuffer(size);
   bool    status = false;
 
-  
+
   XBUFFER charstr;
   data.ConvertToASCII(charstr);
   memcpy(xbuffer.Get(), charstr.Get(), size);
@@ -1021,18 +1014,15 @@ bool APPFLOWWEBSERVER::ResolveRequest(DIOWEBSERVER* server, DIOWEBSERVER_CONNECT
     }
 
   //-------------------------------------------------------------------------------------------------------------------------------
-  /*
-  if(useragentID)
-    {
-      XSTRING browser;
-      XSTRING SO;
-
-      if(useragentID->Get(request->GetUserAgent()->Get(), browser, SO, 5))
-        {
-          APPFLOW_LOG_ENTRY(XLOGLEVEL_INFO, DIOWEBSERVER_LOGSECTIONID_VERBOSE, false, GEN_TL(XTRANSLATION_GEN_ID_APPFLOWWEBSERVER_WEBBROWSER), browser.Get(), SO.Get());
-        }
-    }
-  */  
+  // if(useragentID)
+  // {
+  // XSTRING browser;
+  // XSTRING SO;
+  // if(useragentID->Get(request->GetUserAgent()->Get(), browser, SO, 5))
+  // {
+  // APPFLOW_LOG_ENTRY(XLOGLEVEL_INFO, DIOWEBSERVER_LOGSECTIONID_VERBOSE, false, GEN_TL(XTRANSLATION_GEN_ID_APPFLOWWEBSERVER_WEBBROWSER), browser.Get(), SO.Get());
+  // }
+  // }
 
   //-------------------------------------------------------------------------------------------------------------------------------
 
@@ -1368,13 +1358,11 @@ bool APPFLOWWEBSERVER::End()
       pluginPHP = NULL;
     }
 
-  /*
-  if(useragentID)
-    {
-      GEN_DELETE useragentID;
-      useragentID = NULL;
-    }
-  */
+  // if(useragentID)
+  // {
+  // GEN_DELETE useragentID;
+  // useragentID = NULL;
+  // }
 
   return true;
 }

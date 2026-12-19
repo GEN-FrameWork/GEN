@@ -13,10 +13,10 @@
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
 * the rights to use, copy, modify, merge, publish, distribute, sublicense, and/ or sell copies of the Software,
 * and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
-* 
+*
 * The above copyright notice and this permission notice shall be included in all copies or substantial portions of
 * the Software.
-* 
+*
 * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO
 * THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.IN NO EVENT SHALL THE
 * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
@@ -31,7 +31,6 @@
 #include "GEN_Defines.h"
 
 
-
 /*---- INCLUDES ------------------------------------------------------------------------------------------------------*/
 
 #include "CompressZIP.h"
@@ -44,16 +43,12 @@
 #include "XBuffer.h"
 
 
-
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
 #include "GEN_Control.h"
 
 
-
-
 /*---- GENERAL VARIABLE ----------------------------------------------------------------------------------------------*/
-
 
 
 /*---- CLASS MEMBERS -------------------------------------------------------------------------------------------------*/
@@ -238,7 +233,7 @@ int COMPRESS_ZIP::ZDecompress(XBYTE* target, XDWORD* targetsize, XBYTE* source, 
   stream.next_in = (Bytef*)source;
   stream.avail_in = (uInt)sourcesize;
 
-  /* Check for source > 64K on 16-bit machine: */
+  // Check for source > 64K on 16-bit machine:
   if ((uLong)stream.avail_in != (uLong)sourcesize) return Z_BUF_ERROR;
 
   destlen = (uInt)*targetsize;
@@ -290,6 +285,4 @@ void COMPRESS_ZIP::Clean()
 {
   param1 = NULL;
 }
-
-
 

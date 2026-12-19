@@ -13,10 +13,10 @@
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
 * the rights to use, copy, modify, merge, publish, distribute, sublicense, and/ or sell copies of the Software,
 * and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
-* 
+*
 * The above copyright notice and this permission notice shall be included in all copies or substantial portions of
 * the Software.
-* 
+*
 * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO
 * THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.IN NO EVENT SHALL THE
 * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
@@ -29,7 +29,6 @@
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
 #include "GEN_Defines.h"
-
 
 
 /*---- INCLUDES ------------------------------------------------------------------------------------------------------*/
@@ -61,16 +60,12 @@
 #include "XFileXML.h"
 
 
-
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
 #include "GEN_Control.h"
 
 
-
-
 /*---- GENERAL VARIABLE ----------------------------------------------------------------------------------------------*/
-
 
 
 /*---- CLASS MEMBERS -------------------------------------------------------------------------------------------------*/
@@ -125,11 +120,11 @@ bool DIOWINDOWSWIFIMANAGERMODE::SetMode_Client(XCHAR* SSID, XCHAR* password, boo
   PWLAN_INTERFACE_INFO          interfaceinfo     = NULL;
   XSTRING                       profilename; 
   DWORD                         result            = 1;
-  
+
   if(!SSID)  return false;
 
   profilename = SSID;
-  
+
   result = WlanOpenHandle(max_client, NULL, &current_version, &handleclient);
   if(result != ERROR_SUCCESS) return false;
 
@@ -139,10 +134,10 @@ bool DIOWINDOWSWIFIMANAGERMODE::SetMode_Client(XCHAR* SSID, XCHAR* password, boo
   for(int i = 0; i < (int) interfacelist->dwNumberOfItems; i++)
     {
       interfaceinfo = (WLAN_INTERFACE_INFO *) &interfacelist->InterfaceInfo[i];
-     
+
       WLAN_CONNECTION_PARAMETERS  wlanconnparams; 
       XSTRING                     profile;
-                  
+
       if(password)
         {
           profile.Format(NL("<?xml version=\"1.0\" encoding=\"US-ASCII\"?>" "<WLANProfile xmlns=\"http://www.microsoft.com/networking/WLAN/profile/v1\">" "<name>%s</name>" "<SSIDConfig>" "<SSID>" "<name>%s</name>" "</SSID>" "</SSIDConfig>" "<connectionType>ESS</connectionType>" "<connectionMode>auto</connectionMode>" "<autoSwitch>false</autoSwitch>" "<MSM>" "<security>" "<authEncryption>" "<authentication>WPA2PSK</authentication>" "<encryption>AES</encryption>" "<useOneX>false</useOneX>" "</authEncryption>" "<sharedKey>" "<keyType>passPhrase</keyType>" "<protected>false</protected>" "<keyMaterial>%s</keyMaterial>" "</sharedKey>" "</security>" "</MSM>" "</WLANProfile>"), profilename.Get(), profilename.Get(), password);
@@ -151,7 +146,7 @@ bool DIOWINDOWSWIFIMANAGERMODE::SetMode_Client(XCHAR* SSID, XCHAR* password, boo
         {              
           profile.Format(NL("<?xml version=\"1.0\" encoding=\"US-ASCII\"?>" "<WLANProfile xmlns=\"http://www.microsoft.com/networking/WLAN/profile/v1\">" "<name>%s</name>" "<SSIDConfig>" "<SSID>" "<name>%s</name>" "</SSID>" "</SSIDConfig>" "<connectionType>ESS</connectionType>" "<connectionMode>auto</connectionMode>" "<autoSwitch>false</autoSwitch>" "<MSM>" "<security>" "<authEncryption>" "<authentication>open</authentication>" "<encryption>none</encryption>" "<useOneX>false</useOneX>" "</authEncryption>" "</security>" "</MSM>" "</WLANProfile>"), profilename.Get(), profilename.Get());
         }
-                      
+
       wlanconnparams.wlanConnectionMode   = wlan_connection_mode_temporary_profile;         // YES,WE CONNECT AP VIA THE PROFILE 
       wlanconnparams.strProfile           = profile.Get();                                  // Set the profile name 
       wlanconnparams.pDot11Ssid           = NULL; //&wlan_BSS_entry.dot11Ssid;                      // SET SSID NULL 
@@ -173,7 +168,7 @@ bool DIOWINDOWSWIFIMANAGERMODE::SetMode_Client(XCHAR* SSID, XCHAR* password, boo
     }
 
   WlanCloseHandle(handleclient, NULL);
-  
+
   if(result == ERROR_SUCCESS) 
     {
       XTIMER* xtimer=GEN_XFACTORY.CreateTimer();
@@ -193,9 +188,9 @@ bool DIOWINDOWSWIFIMANAGERMODE::SetMode_Client(XCHAR* SSID, XCHAR* password, boo
           GEN_XFACTORY.DeleteTimer(xtimer);
         }      
     }
-  
+
   if(result==ERROR_SUCCESS) GEN_XSLEEP.Seconds(5);
-      
+
   return (result==ERROR_SUCCESS)?true:false;
 }
 
@@ -221,16 +216,16 @@ bool DIOWINDOWSWIFIMANAGERMODE::IsDisconnected()
 
   result = WlanOpenHandle(max_client, NULL, &current_version, &handleclient);
   if(result != ERROR_SUCCESS) return false;
-    
+
 
   result = WlanEnumInterfaces(handleclient, NULL, &interfacelist);
   if(result != ERROR_SUCCESS) return false;
-    
+
 
   for(int i = 0; i < (int)interfacelist->dwNumberOfItems; i++)
     {
       interfacelinfo = (WLAN_INTERFACE_INFO *) &interfacelist->InterfaceInfo[i];
-      
+
       bool isconnected     = false;
       bool isdisconnected  = false;
 
@@ -248,7 +243,7 @@ bool DIOWINDOWSWIFIMANAGERMODE::IsDisconnected()
         }
 
       if((!isconnected) ||  (isdisconnected))  status = true;
-      
+
     }
 
   if(interfacelist != NULL)
@@ -284,7 +279,7 @@ bool DIOWINDOWSWIFIMANAGERMODE::Disconnect()
   PWLAN_INTERFACE_INFO_LIST     interfacelist     = NULL;
   PWLAN_INTERFACE_INFO          interfaceinfo     = NULL;
   DWORD                         result            = 1;
-   
+
   result = WlanOpenHandle(max_client, NULL, &current_version, &handleclient);
   if(result != ERROR_SUCCESS) return false;
 
@@ -294,7 +289,7 @@ bool DIOWINDOWSWIFIMANAGERMODE::Disconnect()
   for(int i = 0; i < (int) interfacelist->dwNumberOfItems; i++)
     {
       interfaceinfo = (WLAN_INTERFACE_INFO *) &interfacelist->InterfaceInfo[i];
-           
+
       result = WlanDisconnect(handleclient, &interfaceinfo->InterfaceGuid, NULL); // disconnect first 
       if(result == ERROR_SUCCESS) break;
     } 
@@ -333,16 +328,16 @@ bool DIOWINDOWSWIFIMANAGERMODE::IsConnected()
 
   result = WlanOpenHandle(max_client, NULL, &current_version, &handleclient);
   if(result != ERROR_SUCCESS) return false;
-   
+
   result = WlanEnumInterfaces(handleclient, NULL, &interfacelist);
   if(result != ERROR_SUCCESS) return false;
-    
+
   for(int i = 0; i < (int)interfacelist->dwNumberOfItems; i++)
     {
       interfacelinfo = (WLAN_INTERFACE_INFO *) &interfacelist->InterfaceInfo[i];
-      
+
       bool isconnected     = false;
-      
+
       switch (interfacelinfo->isState)
         {
           case wlan_interface_state_not_ready               : break;
@@ -391,6 +386,4 @@ void DIOWINDOWSWIFIMANAGERMODE::Clean()
 {
 
 }
-
-
 

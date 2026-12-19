@@ -1,13 +1,13 @@
 /**-------------------------------------------------------------------------------------------------------------------
-*
+* 
 * @file       DIOStreamTLS.h
-*
+* 
 * @class      DIOSTREAMTLS
 * @brief      Data Input/Output Stream TLS (Transport Layer Security) class
 * @ingroup    DATAIO
-*
+* 
 * @copyright  EndoraSoft. All rights reserved.
-*
+* 
 * @cond
 * Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
@@ -23,7 +23,7 @@
 * TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 * SOFTWARE.
 * @endcond
-*
+* 
 * --------------------------------------------------------------------------------------------------------------------*/
 
 #pragma once
@@ -93,7 +93,6 @@ class DIOSTREAMTLS12HANDSHAKECLIENT
 #endif
 
 
-
 /*---- DEFINES & ENUMS  ----------------------------------------------------------------------------------------------*/
 
 
@@ -150,10 +149,6 @@ class DIOSTREAMTLS : public T
                                               handshakesiblingpumpcontext = context;
                                             }
 
-    /**
-     * @brief Complete a TLS 1.3 server handshake on a socket already accepted by SERVERMULTISOCKET.
-     * @note Does not call T::Open(); pumps the accepted socket through SocketBuffers_Exchange().
-     */
     bool                                    Handshake_ServerAccepted                ()
                                             {
                                               DIOSTREAMTLSCONFIG* config;
@@ -322,8 +317,6 @@ class DIOSTREAMTLS : public T
                                               sniservername = (servernametype == DIOURL_HOSTTYPE_DNS)?servername:NULL;
 
 #ifdef DIO_STREAMTLS12_ACTIVE
-                                              // Dual-version retry is only for the permissive PREFER profile. REQUIRE_HYBRID_PQC
-                                              // already forces TLS 1.3 at Freeze(); keep the Open() path from ever retrying 1.2.
                                               dualversionmode = (minversion == DIOSTREAMTLS_MSG_VERSION_TLS_1_2) &&
                                                                 (maxversion == DIOSTREAMTLS_MSG_VERSION_TLS_1_3) &&
                                                                 (config->GetKeyExchangePolicy() != DIOSTREAMTLS_KEYEXCHANGEPOLICY_REQUIRE_HYBRID_PQC);
@@ -835,7 +828,7 @@ class DIOSTREAMTLS : public T
 
     DIOSTREAMTLS12SESSION*                  GetTLSSession12                         ()
                                             {
-                                              
+
                                               return handshakeclient12.GetSession();
                                             }
 
@@ -869,7 +862,7 @@ class DIOSTREAMTLS : public T
 
                                               if(usingtls12)
                                                 {
-                                                  
+
                                                   if(!handshakeclient12.ClientHello_Create(servername, clienthello, records) ||
                                                      !Transport_Write(records))
                                                     {
@@ -1176,8 +1169,6 @@ class DIOSTREAMTLS : public T
                                             {
                                               XBUFFER input;
 
-                                              // TCP may PostEvent(CONNECTED) before TLS Open finishes Handshake_*.
-                                              // CoreProtocol ReceivedMsg must not drain handshake ciphertext from inbuffer.
                                               if(!IsHandshakeCompleted())
                                                 {
                                                   return true;
@@ -1388,8 +1379,6 @@ class DIOSTREAMTLS : public T
                                                   return false;
                                                 }
 
-                                              // SERVERMULTISOCKET: while this accept slot blocks in Handshake_Server,
-                                              // keep already-connected peers flushing TX / filling RX (challenge path).
                                               if(handshakesiblingpump)
                                                 {
                                                   handshakesiblingpump(handshakesiblingpumpcontext, (void*)this);
@@ -1496,8 +1485,6 @@ class DIOSTREAMTLS : public T
     bool                                    earlydataattempted;
     bool                                    earlydataaccepted;
 };
-
-
 
 
 /*---- INLINE FUNCTIONS + PROTOTYPES ---------------------------------------------------------------------------------*/

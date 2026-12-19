@@ -13,10 +13,10 @@
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
 * the rights to use, copy, modify, merge, publish, distribute, sublicense, and/ or sell copies of the Software,
 * and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
-* 
+*
 * The above copyright notice and this permission notice shall be included in all copies or substantial portions of
 * the Software.
-* 
+*
 * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO
 * THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.IN NO EVENT SHALL THE
 * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
@@ -29,7 +29,6 @@
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
 #include "GEN_Defines.h"
-
 
 
 /*---- INCLUDES ------------------------------------------------------------------------------------------------------*/
@@ -57,11 +56,9 @@
 #include "XFileTXT.h"
 
 
-
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
 #include "GEN_Control.h"
-
 
 
 /*---- GENERAL VARIABLE ----------------------------------------------------------------------------------------------*/
@@ -72,17 +69,13 @@
 #define GRP2DVECTORFILEDXFRENDERAGG_MTEXT_LINEFACTOR  1.66666666666666666667   // MTEXT single line spacing ~ 5/3 of the text height (tunable)
 
 
-
 /*---- FORWARD DECLARATIONS ------------------------------------------------------------------------------------------*/
 
 
                  // defined below; declared here so ComputeExtents (above its definition) can size MTEXT
 
 
-
 /*---- CLASS MEMBERS -------------------------------------------------------------------------------------------------*/
-
-
 
 
 /**-------------------------------------------------------------------------------------------------------------------
@@ -1246,12 +1239,6 @@ bool GRP2DVECTORFILEDXFRENDERAGG::RenderText(GRPVECTORFILEDXFENTITY* entity, GRP
 }
 
 
-
-
-
-
-
-
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         bool GRP2DVECTORFILEDXFRENDERAGG::RenderMText(GRPVECTORFILEDXFENTITY* entity, GRP2DCOLOR_RGBA8 color, GRP2DCANVAS* canvas)
@@ -1757,11 +1744,6 @@ bool GRP2DVECTORFILEDXFRENDERAGG::RenderSolid(GRPVECTORFILEDXFENTITY* entity, GR
 
 
 /*---- HATCH boundary stream helpers (file local) --------------------------------------------------------------------*/
-
-
-
-
-
 
 
 /**-------------------------------------------------------------------------------------------------------------------
@@ -2714,6 +2696,7 @@ bool GRP2DVECTORFILEDXFRENDERAGG::MTextIsArgCode(XCHAR d)
          (d == _C('W')) || (d == _C('Q')) || (d == _C('A')) || (d == _C('T')) || (d == _C('p'));
 }
 
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         bool GRP2DVECTORFILEDXFRENDERAGG::MTextIsToggle(XCHAR d)
@@ -2729,6 +2712,7 @@ bool GRP2DVECTORFILEDXFRENDERAGG::MTextIsToggle(XCHAR d)
 {
   return (d == _C('L')) || (d == _C('l')) || (d == _C('O')) || (d == _C('o')) || (d == _C('K')) || (d == _C('k'));
 }
+
 
 /**-------------------------------------------------------------------------------------------------------------------
 * 
@@ -2793,6 +2777,7 @@ void GRP2DVECTORFILEDXFRENDERAGG::MTextDecode(XCHAR* raw, XVECTOR<XSTRING*>& lin
   lines.Add(cur);
 }
 
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         bool GRP2DVECTORFILEDXFRENDERAGG::HatchPeekType(XVECTOR<GRPVECTORFILEDXFVALUE*>* values, XDWORD i, XDWORD n, int& outtype)
@@ -2817,6 +2802,7 @@ bool GRP2DVECTORFILEDXFRENDERAGG::HatchPeekType(XVECTOR<GRPVECTORFILEDXFVALUE*>*
   outtype = value->GetType();
   return true;
 }
+
 
 /**-------------------------------------------------------------------------------------------------------------------
 * 
@@ -2853,6 +2839,7 @@ bool GRP2DVECTORFILEDXFRENDERAGG::HatchReadValue(XVECTOR<GRPVECTORFILEDXFVALUE*>
   return true;
 }
 
+
 bool GRP2DVECTORFILEDXFRENDERAGG::HatchReadPoint(XVECTOR<GRPVECTORFILEDXFVALUE*>* values, XDWORD& i, XDWORD n, int codex, int codey, double& x, double& y)
 {
   XDWORD save = i;
@@ -2862,6 +2849,8 @@ bool GRP2DVECTORFILEDXFRENDERAGG::HatchReadPoint(XVECTOR<GRPVECTORFILEDXFVALUE*>
 
   return true;
 }
+
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         bool GRP2DVECTORFILEDXFRENDERAGG::HatchReadPoint(XVECTOR<GRPVECTORFILEDXFVALUE*>* values, XDWORD& i, XDWORD n, int codex, int codey, double& x, double& y)

@@ -1,13 +1,13 @@
 /**-------------------------------------------------------------------------------------------------------------------
-*
+* 
 * @file       UI_Element_Tooltip.h
-*
+* 
 * @class      UI_ELEMENT_TOOLTIP
 * @brief      Floating tooltip with TextBox-rich text (inline ![IMAGE] / ![COLOR] markup)
 * @ingroup    USERINTERFACE
-*
+* 
 * @copyright  EndoraSoft. All rights reserved.
-*
+* 
 * @cond
 * Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
@@ -23,8 +23,8 @@
 * TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 * SOFTWARE.
 * @endcond
-*
-*---------------------------------------------------------------------------------------------------------------------*/
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
 
 #pragma once
 
@@ -38,11 +38,9 @@
 
 /*---- CLASS ---------------------------------------------------------------------------------------------------------*/
 
-/**
-* @brief Tooltip panel: inherits TextBox text APIs (sizefont, wordclipping, GetText/GetMaskText) and the same
-*        inline markup (`![IMAGE path]`, `![COLOR r,g,b,a]` / `![END COLOR]`). Apps show/hide and position it
-*        (not modal). Skin draws framed chrome then the TextBox content path.
-*/
+// @brief Tooltip panel: inherits TextBox text APIs (sizefont, wordclipping, GetText/GetMaskText) and the same
+// inline markup (`![IMAGE path]`, `![COLOR r,g,b,a]` / `![END COLOR]`). Apps show/hide and position it
+// (not modal). Skin draws framed chrome then the TextBox content path.
 class UI_ELEMENT_TOOLTIP : public UI_ELEMENT_TEXTBOX
 {
   public:

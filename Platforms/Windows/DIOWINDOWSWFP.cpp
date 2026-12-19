@@ -13,10 +13,10 @@
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
 * the rights to use, copy, modify, merge, publish, distribute, sublicense, and/ or sell copies of the Software,
 * and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
-* 
+*
 * The above copyright notice and this permission notice shall be included in all copies or substantial portions of
 * the Software.
-* 
+*
 * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO
 * THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.IN NO EVENT SHALL THE
 * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
@@ -29,7 +29,6 @@
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
 #include "GEN_Defines.h"
-
 
 
 /*---- INCLUDES ------------------------------------------------------------------------------------------------------*/
@@ -45,22 +44,18 @@
 #include "XTrace.h"
 
 
-
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
 #include "GEN_Control.h"
 
 
-
 #pragma comment(lib, "fwpuclnt.lib")
-
 
 
 /*---- GENERAL VARIABLE ----------------------------------------------------------------------------------------------*/
 
 static const GUID DIOWINDOWSWFP_PROVIDER_GUID         = { 0x09e6cedd, 0xa796, 0x41eb, { 0xa6, 0x82, 0x42, 0xc6, 0x44, 0xfd, 0x22, 0xad } };
 static const GUID DIOWINDOWSWFP_SUBLAYER_GUID         = { 0x4af724ad, 0x12e3, 0x42b6, { 0x94, 0x04, 0x88, 0x58, 0xcb, 0xcf, 0x3e, 0x76 } };
-
 
 
 /*---- CLASS MEMBERS -------------------------------------------------------------------------------------------------*/

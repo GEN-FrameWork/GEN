@@ -1,13 +1,13 @@
 /**-------------------------------------------------------------------------------------------------------------------
-*
+* 
 * @file       DIOStreamTLS12HandshakeClient.h
-*
+* 
 * @class      DIOSTREAMTLS12HANDSHAKECLIENT
 * @brief      Data Input/Output Stream TLS 1.2 (RFC 5246) Client Handshake class
 * @ingroup    DATAIO
-*
+* 
 * @copyright  EndoraSoft. All rights reserved.
-*
+* 
 * @cond
 * Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
@@ -23,7 +23,7 @@
 * TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 * SOFTWARE.
 * @endcond
-*
+* 
 * --------------------------------------------------------------------------------------------------------------------*/
 
 // PARALLEL to DIOStreamTLS13HandshakeClient.h (TLS 1.3). It owns its DIOSTREAMTLS12SESSION directly (TLS 1.2 does
@@ -41,7 +41,6 @@
 #include "DIOStreamTLSConfig.h"
 
 #include "CipherCertificateX509Validator.h"
-
 
 
 /*---- DEFINES & ENUMS  ----------------------------------------------------------------------------------------------*/
@@ -174,8 +173,6 @@ class DIOSTREAMTLS12HANDSHAKECLIENT
     DIOSTREAMTLS12_MSG_CERTIFICATE*         servercertificate;
     DIOSTREAMTLS12_MSG_SERVERKEYEXCHANGE_ECDHE* serverkeyexchange;
 };
-
-
 
 
 /*---- INLINE FUNCTIONS + PROTOTYPES ---------------------------------------------------------------------------------*/

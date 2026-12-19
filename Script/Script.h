@@ -13,10 +13,10 @@
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
 * the rights to use, copy, modify, merge, publish, distribute, sublicense, and/ or sell copies of the Software,
 * and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
-* 
+*
 * The above copyright notice and this permission notice shall be included in all copies or substantial portions of
 * the Software.
-* 
+*
 * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO
 * THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.IN NO EVENT SHALL THE
 * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
@@ -44,7 +44,6 @@
 
 #include "Script_ErrorCode.h"
 #include "Script_Lib_Function.h"
-
 
 
 /*---- DEFINES & ENUMS  ----------------------------------------------------------------------------------------------*/
@@ -88,10 +87,6 @@ class SCRIPT : public XSUBJECT
 
     static bool                         LoadScriptAndRun              (XVECTOR<XSTRING*>* listscripts, SCRFUNCADJUSTLIBRARYS adjustlibrarys = NULL);
 
-    /**
-     * @brief True if every name in the comma-split CFG line resolves to the same known SCRIPT_TYPE.
-     *        Used before concatenating those files into one in-memory script for Run/cache.
-     */
     static bool                         HaveSameLanguage              (XVECTOR<XSTRING*>* namescripts);
 
     bool                                AddReturnByType               ();
@@ -131,11 +126,6 @@ class SCRIPT : public XSUBJECT
 
     static bool                         EliminateExtraChars           (XSTRING* namescript);
 
-    /**
-     * @brief Resolve a relative script name under XPATHSMANAGERSECTIONTYPE_SCRIPTS.
-     *        Rejects absolute paths, drive letters, '..', '.' segments and empty segments.
-     *        Does not alter Load/Save: callers opt in (app-owned path policy).
-     */
     static bool                         ResolvePathInScriptsRoot      (XCHAR* namescript, XPATH& resolvedpath);
 
   protected:
@@ -169,10 +159,5 @@ class SCRIPT : public XSUBJECT
 };
 
 
-
-
 /*---- INLINE FUNCTIONS + PROTOTYPES ---------------------------------------------------------------------------------*/
-
-
-
 

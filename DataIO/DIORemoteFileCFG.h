@@ -13,10 +13,10 @@
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
 * the rights to use, copy, modify, merge, publish, distribute, sublicense, and/ or sell copies of the Software,
 * and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
-* 
+*
 * The above copyright notice and this permission notice shall be included in all copies or substantial portions of
 * the Software.
-* 
+*
 * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO
 * THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.IN NO EVENT SHALL THE
 * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
@@ -61,7 +61,7 @@ class DIOREMOTEFILECFG : public XFILECFG
                                         {
                                           bool connexionstatus = false;
                                           bool checkremote     = remoteactive;
- 
+
                                           if(!webclient)         
                                             {
                                               return false;
@@ -73,7 +73,7 @@ class DIOREMOTEFILECFG : public XFILECFG
                                                 {
                                                   return false;
                                                 }
-                                                                                               
+
                                               if(!GEN_DIOPUBLICINTERNETIP.FastIsThereInternetConnection())                                              
                                                 {
                                                   checkremote = false;
@@ -112,7 +112,7 @@ class DIOREMOTEFILECFG : public XFILECFG
                                           status[0] = Load();
 
                                           LoadReadjustment();
-                                           
+
                                           if(checkremote)
                                             {                                           
                                               if(!URLremoteCFG.IsEmpty())
@@ -143,13 +143,13 @@ class DIOREMOTEFILECFG : public XFILECFG
                                                           if(remotefileCFG->template Ini<T>(false))
                                                             {                                                               
                                                               AjustValuesFromRemote<T>(remotefileCFG); 
-                                                              
+
                                                               remotefileCFG->End();
                                                             }
 
                                                           T::DelInstance();
                                                         }    
-     
+
                                                       if(status[0])
                                                         {                                                                                                                      
                                                           XFILE* xfile=GEN_XFACTORY.Create_File();
@@ -184,7 +184,7 @@ class DIOREMOTEFILECFG : public XFILECFG
                                             {
                                               return false;
                                             }
-  
+
                                           for(XDWORD c=1; c<GetValues()->GetSize()+1; c++)
                                             {  
                                               XFILECFGVALUE* localvalue = GetValues()->Get(c);
@@ -229,7 +229,7 @@ class DIOREMOTEFILECFG : public XFILECFG
                                                                       for(int c=0; c<difference; c++) 
                                                                         {
                                                                           XSTRING key;
-                                                                          
+
                                                                           GenerateKeySecuence(remotevalue->GetIDBasic()->Get(), remotevalue->GetMask()->Get(), remotevalue->GetNSecuences()+c+1, key);
 
                                                                           DelCFGValue(localvalue->GetGroup()->Get(), key.Get());
@@ -244,7 +244,7 @@ class DIOREMOTEFILECFG : public XFILECFG
                                                                         {                                                                                           
                                                                           XSTRING key;
                                                                           GenerateKeySecuence(remotevalue->GetIDBasic()->Get(), remotevalue->GetMask()->Get(), c, key);
-                                                       
+
                                                                           XVARIANT* value = remotefileCFG->GetValue(remotevalue->GetGroup()->Get(), key.Get());
                                                                           if(value)
                                                                             {                                                                               
@@ -345,11 +345,5 @@ class DIOREMOTEFILECFG : public XFILECFG
 };
 
 
-
-
 /*---- INLINE FUNCTIONS + PROTOTYPES ---------------------------------------------------------------------------------*/
-
-
-
-
 

@@ -13,10 +13,10 @@
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
 * the rights to use, copy, modify, merge, publish, distribute, sublicense, and/ or sell copies of the Software,
 * and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
-* 
+*
 * The above copyright notice and this permission notice shall be included in all copies or substantial portions of
 * the Software.
-* 
+*
 * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO
 * THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.IN NO EVENT SHALL THE
 * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
@@ -32,7 +32,6 @@
 #include "XTranslation_GEN.h"
 
 
-
 /*---- INCLUDES ------------------------------------------------------------------------------------------------------*/
 
 #include "DIOSSHReverse.h"
@@ -44,18 +43,14 @@
 #include "DIOWebClient.h"
 
 
-
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
 #include "GEN_Control.h"
 
 
-
-
 /*---- GENERAL VARIABLE ----------------------------------------------------------------------------------------------*/
 
 DIOSSHREVERSE* DIOSSHREVERSE::instance = NULL;
-
 
 
 /*---- CLASS MEMBERS -------------------------------------------------------------------------------------------------*/
@@ -330,7 +325,7 @@ bool DIOSSHREVERSE::DownloadCFG(XCHAR* URL, XSTRING& publicIP, XSTRING& localIP)
 
   return result;
 }
-    
+
 
 /**-------------------------------------------------------------------------------------------------------------------
 * 
@@ -368,7 +363,7 @@ bool DIOSSHREVERSE::DownloadCFG(DIOURL& URL, XSTRING& publicIP, XSTRING& localIP
 {
   return DownloadCFG(URL.Get(), publicIP, localIP);
 }
- 
+
 
 /**-------------------------------------------------------------------------------------------------------------------
 * 
@@ -411,7 +406,7 @@ bool DIOSSHREVERSE::Activate()
 
   return status;
 }
-   
+
 
 /**-------------------------------------------------------------------------------------------------------------------
 * 
@@ -530,12 +525,12 @@ bool DIOSSHREVERSE::IsRunning()
 
   XSTRING string;
   string.ConvertFromBoolean(status, XSTRINGBOOLEANMODE_HUMAN);
-  
+
   GEN_XLOG.AddEntry(XLOGLEVEL_INFO, DIOSSHREVERSE_LOGSECTIONID, false, NL("Check is active: %s"), string.Get());
 
   return status;
 }
-  
+
 
 /**-------------------------------------------------------------------------------------------------------------------
 * 
@@ -621,7 +616,7 @@ DIOSSHREVERSE::DIOSSHREVERSE()
   Clean();
 }
 
-                                  
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         DIOSSHREVERSE::~DIOSSHREVERSE()
@@ -635,7 +630,7 @@ DIOSSHREVERSE::~DIOSSHREVERSE()
   Clean();
 }
 
-    
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         void DIOSSHREVERSE::Clean()
@@ -653,6 +648,4 @@ void DIOSSHREVERSE::Clean()
 
   port  = 0;
 }
-
-
 

@@ -1,13 +1,13 @@
 /**-------------------------------------------------------------------------------------------------------------------
-*
+* 
 * @file       CipherECDSA.cpp
-*
+* 
 * @class      CIPHERECDSA
 * @brief      Cipher ECDSA class
 * @ingroup    CIPHER
-*
+* 
 * @copyright  EndoraSoft. All rights reserved.
-*
+* 
 * @cond
 * Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
@@ -23,13 +23,12 @@
 * TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 * SOFTWARE.
 * @endcond
-*
+* 
 * --------------------------------------------------------------------------------------------------------------------*/
 
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
 #include "GEN_Defines.h"
-
 
 
 /*---- INCLUDES ------------------------------------------------------------------------------------------------------*/
@@ -46,16 +45,12 @@
 #include "HashHMAC.h"
 
 
-
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
 #include "GEN_Control.h"
 
 
-
-
 /*---- GENERAL VARIABLE ----------------------------------------------------------------------------------------------*/
-
 
 
 /*---- INTERNAL CLASSES ----------------------------------------------------------------------------------------------*/
@@ -77,52 +72,7 @@ class CIPHERECDSA_POINT
 };
 
 
-
 /*---- INTERNAL FUNCTIONS --------------------------------------------------------------------------------------------*/
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 class CIPHERECDSA_RFC6979
@@ -275,7 +225,6 @@ class CIPHERECDSA_RFC6979
     XDWORD         coordinatesize;
     XDWORD         curvebits;
 };
-
 
 
 /*---- CLASS MEMBERS -------------------------------------------------------------------------------------------------*/
@@ -939,6 +888,7 @@ bool CIPHERECDSA::CIPHERECDSA_ModularMultiplication(XMPINTEGER& result, XMPINTEG
   return result.Module(&result, &multiplication, &modulus);
 }
 
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         bool CIPHERECDSA::CIPHERECDSA_ModularMultiplication(XMPINTEGER& result, XMPINTEGER& value, int integer, XMPINTEGER& modulus)
@@ -961,6 +911,7 @@ bool CIPHERECDSA::CIPHERECDSA_ModularMultiplication(XMPINTEGER& result, XMPINTEG
 
   return result.Module(&result, &multiplication, &modulus);
 }
+
 
 /**-------------------------------------------------------------------------------------------------------------------
 * 
@@ -985,6 +936,7 @@ bool CIPHERECDSA::CIPHERECDSA_ModularAddition(XMPINTEGER& result, XMPINTEGER& va
   return result.Module(&result, &addition, &modulus);
 }
 
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         bool CIPHERECDSA::CIPHERECDSA_ModularSubtraction(XMPINTEGER& result, XMPINTEGER& value1, XMPINTEGER& value2, XMPINTEGER& modulus)
@@ -1008,6 +960,7 @@ bool CIPHERECDSA::CIPHERECDSA_ModularSubtraction(XMPINTEGER& result, XMPINTEGER&
   return result.Module(&result, &subtraction, &modulus);
 }
 
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         bool CIPHERECDSA::CIPHERECDSA_PointSet(CIPHERECDSA_POINT& point, XMPINTEGER& X, XMPINTEGER& Y)
@@ -1029,6 +982,7 @@ bool CIPHERECDSA::CIPHERECDSA_PointSet(CIPHERECDSA_POINT& point, XMPINTEGER& X, 
 
   return true;
 }
+
 
 /**-------------------------------------------------------------------------------------------------------------------
 * 
@@ -1091,6 +1045,7 @@ bool CIPHERECDSA::CIPHERECDSA_PointDouble(CIPHERECDSA_POINT& point, XMPINTEGER& 
 
   return true;
 }
+
 
 /**-------------------------------------------------------------------------------------------------------------------
 * 
@@ -1163,6 +1118,7 @@ bool CIPHERECDSA::CIPHERECDSA_PointAddAffine(CIPHERECDSA_POINT& point, XMPINTEGE
   return true;
 }
 
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         bool CIPHERECDSA::CIPHERECDSA_PointCopy(CIPHERECDSA_POINT& destination, CIPHERECDSA_POINT& source)
@@ -1184,6 +1140,7 @@ bool CIPHERECDSA::CIPHERECDSA_PointCopy(CIPHERECDSA_POINT& destination, CIPHEREC
 
   return true;
 }
+
 
 /**-------------------------------------------------------------------------------------------------------------------
 * 
@@ -1216,6 +1173,7 @@ bool CIPHERECDSA::CIPHERECDSA_IntegerSelect(XMPINTEGER& result, XMPINTEGER& valu
   return true;
 }
 
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         bool CIPHERECDSA::CIPHERECDSA_PointSelect(CIPHERECDSA_POINT& result, CIPHERECDSA_POINT& point0, CIPHERECDSA_POINT& point1, XBYTE select1, XDWORD fixedlimbs)
@@ -1244,6 +1202,7 @@ bool CIPHERECDSA::CIPHERECDSA_PointSelect(CIPHERECDSA_POINT& result, CIPHERECDSA
 
   return true;
 }
+
 
 /**-------------------------------------------------------------------------------------------------------------------
 * 
@@ -1280,6 +1239,7 @@ bool CIPHERECDSA::CIPHERECDSA_PointMultiplyFixed(CIPHERECDSA_POINT& point, XMPIN
 
   return !point.isinfinity;
 }
+
 
 /**-------------------------------------------------------------------------------------------------------------------
 * 
@@ -1340,6 +1300,7 @@ bool CIPHERECDSA::CIPHERECDSA_PointMultiplySecret(CIPHERECDSA_POINT& point, XMPI
   return status;
 }
 
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         bool CIPHERECDSA::CIPHERECDSA_ModularInversePrime(XMPINTEGER& result, XMPINTEGER& value, XMPINTEGER& modulus)
@@ -1381,6 +1342,7 @@ bool CIPHERECDSA::CIPHERECDSA_ModularInversePrime(XMPINTEGER& result, XMPINTEGER
   return result.CopyFrom(&accumulator);
 }
 
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         bool CIPHERECDSA::CIPHERECDSA_PointToAffine(CIPHERECDSA_POINT& point, XMPINTEGER& affineX, XMPINTEGER& affineY, XMPINTEGER& prime)
@@ -1413,6 +1375,7 @@ bool CIPHERECDSA::CIPHERECDSA_PointToAffine(CIPHERECDSA_POINT& point, XMPINTEGER
 
   return true;
 }
+
 
 /**-------------------------------------------------------------------------------------------------------------------
 * 
@@ -1450,6 +1413,7 @@ bool CIPHERECDSA::CIPHERECDSA_PointCheck(XMPINTEGER& X, XMPINTEGER& Y, XMPINTEGE
 
   return !left.CompareSignedValues(right);
 }
+
 
 /**-------------------------------------------------------------------------------------------------------------------
 * 
@@ -1493,6 +1457,7 @@ bool CIPHERECDSA::CIPHERECDSA_DERLength(XBYTE* data, XDWORD size, XDWORD& index,
 
   return (length <= (size - index));
 }
+
 
 /**-------------------------------------------------------------------------------------------------------------------
 * 
@@ -1542,6 +1507,7 @@ bool CIPHERECDSA::CIPHERECDSA_DERInteger(XBYTE* data, XDWORD size, XDWORD& index
   return true;
 }
 
+
 /**-------------------------------------------------------------------------------------------------------------------
 *
 * @fn         CIPHERKEYTYPE CIPHERECDSA::CIPHERECDSA_ExpectedKeyType(CIPHERTYPE curvetype)
@@ -1568,6 +1534,7 @@ CIPHERKEYTYPE CIPHERECDSA::CIPHERECDSA_ExpectedKeyType(CIPHERTYPE curvetype)
   return CIPHERKEYTYPE_UNKNOWN;
 }
 
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         HASHTYPE CIPHERECDSA::CIPHERECDSA_RequiredHashType(CIPHERTYPE curvetype)
@@ -1592,6 +1559,7 @@ HASHTYPE CIPHERECDSA::CIPHERECDSA_RequiredHashType(CIPHERTYPE curvetype)
   return HASHTYPE_NONE;
 }
 
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         CIPHERKEYTYPE CIPHERECDSA::CIPHERECDSA_ExpectedPrivateKeyType(CIPHERTYPE curvetype)
@@ -1615,6 +1583,7 @@ CIPHERKEYTYPE CIPHERECDSA::CIPHERECDSA_ExpectedPrivateKeyType(CIPHERTYPE curvety
 
   return CIPHERKEYTYPE_UNKNOWN;
 }
+
 
 /**-------------------------------------------------------------------------------------------------------------------
 *
@@ -1667,6 +1636,7 @@ bool CIPHERECDSA::CIPHERECDSA_DERIntegerEncode(XMPINTEGER& value, XDWORD maxsize
   return output.Add(&buffer[index], length);
 }
 
+
 bool CIPHERECDSA::CIPHERECDSA_HMAC(HASH* hash, XBUFFER& key, XBUFFER& input, XSECUREBUFFER& output)
 {
   HASHHMAC      hmac(hash);
@@ -1679,6 +1649,8 @@ bool CIPHERECDSA::CIPHERECDSA_HMAC(HASH* hash, XBUFFER& key, XBUFFER& input, XSE
 
   return output.Add(temporary);
 }
+
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         bool CIPHERECDSA::CIPHERECDSA_HMAC(HASH* hash, XBUFFER& key, XBUFFER& input, XSECUREBUFFER& output)

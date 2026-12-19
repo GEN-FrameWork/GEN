@@ -13,10 +13,10 @@
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
 * the rights to use, copy, modify, merge, publish, distribute, sublicense, and/ or sell copies of the Software,
 * and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
-* 
+*
 * The above copyright notice and this permission notice shall be included in all copies or substantial portions of
 * the Software.
-* 
+*
 * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO
 * THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.IN NO EVENT SHALL THE
 * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
@@ -31,7 +31,6 @@
 #include "GEN_Defines.h"
 
 
-
 /*---- INCLUDES ------------------------------------------------------------------------------------------------------*/
 
 #include "DIONativeMgsBrowserExtension.h"
@@ -42,17 +41,12 @@
 #include "DIOOSPipeline.h"
 
 
-
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
 #include "GEN_Control.h"
 
 
-
-
 /*---- GENERAL VARIABLE ----------------------------------------------------------------------------------------------*/
-
-
 
 
 /*---- CLASS MEMBERS -------------------------------------------------------------------------------------------------*/
@@ -136,14 +130,14 @@ bool DIONATIVEMSGBROWSEREXTENSION::Read(XFILEJSON& json)
         {
           buffer.Empty();
           buffer.Resize(sizebuffer);
- 
+
           status = GEN_DIOOSPIPELINE.Read(buffer);
           if(status)
             {
               XSTRING all_string;
 
               all_string.ConvertFromUTF8(buffer);
-      
+
               buffer.Empty();
               all_string.ConvertToUTF8(buffer);
 
@@ -184,11 +178,11 @@ bool DIONATIVEMSGBROWSEREXTENSION::Write(XFILEJSON& json)
   all_lines.ConvertToUTF8(buffer);
 
   sizebuffer = (XDWORD)buffer.GetSize() - 1;
-  
+
   SWAPDWORD(sizebuffer);
 
   buffer.Insert((XDWORD)sizebuffer, 0);
-  
+
   return GEN_DIOOSPIPELINE.Write(buffer);
 }
 
@@ -205,6 +199,4 @@ void DIONATIVEMSGBROWSEREXTENSION::Clean()
 {
 
 }
-
-
 

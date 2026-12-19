@@ -13,10 +13,10 @@
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
 * the rights to use, copy, modify, merge, publish, distribute, sublicense, and/ or sell copies of the Software,
 * and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
-* 
+*
 * The above copyright notice and this permission notice shall be included in all copies or substantial portions of
 * the Software.
-* 
+*
 * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO
 * THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.IN NO EVENT SHALL THE
 * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
@@ -31,7 +31,6 @@
 #include "GEN_Defines.h"
 
 
-
 /*---- INCLUDES ------------------------------------------------------------------------------------------------------*/
 
 #include "DIOLINUXDBus.h"
@@ -44,21 +43,15 @@
 #include "DIOLINUXDBus_XEvent.h"
 
 
-
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
 #include "GEN_Control.h"
 
 
-
-
 /*---- GENERAL VARIABLE ----------------------------------------------------------------------------------------------*/
 
 
-
 /*---- CLASS MEMBERS -------------------------------------------------------------------------------------------------*/
-
-
 
 
 /**-------------------------------------------------------------------------------------------------------------------
@@ -167,12 +160,12 @@ bool DIOLINUXDBUS_MESSAGE::Create()
   XBUFFER _path;
   XBUFFER _iface;
   XBUFFER _method;
-  
+
   destination.ConvertToASCII(_destination);
   path.ConvertToASCII(_path);
   iface.ConvertToASCII(_iface);
   method.ConvertToASCII(_method);
- 
+
   handler = dbus_message_new_method_call(_destination.GetPtrChar(), _path.GetPtrChar(), _iface.GetPtrChar(), _method.GetPtrChar());
   if(handler) 
     {
@@ -237,7 +230,7 @@ bool DIOLINUXDBUS_MESSAGE::Delete()
 
   dbus_message_unref(handler);
   handler = NULL;
-  
+
   return true;  
 }
 
@@ -392,7 +385,7 @@ void DIOLINUXDBUS_MESSAGE::Clean()
 DIOLINUXDBUS_ARGUMENTS::DIOLINUXDBUS_ARGUMENTS(bool in, DIOLINUXDBUS_MESSAGE* message)
 {
   Clean();
-  
+
   this->in      = in;
   this->message = message;
 
@@ -455,14 +448,14 @@ bool DIOLINUXDBUS_ARGUMENTS::Append(bool value)
 {
   dbus_bool_t _value  = false;  
   bool        status  = false;
-  
+
   if(!in)                     return false; 
   if(!message->GetHandler())  return false;
-  
+
   _value = value;
 
   status = dbus_message_append_args(message->GetHandler(), DBUS_TYPE_BOOLEAN, &_value, DBUS_TYPE_INVALID);
-  
+
   return status;
 }
 
@@ -485,15 +478,15 @@ bool DIOLINUXDBUS_ARGUMENTS::Append(XCHAR* value)
 
   if(!in)                     return false; 
   if(!message->GetHandler())  return false;
- 
+
   _value = value;
 
   XBUFFER charstr;
-  
+
   _value.ConvertToASCII(charstr);
 
   char* charstr2 = charstr.GetPtrChar();
- 
+
   return dbus_message_append_args(message->GetHandler(), DBUS_TYPE_STRING, &charstr2, DBUS_TYPE_INVALID);
 }
 
@@ -516,14 +509,14 @@ bool DIOLINUXDBUS_ARGUMENTS::AppendIterator(bool value)
 
   if(!in)                     return false; 
   if(!message->GetHandler())  return false;
-  
+
   _value = value;
 
   status = dbus_message_iter_append_basic(&iter, DBUS_TYPE_BOOLEAN, &_value);
-  
+
   return status;
 }
- 
+
 
 /**-------------------------------------------------------------------------------------------------------------------
 * 
@@ -543,11 +536,11 @@ bool DIOLINUXDBUS_ARGUMENTS::AppendIterator(XCHAR* value)
 
   if(!in)                     return false; 
   if(!message->GetHandler())  return false;
-   
+
   _value = value;
-  
+
   XBUFFER charstr;
-  
+
   _value.ConvertToASCII(charstr);
 
   char* charstr2 = charstr.GetPtrChar();
@@ -676,7 +669,7 @@ XSTRING* DIOLINUXDBUS_SIGNAL::GetName()
   return &name;
 }
 
-    
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         void DIOLINUXDBUS_SIGNAL::Clean()
@@ -750,10 +743,10 @@ bool DIOLINUXDBUS::Ini(DBusBusType type)
       DIOLINUXDBUS::TraceError(error);
       return false;
     }
- 
+
   connection_name = dbus_bus_get_unique_name(connection);
   XTRACE_PRINTCOLOR(XTRACE_COLOR_GREEN, NL("[DBUS] Ini connection [%08X] %s ... "), connection, connection_name.Get());
-    
+
   thread_signals = CREATEXTHREAD(XTHREADGROUPID_DIOLINUXDBUS, NL("DIOLINUXDBUS::Ini"), Thread_Signals, (void*)this);
   if(!thread_signals) return false;
 
@@ -797,13 +790,13 @@ bool DIOLINUXDBUS::CallMethod(DIOLINUXDBUS_MESSAGE& message, DIOLINUXDBUS_MESSAG
   bool          status  = false;
 
   dbus_error_init(&error);
-  
+
   if(!connection) 
     { 
       XTRACE_PRINTCOLOR(XTRACE_COLOR_RED, NL("[DBUS] Connection invalid! "));
       return false;
     }
-    
+
   _reply = dbus_connection_send_with_reply_and_block(connection, message.GetHandler(), DBUS_TIMEOUT_USE_DEFAULT, &error);
   if(_reply) 
     {      
@@ -845,10 +838,10 @@ bool DIOLINUXDBUS::Signal_Add(XCHAR* type, XCHAR* name)
       typestr.Format(NL("type='signal', interface='%s'"), type); 
 
       XBUFFER charstr;
-      
+
       typestr.ConvertToASCII(charstr);      
       dbus_bus_add_match(connection, charstr.GetPtrChar(), &error);    // see signals from the given interface
-      
+
       dbus_connection_flush(connection);
 
       if(dbus_error_is_set(&error)) 
@@ -861,7 +854,7 @@ bool DIOLINUXDBUS::Signal_Add(XCHAR* type, XCHAR* name)
     }
 
   if(!status) return status;
-  
+
   DIOLINUXDBUS_SIGNAL* signal = GEN_NEW DIOLINUXDBUS_SIGNAL();
   if(signal)
     {
@@ -871,12 +864,12 @@ bool DIOLINUXDBUS::Signal_Add(XCHAR* type, XCHAR* name)
       signals.Add(signal);    
 
     } else status = false;
-    
+
   //XTRACE_PRINTCOLOR((status?XTRACE_COLOR_BLUE:XTRACE_COLOR_RED), NL("[DBUS] Signal Add Name [%s] ..."), name); 
 
   return status;
 }
- 
+
 
 /**-------------------------------------------------------------------------------------------------------------------
 * 
@@ -923,7 +916,7 @@ bool DIOLINUXDBUS::Signal_IsTypeAdd(XCHAR* type)
   return false;
 }
 
-    
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         bool DIOLINUXDBUS::Signal_DeleteAll()
@@ -970,7 +963,7 @@ bool DIOLINUXDBUS::End()
     }
 
   Signal_DeleteAll();
-    
+
   return true;
 }
 
@@ -1045,7 +1038,7 @@ void DIOLINUXDBUS::Thread_Signals(void* param)
 
           XBUFFER typechar;
           XBUFFER namechar;
- 
+
           (*signal->GetType()).ConvertToASCII(typechar);
           (*signal->GetName()).ConvertToASCII(namechar);
 
@@ -1053,7 +1046,7 @@ void DIOLINUXDBUS::Thread_Signals(void* param)
             {
               found_signal = true;  
             }
-          
+
           if(found_signal) 
             {
               break;
@@ -1073,7 +1066,7 @@ void DIOLINUXDBUS::Thread_Signals(void* param)
       message.SetHandler(handler_message);  
 
       DIOLINUXDBUS_XEVENT xevent(dbus, DIOLINUXDBUS_XEVENT_TYPE_SIGNAL);    
-  
+
       xevent.SetMessage(&message);
       xevent.SetSignal(signal);
 
@@ -1103,8 +1096,4 @@ void DIOLINUXDBUS::Clean()
 
   thread_signals  = NULL;
 }
-
-
-
-
 

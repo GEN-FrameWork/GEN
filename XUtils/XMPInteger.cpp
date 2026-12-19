@@ -13,10 +13,10 @@
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
 * the rights to use, copy, modify, merge, publish, distribute, sublicense, and/ or sell copies of the Software,
 * and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
-* 
+*
 * The above copyright notice and this permission notice shall be included in all copies or substantial portions of
 * the Software.
-* 
+*
 * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO
 * THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.IN NO EVENT SHALL THE
 * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
@@ -31,7 +31,6 @@
 #include "GEN_Defines.h"
 
 
-
 /*---- INCLUDES ------------------------------------------------------------------------------------------------------*/
 
 #include "XMPInteger.h"
@@ -40,12 +39,9 @@
 #include <string.h>
 
 
-
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
 #include "GEN_Control.h"
-
-
 
 
 /*---- GENERAL VARIABLE ----------------------------------------------------------------------------------------------*/
@@ -62,7 +58,6 @@ static const int SmallPrime[] = {   3,    5,    7,   11,   13,   17,   19,   23,
                                   839,  853,  857,  859,  863,  877,  881,  883,  887,  907,  911,  919,  929,  937,  941,  947,
                                   953,  967,  971,  977,  983,  991,  997, -103
                                 };
-
 
 
 /*---- CLASS MEMBERS -------------------------------------------------------------------------------------------------*/
@@ -463,8 +458,6 @@ int XMPINTEGER::GetLSB()
 }
 
 
-
-
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         int XMPINTEGER::GetMSB()
@@ -487,7 +480,7 @@ int XMPINTEGER::GetMSB()
 
   if(i < 0)
     {
-      return 0; // El número es 0, no tiene bits significativos
+      return 0; // The number is 0 and has no significant bits
     }
 
   for(j = XMPINTEGER_BITSINLIMB; j > 0; j--)
@@ -571,7 +564,7 @@ bool XMPINTEGER::ImportFromBinary(XBYTE* buffer, XDWORD size)
       return false;
     }
 
-  
+
   for(int i = (int)size - 1, j = 0; i >= (int)n; i--, j++)
     {
       limbs[j / XMPINTEGER_CHARSINLIMB] |= ((XLIMB)buffer[i]) << ((j % XMPINTEGER_CHARSINLIMB) << 3);
@@ -1509,7 +1502,7 @@ void XMPINTEGER::MontgomeryMultiplication(XMPINTEGER* A, XMPINTEGER* B, XMPINTEG
 
   if(A->CompareABSValues((*N))>= 0)
          SubtractionHelper(n, N->GetLimbs(), A->GetLimbs());
-    else SubtractionHelper(n, A->GetLimbs(), T->GetLimbs());/* prevent timing attacks */
+    else SubtractionHelper(n, A->GetLimbs(), T->GetLimbs()); // prevent timing attacks
 }
 
 
@@ -2329,19 +2322,17 @@ bool XMPINTEGER::GetToString(int radix, XSTRING& string)
   XMPINTEGER  T;
   XSTRING     charshex;
 //int         n;
-  
+
   charshex = NL("0123456789ABCDEF");
 
   string.Empty();
 
   if( radix < 2 || radix > 16 ) return false;
 
-  /*
-  n = GetMSB();
-  if( radix >=  4 ) n >>= 1;
-  if( radix >= 16 ) n >>= 1;
-  n += 3;
-  */
+  // n = GetMSB();
+  // if( radix >=  4 ) n >>= 1;
+  // if( radix >= 16 ) n >>= 1;
+  // n += 3;
 
   T.Ini();
 

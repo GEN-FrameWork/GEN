@@ -1,13 +1,13 @@
 /**-------------------------------------------------------------------------------------------------------------------
-*
+* 
 * @file       CipherMLDSA44Core.cpp
-*
+* 
 * @class      CIPHERMLDSA44CORE
 * @brief      ML-DSA-44 (FIPS 204) core
 * @ingroup    CIPHER
-*
+* 
 * @copyright  EndoraSoft. All rights reserved.
-*
+* 
 * @cond
 * Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
@@ -23,7 +23,7 @@
 * TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 * SOFTWARE.
 * @endcond
-*
+* 
 * --------------------------------------------------------------------------------------------------------------------*/
 
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
@@ -31,17 +31,14 @@
 #include "GEN_Defines.h"
 
 
-
 /*---- INCLUDES ------------------------------------------------------------------------------------------------------*/
 
 #include "CipherMLDSA44Core.h"
 
 
-
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
 #include "GEN_Control.h"
-
 
 
 /*---- GENERAL VARIABLE ----------------------------------------------------------------------------------------------*/
@@ -51,7 +48,6 @@ static const CIPHERMLDSA_LEVEL CIPHERMLDSA44CORE_level =
   4, 4, 2, 39, 78, 1 << 17, (CIPHERMLDSA_Q - 1) / 88, 80, 32,
   CIPHERMLDSA44_PUBLICKEYSIZE, CIPHERMLDSA44_PRIVATEKEYSIZE, CIPHERMLDSA44_SIGNATURESIZE
 };
-
 
 
 /*---- CLASS MEMBERS -------------------------------------------------------------------------------------------------*/

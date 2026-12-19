@@ -13,10 +13,10 @@
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
 * the rights to use, copy, modify, merge, publish, distribute, sublicense, and/ or sell copies of the Software,
 * and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
-* 
+*
 * The above copyright notice and this permission notice shall be included in all copies or substantial portions of
 * the Software.
-* 
+*
 * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO
 * THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.IN NO EVENT SHALL THE
 * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
@@ -31,7 +31,6 @@
 #include "GEN_Defines.h"
 
 
-
 /*---- INCLUDES ------------------------------------------------------------------------------------------------------*/
 
 #include "XWINDOWSProcessManager.h"
@@ -44,7 +43,6 @@
 #include <process.h>
 
 
-
 #include <wtsapi32.h>
 #include <userenv.h>
 
@@ -54,12 +52,9 @@
 #include "XTrace.h"
 
 
-
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
 #include "GEN_Control.h"
-
-
 
 
 /*---- GENERAL VARIABLE ----------------------------------------------------------------------------------------------*/
@@ -68,8 +63,6 @@
 #pragma comment(lib, "wtsapi32.lib")
 #pragma comment(lib, "advapi32.lib")
 #pragma comment(lib, "userenv.lib")
-
-
 
 
 /*---- CLASS MEMBERS -------------------------------------------------------------------------------------------------*/
@@ -149,7 +142,7 @@ bool XWINDOWSPROCESSMANAGER::MakeCommand(XCHAR* command, XBUFFER* out, int* retu
   if(out)
     {
       memset(buffer, 0, 256);
-          
+
       while(fgets((char*)buffer, _MAXBUFFER, pipe))
         {          
           out->Add((XBYTE*)buffer, SizeBufferASCII(buffer, _MAXBUFFER));
@@ -227,7 +220,7 @@ bool XWINDOWSPROCESSMANAGER::Application_Execute(XCHAR* applicationpath, XCHAR* 
   //#define OUTBUF_SIZE   (10*1024*1024)
 
   #define OUTBUF_SIZE   (4*1024)
-  
+
   PROCESS_INFORMATION processinfo;
   STARTUPINFOW        startupinfo;
   SECURITY_ATTRIBUTES saattr; 
@@ -245,7 +238,7 @@ bool XWINDOWSPROCESSMANAGER::Application_Execute(XCHAR* applicationpath, XCHAR* 
 
   execpath.Slash_Normalize(true);
   command.Format(NL("\"%s\""), execpath.Get());
-      
+
   if(params)
     {
       command.AddFormat(NL(" %s"), params);          
@@ -316,7 +309,7 @@ bool XWINDOWSPROCESSMANAGER::Application_Execute(XCHAR* applicationpath, XCHAR* 
         {
           CloseHandle(stdhandle_out_write);
           stdhandle_out_write = NULL;
-          
+
           if(in)
             {
               if(in->GetSize())
@@ -324,7 +317,7 @@ bool XWINDOWSPROCESSMANAGER::Application_Execute(XCHAR* applicationpath, XCHAR* 
                   DWORD bytes_write;
 
                   WriteFile(stdhandle_in_write, in->Get(), in->GetSize(), &bytes_write, NULL);
-                  
+
                   FlushFileBuffers(stdhandle_in_write);
                 }
             }
@@ -342,7 +335,7 @@ bool XWINDOWSPROCESSMANAGER::Application_Execute(XCHAR* applicationpath, XCHAR* 
                     {
                       break;
                     }
-          
+
                   if(bytes_read > 0)
                     {                    
                       out->Add(outbuftmp, bytes_read);
@@ -399,7 +392,7 @@ bool XWINDOWSPROCESSMANAGER::Application_Execute(XCHAR* applicationpath, XCHAR* 
     {
       GEN_DELETE_ARRAY outbuftmp;
     }
-  
+
   return status;
 }
 
@@ -426,7 +419,7 @@ bool XWINDOWSPROCESSMANAGER::Application_ExecuteElevated(XCHAR* applicationpath,
     {
       return FALSE;
     }
-    
+
   EnablePrivilege(SE_ASSIGNPRIMARYTOKEN_NAME);
   EnablePrivilege(SE_INCREASE_QUOTA_NAME);
 
@@ -437,7 +430,7 @@ bool XWINDOWSPROCESSMANAGER::Application_ExecuteElevated(XCHAR* applicationpath,
       return FALSE;
     }
 
-    
+
   HANDLE handleprimary = NULL;
   if(!DuplicateToPrimaryToken(handleusertoken, &handleprimary)) 
     {
@@ -455,7 +448,7 @@ bool XWINDOWSPROCESSMANAGER::Application_ExecuteElevated(XCHAR* applicationpath,
       hTokenToUse = handleelevprimary;
     }
 
-    
+
   LPVOID ptrenv = NULL;
   if(!CreateEnvironmentBlock(&ptrenv, hTokenToUse, FALSE)) 
     {
@@ -474,7 +467,7 @@ bool XWINDOWSPROCESSMANAGER::Application_ExecuteElevated(XCHAR* applicationpath,
         {
           CloseHandle(handleelevprimary);
         }
-        
+
       CloseHandle(handleprimary);
 
       return FALSE;
@@ -548,7 +541,7 @@ bool XWINDOWSPROCESSMANAGER::Application_IsRunning(XCHAR* applicationname, XDWOR
 
         }
     }
-    
+
   applist.DeleteContents();
   applist.DeleteAll();
 
@@ -686,7 +679,7 @@ bool XWINDOWSPROCESSMANAGER::Application_GetRunningList(XVECTOR<XPROCESS*>& appl
     }
 
   HANDLE snapshot = CreateToolhelp32Snapshot(TH32CS_SNAPPROCESS, NULL);
-  
+
   if(snapshot == INVALID_HANDLE_VALUE) 
     {
       if(xmutexgetsrunninglist)
@@ -695,7 +688,7 @@ bool XWINDOWSPROCESSMANAGER::Application_GetRunningList(XVECTOR<XPROCESS*>& appl
         }
       return false;
     }
-  
+
   applist.DeleteContents();
   applist.DeleteAll();
 
@@ -712,7 +705,7 @@ bool XWINDOWSPROCESSMANAGER::Application_GetRunningList(XVECTOR<XPROCESS*>& appl
 
               xprocess->SetID((XDWORD)processentry.th32ProcessID); 
               xprocess->GetName()->Set(processentry.szExeFile); 
-              
+
               processhandle = OpenProcess(PROCESS_QUERY_INFORMATION | PROCESS_VM_READ, FALSE, processentry.th32ProcessID);
               if(processhandle != NULL) 
                 {
@@ -722,7 +715,7 @@ bool XWINDOWSPROCESSMANAGER::Application_GetRunningList(XVECTOR<XPROCESS*>& appl
 
                   CloseHandle(processhandle);  
                 }
-              
+
               applist.Add(xprocess);               
             }
 
@@ -862,27 +855,25 @@ bool XWINDOWSPROCESSMANAGER::Application_GetRunningList(XVECTOR<XPROCESS*>& appl
     }
 
   //------------------------------------------------------------------------
-  /*
-  #ifdef XTRACE_ACTIVE
-  for(XDWORD c = 0; c < applist.GetSize(); c++)
-    {
-      XPROCESS* process = applist.Get(c);
-      if(process)
-        {
-          XTRACE_PRINTCOLOR(XTRACE_COLOR_BLUE, NL("ID: %08X, %s, %s, %08X, %s, [%d,%d,%d,%d]") , process->GetID()
-                                                                                                , process->GetName()->Get()
-                                                                                                , process->GetPath()->Get()                                                                                                
-                                                                                                , process->GetWindowHandle()
-                                                                                                , process->GetWindowTitle()->Get()
-                                                                                                , process->GetWindowRect()->x1
-                                                                                                , process->GetWindowRect()->y1
-                                                                                                , process->GetWindowRect()->x2
-                                                                                                , process->GetWindowRect()->y2
-                                                                                                );
-        }
-    }  
-  #endif  
-  */
+  // #ifdef XTRACE_ACTIVE
+  // for(XDWORD c = 0; c < applist.GetSize(); c++)
+  // {
+  // XPROCESS* process = applist.Get(c);
+  // if(process)
+  // {
+  // XTRACE_PRINTCOLOR(XTRACE_COLOR_BLUE, NL("ID: %08X, %s, %s, %08X, %s, [%d,%d,%d,%d]") , process->GetID()
+  // , process->GetName()->Get()
+  // , process->GetPath()->Get()
+  // , process->GetWindowHandle()
+  // , process->GetWindowTitle()->Get()
+  // , process->GetWindowRect()->x1
+  // , process->GetWindowRect()->y1
+  // , process->GetWindowRect()->x2
+  // , process->GetWindowRect()->y2
+  // );
+  // }
+  // }
+  // #endif
   //------------------------------------------------------------------------
 
   if(xmutexgetsrunninglist)
@@ -1016,11 +1007,11 @@ BOOL XWINDOWSPROCESSMANAGER::DuplicateToPrimaryToken(HANDLE handleIN, HANDLE* ph
     {
       return FALSE;
     }
-    
+
   *phandleprimaryout = NULL;
 
   SECURITY_ATTRIBUTES sa;
-  
+
   ZeroMemory(&sa, sizeof(sa));
   sa.nLength = sizeof(sa);
 
@@ -1046,7 +1037,7 @@ BOOL XWINDOWSPROCESSMANAGER::TryGetLinkedElevatedPrimary(HANDLE handleprimary, H
     {
       return FALSE;
     }
-  
+
   *phandleelevprimaryout = NULL;
 
   TOKEN_ELEVATION_TYPE  elevType = TokenElevationTypeDefault;
@@ -1063,7 +1054,7 @@ BOOL XWINDOWSPROCESSMANAGER::TryGetLinkedElevatedPrimary(HANDLE handleprimary, H
     }
 
   TOKEN_LINKED_TOKEN linked;
-  
+
   ZeroMemory(&linked, sizeof(linked));
   retLen = 0;
 
@@ -1107,7 +1098,7 @@ BOOL XWINDOWSPROCESSMANAGER::BuildMutableCommandLine(LPCWSTR exepath, LPCWSTR ar
     {
       return FALSE;
     }
-  
+
   *ptrcmdline = NULL;
 
   SIZE_T exeLen   = lstrlenW(exepath);
@@ -1120,7 +1111,7 @@ BOOL XWINDOWSPROCESSMANAGER::BuildMutableCommandLine(LPCWSTR exepath, LPCWSTR ar
       return FALSE;
     }
 
-    
+
   buf[0] = L'"';
   CopyMemory(buf + 1, exepath, exeLen * sizeof(WCHAR));
   buf[1 + exeLen] = L'"';
@@ -1130,9 +1121,9 @@ BOOL XWINDOWSPROCESSMANAGER::BuildMutableCommandLine(LPCWSTR exepath, LPCWSTR ar
     {
       buf[pos - 0] = L' ';
       CopyMemory(buf + pos, args, argsLen * sizeof(WCHAR));
-      pos += argsLen + 1; // +1 por el espacio ya puesto
+      pos += argsLen + 1; // +1 for the space already written
     }
-    
+
   *ptrcmdline = buf;
 
   return TRUE;
@@ -1172,7 +1163,7 @@ BOOL XWINDOWSPROCESSMANAGER::CreateInteractiveProcess_AttemptElevated(LPCWSTR ex
       return FALSE;
     }
 
-    
+
   EnablePrivilege(SE_ASSIGNPRIMARYTOKEN_NAME);
   EnablePrivilege(SE_INCREASE_QUOTA_NAME);
 
@@ -1182,7 +1173,7 @@ BOOL XWINDOWSPROCESSMANAGER::CreateInteractiveProcess_AttemptElevated(LPCWSTR ex
       return FALSE;
     }
 
-    
+
   HANDLE handleprimary = NULL;
   if(!DuplicateToPrimaryToken(handleusertoken, &handleprimary)) 
     {
@@ -1200,7 +1191,7 @@ BOOL XWINDOWSPROCESSMANAGER::CreateInteractiveProcess_AttemptElevated(LPCWSTR ex
       hTokenToUse = handleelevprimary;
     }
 
-    
+
   LPVOID ptrenv = NULL;
   if(!CreateEnvironmentBlock(&ptrenv, hTokenToUse, FALSE)) 
     {
@@ -1219,7 +1210,7 @@ BOOL XWINDOWSPROCESSMANAGER::CreateInteractiveProcess_AttemptElevated(LPCWSTR ex
         {
           CloseHandle(handleelevprimary);
         }
-        
+
       CloseHandle(handleprimary);
 
       return FALSE;
@@ -1239,7 +1230,7 @@ BOOL XWINDOWSPROCESSMANAGER::CreateInteractiveProcess_AttemptElevated(LPCWSTR ex
   DWORD flags = CREATE_UNICODE_ENVIRONMENT;
 
   BOOL ok = CreateProcessAsUserW(hTokenToUse, NULL, cmdLine, NULL, NULL, FALSE, flags, ptrenv, workingdir, &si, &pi);
-    
+
   if(cmdLine) 
     {
       HeapFree(GetProcessHeap(), 0, cmdLine);
@@ -1356,7 +1347,7 @@ bool XWINDOWSPROCESSMANAGER::GetWindowPropertys(HWND hwnd, XSTRING& title, GRPRE
     { 
       return false;
     }
-                  
+
   title.AdjustSize(sizetitlewindow+1);
   int size = GetWindowText(hwnd, title.Get(), sizetitlewindow + 1);
   title.AdjustSize();
@@ -1376,7 +1367,7 @@ bool XWINDOWSPROCESSMANAGER::GetWindowPropertys(HWND hwnd, XSTRING& title, GRPRE
       rect.x2 = wrect.right;
       rect.y2 = wrect.bottom;
     }
-  
+
   return true;
 }
 
@@ -1398,13 +1389,13 @@ int XWINDOWSPROCESSMANAGER::GetWindowTitleHeight(HWND hwnd)
   RECT client_rectangle;
   int  height;
   int  width;
-    
+
   GetWindowRect(hwnd, &window_rectangle);
   GetClientRect(hwnd, &client_rectangle);
 
   height = (window_rectangle.bottom - window_rectangle.top) - (client_rectangle.bottom - client_rectangle.top);
   width  = (window_rectangle.right - window_rectangle.left) - (client_rectangle.right - client_rectangle.left);
-    
+
   return height - (width/2);
 }
 
@@ -1482,7 +1473,7 @@ BOOL CALLBACK XWINDOWSPROCESSMANAGER::EnumWindowsProc(HWND hwnd, LPARAM lparam)
     {
       return FALSE;
     }
-    
+
   DWORD processID;  
 
   GetWindowThreadProcessId(hwnd, &processID);
@@ -1491,7 +1482,7 @@ BOOL CALLBACK XWINDOWSPROCESSMANAGER::EnumWindowsProc(HWND hwnd, LPARAM lparam)
     {
       mapofwinprocess->Add(hwnd, processID);
     }
-    
+
   return TRUE;
 }
 
@@ -1512,7 +1503,7 @@ bool XWINDOWSPROCESSMANAGER::GetMapOfWinProcess(MAPWINPROCESS& mapofwinprocess)
   mapofwinprocess.DeleteAll();
 
   BOOL result = EnumWindows(EnumWindowsProc, (LPARAM)(&mapofwinprocess));
-  
+
   return result?true:false;
  }
 

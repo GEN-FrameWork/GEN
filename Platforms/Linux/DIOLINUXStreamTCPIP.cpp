@@ -13,10 +13,10 @@
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
 * the rights to use, copy, modify, merge, publish, distribute, sublicense, and/ or sell copies of the Software,
 * and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
-* 
+*
 * The above copyright notice and this permission notice shall be included in all copies or substantial portions of
 * the Software.
-* 
+*
 * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO
 * THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.IN NO EVENT SHALL THE
 * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
@@ -29,7 +29,6 @@
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
 #include "GEN_Defines.h"
-
 
 
 /*---- INCLUDES ------------------------------------------------------------------------------------------------------*/
@@ -78,16 +77,12 @@
 #include "DIOStreamTCPIPConfig.h"
 
 
-
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
 #include "GEN_Control.h"
 
 
-
-
 /*---- GENERAL VARIABLE ----------------------------------------------------------------------------------------------*/
-
 
 
 /*---- CLASS MEMBERS -------------------------------------------------------------------------------------------------*/
@@ -295,7 +290,7 @@ int DIOLINUXSTREAMTCPIP::GetHandleSocket()
   return handlesocket;
 }
 
- 
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         void DIOLINUXSTREAMTCPIP::SetHandleSocket(int handlesocket)
@@ -626,10 +621,10 @@ bool DIOLINUXSTREAMTCPIP::GetHandleServer()
       if(!config->GetLocalIP()->IsEmpty())
         {          
           XBUFFER charstr;
-          
+
           IPstring.ConvertToASCII(charstr);
           loc_addr.sin_addr.s_addr  = inet_addr(charstr.GetPtrChar());
-          
+
         } else loc_addr.sin_addr.s_addr = htonl(INADDR_ANY);
 
       loc_addr.sin_port = htons(config->GetRemotePort());
@@ -678,7 +673,8 @@ bool DIOLINUXSTREAMTCPIP::GetHandleServer()
     }
 
   socklen_t sizeaddr = sizeof(struct sockaddr_in);
-  handlesocket = Accept(handleserver, (struct sockaddr*)&rem_addr, &sizeaddr, 100/*50*1000*/);
+  // 50*1000
+  handlesocket = Accept(handleserver, (struct sockaddr*)&rem_addr, &sizeaddr, 100);
   if(handlesocket >= 0)
     {
       int opt = 1;
@@ -748,7 +744,7 @@ bool DIOLINUXSTREAMTCPIP::GetHandleClient()
       loc_addr.sin_family      = AF_INET;
 
       XBUFFER charstr;
-      
+
       IPstring.ConvertToASCII(charstr);      
       loc_addr.sin_addr.s_addr = inet_addr(charstr.GetPtrChar());      
       loc_addr.sin_port        = 0; //htons(diostream->config->GetRemotePort());
@@ -777,9 +773,9 @@ bool DIOLINUXSTREAMTCPIP::GetHandleClient()
   remoteIP.GetXString(IPstring);
 
   rem_addr.sin_family       = AF_INET;
-  
+
   XBUFFER charstr;
-  
+
   IPstring.ConvertToASCII(charstr);  
   rem_addr.sin_addr.s_addr  = inet_addr(charstr.GetPtrChar());
   clientIP.Set(charstr.GetPtrChar());  
@@ -1065,8 +1061,4 @@ void DIOLINUXSTREAMTCPIP::Clean()
   threadconnection   = NULL;
   handlesocket      = -1;
 }
-
-
-
-
 

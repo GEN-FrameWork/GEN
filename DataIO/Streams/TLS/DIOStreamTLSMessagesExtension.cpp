@@ -13,10 +13,10 @@
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
 * the rights to use, copy, modify, merge, publish, distribute, sublicense, and/ or sell copies of the Software,
 * and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
-* 
+*
 * The above copyright notice and this permission notice shall be included in all copies or substantial portions of
 * the Software.
-* 
+*
 * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO
 * THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.IN NO EVENT SHALL THE
 * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
@@ -31,7 +31,6 @@
 #include "GEN_Defines.h"
 
 
-
 /*---- INCLUDES ------------------------------------------------------------------------------------------------------*/
 
 #include "DIOStreamTLSMessagesExtension.h"
@@ -39,20 +38,15 @@
 #include <string.h>
 
 
-
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
 #include "GEN_Control.h"
 
 
-
 /*---- GENERAL VARIABLE ----------------------------------------------------------------------------------------------*/
 
 
-
 /*---- CLASS MEMBERS -------------------------------------------------------------------------------------------------*/
-
-
 
 
 /**-------------------------------------------------------------------------------------------------------------------
@@ -125,7 +119,7 @@ XWORD DIOSTREAMTLS_MSG_EXTENSION::GetLength()
 {
   return length;    
 } 
-    
+
 
 /**-------------------------------------------------------------------------------------------------------------------
 * 
@@ -265,7 +259,7 @@ void DIOSTREAMTLS_MSG_EXTENSION_SNI_SERVERNAME::Name_SetType(XWORD name_type)
   this->name_type = name_type;
 }
 
-            
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         XWORD DIOSTREAMTLS_MSG_EXTENSION_SNI_SERVERNAME::Name_GetLength()
@@ -378,7 +372,7 @@ bool DIOSTREAMTLS_MSG_EXTENSION_SNI_SERVERNAME::CopyFrom(DIOSTREAMTLS_MSG_EXTENS
 bool DIOSTREAMTLS_MSG_EXTENSION_SNI_SERVERNAME::SetToBuffer(XBUFFER& buffer, bool showdebug)
 { 
   XBUFFER bufferstring;
-  
+
   if(!hostname.ConvertToASCII(bufferstring))
     {
       return false;
@@ -479,7 +473,7 @@ DIOSTREAMTLS_MSG_EXTENSION_SNI::DIOSTREAMTLS_MSG_EXTENSION_SNI()
   SetType(DIOSTREAMTLS_MSG_EXTENSION_TYPE_SNI);   
 }
 
-                        
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         DIOSTREAMTLS_MSG_EXTENSION_SNI::~DIOSTREAMTLS_MSG_EXTENSION_SNI()
@@ -571,7 +565,7 @@ bool DIOSTREAMTLS_MSG_EXTENSION_SNI::List_Add(DIOSTREAMTLS_MSG_EXTENSION_SNI_SER
     {
       return false;
     }
-        
+
   if(!_servername->CopyFrom(servername))
     {
       GEN_DELETE _servername;
@@ -600,7 +594,7 @@ bool DIOSTREAMTLS_MSG_EXTENSION_SNI::List_Add(DIOSTREAMTLS_MSG_EXTENSION_SNI_SER
   return true;
 }
 
-    
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         bool DIOSTREAMTLS_MSG_EXTENSION_SNI::List_DeleteAll()
@@ -743,7 +737,7 @@ bool DIOSTREAMTLS_MSG_EXTENSION_SNI::SetToBuffer(XBUFFER& buffer, bool showdebug
 
   return buffer.Add(listbuffer);
 }
-    
+
 
 /**-------------------------------------------------------------------------------------------------------------------
 * 
@@ -819,7 +813,7 @@ bool DIOSTREAMTLS_MSG_EXTENSION_SNI::GetFromBuffer(XBUFFER& buffer, bool showdeb
   return !list.IsEmpty();
 }
 
-                                               
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         void DIOSTREAMTLS_MSG_EXTENSION_SNI::Clean()
@@ -857,7 +851,7 @@ DIOSTREAMTLS_MSG_EXTENSION_SUPPORTEDGROUPS::DIOSTREAMTLS_MSG_EXTENSION_SUPPORTED
 * --------------------------------------------------------------------------------------------------------------------*/
 DIOSTREAMTLS_MSG_EXTENSION_SUPPORTEDGROUPS::~DIOSTREAMTLS_MSG_EXTENSION_SUPPORTEDGROUPS()
 {
- 
+
 }
 
 
@@ -884,7 +878,7 @@ DIOSTREAMTLS_MSG_EXTENSION_ECPOINTFORMATS::DIOSTREAMTLS_MSG_EXTENSION_ECPOINTFOR
 * --------------------------------------------------------------------------------------------------------------------*/
 DIOSTREAMTLS_MSG_EXTENSION_ECPOINTFORMATS::~DIOSTREAMTLS_MSG_EXTENSION_ECPOINTFORMATS()
 {
- 
+
 }
 
 
@@ -911,7 +905,7 @@ DIOSTREAMTLS_MSG_EXTENSION_SIGNATUREALGORITHMS::DIOSTREAMTLS_MSG_EXTENSION_SIGNA
 * --------------------------------------------------------------------------------------------------------------------*/
 DIOSTREAMTLS_MSG_EXTENSION_SIGNATUREALGORITHMS::~DIOSTREAMTLS_MSG_EXTENSION_SIGNATUREALGORITHMS()
 {
- 
+
 }
 
 
@@ -1343,7 +1337,7 @@ bool DIOSTREAMTLS_MSG_EXTENSION_ALPN::CopyFrom(DIOSTREAMTLS_MSG_EXTENSION_ALPN* 
   SetLength(extension->GetLength());
 
   List_SetLength(extension->List_GetLength());
-  
+
   if(!list_buffer.CopyFrom((*extension->List_GetBuffer())))
     {
       return false;
@@ -1448,7 +1442,7 @@ bool DIOSTREAMTLS_MSG_EXTENSION_ALPN::GetFromBuffer(XBUFFER& buffer, bool showde
 
   return buffer.IsEmpty();
 }
-     
+
 
 /**-------------------------------------------------------------------------------------------------------------------
 * 
@@ -1586,7 +1580,7 @@ bool DIOSTREAMTLS_MSG_EXTENSION_EMS::GetFromBuffer(XBUFFER& buffer, bool showdeb
 
   return (!GetLength() && buffer.IsEmpty());
 }
-     
+
 
 /**-------------------------------------------------------------------------------------------------------------------
 * 
@@ -1598,7 +1592,7 @@ bool DIOSTREAMTLS_MSG_EXTENSION_EMS::GetFromBuffer(XBUFFER& buffer, bool showdeb
 * --------------------------------------------------------------------------------------------------------------------*/
 void DIOSTREAMTLS_MSG_EXTENSION_EMS::Clean()
 {
-  
+
 }
 
 
@@ -1625,7 +1619,7 @@ DIOSTREAMTLS_MSG_EXTENSION_SUPPORTEDVERSIONS::DIOSTREAMTLS_MSG_EXTENSION_SUPPORT
 * --------------------------------------------------------------------------------------------------------------------*/
 DIOSTREAMTLS_MSG_EXTENSION_SUPPORTEDVERSIONS::~DIOSTREAMTLS_MSG_EXTENSION_SUPPORTEDVERSIONS()
 {
- 
+
 }
 
 
@@ -1652,7 +1646,7 @@ DIOSTREAMTLS_MSG_EXTENSION_PSKKEYEXCHANGEMODES::DIOSTREAMTLS_MSG_EXTENSION_PSKKE
 * --------------------------------------------------------------------------------------------------------------------*/
 DIOSTREAMTLS_MSG_EXTENSION_PSKKEYEXCHANGEMODES::~DIOSTREAMTLS_MSG_EXTENSION_PSKKEYEXCHANGEMODES()
 {
- 
+
 }
 
 
@@ -1777,7 +1771,7 @@ bool DIOSTREAMTLS_MSG_EXTENSION_KEY::CopyTo(DIOSTREAMTLS_MSG_EXTENSION_KEY* key)
     }
 
   key->SetKeyType(keytype);
-  
+
   key->SetLengthKeyData(lengthkeydata);
 
   key->GetKeyData()->Empty();
@@ -1788,8 +1782,8 @@ bool DIOSTREAMTLS_MSG_EXTENSION_KEY::CopyTo(DIOSTREAMTLS_MSG_EXTENSION_KEY* key)
 
   return true;
 }
-  
-  
+
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         bool DIOSTREAMTLS_MSG_EXTENSION_KEY::CopyFrom(DIOSTREAMTLS_MSG_EXTENSION_KEY* key)
@@ -1809,9 +1803,9 @@ bool DIOSTREAMTLS_MSG_EXTENSION_KEY::CopyFrom(DIOSTREAMTLS_MSG_EXTENSION_KEY* ke
     }
 
   SetKeyType(key->GetKeyType());
-  
+
   SetLengthKeyData(key->GetLengthKeyData());
-  
+
   GetKeyData()->Empty();
   if(!GetKeyData()->Add(key->GetKeyData()))
     {
@@ -1970,7 +1964,7 @@ void DIOSTREAMTLS_MSG_EXTENSION_KEYSHARE::List_SetLength(XWORD list_length)
   this->list_length = list_length;
 }
 
-    
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         XVECTOR<DIOSTREAMTLS_MSG_EXTENSION_KEY*>* DIOSTREAMTLS_MSG_EXTENSION_KEYSHARE::List_Get()
@@ -1985,7 +1979,7 @@ XVECTOR<DIOSTREAMTLS_MSG_EXTENSION_KEY*>* DIOSTREAMTLS_MSG_EXTENSION_KEYSHARE::L
   return &list;
 }
 
-    
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         bool DIOSTREAMTLS_MSG_EXTENSION_KEYSHARE::List_Add(DIOSTREAMTLS_MSG_EXTENSION_KEY* key)
@@ -2016,7 +2010,7 @@ bool DIOSTREAMTLS_MSG_EXTENSION_KEYSHARE::List_Add(DIOSTREAMTLS_MSG_EXTENSION_KE
     {
       return false;
     }
-        
+
   if(!_key->CopyFrom(key))
     {
       GEN_DELETE _key;
@@ -2045,7 +2039,7 @@ bool DIOSTREAMTLS_MSG_EXTENSION_KEYSHARE::List_Add(DIOSTREAMTLS_MSG_EXTENSION_KE
   return true;
 }
 
-    
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         bool DIOSTREAMTLS_MSG_EXTENSION_KEYSHARE::List_DeleteAll()
@@ -2066,7 +2060,7 @@ bool DIOSTREAMTLS_MSG_EXTENSION_KEYSHARE::List_DeleteAll()
   return true;
 }
 
-    
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         bool DIOSTREAMTLS_MSG_EXTENSION_KEYSHARE::CopyTo(DIOSTREAMTLS_MSG_EXTENSION_KEYSHARE* extension)
@@ -2103,7 +2097,7 @@ bool DIOSTREAMTLS_MSG_EXTENSION_KEYSHARE::CopyTo(DIOSTREAMTLS_MSG_EXTENSION_KEYS
 
   return true;
 }
-    
+
 
 /**-------------------------------------------------------------------------------------------------------------------
 * 
@@ -2138,11 +2132,11 @@ bool DIOSTREAMTLS_MSG_EXTENSION_KEYSHARE::CopyFrom(DIOSTREAMTLS_MSG_EXTENSION_KE
             }
         }
     }
-  
+
   return true;
 }
 
-    
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         bool DIOSTREAMTLS_MSG_EXTENSION_KEYSHARE::SetToBuffer(XBUFFER& buffer, bool showdebug)
@@ -2189,7 +2183,7 @@ bool DIOSTREAMTLS_MSG_EXTENSION_KEYSHARE::SetToBuffer(XBUFFER& buffer, bool show
   return buffer.Add(listbuffer);
 }
 
-  
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         bool DIOSTREAMTLS_MSG_EXTENSION_KEYSHARE::GetFromBuffer(XBUFFER& buffer, bool showdebug)
@@ -2265,8 +2259,8 @@ bool DIOSTREAMTLS_MSG_EXTENSION_KEYSHARE::GetFromBuffer(XBUFFER& buffer, bool sh
 
   return true;
 }
-                                             
-      
+
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         void DIOSTREAMTLS_MSG_EXTENSION_KEYSHARE::Clean()
@@ -3815,4 +3809,4 @@ bool DIOSTREAMTLS_MSG_EXTENSION_Extract(XBUFFER& buffer, DIOSTREAMTLS_MSG_EXTENS
 
   return true;
 }
-    
+

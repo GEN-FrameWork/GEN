@@ -13,10 +13,10 @@
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
 * the rights to use, copy, modify, merge, publish, distribute, sublicense, and/ or sell copies of the Software,
 * and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
-* 
+*
 * The above copyright notice and this permission notice shall be included in all copies or substantial portions of
 * the Software.
-* 
+*
 * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO
 * THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.IN NO EVENT SHALL THE
 * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
@@ -95,7 +95,7 @@ class UI_PROPERTY_SCROLLEABLE
   public:
 																		          UI_PROPERTY_SCROLLEABLE		              ();
     virtual											         	   ~UI_PROPERTY_SCROLLEABLE	  	            ();
-        
+
     bool                                      Scroll_GetActive                        (UI_PROPERTY_SCROLLEABLE_TYPE type);
     bool                                      Scroll_SetActivate                      (UI_PROPERTY_SCROLLEABLE_TYPE type, bool on);
     bool                                      Scroll_SetActivateAuto                  (UI_PROPERTY_SCROLLEABLE_TYPE type);
@@ -139,13 +139,11 @@ class UI_PROPERTY_SCROLLEABLE
     bool                                      Scroll_NeedClip                         ();
 
 
-
     bool                                      Scroll_ResolvePolicy                    (UI_PROPERTY_SCROLLEABLE_TYPE type, double viewport, double contentextent);
 
 
-
     double                                    Scroll_GetContentViewport               (UI_PROPERTY_SCROLLEABLE_TYPE type, double fullviewport);
-      	
+
   private:
 
 		void															        Clean										                ();  
@@ -156,9 +154,5 @@ class UI_PROPERTY_SCROLLEABLE
 };
 
 
-
 /*---- INLINE FUNCTIONS + PROTOTYPES ---------------------------------------------------------------------------------*/
-
-
-
 

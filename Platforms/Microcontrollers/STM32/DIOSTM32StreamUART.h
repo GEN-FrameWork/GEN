@@ -1,13 +1,13 @@
 /**-------------------------------------------------------------------------------------------------------------------
-*
+* 
 * @file       DIOSTM32StreamUART.h
-*
+* 
 * @class      DIOSTM32STREAMUART
 * @brief      Data Input/Output STM32 Stream UART class
 * @ingroup    PLATFORM_STM32
-*
+* 
 * @copyright  EndoraSoft. All rights reserved.
-*
+* 
 * @cond
 * Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
@@ -23,7 +23,7 @@
 * TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 * SOFTWARE.
 * @endcond
-*
+* 
 * --------------------------------------------------------------------------------------------------------------------*/
 
 #pragma once
@@ -130,9 +130,4 @@ class DIOSTM32STREAMUART : public DIOSTREAMUART, public XFSMACHINE
 extern DIOSTM32STREAMUART*  diostreamuartptrhandle[DIOSTM32STREAMIUART_MAXHANDLES];
 
 #endif
-
-
-
-
-
 

@@ -13,10 +13,10 @@
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
 * the rights to use, copy, modify, merge, publish, distribute, sublicense, and/ or sell copies of the Software,
 * and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
-* 
+*
 * The above copyright notice and this permission notice shall be included in all copies or substantial portions of
 * the Software.
-* 
+*
 * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO
 * THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.IN NO EVENT SHALL THE
 * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
@@ -31,7 +31,6 @@
 #include "GEN_Defines.h"
 
 
-
 /*---- INCLUDES ------------------------------------------------------------------------------------------------------*/
 
 #include "XESP32System.h"
@@ -41,16 +40,12 @@
 #include "XString.h"
 
 
-
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
 #include "GEN_Control.h"
 
 
-
-
 /*---- GENERAL VARIABLE ----------------------------------------------------------------------------------------------*/
-
 
 
 /*---- CLASS MEMBERS -------------------------------------------------------------------------------------------------*/
@@ -114,12 +109,10 @@ XSYSTEM_HARDWARETYPE XESP32SYSTEM::GetTypeHardware(int* revision)
 XSYSTEM_PLATFORM XESP32SYSTEM::GetPlatform(XSTRING* namestring)
 {
   if(namestring)  namestring->Set(NL("ESP32"));
-    
-  /*
-  #if defined(ESP32F072xB)
-  if(namestring)  namestring->Set(NL("ESP32F072xB"));
-  #endif
-  */
+
+  // #if defined(ESP32F072xB)
+  // if(namestring)  namestring->Set(NL("ESP32F072xB"));
+  // #endif
 
   return XSYSTEM_PLATFORM_ESP32;  
 }
@@ -183,6 +176,4 @@ void XESP32SYSTEM::Clean()
 {
 
 }
-
-
 

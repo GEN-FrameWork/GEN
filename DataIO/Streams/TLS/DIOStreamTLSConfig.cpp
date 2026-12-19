@@ -13,10 +13,10 @@
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
 * the rights to use, copy, modify, merge, publish, distribute, sublicense, and/ or sell copies of the Software,
 * and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
-* 
+*
 * The above copyright notice and this permission notice shall be included in all copies or substantial portions of
 * the Software.
-* 
+*
 * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO
 * THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.IN NO EVENT SHALL THE
 * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
@@ -29,7 +29,6 @@
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
 #include "GEN_Defines.h"
-
 
 
 /*---- INCLUDES ------------------------------------------------------------------------------------------------------*/
@@ -56,16 +55,12 @@
 #include "DIOFactory.h"
 
 
-
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
 #include "GEN_Control.h"
 
 
-
-
 /*---- GENERAL VARIABLE ----------------------------------------------------------------------------------------------*/
-
 
 
 /*---- CLASS MEMBERS -------------------------------------------------------------------------------------------------*/
@@ -390,17 +385,6 @@ XDWORD DIOSTREAMTLSMEMORYPOLICY::GetMaximumTrustCertificateSize() { return maxim
 XDWORD DIOSTREAMTLSMEMORYPOLICY::GetMaximumTrustStoreSize()       { return maximumtruststoresize; }
 
 
-
-
-
-
-
-
-
-
-
-
-
 class DIOSTREAMTLSCONFIG_LOCK
 {
   public:
@@ -420,20 +404,6 @@ class DIOSTREAMTLSCONFIG_LOCK
     XMUTEX* mutex;
     bool locked;
 };
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 /**-------------------------------------------------------------------------------------------------------------------
@@ -794,9 +764,6 @@ void DIOSTREAMTLSSERVERCREDENTIALS::Clean()
   servername.Empty();
   privatekey = NULL;
 }
-
-
-
 
 
 /**-------------------------------------------------------------------------------------------------------------------
@@ -3616,7 +3583,6 @@ bool DIOSTREAMTLSCONFIG::SessionTicketKeyRing_Rotate()
 }
 
 
-
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         bool DIOSTREAMTLSCONFIG::SessionTicketKeyRing_Export(XBUFFER& wrappingkey, XBUFFER& encryptedkeyring)
@@ -3685,6 +3651,7 @@ bool DIOSTREAMTLSCONFIG::SessionTicketKeyRing_Export(XBUFFER& wrappingkey, XBUFF
   return encryptedkeyring.Add(header, sizeof(header)) && encryptedkeyring.Add(nonce) &&
          encryptedkeyring.Add((*cipher.GetResult())) && encryptedkeyring.Add(tag);
 }
+
 
 /**-------------------------------------------------------------------------------------------------------------------
 * 
@@ -4534,6 +4501,7 @@ bool DIOSTREAMTLSCONFIG::DIOSTREAMTLSCONFIG_IsCipherSuiteSupported(XWORD ciphers
     }
 }
 
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         bool DIOSTREAMTLSCONFIG::DIOSTREAMTLSCONFIG_IsTLS12CipherSuiteSupported(XWORD ciphersuite)
@@ -4564,6 +4532,7 @@ bool DIOSTREAMTLSCONFIG::DIOSTREAMTLSCONFIG_IsTLS12CipherSuiteSupported(XWORD ci
                                                                     default : return false;
     }
 }
+
 
 /**-------------------------------------------------------------------------------------------------------------------
 * 
@@ -4598,6 +4567,7 @@ bool DIOSTREAMTLSCONFIG::DIOSTREAMTLSCONFIG_IsSupportedGroupSupported(XWORD grou
   return supported;
 }
 
+
 /**-------------------------------------------------------------------------------------------------------------------
 *
 * @fn         bool DIOSTREAMTLSCONFIG::DIOSTREAMTLSCONFIG_IsHybridPQCGroup(XWORD group)
@@ -4627,6 +4597,7 @@ bool DIOSTREAMTLSCONFIG::DIOSTREAMTLSCONFIG_IsHybridPQCGroup(XWORD group)
 
   return hybrid;
 }
+
 
 /**-------------------------------------------------------------------------------------------------------------------
 * 
@@ -4672,6 +4643,7 @@ bool DIOSTREAMTLSCONFIG::DIOSTREAMTLSCONFIG_IsSignatureSchemeSupported(XWORD sch
     }
 }
 
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         bool DIOSTREAMTLSCONFIG::DIOSTREAMTLSCONFIG_ServerNameMatch(XSTRING& pattern, XCHAR* servername)
@@ -4710,6 +4682,7 @@ bool DIOSTREAMTLSCONFIG::DIOSTREAMTLSCONFIG_ServerNameMatch(XSTRING& pattern, XC
   return !hostnamesuffix.Compare(patternsuffix, true);
 }
 
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         bool DIOSTREAMTLSCONFIG::DIOSTREAMTLSCONFIG_AddUInt16BE(XBUFFER& buffer, XWORD value)
@@ -4727,6 +4700,7 @@ bool DIOSTREAMTLSCONFIG::DIOSTREAMTLSCONFIG_AddUInt16BE(XBUFFER& buffer, XWORD v
   XBYTE data[2] = { (XBYTE)(value >> 8), (XBYTE)value };
   return buffer.Add(data, sizeof(data));
 }
+
 
 /**-------------------------------------------------------------------------------------------------------------------
 * 
@@ -4746,6 +4720,7 @@ bool DIOSTREAMTLSCONFIG::DIOSTREAMTLSCONFIG_AddUInt32BE(XBUFFER& buffer, XDWORD 
   return buffer.Add(data, sizeof(data));
 }
 
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         bool DIOSTREAMTLSCONFIG::DIOSTREAMTLSCONFIG_AddUInt64BE(XBUFFER& buffer, XQWORD value)
@@ -4764,6 +4739,7 @@ bool DIOSTREAMTLSCONFIG::DIOSTREAMTLSCONFIG_AddUInt64BE(XBUFFER& buffer, XQWORD 
   for(XDWORD c=0; c<sizeof(data); c++) data[c] = (XBYTE)(value >> ((sizeof(data)-1-c)*8));
   return buffer.Add(data, sizeof(data));
 }
+
 
 /**-------------------------------------------------------------------------------------------------------------------
 * 
@@ -4785,6 +4761,7 @@ bool DIOSTREAMTLSCONFIG::DIOSTREAMTLSCONFIG_GetUInt16BE(XBUFFER& buffer, XDWORD&
   position += 2;
   return true;
 }
+
 
 /**-------------------------------------------------------------------------------------------------------------------
 * 
@@ -4808,6 +4785,7 @@ bool DIOSTREAMTLSCONFIG::DIOSTREAMTLSCONFIG_GetUInt32BE(XBUFFER& buffer, XDWORD&
   return true;
 }
 
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         bool DIOSTREAMTLSCONFIG::DIOSTREAMTLSCONFIG_GetUInt64BE(XBUFFER& buffer, XDWORD& position, XQWORD& value)
@@ -4830,6 +4808,7 @@ bool DIOSTREAMTLSCONFIG::DIOSTREAMTLSCONFIG_GetUInt64BE(XBUFFER& buffer, XDWORD&
   return true;
 }
 
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         void DIOSTREAMTLSCONFIG::DIOSTREAMTLSCONFIG_SecureZero(void* data, XDWORD size)
@@ -4845,6 +4824,7 @@ void DIOSTREAMTLSCONFIG::DIOSTREAMTLSCONFIG_SecureZero(void* data, XDWORD size)
   volatile XBYTE* clean = (volatile XBYTE*)data;
   while(size--) (*clean++) = 0;
 }
+
 
 /**-------------------------------------------------------------------------------------------------------------------
 * 
@@ -4869,6 +4849,7 @@ XQWORD DIOSTREAMTLSCONFIG::DIOSTREAMTLSCONFIG_CurrentEpoch()
   return epoch;
 }
 
+
 bool DIOSTREAMTLSCONFIG::DIOSTREAMTLSCONFIG_ALPNFromType(DIOSTREAMTLS_ALPN_TYPE type, XBUFFER& protocol)
 {
   protocol.Delete();
@@ -4877,6 +4858,8 @@ bool DIOSTREAMTLSCONFIG::DIOSTREAMTLSCONFIG_ALPNFromType(DIOSTREAMTLS_ALPN_TYPE 
   if(type == DIOSTREAMTLS_ALPN_TYPE_HTTP_2)   { static XBYTE value[]={'h','2'}; return protocol.Add(value, sizeof(value)); }
   return false;
 }
+
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         bool DIOSTREAMTLSCONFIG::DIOSTREAMTLSCONFIG_ALPNFromType(DIOSTREAMTLS_ALPN_TYPE type, XBUFFER& protocol)

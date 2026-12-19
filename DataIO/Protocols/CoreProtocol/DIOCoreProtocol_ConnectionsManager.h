@@ -13,10 +13,10 @@
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
 * the rights to use, copy, modify, merge, publish, distribute, sublicense, and/ or sell copies of the Software,
 * and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
-* 
+*
 * The above copyright notice and this permission notice shall be included in all copies or substantial portions of
 * the Software.
-* 
+*
 * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO
 * THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.IN NO EVENT SHALL THE
 * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
@@ -75,15 +75,15 @@ class DIOCOREPROTOCOL_CONNECTIONSMANAGER : public XOBSERVER, public XSUBJECT
     virtual DIOCOREPROTOCOL*                  CreateProtocol                                 (DIOCOREPROTOCOL_CONNECTION* connection, DIOSTREAM* diostream);
 
     virtual bool                              GenerateAuthenticationResponse                 (XBUFFER& autentication_challange, XBUFFER& autentication_response);
- 
+
     XMUTEX*                                   UpdateClass_GetXMutex                          ();  
     static bool                               UpdateClass_Serialize                          (DIOCOREPROTOCOL_MESSAGE* message, XSERIALIZABLE* classcontent);
     static bool                               UpdateClass_Deserialize                        (DIOCOREPROTOCOL_MESSAGE* message, XSERIALIZABLE* classcontent);
-                              
+
     XVECTOR<DIOCOREPROTOCOL_CONNECTION*>*     Connections_GetAll                             ();
     XMUTEX*                                   Connections_GetXMutex                          ();  
     DIOCOREPROTOCOL_CONNECTION*               Connections_Add                                (DIOSTREAM* stream);
-  
+
     DIOCOREPROTOCOL_CONNECTION*               Connections_Get                                (DIOSTREAM* stream);
     DIOCOREPROTOCOL_CONNECTION*               Connections_Get                                (XDWORD index);
     bool                                      Connections_Delete                             (DIOCOREPROTOCOL_CONNECTION* connection);    
@@ -95,9 +95,9 @@ class DIOCOREPROTOCOL_CONNECTIONSMANAGER : public XOBSERVER, public XSUBJECT
     #ifdef DIO_COREPROTOCOL_FILETRANSFER_ACTIVE
     virtual bool                              FileTransfer_Allow                             (DIOCOREPROTOCOL_CONNECTION* connection, bool isask, XSTRING& origin, XSTRING& destination);
     #endif
-    
+
   protected:
-    
+
     DIOCOREPROTOCOL_CFG                       protocolCFG;    
     XMAP<DIOSTREAMCONFIG*, DIOSTREAM*>        diostreams;
 
@@ -132,7 +132,7 @@ class DIOCOREPROTOCOL_CONNECTIONSMANAGER : public XOBSERVER, public XSUBJECT
     bool                                      ManagerUpdateClasses                           ();
     bool                                      ManagerTimeSync                                ();
     bool                                      ManagerHeartBet                                ();  
-           
+
     virtual void                              HandleEvent_CoreProtocolConnectionsManager     (DIOCOREPROTOCOL_CONNECTIONSMANAGER_XEVENT* event);
     void                                      HandleEvent_DIOStream                          (DIOSTREAM_XEVENT* event);
     void                                      HandleEvent                                    (XEVENT* xevent);
@@ -142,8 +142,8 @@ class DIOCOREPROTOCOL_CONNECTIONSMANAGER : public XOBSERVER, public XSUBJECT
     static void                               ThreadAutomaticOperations                      (void* param);
 
     void                                      Clean                                          ();
-    
-    
+
+
     XMUTEX*                                   updateclass_xmutex;
     XMUTEX*                                   connections_delete_xmutex;
     XTHREADCOLLECTED*                         connections_xthread;
@@ -158,20 +158,12 @@ class DIOCOREPROTOCOL_CONNECTIONSMANAGER : public XOBSERVER, public XSUBJECT
     XBUFFER                                   fileask_response_envelope;
     bool                                      fileask_response_pending;
     #endif
-   
+
     XVECTOR<DIOCOREPROTOCOL_CONNECTION*>      connections;   
 
     bool                                      leavingactive; 
 };
 
 
-
-
 /*---- INLINE FUNCTIONS + PROTOTYPES ---------------------------------------------------------------------------------*/
-
-
-
-
-
-
 

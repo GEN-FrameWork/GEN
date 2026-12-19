@@ -13,10 +13,10 @@
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
 * the rights to use, copy, modify, merge, publish, distribute, sublicense, and/ or sell copies of the Software,
 * and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
-* 
+*
 * The above copyright notice and this permission notice shall be included in all copies or substantial portions of
 * the Software.
-* 
+*
 * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO
 * THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.IN NO EVENT SHALL THE
 * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
@@ -29,7 +29,6 @@
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
 #include "GEN_Defines.h"
-
 
 
 /*---- INCLUDES ------------------------------------------------------------------------------------------------------*/
@@ -55,16 +54,12 @@
 #include "DIOStreamTCPIPConfig.h"
 
 
-
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
 #include "GEN_Control.h"
 
 
-
-
 /*---- GENERAL VARIABLE ----------------------------------------------------------------------------------------------*/
-
 
 
 /*---- CLASS MEMBERS -------------------------------------------------------------------------------------------------*/
@@ -265,7 +260,7 @@ SOCKET DIOWINDOWSSTREAMTCPIP::GetHandleSocket()
   return handlesocket;
 }
 
- 
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         void DIOWINDOWSSTREAMTCPIP::SetHandleSocket(SOCKET handlesocket)
@@ -587,11 +582,11 @@ bool DIOWINDOWSSTREAMTCPIP::GetHandleServer()
       if(!config->GetLocalIP()->IsEmpty())
         {
           XBUFFER charstr;
-          
+
           IPstring.ConvertToASCII(charstr);
-                    
+
           inet_pton(loc_addr.sin_family, charstr.GetPtrChar(), &loc_addr.sin_addr.s_addr);
-          
+
         } else loc_addr.sin_addr.s_addr = htonl(INADDR_ANY);
 
       loc_addr.sin_port = htons(config->GetRemotePort());
@@ -715,11 +710,11 @@ bool DIOWINDOWSSTREAMTCPIP::GetHandleClient()
       loc_addr.sin_family      = AF_INET;
 
       XBUFFER charstr;
-      
+
       IPstring.ConvertToASCII(charstr);
- 
+
       inet_pton(loc_addr.sin_family, charstr.GetPtrChar(), &loc_addr.sin_addr.s_addr);
-      
+
       loc_addr.sin_port        = 0; //htons(diostream->config->GetRemotePort());
 
       if(bind(handlesocket, (LPSOCKADDR)&loc_addr, sizeof(SOCKADDR_IN)) == SOCKET_ERROR)
@@ -747,14 +742,14 @@ bool DIOWINDOWSSTREAMTCPIP::GetHandleClient()
   remoteIP.GetXString(IPstring);
 
   rem_addr.sin_family       = AF_INET;
-  
+
   XBUFFER charstr;
 
   IPstring.ConvertToASCII(charstr);
-  
+
   inet_pton(rem_addr.sin_family, charstr.GetPtrChar(), &rem_addr.sin_addr.s_addr);
   clientIP.Set(charstr.GetPtrChar());
-  
+
   rem_addr.sin_port         = htons(config->GetConnectionPort());
 
   int opt = 1;
@@ -841,7 +836,7 @@ void DIOWINDOWSSTREAMTCPIP::ThreadConnection(void* data)
           case DIOWINDOWSTCPIPFSMSTATE_WAITINGTOREAD      : { struct timeval  waitd;
                                                               fd_set          read_flags;
                                                               fd_set          write_flags;
-                                                              
+
                                                               if(diostream->handlesocket==INVALID_SOCKET)
                                                                 {
                                                                   diostream->SetEvent(DIOWINDOWSTCPIPFSMEVENT_DISCONNECTING);

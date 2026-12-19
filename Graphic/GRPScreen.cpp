@@ -13,10 +13,10 @@
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
 * the rights to use, copy, modify, merge, publish, distribute, sublicense, and/ or sell copies of the Software,
 * and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
-* 
+*
 * The above copyright notice and this permission notice shall be included in all copies or substantial portions of
 * the Software.
-* 
+*
 * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO
 * THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.IN NO EVENT SHALL THE
 * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
@@ -506,7 +506,7 @@ bool GRPSCREEN::Create(bool show)
   screencanvas->SetHeight(this->GetHeight());
 
   screencanvas->Buffer_Create();
-      
+
   isactive = true;
 
   if(framerate) framerate->Reset();
@@ -1711,10 +1711,6 @@ bool GRPSCREEN::GetCFGChromesCursorPosition(int& uix, int& uiy)
 }
 
 
-
-
-
-
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         bool GRPSCREEN::UpdateCFGChromesAutoHide()
@@ -1826,7 +1822,8 @@ bool GRPSCREEN::UpdateCFGChromesAutoHide()
               if(skin_canvas) skin_canvas->InvalidateCompositionCaches();
 
               // Content under the band must repaint (absolute options menu sits in the caption strip).
-              GEN_USERINTERFACE.Elements_SetToRedrawForScreen(this, true /* exclude_chrome */);
+              // exclude_chrome
+              GEN_USERINTERFACE.Elements_SetToRedrawForScreen(this, true );
             }
            else
             {
@@ -1836,7 +1833,8 @@ bool GRPSCREEN::UpdateCFGChromesAutoHide()
 
               if(skin_canvas) skin_canvas->InvalidateCompositionCaches();
 
-              GEN_USERINTERFACE.Elements_SetToRedrawForScreen(this, true /* exclude_chrome */);
+              // exclude_chrome
+              GEN_USERINTERFACE.Elements_SetToRedrawForScreen(this, true );
               if(cfgchromeslayout) cfgchromeslayout->Elements_SetToRedraw();
             }
         }
@@ -2190,7 +2188,7 @@ bool GRPSCREEN::CreateViewport(XCHAR* ID, float posx, float posy, float width, f
       viewports.Add(viewport);
 
       #ifdef GRP_SCREEN_CUSTOMCHROMES_ACTIVE
-      
+
       if(viewports.GetSize() == 1) 
         {
           LoadCFGChromesLayout();
@@ -2257,7 +2255,7 @@ bool GRPSCREEN::UpdateViewports()
 
   // Focus frame is painted in the present path (PresentCanvasGDI / BlitGLES) with the exact
   // visible blit size — UpdateViewports must not stroke canvas edges that get cropped bottom-right.
-       
+
   if(Style_Is(GRPSCREENSTYLE_TRANSPARENT))
     {
       UpdateTransparent(screencanvas);      
@@ -2409,7 +2407,7 @@ GRP2DCANVAS* GRPSCREEN::GetScreenCanvas()
   return screencanvas;
 }
 
-    
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         bool GRPSCREEN::SetScreenCanvas(GRP2DCANVAS* screencanvas)
@@ -2513,7 +2511,7 @@ void GRPSCREEN::Clean()
   styles                  = GRPSCREENSTYLE_DEFAULT;
 
   rotation                = GRPSCREENROTATION_NONE;
-     
+
   framerate               = NULL; 
 
   screencanvas            = NULL;
@@ -2552,5 +2550,4 @@ void GRPSCREEN::Clean()
   cfgchromeslastclientheight = 0;
   #endif
 }
-
 

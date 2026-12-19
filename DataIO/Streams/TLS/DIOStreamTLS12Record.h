@@ -1,13 +1,13 @@
 /**-------------------------------------------------------------------------------------------------------------------
-*
+* 
 * @file       DIOStreamTLS12Record.h
-*
+* 
 * @class      DIOSTREAMTLS12RECORD
 * @brief      Data Input/Output Stream TLS 1.2 record protection class (RFC 5246 + RFC 5288 + RFC 7905)
 * @ingroup    DATAIO
-*
+* 
 * @copyright  EndoraSoft. All rights reserved.
-*
+* 
 * @cond
 * Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
@@ -23,7 +23,7 @@
 * TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 * SOFTWARE.
 * @endcond
-*
+* 
 * --------------------------------------------------------------------------------------------------------------------*/
 
 #pragma once
@@ -77,12 +77,10 @@ class DIOSTREAMTLS12RECORD
 
     void                                    Clean                                             ();
 
-    
-    
+
     bool                                    Nonce_Build                                       (DIOSTREAMTLSKEYSCHEDULE_DIRECTION direction, XBYTE* explicitnonce, XBUFFER& nonce);
 
-    
-    
+
     bool                                    AAD_Build                                         (XQWORD sequence, DIOSTREAMTLS_CONTENTTYPE contenttype, XWORD version, XWORD plainlength, XBUFFER& additionaldata);
 
     bool                                    Protect_OneRecord                                 (DIOSTREAMTLS_CONTENTTYPE contenttype, XBYTE* plain, XWORD size, XBUFFER& records);
@@ -97,8 +95,6 @@ class DIOSTREAMTLS12RECORD
     bool                                    isprotected[DIOSTREAMTLSKEYSCHEDULE_MAXDIRECTIONS];
     DIOSTREAMTLS_ALERT_DESCRIPTION          lastalertdescription;
 };
-
-
 
 
 /*---- INLINE FUNCTIONS + PROTOTYPES ---------------------------------------------------------------------------------*/

@@ -13,10 +13,10 @@
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
 * the rights to use, copy, modify, merge, publish, distribute, sublicense, and/ or sell copies of the Software,
 * and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
-* 
+*
 * The above copyright notice and this permission notice shall be included in all copies or substantial portions of
 * the Software.
-* 
+*
 * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO
 * THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.IN NO EVENT SHALL THE
 * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
@@ -29,7 +29,6 @@
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
 #include "GEN_Defines.h"
-
 
 
 /*---- INCLUDES ------------------------------------------------------------------------------------------------------*/
@@ -52,13 +51,10 @@
 #pragma comment(lib, "wbemuuid.lib")
 
 
-
 /*---- GENERAL VARIABLE ----------------------------------------------------------------------------------------------*/
 
 
-
 /*---- CLASS MEMBERS -------------------------------------------------------------------------------------------------*/
-
 
 
 /**-------------------------------------------------------------------------------------------------------------------
@@ -517,7 +513,7 @@ XWINDOWSWMIINTERFACE_RESULT* XWINDOWSWMIINTERFACE::DoQuery(XCHAR* query, XCHAR* 
                                                                 {
                                                                   (*resultstr) = (XCHAR*)val;
                                                                   result->GetResultsString()->Add(resultstr);
-                                                                  
+
                                                                 }
 
                                                               XVARIANT* resultvariant = GEN_NEW XVARIANT();
@@ -547,7 +543,7 @@ XWINDOWSWMIINTERFACE_RESULT* XWINDOWSWMIINTERFACE::DoQuery(XCHAR* query, XCHAR* 
                                                             }                                                        
                                                         }  
                                                         break;
-                                        
+
                                         case VT_I1    : { char data = vtprop.cVal;
 
                                                           XSTRING* resultstr = GEN_NEW XSTRING();
@@ -886,7 +882,8 @@ bool XWINDOWSWMIINTERFACE::NetWorkInterfaceEnable(int ID, bool enable)
 
   devicename.Format(NL("Win32_NetworkAdapter.DeviceID=\"%d\""), ID);
 
-  hres = psvc->ExecMethod(devicename.Get(), methodname, 0, NULL, NULL /*pClassInstance*/, &poutparams, NULL);
+  // pClassInstance
+  hres = psvc->ExecMethod(devicename.Get(), methodname, 0, NULL, NULL , &poutparams, NULL);
   if(FAILED(hres)) status = false;
 
   SysFreeString(classname);
@@ -918,7 +915,7 @@ bool XWINDOWSWMIINTERFACE::NetWorkInterfaceSetMetric(int ID, int metric)
   IWbemLocator*   ploc = NULL;
   HRESULT         hres;
   bool            status = true;
-  
+
 
   hres = CoCreateInstance(CLSID_WbemLocator, 0, CLSCTX_INPROC_SERVER, IID_IWbemLocator, (LPVOID *) &ploc);
   if(FAILED(hres)) return false;
@@ -959,7 +956,7 @@ bool XWINDOWSWMIINTERFACE::NetWorkInterfaceSetMetric(int ID, int metric)
       return false;
     }
 
-  
+
   // Execute Method
 
   BSTR              methodname = SysAllocString(L"SetIPConnectionMetric");
@@ -973,12 +970,12 @@ bool XWINDOWSWMIINTERFACE::NetWorkInterfaceSetMetric(int ID, int metric)
   hres = psvc->GetObject(classname, 0, NULL, &pclass, NULL);
 
   hres = pclass->GetMethod(methodname, 0, &pinparams, NULL);  
- 
+
   devicename.Format(NL("Win32_NetWorkAdapterConfiguration.Index=\"%d\""), ID);
 
   hres = pclass->SpawnInstance(0, &pinparams);
   if(FAILED(hres)) status = false;
-  	
+
   if(status)
     {
       VARIANT vararg;
@@ -993,7 +990,7 @@ bool XWINDOWSWMIINTERFACE::NetWorkInterfaceSetMetric(int ID, int metric)
 
 	    hres = pinparams->Put(L"IPConnectionMetric", 0, &vararg, CIM_UINT32);
       if(FAILED(hres)) status = false;
-  	
+
       if(status)
         {
           hres = psvc->ExecMethod(devicename.Get(), methodname, 0, NULL, pinparams, &poutparams, NULL); 
@@ -1004,7 +1001,7 @@ bool XWINDOWSWMIINTERFACE::NetWorkInterfaceSetMetric(int ID, int metric)
         }       
     }
 
-  
+
   SysFreeString(classname);
   SysFreeString(methodname);
 
@@ -1119,7 +1116,7 @@ bool XWINDOWSWMIINTERFACE::NetWorkInterfaceSetMetric(int metric)
       			}
 
 			    unsigned int index = vtPropIndex.lVal;
-          
+
     			VariantClear(&vtPropIndex);
 
 
@@ -1139,7 +1136,7 @@ bool XWINDOWSWMIINTERFACE::NetWorkInterfaceSetMetric(int metric)
 			      }
 
 			    unsigned int IPConnectionMetric = vtProp.lVal;
-          
+
 			    VariantClear(&vtProp);
 
 
@@ -1164,7 +1161,6 @@ bool XWINDOWSWMIINTERFACE::NetWorkInterfaceSetMetric(int metric)
 
 			    VariantClear(&vtProp);
 
-         
 
           XTRACE_PRINTCOLOR(XTRACE_COLOR_BLUE, NL("Index [%2d] Metric [%2d] [%s] "), index, IPConnectionMetric, description_str.Get());			 
 
@@ -1207,7 +1203,6 @@ bool XWINDOWSWMIINTERFACE::NetWorkInterfaceSetMetric(int metric)
 			      }
 
 
-  
 			    // Set up the query string with the adapter index we obtained above.
 
           XSTRING indextext;
@@ -1231,7 +1226,7 @@ bool XWINDOWSWMIINTERFACE::NetWorkInterfaceSetMetric(int metric)
           varArg1.vt    = VT_I4;
           varArg1.iVal = metric;
 
-          
+
 			    hr = pInInst->Put(L"IPConnectionMetric", 0, &varArg1, CIM_UINT32);
 			    if(FAILED(hr))
 			      {
@@ -1245,7 +1240,7 @@ bool XWINDOWSWMIINTERFACE::NetWorkInterfaceSetMetric(int metric)
               XTRACE_PRINTCOLOR(XTRACE_COLOR_RED, NL("executing SetIPConnectionMetric. Error code [0x%08X]"), hr);							      				      
 				      break;
 			      }
-    
+
 
 			    // Get the EnableStatic method return value 
 
@@ -1271,7 +1266,7 @@ bool XWINDOWSWMIINTERFACE::NetWorkInterfaceSetMetric(int metric)
 
 			    pObj->Release();    // Release objects not owned.            
 		    }
-      
+
       XTRACE_PRINTCOLOR(XTRACE_COLOR_BLUE, NL("Number of objects returned is %d"), uTotal);    
 	  }
    else
@@ -1283,7 +1278,7 @@ bool XWINDOWSWMIINTERFACE::NetWorkInterfaceSetMetric(int metric)
 
   pSvc->Release();
   pLoc->Release();     
-     
+
 	return 0;   // Program successfully completed.
 }
 
@@ -1363,6 +1358,4 @@ void XWINDOWSWMIINTERFACE::Clean()
 {
 
 }
-
-
 

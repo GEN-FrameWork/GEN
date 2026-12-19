@@ -13,10 +13,10 @@
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
 * the rights to use, copy, modify, merge, publish, distribute, sublicense, and/ or sell copies of the Software,
 * and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
-* 
+*
 * The above copyright notice and this permission notice shall be included in all copies or substantial portions of
 * the Software.
-* 
+*
 * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO
 * THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.IN NO EVENT SHALL THE
 * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
@@ -29,7 +29,6 @@
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
 #include "GEN_Defines.h"
-
 
 
 /*---- INCLUDES ------------------------------------------------------------------------------------------------------*/
@@ -48,16 +47,12 @@
 #include "GRPVectorFileDXFEntityObjText.h"
 
 
-
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
 #include "GEN_Control.h"
 
 
-
-
 /*---- GENERAL VARIABLE ----------------------------------------------------------------------------------------------*/
-
 
 
 /*---- CLASS MEMBERS -------------------------------------------------------------------------------------------------*/
@@ -113,7 +108,7 @@ GRPVECTORFILEDXFENTITYOBJ* GRPVECTORFILEDXFENTITYOBJ::CreateInstance(GRPVECTORFI
   {
     XCHAR*                          entityname;
     GRPVECTORFILEDXFENTITYOBJTYPE   objtype;
-   
+
   } ENTITY2CLASS;
 
   ENTITY2CLASS                entity2class[] = {  { NL("3DFACE")           , GRPVECTORFILEDXFENTITYOBJTYPE_3DFACE         },
@@ -130,7 +125,7 @@ GRPVECTORFILEDXFENTITYOBJ* GRPVECTORFILEDXFENTITYOBJ::CreateInstance(GRPVECTORFI
                                                };
 
   GRPVECTORFILEDXFENTITYOBJ*  entityobj     = NULL; 
-  
+
   if(!entity) 
     {
       return entityobj;
@@ -162,7 +157,7 @@ GRPVECTORFILEDXFENTITYOBJ* GRPVECTORFILEDXFENTITYOBJ::CreateInstance(GRPVECTORFI
     {
       entityobj->ApplyData(entity);
     }
-  
+
   return entityobj;
 }
 
@@ -270,7 +265,7 @@ int GRPVECTORFILEDXFENTITYOBJ::GetTypeSpace()
 {
   return typespace;
 }
- 
+
 
 /**-------------------------------------------------------------------------------------------------------------------
 * 
@@ -300,8 +295,8 @@ bool GRPVECTORFILEDXFENTITYOBJ::GetVisibility()
 {
   return visibility;
 }
-      
-     
+
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         void GRPVECTORFILEDXFENTITYOBJ::SetVisibility(bool visibility)
@@ -331,7 +326,7 @@ void GRPVECTORFILEDXFENTITYOBJ::SetVisibility(bool visibility)
 bool GRPVECTORFILEDXFENTITYOBJ::ApplyData(GRPVECTORFILEDXFENTITY* entity)
 {
   GRPVECTORFILEDXFVALUE* value;
-   
+
   value = GetDataValue(NL("G_LAYER_NAME"), entity);   
   if(value) 
     {
@@ -447,7 +442,7 @@ GRPVECTORFILEDXFVALUE* GRPVECTORFILEDXFENTITYOBJ::GetDataValue(XCHAR* name, GRPV
 void GRPVECTORFILEDXFENTITYOBJ::Clean()
 {
   type        = GRPVECTORFILEDXFENTITYOBJTYPE_UNKNOWN;
-  
+
   nametype.Empty();
   layername.Empty();
   linetypename.Empty();

@@ -13,10 +13,10 @@
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
 * the rights to use, copy, modify, merge, publish, distribute, sublicense, and/ or sell copies of the Software,
 * and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
-* 
+*
 * The above copyright notice and this permission notice shall be included in all copies or substantial portions of
 * the Software.
-* 
+*
 * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO
 * THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.IN NO EVENT SHALL THE
 * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
@@ -36,7 +36,6 @@
 #include "DIOGPIO.h"
 
 #include "DIODisplayDevice.h"
-
 
 
 /*---- DEFINES & ENUMS  ----------------------------------------------------------------------------------------------*/
@@ -157,21 +156,17 @@ enum DIOSPILCDDISPLAYPCF8833_TYPE
 #define DIOSPILCDDISPLAYPCF8833_COLOR_ORANGE                     DIOSPILCDDISPLAYPCF8833_RGB444(255,165,0)
 #define DIOSPILCDDISPLAYPCF8833_COLOR_PINK                       DIOSPILCDDISPLAYPCF8833_RGB444(255,192,203)
 
-/*
-#define DIOSPILCDDISPLAYPCF8833_COLOR_WHITE                      0xFFF0
-#define DIOSPILCDDISPLAYPCF8833_COLOR_BLACK                      0x0000
-#define DIOSPILCDDISPLAYPCF8833_COLOR_RED                        0xF000
-#define DIOSPILCDDISPLAYPCF8833_COLOR_GREEN                      0x0F00
-#define DIOSPILCDDISPLAYPCF8833_COLOR_BLUE                       0x00F0
-#define DIOSPILCDDISPLAYPCF8833_COLOR_CYAN                       0x0FF0
-#define DIOSPILCDDISPLAYPCF8833_COLOR_MAGENTA                    0xF0F0
-#define DIOSPILCDDISPLAYPCF8833_COLOR_YELLOW                     0xFF00
-#define DIOSPILCDDISPLAYPCF8833_COLOR_BROWN                      0xB220
-#define DIOSPILCDDISPLAYPCF8833_COLOR_ORANGE                     0xFA00
-#define DIOSPILCDDISPLAYPCF8833_COLOR_PINK                       0xF6A0
-*/
-
-
+// #define DIOSPILCDDISPLAYPCF8833_COLOR_WHITE                      0xFFF0
+// #define DIOSPILCDDISPLAYPCF8833_COLOR_BLACK                      0x0000
+// #define DIOSPILCDDISPLAYPCF8833_COLOR_RED                        0xF000
+// #define DIOSPILCDDISPLAYPCF8833_COLOR_GREEN                      0x0F00
+// #define DIOSPILCDDISPLAYPCF8833_COLOR_BLUE                       0x00F0
+// #define DIOSPILCDDISPLAYPCF8833_COLOR_CYAN                       0x0FF0
+// #define DIOSPILCDDISPLAYPCF8833_COLOR_MAGENTA                    0xF0F0
+// #define DIOSPILCDDISPLAYPCF8833_COLOR_YELLOW                     0xFF00
+// #define DIOSPILCDDISPLAYPCF8833_COLOR_BROWN                      0xB220
+// #define DIOSPILCDDISPLAYPCF8833_COLOR_ORANGE                     0xFA00
+// #define DIOSPILCDDISPLAYPCF8833_COLOR_PINK                       0xF6A0
 
 
 /*---- CLASS ---------------------------------------------------------------------------------------------------------*/
@@ -211,11 +206,5 @@ class DIOSPILCDDISPLAYPCF8833 : public DIODISPLAYDEVICE, public DIODEVICESPI
 };
 
 
-
-
 /*---- INLINE FUNCTIONS + PROTOTYPES ---------------------------------------------------------------------------------*/
-
-
-
-
 

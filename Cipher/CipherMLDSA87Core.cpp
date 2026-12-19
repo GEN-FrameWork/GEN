@@ -1,13 +1,13 @@
 /**-------------------------------------------------------------------------------------------------------------------
-*
+* 
 * @file       CipherMLDSA87Core.cpp
-*
+* 
 * @class      CIPHERMLDSA87CORE
 * @brief      ML-DSA-87 (FIPS 204) core
 * @ingroup    CIPHER
-*
+* 
 * @copyright  EndoraSoft. All rights reserved.
-*
+* 
 * @cond
 * Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
@@ -23,7 +23,7 @@
 * TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 * SOFTWARE.
 * @endcond
-*
+* 
 * --------------------------------------------------------------------------------------------------------------------*/
 
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
@@ -31,17 +31,14 @@
 #include "GEN_Defines.h"
 
 
-
 /*---- INCLUDES ------------------------------------------------------------------------------------------------------*/
 
 #include "CipherMLDSA87Core.h"
 
 
-
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
 #include "GEN_Control.h"
-
 
 
 /*---- GENERAL VARIABLE ----------------------------------------------------------------------------------------------*/
@@ -51,7 +48,6 @@ static const CIPHERMLDSA_LEVEL CIPHERMLDSA87CORE_level =
   8, 7, 2, 60, 120, 1 << 19, (CIPHERMLDSA_Q - 1) / 32, 75, 64,
   CIPHERMLDSA87_PUBLICKEYSIZE, CIPHERMLDSA87_PRIVATEKEYSIZE, CIPHERMLDSA87_SIGNATURESIZE
 };
-
 
 
 /*---- CLASS MEMBERS -------------------------------------------------------------------------------------------------*/

@@ -13,10 +13,10 @@
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
 * the rights to use, copy, modify, merge, publish, distribute, sublicense, and/ or sell copies of the Software,
 * and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
-* 
+*
 * The above copyright notice and this permission notice shall be included in all copies or substantial portions of
 * the Software.
-* 
+*
 * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO
 * THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.IN NO EVENT SHALL THE
 * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
@@ -33,7 +33,6 @@
 #include "XBase.h"
 #include "XVector.h"
 #include "XSystem.h"
-
 
 
 /*---- DEFINES & ENUMS  ----------------------------------------------------------------------------------------------*/
@@ -92,13 +91,13 @@ class DIOGPIO_ENTRY
 
     XWORD                               GetMode                         ();    
     void                                SetMode                         (XWORD mode);    
- 
+
     DIOGPIO_PULLMODE                    GetPullMode                     ();    
     void                                SetPullMode                     (DIOGPIO_PULLMODE pullmode);  
 
     DIOGPIO_INT_FUNCPTR                 GetIntFunctionPointer           ();
     void                                SetIntFunctionPointer           (DIOGPIO_INT_FUNCPTR int_funcptr);
-    
+
     void*                               GetIntParamPointer              ();
     void                                SetIntParamPointer              (void* int_paramptr);
 
@@ -109,7 +108,7 @@ class DIOGPIO_ENTRY
     void                                SetIntPriority                  (XDWORD int_priority);
 
     void                                DebugTrace                      ();
- 
+
   private:
 
     XDWORD                              ID;
@@ -123,7 +122,7 @@ class DIOGPIO_ENTRY
     void*                               int_paramptr;
     XDWORD                              int_IRQ;
     XDWORD                              int_priority;        
-                                                                   
+
     void                                Clean                           ();
 };
 
@@ -142,7 +141,7 @@ class DIOGPIO
     DIOGPIO_ENTRY*                      GPIOEntry_CreateByPin           (XDWORD ID, XWORD pin, DIOGPIO_PINSGROUP group = DIOGPIO_PINSGROUP_NONE);  
     DIOGPIO_ENTRY*                      GPIOEntry_CreateByGPIO          (XDWORD ID, XQWORD GPIO);  
     DIOGPIO_ENTRY*                      GPIOEntry_Create                (XDWORD ID, XWORD pin, XQWORD GPIO);  
-    
+
     DIOGPIO_ENTRY*                      GPIOEntry_GetByID               (XDWORD ID);
     DIOGPIO_ENTRY*                      GPIOEntry_GetByPin              (XWORD pin, DIOGPIO_PINSGROUP group = DIOGPIO_PINSGROUP_NONE);    
     DIOGPIO_ENTRY*                      GPIOEntry_GetInterruptByPin     (XWORD pin);    
@@ -176,15 +175,9 @@ class DIOGPIO
     static DIOGPIO*                     instance;
 
     XVECTOR<DIOGPIO_ENTRY*>             GPIOentrys;
- 
+
 };
 
 
-
-
 /*---- INLINE FUNCTIONS + PROTOTYPES ---------------------------------------------------------------------------------*/
-
-
-
-
 

@@ -1,13 +1,13 @@
 /**-------------------------------------------------------------------------------------------------------------------
-*
+* 
 * @file       CipherPEMCodec.cpp
-*
+* 
 * @class      CIPHERPEMCODEC
 * @brief      Cipher PEM/DER private key codec class
 * @ingroup    CIPHER
-*
+* 
 * @copyright  EndoraSoft. All rights reserved.
-*
+* 
 * @cond
 * Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
@@ -23,13 +23,12 @@
 * TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 * SOFTWARE.
 * @endcond
-*
+* 
 * --------------------------------------------------------------------------------------------------------------------*/
 
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
 #include "GEN_Defines.h"
-
 
 
 /*---- INCLUDES ------------------------------------------------------------------------------------------------------*/
@@ -46,12 +45,9 @@
 #include <string.h>
 
 
-
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
 #include "GEN_Control.h"
-
-
 
 
 /*---- GENERAL VARIABLE ----------------------------------------------------------------------------------------------*/
@@ -126,8 +122,6 @@ bool CIPHERPEMCODEC::DER_ReadInteger(XBYTE* data, XDWORD size, XDWORD& index, XM
 }
 
 
-
-
 /**-------------------------------------------------------------------------------------------------------------------
 *
 * @fn         bool CIPHERPEMCODEC::IsPEM(XBUFFER& filedata)
@@ -161,7 +155,6 @@ bool CIPHERPEMCODEC::IsPEM(XBUFFER& filedata)
 
   return true;
 }
-
 
 
 /**-------------------------------------------------------------------------------------------------------------------
@@ -460,10 +453,6 @@ bool CIPHERPEMCODEC::PKCS8PrivateKey_Decode(XBUFFER& der, bool& isrsa, bool& ise
 }
 
 
-
-
-
-
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         bool CIPHERPEMCODEC::PKCS8EncryptedPrivateKey_Decode(XBUFFER& der, XSTRING& password, XSECUREBUFFER& privatekeyinfo)
@@ -692,9 +681,6 @@ error:
 }
 
 
-
-
-
 /*---- CLASS MEMBERS -------------------------------------------------------------------------------------------------*/
 
 
@@ -741,6 +727,7 @@ bool CIPHERPEMCODEC::DER_ReadLength(XBYTE* data, XDWORD size, XDWORD& index, XDW
   return (length <= (size - index));
 }
 
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         bool CIPHERPEMCODEC::CIPHERPEMCODEC_IntegerToDWORD(XBYTE* data, XDWORD size, XDWORD& value)
@@ -761,6 +748,7 @@ bool CIPHERPEMCODEC::CIPHERPEMCODEC_IntegerToDWORD(XBYTE* data, XDWORD size, XDW
   for(XDWORD c=0; c<size; c++) value = (value << 8) | data[c];
   return true;
 }
+
 
 /**-------------------------------------------------------------------------------------------------------------------
 * 
@@ -835,6 +823,7 @@ bool CIPHERPEMCODEC::CIPHERPEMCODEC_PBKDF2(XBUFFER& password, XBUFFER& salt, XDW
   return true;
 }
 
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         bool CIPHERPEMCODEC::CIPHERPEMCODEC_DERLength(XBUFFER& output, XDWORD length)
@@ -854,6 +843,7 @@ bool CIPHERPEMCODEC::CIPHERPEMCODEC_DERLength(XBUFFER& output, XDWORD length)
   if(!output.Add((XBYTE)(0x80|n)))return false; return output.Add(bytes+4-n, n);
 }
 
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         bool CIPHERPEMCODEC::CIPHERPEMCODEC_DERWrap(XBYTE tag, XBUFFER& content, XBUFFER& output)
@@ -871,6 +861,7 @@ bool CIPHERPEMCODEC::CIPHERPEMCODEC_DERWrap(XBYTE tag, XBUFFER& content, XBUFFER
 {
   return output.Add(tag)&&CIPHERPEMCODEC::CIPHERPEMCODEC_DERLength(output, content.GetSize())&&output.Add(content);
 }
+
 
 /**-------------------------------------------------------------------------------------------------------------------
 * 
@@ -921,6 +912,7 @@ bool CIPHERPEMCODEC::CIPHERPEMCODEC_PKCS12SafeContents(XBUFFER& safe, XSTRING& p
   return true;
 }
 
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         HASH* CIPHERPEMCODEC::CIPHERPEMCODEC_HashCreate(HASHTYPE type)
@@ -943,6 +935,7 @@ HASH* CIPHERPEMCODEC::CIPHERPEMCODEC_HashCreate(HASHTYPE type)
                    default:return NULL;
     }
 }
+
 
 /**-------------------------------------------------------------------------------------------------------------------
 * 
@@ -983,6 +976,7 @@ bool CIPHERPEMCODEC::CIPHERPEMCODEC_PKCS12KDF(XSTRING& password, XBYTE id, XBUFF
     }
   passwordbytes.SecureDelete();I.SecureDelete();GEN_DELETE hash;if(!status)output.SecureDelete();return status;
 }
+
 
 /**-------------------------------------------------------------------------------------------------------------------
 * 

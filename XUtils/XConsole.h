@@ -13,10 +13,10 @@
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
 * the rights to use, copy, modify, merge, publish, distribute, sublicense, and/ or sell copies of the Software,
 * and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
-* 
+*
 * The above copyright notice and this permission notice shall be included in all copies or substantial portions of
 * the Software.
-* 
+*
 * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO
 * THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.IN NO EVENT SHALL THE
 * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
@@ -41,7 +41,7 @@ enum XCONSOLE_SYMBOLSUSED
   XCONSOLE_SYMBOLSUSED_NOTCONSOLE        = 0 ,  
   XCONSOLE_SYMBOLSUSED_UNKNWON               , 
   XCONSOLE_SYMBOLSUSED_NOTSUPPORTED          , 
-  
+
   XCONSOLE_SYMBOLSUSED_CODEPAGE_437          ,
   XCONSOLE_SYMBOLSUSED_CODEPAGE_850          ,     
   XCONSOLE_SYMBOLSUSED_CODEPAGE_852          ,     
@@ -90,8 +90,6 @@ class XCONSOLE
     virtual bool                    IsHide                        ();
     virtual bool                    UnHide                        ();
 
-    // Window-manager input focus (not tty attributes). Used after Screen_SetFocus /
-    // UI automation so keys return to the console that hosts ActionScriptQA.
     virtual bool                    Get_InputFocus                (void*& handle);
     virtual bool                    Set_InputFocus                (void* handle);
     virtual bool                    Set_Focus                     ();
@@ -119,10 +117,7 @@ class XCONSOLE
 };
 
 
-
 /*---- INLINE FUNCTIONS + PROTOTYPES ---------------------------------------------------------------------------------*/
 
 XCONSOLE_SYMBOLSUSED Console_GetSymbolsUsed();
-
-
 

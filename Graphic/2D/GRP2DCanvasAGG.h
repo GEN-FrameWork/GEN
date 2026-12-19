@@ -13,10 +13,10 @@
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
 * the rights to use, copy, modify, merge, publish, distribute, sublicense, and/ or sell copies of the Software,
 * and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
-* 
+*
 * The above copyright notice and this permission notice shall be included in all copies or substantial portions of
 * the Software.
-* 
+*
 * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO
 * THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.IN NO EVENT SHALL THE
 * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
@@ -31,14 +31,14 @@
 
 /*---- AGG ANTI-ALIASING / QUALITY TUNING ----------------------------------------------------------------------------*/
 
-// Ajustes globales de calidad para AGG.
+// Global AGG quality settings.
 //
-// Valores recomendados para empezar:
+// Recommended starting values:
 //   Balanced:  curve=8.0,  gamma=1.25, min_width=0.50, smoother_width=0.50
 //   AA_MAX:    curve=32.0, gamma=1.50, min_width=1.00, smoother_width=1.00
 //
-// Nota: GRP2DCANVASAGG_AA_GAMMA_POWER = 1.0 es el comportamiento neutro/lineal.
-// No usar 0.0 como valor "neutro" porque gamma_power(0.0) elimina visualmente parte del AA.
+// Note: GRP2DCANVASAGG_AA_GAMMA_POWER = 1.0 is the neutral/linear behavior.
+// Do not use 0.0 as the "neutral" value because gamma_power(0.0) visually removes part of the AA.
 
 #ifndef GRP2DCANVASAGG_AA_CURVE_APPROXIMATION_SCALE
 #define GRP2DCANVASAGG_AA_CURVE_APPROXIMATION_SCALE             8.0
@@ -118,12 +118,9 @@
 #include "GRPFrameRate.h"
 
 
-
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
 #include "GEN_Control.h"
-
-
 
 
 /*---- DEFINES & ENUMS  ----------------------------------------------------------------------------------------------*/
@@ -378,13 +375,11 @@ class GRP2DCANVASAGG: public GRP2DCANVAS
                                                                                       return false;
                                                                                     }
 
-                                                                                  // Buffer_Delete wiped the glyph; re-bind the last selected built-in raster face (e.g. after
-                                                                                  // minimize/restore WM_SIZE → UpdateSize) so DrawFramerate / RasterFont_* do not hit m_font==NULL.
                                                                                   if(!rasterfont_selected.IsEmpty())
                                                                                     {
                                                                                       RasterFont_Select(rasterfont_selected.Get());
                                                                                     }
-                                                                                  
+
                                                                                   SetClipBox((double)0.0f, (double)0.0f, (double)(width-1), (double)(height-1));
 
                                                                                   return true;
@@ -417,8 +412,6 @@ class GRP2DCANVASAGG: public GRP2DCANVAS
                                                                                       rasterglyph = NULL;
                                                                                     }
 
-                                                                                  // Framerate overlay bitmap outlives Buffer_Delete otherwise: minimize/WM_SIZE recreates
-                                                                                  // the AGG glyph with m_font==NULL, then ReleaseDrawFramerate → RasterFont_GetHeight crashes.
                                                                                   if(framerate_bitmap)
                                                                                     {
                                                                                       GEN_DELETE framerate_bitmap;
@@ -526,16 +519,14 @@ class GRP2DCANVASAGG: public GRP2DCANVAS
                                                                                       AGG_SOLIDFILL_END
                                                                                     }
 
-                                                                                  // Skip outline when line colour is fully transparent (border-width 0 path sets
-                                                                                  // rgba 0,0,0,0). blend_hline with a=0 still wrote a dark fringe on some buffers.
                                                                                   COLORTYPE linec = renderer_primitives->line_color();
                                                                                   if(linec.a == 0) return;
-                                                                                    
+
                                                                                   if(linewidth <= 1.0)
                                                                                     {
 
                                                                                       AGG_SOLIDFILL_INI
-                                                                                      
+
                                                                                       renderer_base->blend_hline((int)x1, (int)y1, (int)x2, linec, 255);
                                                                                       renderer_base->blend_vline((int)x2, (int)y1, (int)y2, linec, 255);
                                                                                       renderer_base->blend_hline((int)x1, (int)y2, (int)x2, linec, 255);
@@ -578,7 +569,7 @@ class GRP2DCANVASAGG: public GRP2DCANVAS
                                                                                     {
                                                                                       renderer_primitives->ellipse((int)x, (int)y, (int)rx, (int)ry);
                                                                                     }
-                                                                                   
+
                                                                                   if(linewidth > 1.0f)
                                                                                     {
                                                                                       AGG_OUTLINE_INI
@@ -712,7 +703,7 @@ class GRP2DCANVASAGG: public GRP2DCANVAS
                                                                                       AGG_SOLIDFILL_END
                                                                                     }
                                                                                 }
-                                                                                  
+
     void                                                                        PathGradientBuildStorage          (GRP2DPATH& path, agg::path_storage& ps)
                                                                                 {
                                                                                   for(XDWORD c=0; c<path.GetSize(); c++)
@@ -986,7 +977,6 @@ class GRP2DCANVASAGG: public GRP2DCANVAS
 
     void                                                                        RoundRect                         (double x1, double y1, double x2, double y2, double radius, bool isfill = false)
                                                                                 {
-                                                                                  // Normalize so AGG's rounded_rect always sees min..max (GEN often passes y-bottom first).
                                                                                   double minx = (x1 < x2) ? x1 : x2;
                                                                                   double maxx = (x1 < x2) ? x2 : x1;
                                                                                   double miny = (y1 < y2) ? y1 : y2;
@@ -1002,20 +992,6 @@ class GRP2DCANVASAGG: public GRP2DCANVAS
                                                                                   double lw = linewidth;
                                                                                   if(lw < 0.0) lw = 0.0;
 
-                                                                                  // CORNER SPIKES FIX: never stroke rounded_rect via rasterizer_outline_aa / conv_stroke
-                                                                                  // for OPAQUE fills. Both leave dark "picos" in the AABB corner tips (AA against black /
-                                                                                  // miter fringes). Instead paint the border as a filled outer rounded rect in the line
-                                                                                  // colour, then punch the interior with a slightly smaller rounded rect in the fill colour.
-                                                                                  //
-                                                                                  // OUTER EDGE: use the BINARY (non-AA) solid renderer. AA of gold/fill against a leftover
-                                                                                  // black destination produces the visible "pico negro" (e.g. 0D1117 fringe). Bin coverage
-                                                                                  // is all-or-nothing so tips outside the arc stay untouched (true backdrop) and the border
-                                                                                  // has no dark AA fringe. Inner fill keeps AA so the panel body stays smooth.
-                                                                                  //
-                                                                                  // ALPHA FILL FIX (UI_Message frosted panels color="black,N"): the opaque line-colour
-                                                                                  // underpaint + translucent fill blends to an opaque mid-gray (black,50 over white =>
-                                                                                  // RGB 128,a=255) and kills UpdateLayeredWindow per-pixel alpha. For translucent fills,
-                                                                                  // paint the body first, then stroke the border on top — never underpaint with opaque ink.
                                                                                   COLORTYPE fillc = renderer_primitives->fill_color();
                                                                                   COLORTYPE linec = renderer_primitives->line_color();
                                                                                   bool      translucent_fill = isfill && (fillc.a > 0) && (fillc.a < 255);
@@ -1088,7 +1064,6 @@ class GRP2DCANVASAGG: public GRP2DCANVAS
                                                                                     }
                                                                                   else if(isfill)
                                                                                     {
-                                                                                      // Fill-only: same pico risk on the outer arc — bin coverage keeps tips as backdrop.
                                                                                       AGG_SOLIDFILL_INI
 
                                                                                       ren_bin.color(fillc);
@@ -1103,9 +1078,6 @@ class GRP2DCANVASAGG: public GRP2DCANVAS
 
     GRPBITMAP*                                                                  GetBitmap                         (double x, double y, double width, double height)
                                                                                 {
-                                                                                  // Clamp to the pixel buffer — NOT the AGG clip box. Clip-derived sizes + the old
-                                                                                  // "y<0 → skip dest rows without init" path invented phosphor-lime / blood-red poison
-                                                                                  // (combo underlay, TextBackdrop). Intersection shrink is the safe local-capture API.
                                                                                   const int buf_w = (int)GetWidth();
                                                                                   const int buf_h = (int)GetHeight();
                                                                                   if(buf_w <= 0 || buf_h <= 0) return NULL;
@@ -1144,7 +1116,6 @@ class GRP2DCANVASAGG: public GRP2DCANVAS
                                                                                   for(int row = 0; row < bitmapheight; row++)
                                                                                     {
                                                                                       XBYTE* dst = (XBYTE*)bitmapbuffer->row_ptr(row);
-                                                                                      // Clear then copy so no uninitialised dest rows survive a partial blit.
                                                                                       memset(dst, 0, (size_t)sizeline);
                                                                                       memcpy(dst, (XBYTE*)rbuffer.row_ptr(src_y0 + row) + src_byte, (size_t)sizeline);
                                                                                     }
@@ -1226,8 +1197,6 @@ class GRP2DCANVASAGG: public GRP2DCANVAS
                                                                                 {
                                                                                   if(!bitmap) return;
 
-                                                                                  // cover must be 255: AGG blend_pixel multiplies source alpha by cover, so passing
-                                                                                  // color->a as cover squares alpha and crushes soft edges (aqua PNG bubbles, SVG AA).
                                                                                   COLORTYPE* color;
 
                                                                                   for(XDWORD yb = 0; yb<bitmap->GetHeight(); yb++)
@@ -1249,8 +1218,6 @@ class GRP2DCANVASAGG: public GRP2DCANVAS
                                                                                 {
                                                                                   if(!bitmap) return;
 
-                                                                                  // Same cover=255 rule as PutBitmap. Scale the pixel's own alpha when the caller asks
-                                                                                  // for an overall fade (alpha < 100); never feed that product back as cover.
                                                                                   COLORTYPE* color;
                                                                                   COLORTYPE  scaled;
 
@@ -1367,7 +1334,6 @@ class GRP2DCANVASAGG: public GRP2DCANVAS
 
     double                                                                      RasterFont_GetHeight              ()
                                                                                 {
-                                                                                   // AGG glyph_raster_bin::height() is m_font[0] — crash if Buffer_Create left m_font NULL.
                                                                                    if(!rasterglyph || !rasterglyph->font()) return 0;
 
                                                                                    return rasterglyph->height();
@@ -1409,9 +1375,9 @@ class GRP2DCANVASAGG: public GRP2DCANVAS
                                                                                     }
 
                                                                                   XBUFFER charstr;
-                                                                                  
+
                                                                                   fontnamefile.ConvertToASCII(charstr);       
-                                                                                  
+
                                                                                   vectorfont_namefile = charstr;     
 
                                                                                   status = vectorfont_engine.load_font(charstr.GetPtrChar(), 0, gren);
@@ -1420,19 +1386,15 @@ class GRP2DCANVASAGG: public GRP2DCANVAS
                                                                                     {
                                                                                       vectorfont_pathfile = fontnamefile;
 
-                                                                                      // load_font applies engine m_height/m_width; canvas SetSize may have
-                                                                                      // updated config without touching the engine yet — sync so the new
-                                                                                      // face matches the widget size (console 11 / tree 12 / CJK stack).
                                                                                       double h = vectorfont_config.GetHeight();
                                                                                       double w = vectorfont_config.GetWidth();
                                                                                       if(h > 0.0) vectorfont_engine.height(h);
                                                                                       if(w > 0.0) vectorfont_engine.width(w);
                                                                                     }
-                                                                                  
+
                                                                                   return status;    
                                                                                 }
 
-    // Phase 5: FreeType maps missing codepoints to glyph index 0 (.notdef).
     bool                                                                        VectorFont_HasChar                (XDWORD codepoint)
                                                                                 {
                                                                                   if((codepoint == (XDWORD)_C(' ')) ||
@@ -1443,18 +1405,11 @@ class GRP2DCANVASAGG: public GRP2DCANVAS
                                                                                       return true;
                                                                                     }
 
-                                                                                  // Fast path: UI Latin faces always have Basic Latin. Avoid a FreeType round-trip
-                                                                                  // per ASCII codepoint on every Print/GetWidth.
                                                                                   if(codepoint >= 0x20 && codepoint <= 0x7E) return true;
 
-                                                                                  // Presence only (FT_Get_Char_Index). prepare_glyph Load+Render belongs to
-                                                                                  // the glyph cache path used by Print/GetWidth — not to stack face probing.
-                                                                                  // Same contract as before: true iff glyph_index != 0 (.notdef => false).
                                                                                   return vectorfont_engine.has_char((unsigned)codepoint);
                                                                                 }
-                                              
-    // Measure with Unicode codepoints (same as VectorFont_Print). ConvertToASCII + byte walk
-    // collapses CJK to 0 advance → PrintStack draws every glyph on the same X.
+
     double                                                                      VectorFont_GetWidth               (XCHAR* string)
                                                                                 {
                                                                                   double x        = 0;
@@ -1485,7 +1440,7 @@ class GRP2DCANVASAGG: public GRP2DCANVAS
                                                                                             {
                                                                                               vectorfont_manager->add_kerning(&x, &y);
                                                                                             }
-                                                                                                                                                                              
+
                                                                                           vectorfont_manager->init_embedded_adaptors(glyph, x, y);   
                                                                                           _width += glyph->advance_x;
                                                                                           x      += glyph->advance_x;
@@ -1494,7 +1449,7 @@ class GRP2DCANVASAGG: public GRP2DCANVAS
                                                                                     }
 
                                                                                   AGG_SOLIDFILL_END
-                                                                                  
+
                                                                                   return _width;                      
                                                                                 }
 
@@ -1526,7 +1481,7 @@ class GRP2DCANVASAGG: public GRP2DCANVAS
                                                                                             {
                                                                                               vectorfont_manager->add_kerning(&x, &y);
                                                                                             }
-                                                                                                                                                                              
+
                                                                                           vectorfont_manager->init_embedded_adaptors(glyph, x, y);   
 
                                                                                           if(character != _C(' '))
@@ -1554,27 +1509,25 @@ class GRP2DCANVASAGG: public GRP2DCANVAS
     bool                                                                        VectorFont_Print                  (double _x, double _y, XCHAR* _outstring)
                                                                                 {
                                                                                   XSTRING outstring;
-                                                                                  
+
                                                                                   outstring = _outstring;
-                                                                                  
+
                                                                                   XDWORD  num_glyphs = 0;
-                                                                                  
+
                                                                                   AGG_SOLIDFILL_INI  
 
                                                                                   vectorfont_engine.hinting(true);
                                                                                   vectorfont_engine.height(vectorfont_config.GetHeight());
                                                                                   vectorfont_engine.width(vectorfont_config.GetWidth());
                                                                                   vectorfont_engine.flip_y(true); 
-                                                                                  
+
                                                                                   double x      = _x;
                                                                                   double y      = _y+1;
-                                                                                  
+
                                                                                   for(XDWORD c=0; c<outstring.GetSize(); c++)
                                                                                     {
                                                                                       XCHAR character = outstring.Get()[c];
 
-                                                                                      // Skip FreeType .notdef (glyph index 0): that face often draws a solid "tofu" rectangle
-                                                                                      // (the black box after chrome titles when an unsupported/trailing codepoint sneaks in).
                                                                                       if(!VectorFont_HasChar((XDWORD)character)) continue;
 
                                                                                       const agg::glyph_cache* glyph = vectorfont_manager->glyph(character);
@@ -1585,7 +1538,7 @@ class GRP2DCANVASAGG: public GRP2DCANVAS
                                                                                             {
                                                                                               vectorfont_manager->add_kerning(&x, &y);
                                                                                             }
-                                                                                                                                                                              
+
                                                                                           vectorfont_manager->init_embedded_adaptors(glyph, x, y);
 
                                                                                           switch(glyph->data_type)
@@ -1615,7 +1568,7 @@ class GRP2DCANVASAGG: public GRP2DCANVAS
                                                                                     }
 
                                                                                   AGG_SOLIDFILL_END                                                                                  
-                                                                              
+
                                                                                   return true;
                                                                                 }
 
@@ -1696,7 +1649,7 @@ class GRP2DCANVASAGG: public GRP2DCANVAS
                                                                                 {
                                                                                   XSTRING outstring;
                                                                                   va_list arg;
-                                                                                  
+
                                                                                   va_start(arg, mask);
 
                                                                                   outstring.FormatArg(mask, &arg, false);
@@ -1721,11 +1674,7 @@ class GRP2DCANVASAGG: public GRP2DCANVAS
                                                                                     {
                                                                                       return false;
                                                                                     }
-                                                                         
-                                                                                  // Always copy by the LIVE canvas buffer size. Using viewport->GetWidth/Height alone
-                                                                                  // desynced after UpdateSize when the viewport float size lagged the recreated
-                                                                                  // buffer — only a left strip of the screen canvas was filled (rest stayed black
-                                                                                  // zeros) and toolbar/panels looked like they "disappeared" on maximize/extend.
+
                                                                                   const int src_w = (int)viewportcanvas->GetWidth();
                                                                                   const int src_h = (int)viewportcanvas->GetHeight();
                                                                                   const int dst_w = (int)GetWidth();
@@ -1743,7 +1692,7 @@ class GRP2DCANVASAGG: public GRP2DCANVAS
 
                                                                                   int originposx  = (int)(viewport->GetPositionX() * GetBytesperPixel());
                                                                                   int originposy  = (int)(viewport->GetPositionY());
- 
+
                                                                                   int targetposx  = (int)(viewport->GetCanvasPositionX() * GetBytesperPixel());
                                                                                   int targetposy  = (int)(viewport->GetCanvasPositionY());
 
@@ -1759,18 +1708,16 @@ class GRP2DCANVASAGG: public GRP2DCANVAS
                                                                                 {                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           
                                                                                   if(framerate_bitmap)
                                                                                     {
-                                                                                      // Prefer the height stored at draw time: after minimize Buffer_Create the raster face
-                                                                                      // may be unbound (m_font NULL) until RasterFont_Select runs again.
                                                                                       int height = (framerate_h > 0) ? framerate_h : (int)RasterFont_GetHeight();
                                                                                       if(height > 0)
                                                                                         {
                                                                                           PutBitmap(framerate_x - 4 , framerate_y - height - 4, framerate_bitmap);
                                                                                         }
-                                                                                      
+
                                                                                       GEN_DELETE framerate_bitmap;
                                                                                       framerate_bitmap = NULL;
                                                                                     }
-                                                                                  
+
                                                                                   return true;
                                                                                 }
 
@@ -1832,14 +1779,14 @@ class GRP2DCANVASAGG: public GRP2DCANVAS
                                                                                     }
 
                                                                                   framerate_h = height;
-                                                                                           
+
                                                                                   framerate_bitmap = GetBitmap(framerate_x - 4 , framerate_y - height - 4, (width + 8), (height + 8));
-                                                                                                                                                                       
+
                                                                                   SetFillColor(&colorback);
                                                                                   SetLineColor(&color);   
                                                                                   SetLineWidth(1.0f);
                                                                                   Rectangle(framerate_x, framerate_y + 2, framerate_x + width, framerate_y - height - 2, true);
-                                                                                                                                                                                                                                                   
+
                                                                                   RasterFont_SetColor(&color);
                                                                                   RasterFont_Printf(framerate_x + 4, framerate_y - 4, text.Get());
 
@@ -1854,7 +1801,7 @@ class GRP2DCANVASAGG: public GRP2DCANVAS
                                                                                   GRP2DCOLOR_RGBA8  colorred(255, 0, 0);
                                                                                   GRP2DCOLOR_RGBA8  colorblue(0, 0, 255);
                                                                                   GRP2DCOLOR_RGBA8  colortrasparent(0, 0, 0, 255);
-                                                                                  
+
                                                                                   SetLineWidth(1.0f);
                                                                                   SetLineColor(&colorblue);
                                                                                   Circle(originx, originy, 5);               
@@ -1915,12 +1862,5 @@ class GRP2DCANVASAGG: public GRP2DCANVAS
 };
 
 
-
-
 /*---- INLINE FUNCTIONS + PROTOTYPES ---------------------------------------------------------------------------------*/
-
-
-
-
-
 

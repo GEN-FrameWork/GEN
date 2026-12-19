@@ -13,10 +13,10 @@
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
 * the rights to use, copy, modify, merge, publish, distribute, sublicense, and/ or sell copies of the Software,
 * and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
-* 
+*
 * The above copyright notice and this permission notice shall be included in all copies or substantial portions of
 * the Software.
-* 
+*
 * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO
 * THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.IN NO EVENT SHALL THE
 * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
@@ -31,7 +31,6 @@
 #include "GEN_Defines.h"
 
 
-
 #ifdef XTHREADCOLLECTED_ACTIVE
 
 
@@ -40,12 +39,9 @@
 #include "XThreadCollected.h"
 
 
-
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
 #include "GEN_Control.h"
-
-
 
 
 /*---- GENERAL VARIABLE ----------------------------------------------------------------------------------------------*/
@@ -53,10 +49,7 @@
 XTHREADSCOLLECTEDMANAGER* XTHREADSCOLLECTEDMANAGER::instance = NULL;
 
 
-
 /*---- CLASS MEMBERS -------------------------------------------------------------------------------------------------*/
-
-
 
 
 /**-------------------------------------------------------------------------------------------------------------------
@@ -192,8 +185,8 @@ bool XTHREADCOLLECTED::End()
     {
       return false;
     }
-  
- 
+
+
   status = XTHREADSTATUS_EXIT;
 
   WaitToEnd();
@@ -728,13 +721,11 @@ XTHREADCOLLECTED* XTHREADSCOLLECTED::Create(XTHREADGROUPID groupID, XCHAR* ID, X
           xthreadsvector.Add(xthreadcollected);
         }
 
-      /*
-      #ifdef XTRACE_ACTIVE
-      XSTRING groupID;
-      GetGroupThreadIDString(groupID);
-      XTRACE_PRINTCOLOR(XDEBUG_COLORINFO, NL("Create THREAD COLLECTED (%02d) grupo %s: %s"), xthreadsvector.GetSize(), groupID.Get(), ID);
-      #endif
-      */
+      // #ifdef XTRACE_ACTIVE
+      // XSTRING groupID;
+      // GetGroupThreadIDString(groupID);
+      // XTRACE_PRINTCOLOR(XDEBUG_COLORINFO, NL("Create THREAD COLLECTED (%02d) grupo %s: %s"), xthreadsvector.GetSize(), groupID.Get(), ID);
+      // #endif
 
       xthreadsvectormutex->UnLock();
     }
@@ -778,13 +769,11 @@ bool XTHREADSCOLLECTED::Delete(XTHREADGROUPID groupID, XTHREADCOLLECTED* xthread
       do{ XTHREADCOLLECTED* _xthreadcollected = xthreadsvector.Get(index);
           if(xthreadcollected == _xthreadcollected)
             {
-              /*
-              #ifdef XTRACE_ACTIVE
-              XSTRING groupID;
-              GetGroupThreadIDString(groupID);
-              XTRACE_PRINTCOLOR(XDEBUG_COLORINFO, NL("Delete THREAD COLLECTED (%02d) grupo %s: %s"), xthreadsvector.GetSize(), groupID.Get(), xthreadcollected->GetID()->Get());
-              #endif
-              */
+              // #ifdef XTRACE_ACTIVE
+              // XSTRING groupID;
+              // GetGroupThreadIDString(groupID);
+              // XTRACE_PRINTCOLOR(XDEBUG_COLORINFO, NL("Delete THREAD COLLECTED (%02d) grupo %s: %s"), xthreadsvector.GetSize(), groupID.Get(), xthreadcollected->GetID()->Get());
+              // #endif
 
               xthreadcollected->Exit();
               xthreadsvector.Delete(xthreadcollected);
@@ -1273,9 +1262,5 @@ void XTHREADSCOLLECTEDMANAGER::Clean()
 }
 
 
-
-
 #endif
-
-
 

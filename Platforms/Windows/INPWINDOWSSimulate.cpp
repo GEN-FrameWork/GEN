@@ -13,10 +13,10 @@
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
 * the rights to use, copy, modify, merge, publish, distribute, sublicense, and/ or sell copies of the Software,
 * and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
-* 
+*
 * The above copyright notice and this permission notice shall be included in all copies or substantial portions of
 * the Software.
-* 
+*
 * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO
 * THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.IN NO EVENT SHALL THE
 * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
@@ -31,7 +31,6 @@
 #include "GEN_Defines.h"
 
 
-
 /*---- INCLUDES ------------------------------------------------------------------------------------------------------*/
 
 #include "INPWINDOWSSimulate.h"
@@ -41,17 +40,12 @@
 #include "XString.h"
 
 
-
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
 #include "GEN_Control.h"
 
 
-
-
 /*---- GENERAL VARIABLE ----------------------------------------------------------------------------------------------*/
-
-
 
 
 /*---- CLASS MEMBERS -------------------------------------------------------------------------------------------------*/
@@ -191,9 +185,9 @@ bool INPWINDOWSSIMULATE::Key_UnPress(XBYTE code)
 bool INPWINDOWSSIMULATE::Key_Click(XBYTE code, int pressuretime)
 {
   Key_Press(code);    
-    
+
   Sleep(pressuretime);
-  
+
   Key_UnPress(code);
 
   return true;
@@ -224,7 +218,7 @@ bool INPWINDOWSSIMULATE::Key_PressByLiteral(XCHAR* literal)
           case ALTERNATIVE_KEY_ALTGR  : Key_PressByLiteral(NL("Right ALT"));  break;
           case ALTERNATIVE_KEY_SHIFT  : Key_PressByLiteral(NL("SHIFT"));      break;
         }
-      
+
       bool status = Key_Press(code);  
       return status;   
     }
@@ -259,7 +253,7 @@ bool INPWINDOWSSIMULATE::Key_UnPressByLiteral(XCHAR* literal)
           case ALTERNATIVE_KEY_ALTGR  : Key_UnPressByLiteral(NL("Right ALT"));  break;
           case ALTERNATIVE_KEY_SHIFT  : Key_UnPressByLiteral(NL("SHIFT"));      break;
         }
-      
+
       return status;   
     }
 
@@ -374,7 +368,7 @@ bool INPWINDOWSSIMULATE::Key_ClickByText(XCHAR* text, int pressuretimeinterval)
           case _C('X')   : 
           case _C('Y')   : 
           case _C('Z')   : { bool changecapslock = false;      
-                              
+
                               if(!IsCapsLockActive())
                                 {
                                   if(!Key_ClickByLiteral(NL("CAPS LOCK"), pressuretimeinterval)) status = false;
@@ -420,7 +414,7 @@ bool INPWINDOWSSIMULATE::Key_ClickByText(XCHAR* text, int pressuretimeinterval)
           case _C('y')   : 
 
           case _C('z')   : { bool changecapslock = false;      
-                              
+
                               if(IsCapsLockActive())
                                 {
                                   if(!Key_ClickByLiteral(NL("CAPS LOCK"), pressuretimeinterval)) status = false;
@@ -435,7 +429,7 @@ bool INPWINDOWSSIMULATE::Key_ClickByText(XCHAR* text, int pressuretimeinterval)
                                 }    
                             }
                             break;
-                                                                                          
+
           case _C('1')   : 
           case _C('2')   : 
           case _C('3')   : 
@@ -612,9 +606,6 @@ bool INPWINDOWSSIMULATE::IsScrollLockActive()
 * --------------------------------------------------------------------------------------------------------------------*/
 void INPWINDOWSSIMULATE::Clean()
 {
-  
+
 }
-
-
-
 

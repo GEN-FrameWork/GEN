@@ -13,10 +13,10 @@
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
 * the rights to use, copy, modify, merge, publish, distribute, sublicense, and/ or sell copies of the Software,
 * and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
-* 
+*
 * The above copyright notice and this permission notice shall be included in all copies or substantial portions of
 * the Software.
-* 
+*
 * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO
 * THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.IN NO EVENT SHALL THE
 * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
@@ -63,6 +63,7 @@ XTRANSLATION_GEN_SENTENCE::XTRANSLATION_GEN_SENTENCE()
   Clean();
 }
 
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         XTRANSLATION_GEN_SENTENCE::~XTRANSLATION_GEN_SENTENCE()
@@ -77,6 +78,7 @@ XTRANSLATION_GEN_SENTENCE::~XTRANSLATION_GEN_SENTENCE()
 
   Clean();
 }
+
 
 /**-------------------------------------------------------------------------------------------------------------------
 * 
@@ -94,6 +96,7 @@ void XTRANSLATION_GEN_SENTENCE::Clean()
   fixed         = 0;
 }
 
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         bool XTRANSLATION_GEN::GetIsInstanced()
@@ -107,6 +110,7 @@ bool XTRANSLATION_GEN::GetIsInstanced()
 {
   return instance!=NULL;
 }
+
 
 /**-------------------------------------------------------------------------------------------------------------------
 * 
@@ -123,6 +127,7 @@ XTRANSLATION_GEN& XTRANSLATION_GEN::GetInstance()
 
   return (*instance);
 }
+
 
 /**-------------------------------------------------------------------------------------------------------------------
 * 
@@ -146,6 +151,7 @@ bool XTRANSLATION_GEN::DelInstance()
   return false;
 }
 
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         XTRANSLATION_GEN::XTRANSLATION_GEN()
@@ -159,6 +165,7 @@ XTRANSLATION_GEN::XTRANSLATION_GEN()
 
   Sentences_AddAll();
 }
+
 
 /**-------------------------------------------------------------------------------------------------------------------
 * 
@@ -174,6 +181,7 @@ XTRANSLATION_GEN::~XTRANSLATION_GEN()
 
   Clean();
 }
+
 
 /**-------------------------------------------------------------------------------------------------------------------
 * 
@@ -196,6 +204,7 @@ bool XTRANSLATION_GEN::IsLanguageAvailable(XDWORD code)
   return false;
 }
 
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         XDWORD XTRANSLATION_GEN::GetActual()
@@ -209,6 +218,7 @@ XDWORD XTRANSLATION_GEN::GetActual()
 {
   return codelanguage;
 }
+
 
 /**-------------------------------------------------------------------------------------------------------------------
 * 
@@ -258,6 +268,7 @@ bool XTRANSLATION_GEN::SetActual(XDWORD codelanguage)
   return true;
 }
 
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         XCHAR* XTRANSLATION_GEN::GetSentence(XDWORD ID)
@@ -279,6 +290,7 @@ XCHAR* XTRANSLATION_GEN::GetSentence(XDWORD ID)
 
   return sentence->sentence;
 }
+
 
 /**-------------------------------------------------------------------------------------------------------------------
 * 
@@ -325,6 +337,7 @@ bool XTRANSLATION_GEN::Sentence_Add(XDWORD ID, XDWORD codelanguage, XCHAR* sente
   return true;
 }
 
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         XTRANSLATION_GEN_SENTENCE* XTRANSLATION_GEN::Sentence_Get(XDWORD ID, XDWORD codelanguage)
@@ -350,6 +363,7 @@ XTRANSLATION_GEN_SENTENCE* XTRANSLATION_GEN::Sentence_Get(XDWORD ID, XDWORD code
 
   return NULL;
 }
+
 
 /**-------------------------------------------------------------------------------------------------------------------
 * 
@@ -393,6 +407,7 @@ XTRANSLATION_GEN_SENTENCE* XTRANSLATION_GEN::Sentence_FindByText(XCHAR* sentence
 
   return NULL;
 }
+
 
 /**-------------------------------------------------------------------------------------------------------------------
 * 
@@ -1448,6 +1463,7 @@ bool XTRANSLATION_GEN::Sentences_AddAll()
   return true;
 }
 
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         bool XTRANSLATION_GEN::Sentences_DeleteAll()
@@ -1466,6 +1482,7 @@ bool XTRANSLATION_GEN::Sentences_DeleteAll()
 
   return true;
 }
+
 
 /**-------------------------------------------------------------------------------------------------------------------
 * 

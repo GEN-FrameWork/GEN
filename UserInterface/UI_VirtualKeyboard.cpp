@@ -13,10 +13,10 @@
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
 * the rights to use, copy, modify, merge, publish, distribute, sublicense, and/ or sell copies of the Software,
 * and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
-* 
+*
 * The above copyright notice and this permission notice shall be included in all copies or substantial portions of
 * the Software.
-* 
+*
 * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO
 * THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.IN NO EVENT SHALL THE
 * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
@@ -29,7 +29,6 @@
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
 #include "GEN_Defines.h"
-
 
 
 /*---- INCLUDES ------------------------------------------------------------------------------------------------------*/
@@ -54,21 +53,15 @@
 #include "UI_Manager.h"
 
 
-
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
 #include "GEN_Control.h"
 
 
-
-
 /*---- GENERAL VARIABLE ----------------------------------------------------------------------------------------------*/
 
 
-
 /*---- CLASS MEMBERS -------------------------------------------------------------------------------------------------*/
-
-
 
 
 /**-------------------------------------------------------------------------------------------------------------------
@@ -97,7 +90,7 @@ UI_VIRTUALKEYBOARD_KEYINFO::~UI_VIRTUALKEYBOARD_KEYINFO()
   Clean();
 }
 
-  
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         void UI_VIRTUALKEYBOARD_KEYINFO::Clean()
@@ -162,7 +155,7 @@ bool UI_VIRTUALKEYBOARD::Ini(UI_LAYOUT* layout, GRPSCREEN* screen)
     {
       return false;
     }
- 
+
   this->layout = layout;  
   this->screen = screen; 
   this->skin   = layout->GetSkin(); 
@@ -179,15 +172,15 @@ bool UI_VIRTUALKEYBOARD::Ini(UI_LAYOUT* layout, GRPSCREEN* screen)
   main_form->GetBoundaryLine()->height = (screen->GetHeight()-1)/2;
 
   main_form->GetVisibleRect()->CopyFrom((*main_form->GetBoundaryLine()));
-    
+
   UI_COLOR* bckgcolor = main_form->GetColor();  
   UI_COLOR* linecolor = main_form->GetLineColor();
-     
+
   if(bckgcolor) bckgcolor->SetFromString(NL("200,200,200,255"));
   if(linecolor) linecolor->SetFromString(NL("100,100,100,150"));
 
   main_form->SetVisible(false);
- 
+
   layout->Elements_Add(main_form);
 
   CreateAllKeys(0 , screen->GetHeight());
@@ -474,7 +467,7 @@ bool UI_VIRTUALKEYBOARD::SelectInput(UI_ELEMENT* key_select)
 
   int index = key_select->GetName()->Find(elementID, true);
   if(index == XSTRING_NOTFOUND) return false;
- 
+
   index += elementID.GetSize();
 
   key_select->GetName()->Copy(index, keystr);
@@ -488,7 +481,7 @@ bool UI_VIRTUALKEYBOARD::SelectInput(UI_ELEMENT* key_select)
           break;
         }
     }
-  
+
   switch(index_literal)
     {
       case  0 : //-------------------------------------------------------      
@@ -505,7 +498,7 @@ bool UI_VIRTUALKEYBOARD::SelectInput(UI_ELEMENT* key_select)
                   Show(false, NULL);
                 }
                 break;      
-    
+
 
       case  1 : //-------------------------------------------------------      
                 // CAPS
@@ -516,7 +509,7 @@ bool UI_VIRTUALKEYBOARD::SelectInput(UI_ELEMENT* key_select)
                   if(actualset == UI_VIRTUALKEYBOARD_SET_UPPERCASE)  
                          actualset =  UI_VIRTUALKEYBOARD_SET_LOWERCASE; 
                     else actualset =  UI_VIRTUALKEYBOARD_SET_UPPERCASE;
-      
+
                   Show(true, element_editable);
 
                   contentchanged = _contentchanged;
@@ -533,9 +526,9 @@ bool UI_VIRTUALKEYBOARD::SelectInput(UI_ELEMENT* key_select)
                   if(actualset == UI_VIRTUALKEYBOARD_SET_SYMBOLS)  
                           actualset =  UI_VIRTUALKEYBOARD_SET_UPPERCASE; 
                     else  actualset =  UI_VIRTUALKEYBOARD_SET_SYMBOLS;
-    
+
                   Show(true, element_editable);
-                  
+
                   contentchanged = _contentchanged;
                   if(element_input) element_input->Cursor_SetPosition(cursor_position); 
                 }
@@ -559,9 +552,9 @@ bool UI_VIRTUALKEYBOARD::SelectInput(UI_ELEMENT* key_select)
                 //  ARROW LEFT
 
                 { XDWORD position = element_edittext->Cursor_GetPosition();
-      
+
                   if(position)  position--;
-  
+
                   element_edittext->Cursor_SetPosition(position);
                 }
                 break;
@@ -571,10 +564,10 @@ bool UI_VIRTUALKEYBOARD::SelectInput(UI_ELEMENT* key_select)
 
                 {
                   XDWORD position = element_edittext->Cursor_GetPosition();
-      
+
                   position++;
                   if(position > element_edittext->GetText()->GetSize())  position = element_edittext->GetText()->GetSize();
-  
+
                   element_edittext->Cursor_SetPosition(position);
                 }
                 break;
@@ -628,7 +621,7 @@ bool UI_VIRTUALKEYBOARD::SelectInput(UI_ELEMENT* key_select)
 
 
     }
-    
+
   return true;
 }
 
@@ -706,7 +699,7 @@ UI_ANIMATION* UI_VIRTUALKEYBOARD::AddImageCache(XCHAR* name, XCHAR* resource)
 
   animation = GEN_NEW UI_ANIMATION();
   if(!animation) return NULL;
-  
+
   XSTRING resourcename;
   bool    status = false;
 
@@ -733,7 +726,7 @@ UI_ANIMATION* UI_VIRTUALKEYBOARD::AddImageCache(XCHAR* name, XCHAR* resource)
 
       return animation;
     }
-  
+
   GEN_DELETE animation;
 
   return NULL;  
@@ -758,7 +751,7 @@ GRPBITMAP* UI_VIRTUALKEYBOARD::LoadKeyImage(XCHAR* pathimage)
 
   animation = AddImageCache(NL(""), pathimage);
   if(animation) bitmap = animation->GetBitmap();
-    
+
   return bitmap;
 }
 
@@ -787,7 +780,7 @@ bool UI_VIRTUALKEYBOARD::AddKeyButton(XCHAR* leyend, XCHAR* text, XCHAR* xpathbi
       UI_ELEMENT_OPTION*            element_option  = GEN_NEW UI_ELEMENT_OPTION();
       UI_PROPERTY_SELECTABLE_STATE  state           = (UI_PROPERTY_SELECTABLE_STATE)c;
       if(!element_option) return false;
-  
+
       if(text)
         {  
           UI_ELEMENT_TEXT* element_text = GEN_NEW UI_ELEMENT_TEXT();
@@ -797,8 +790,8 @@ bool UI_VIRTUALKEYBOARD::AddKeyButton(XCHAR* leyend, XCHAR* text, XCHAR* xpathbi
               element_text->GetName()->Add(UI_VIRTUALKEYBOARD_ELEMENTID);
               element_text->GetName()->Add(leyend);
               element_text->GetText()->Set(text);
-      
-              // Width follows the visible label. Height must NOT: glyphs with diacritics (Ñ, ñ) report a taller
+
+              // Width follows the visible label. Height must NOT: glyphs with diacritics (N tilde) report a taller
               // box, and centering that box lifts the letter body above A–Z. Use a Latin reference height so
               // every key shares the same vertical slot.
               double label_w = skin->GetWidthString(text, keyinfo.sizefont);
@@ -809,7 +802,7 @@ bool UI_VIRTUALKEYBOARD::AddKeyButton(XCHAR* leyend, XCHAR* text, XCHAR* xpathbi
               element_text->GetBoundaryLine()->height = label_h;
               element_text->GetBoundaryLine()->x      = ((keyinfo.width  - label_w) / 2);
               element_text->GetBoundaryLine()->y      = ((keyinfo.height - label_h) / 2);         
- 
+
               if(state == UI_PROPERTY_SELECTABLE_STATE_PRESELECT)
                 {
                   element_text->GetColor()->SetFromString(NL("red,255"));
@@ -820,7 +813,7 @@ bool UI_VIRTUALKEYBOARD::AddKeyButton(XCHAR* leyend, XCHAR* text, XCHAR* xpathbi
                 }
 
               element_text->SetSizeFont(keyinfo.sizefont);
-                      
+
               element_option->Set_UIText(element_text);              
 
               GEN_USERINTERFACE.SetLevelAuto(element_text, element_option);   
@@ -839,7 +832,7 @@ bool UI_VIRTUALKEYBOARD::AddKeyButton(XCHAR* leyend, XCHAR* text, XCHAR* xpathbi
               element_animation->SetFather(element_option);
               element_animation->GetName()->Add(UI_VIRTUALKEYBOARD_ELEMENTID);
               element_animation->GetName()->Add(leyend);
-          
+
               UI_ELEMENT_IMAGE* element_image = GEN_NEW UI_ELEMENT_IMAGE();
               if(element_image) 
                 {                  
@@ -864,9 +857,9 @@ bool UI_VIRTUALKEYBOARD::AddKeyButton(XCHAR* leyend, XCHAR* text, XCHAR* xpathbi
                   element_animation->GetBoundaryLine()->height  = bitmap->GetHeight();
                   element_animation->GetBoundaryLine()->x       = 0; //keyinfo.xpos + ((keyinfo.width  - element_animation->GetBoundaryLine()->width)  / 2);
                   element_animation->GetBoundaryLine()->y       = 0; //keyinfo.ypos - ((keyinfo.height - element_animation->GetBoundaryLine()->height) / 2);      
-                  
+
                   element_option->Set_UIAnimation(element_animation);
-                                    
+
                   GEN_USERINTERFACE.SetLevelAuto(element_animation, element_option);   
 
                   element_option->GetComposeElements()->Add(element_animation);               
@@ -878,7 +871,7 @@ bool UI_VIRTUALKEYBOARD::AddKeyButton(XCHAR* leyend, XCHAR* text, XCHAR* xpathbi
                 } 
             }
         }
-                 
+
       element_option->SetFather(element_multioption);
       element_option->GetName()->Add(UI_VIRTUALKEYBOARD_ELEMENTID);
       element_option->SetSelectableState(state);
@@ -887,7 +880,7 @@ bool UI_VIRTUALKEYBOARD::AddKeyButton(XCHAR* leyend, XCHAR* text, XCHAR* xpathbi
       element_option->GetBoundaryLine()->y      = 0; //keyinfo.ypos;         
       element_option->GetBoundaryLine()->width  = keyinfo.width;
       element_option->GetBoundaryLine()->height = keyinfo.height;
-      
+
       GEN_USERINTERFACE.SetLevelAuto(element_option, element_multioption);     
 
       element_multioption->GetComposeElements()->Add(element_option);     
@@ -903,7 +896,7 @@ bool UI_VIRTUALKEYBOARD::AddKeyButton(XCHAR* leyend, XCHAR* text, XCHAR* xpathbi
   element_multioption->GetBoundaryLine()->height = keyinfo.height;
 
   GEN_USERINTERFACE.SetLevelAuto(element_multioption, main_form);
-                
+
   main_form->GetComposeElements()->Add(element_multioption);        
 
   return true;
@@ -925,7 +918,7 @@ bool UI_VIRTUALKEYBOARD::AddKeyButton(XCHAR* leyend, XCHAR* text, XCHAR* xpathbi
 bool UI_VIRTUALKEYBOARD::CreateAllKeys(double x, double y)
 {
   #define UI_VIRTUALKEYBOARD_MARGIN   40
- 
+
   XSTRING line[3][3][10] =  { { { NL("Q"), NL("W"), NL("E"), NL("R"), NL("T"), NL("Y"), NL("U"), NL("I"), NL("O"), NL("P") },
                                 { NL("A"), NL("S"), NL("D"), NL("F"), NL("G"), NL("H"), NL("J"), NL("K"), NL("L"), NL("\xD1") },
                                 { NL("Z"), NL("X"), NL("C"), NL("V"), NL("B"), NL("N"), NL("M"), NL("") , NL("") , NL("")  },
@@ -986,7 +979,7 @@ bool UI_VIRTUALKEYBOARD::CreateAllKeys(double x, double y)
 
   // Live input edit sits in the top band; key rows start below it.
   CreateInputField(sizewidth, sizeheight);
-  
+
   double xpos           = keys_left;
   double ypos           = sizeheight -1 - UI_VIRTUALKEYBOARD_MARGIN - UI_VIRTUALKEYBOARD_INPUTBAND_HEIGHT - keyinfo.height;  
 
@@ -999,11 +992,11 @@ bool UI_VIRTUALKEYBOARD::CreateAllKeys(double x, double y)
   AddKeyButton(NL("ESC"), NL("Esc"), NL("virtualkbd/key.png"), keyinfo);
   keyinfo.sizefont  = 32;
   keyinfo.xpos      = xpos;
-  
+
   int col               = 0; 
   int row               = 0;
 
-      
+
   do{ for(col=0; col<10; col++)
         {              
           if(line[actualset][row][col].GetSize())
@@ -1028,7 +1021,7 @@ bool UI_VIRTUALKEYBOARD::CreateAllKeys(double x, double y)
 
     } while(row < 3);
 
- 
+
   GRPBITMAP* spaceimage = LoadKeyImage(NL("virtualkbd/space_key.png"));
   if(spaceimage)
     {
@@ -1036,10 +1029,10 @@ bool UI_VIRTUALKEYBOARD::CreateAllKeys(double x, double y)
       keyinfo.height  = spaceimage->GetHeight();
       keyinfo.xpos    = (main_form->GetBoundaryLine()->width - keyinfo.width)/2;
       AddKeyButton(NL("SPACE"), NULL, NL("virtualkbd/space_key.png"), keyinfo);
-      
+
       //GEN_DELETE spaceimage;
     }  
- 
+
   keyinfo.width     = key_normal_width;
   keyinfo.height    = key_normal_height;
 
@@ -1066,7 +1059,7 @@ bool UI_VIRTUALKEYBOARD::CreateAllKeys(double x, double y)
   keyinfo.xpos      = xpos + (key_normal_width * 9); 
   keyinfo.ypos     -= key_normal_height;
   AddKeyButton(NL("RETURN"), NULL, NL("virtualkbd/return_key.png"), keyinfo);
-    
+
   if(skin) skin->CalculeBoundaryLine_AllElements(main_form, true);
 
   // Keep VisibleRect in lockstep with GetXPosition/GetYPosition after CalculeBoundaryLine — Draw_Form
@@ -1076,7 +1069,7 @@ bool UI_VIRTUALKEYBOARD::CreateAllKeys(double x, double y)
   main_form->GetVisibleRect()->y      = main_form->GetYPosition();
   main_form->GetVisibleRect()->width  = main_form->GetBoundaryLine()->width;
   main_form->GetVisibleRect()->height = main_form->GetBoundaryLine()->height;
-  
+
   return true;
 }
 
@@ -1179,8 +1172,4 @@ void UI_VIRTUALKEYBOARD::Clean()
   actualset         = UI_VIRTUALKEYBOARD_SET_UPPERCASE;
   contentchanged    = false;
 }
-
-
-
-
 

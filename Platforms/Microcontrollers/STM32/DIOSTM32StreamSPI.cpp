@@ -1,13 +1,13 @@
 /**-------------------------------------------------------------------------------------------------------------------
-*
+* 
 * @file       DIOSTM32StreamSPI.cpp
-*
+* 
 * @class      DIOSTM32STREAMSPI
 * @brief      Data Input/Output STM32 Stream SPI class
 * @ingroup    PLATFORM_STM32
-*
+* 
 * @copyright  EndoraSoft. All rights reserved.
-*
+* 
 * @cond
 * Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
@@ -23,7 +23,7 @@
 * TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 * SOFTWARE.
 * @endcond
-*
+* 
 * --------------------------------------------------------------------------------------------------------------------*/
 
 /*---- PRECOMPILATION CONTROL ----------------------------------------------------------------------------------------*/
@@ -52,9 +52,8 @@ DIOSTM32STREAMSPI*        DIOSTM32STREAMSPI::handles[DIOSTM32STREAMSPI_MAXHANDLE
 /*---- CLASS MEMBERS -------------------------------------------------------------------------------------------------*/
 
 
-
 /*--------------------------------------------------------------------------------------------------------------------*/
-/*  DIOSTM32STREAMSPIPORT                                                                                             */
+// DIOSTM32STREAMSPIPORT
 /*--------------------------------------------------------------------------------------------------------------------*/
 
 
@@ -160,12 +159,9 @@ void DIOSTM32STREAMSPIPORT::Clean()
 }
 
 
-
-
 /*--------------------------------------------------------------------------------------------------------------------*/
-/*  DIOSTM32STREAMSPI                                                                                                 */
+// DIOSTM32STREAMSPI
 /*--------------------------------------------------------------------------------------------------------------------*/
-
 
 
 /**-------------------------------------------------------------------------------------------------------------------
@@ -201,7 +197,6 @@ DIOSTM32STREAMSPI::DIOSTM32STREAMSPI() : DIOSTREAMSPI()
 
   threadconnection = CREATEXTHREAD(XTHREADGROUPID_DIOSTREAMSPI, NL("DIOSTM32STREAMSPI::DIOSTM32STREAMSPI"), ThreadConnection, (void*)this);
 }
-
 
 
 /**-------------------------------------------------------------------------------------------------------------------
@@ -288,7 +283,6 @@ bool DIOSTM32STREAMSPI::Open()
           default : return false;
         }
 
-     
 
       hspi->Init.Mode               = SPI_MODE_MASTER;
       hspi->Init.Direction          = SPI_DIRECTION_2LINES;
@@ -564,7 +558,6 @@ void HAL_SPI_MasterRxCpltCallback(SPI_HandleTypeDef* hspi)
 }
 
 
-
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         void HAL_SPI_SlaveRxCpltCallback(SPI_HandleTypeDef* hspi)
@@ -580,7 +573,6 @@ void HAL_SPI_SlaveRxCpltCallback(SPI_HandleTypeDef* hspi)
 }
 
 
-
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         void HAL_SPI_ErrorCallback(SPI_HandleTypeDef *hspi)
@@ -594,7 +586,6 @@ void HAL_SPI_ErrorCallback(SPI_HandleTypeDef *hspi)
 {
   XTRACE_PRINTCOLOR(XTRACE_COLOR_RED, NL("SPI comunication error [%d]"), hspi->ErrorCode);
 }
-
 
 
 /**-------------------------------------------------------------------------------------------------------------------
@@ -706,9 +697,6 @@ void DIOSTM32STREAMSPI::Clean()
   indexport         = -1;
   sizebufferdata    = 0;
 }
-
-
-
 
 
 #endif

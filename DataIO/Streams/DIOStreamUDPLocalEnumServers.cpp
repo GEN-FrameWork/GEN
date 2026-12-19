@@ -13,10 +13,10 @@
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
 * the rights to use, copy, modify, merge, publish, distribute, sublicense, and/ or sell copies of the Software,
 * and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
-* 
+*
 * The above copyright notice and this permission notice shall be included in all copies or substantial portions of
 * the Software.
-* 
+*
 * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO
 * THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.IN NO EVENT SHALL THE
 * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
@@ -29,7 +29,6 @@
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
 #include "GEN_Defines.h"
-
 
 
 /*---- INCLUDES ------------------------------------------------------------------------------------------------------*/
@@ -48,16 +47,12 @@
 #include "DIOStreamUDP.h"
 
 
-
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
 #include "GEN_Control.h"
 
 
-
-
 /*---- GENERAL VARIABLE ----------------------------------------------------------------------------------------------*/
-
 
 
 /*---- CLASS MEMBERS -------------------------------------------------------------------------------------------------*/
@@ -249,7 +244,7 @@ bool DIOSTREAMUDPLOCALENUMSERVERS::SendSignal()
 
       xbuffer.Add((XDWORD)crc32.GetResultCRC32());
       xbuffer.Add(xbufferexchange.Get(), xbufferexchange.GetSize());
-      
+
       diostreamudp->Write(xbuffer.Get(), xbuffer.GetSize());
 
       diostreamudp->WaitToFlushXBuffers(5);
@@ -355,10 +350,10 @@ void DIOSTREAMUDPLOCALENUMSERVERS::ThreadDiscoveryLocalServer(void* data)
                 if(!string.Compare(string2))
                   {
                     XBUFFER xbufferexchange;
-    
+
                     string2.ConvertToExchangeXBuffer(xbufferexchange);  
                     crc32.Do(xbufferexchange.Get(), xbufferexchange.GetSize());
-                                          
+
                     crc32result[1] = crc32.GetResultCRC32();
 
                     if(crc32result[0] == crc32result[1])
@@ -409,7 +404,4 @@ void DIOSTREAMUDPLOCALENUMSERVERS::Clean()
 
   xthread          = NULL;
 }
-
-
-
 

@@ -1,13 +1,13 @@
 /**-------------------------------------------------------------------------------------------------------------------
-*
+* 
 * @file       CipherCertificateX509Revocation.cpp
-*
+* 
 * @class      CIPHERREV_READER
 * @brief      Signed OCSP/CRL validation primitives for X.509 consumers
 * @ingroup    CIPHER
-*
+* 
 * @copyright  EndoraSoft. All rights reserved.
-*
+* 
 * @cond
 * Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
@@ -23,7 +23,7 @@
 * TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 * SOFTWARE.
 * @endcond
-*
+* 
 * --------------------------------------------------------------------------------------------------------------------*/
 
 #include "GEN_Defines.h"
@@ -89,20 +89,6 @@ class CIPHERREV_READER
   private:
     const XBYTE* data; XDWORD size; XDWORD position;
 };
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 /**-------------------------------------------------------------------------------------------------------------------
@@ -200,7 +186,6 @@ CIPHERCERTIFICATEX509REVOCATION_RESULT CIPHERCERTIFICATEX509REVOCATION::Validate
   if(!haveitem && !fields.End()) return CIPHERCERTIFICATEX509REVOCATION_RESULT_INVALID;
   return revoked?CIPHERCERTIFICATEX509REVOCATION_RESULT_REVOKED:CIPHERCERTIFICATEX509REVOCATION_RESULT_GOOD;
 }
-
 
 
 /**-------------------------------------------------------------------------------------------------------------------
@@ -353,6 +338,7 @@ bool CIPHERCERTIFICATEX509REVOCATION::CIPHERREV_OID(const CIPHERREV_DER& item, c
   return item.tag==0x06 && item.size==size && !memcmp(item.data, OID, size);
 }
 
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         bool CIPHERCERTIFICATEX509REVOCATION::CIPHERREV_AlgorithmIdentifier(const CIPHERREV_DER& algorithm, CIPHERREV_DER& OID, CIPHERREV_DER* parameters=NULL)
@@ -378,6 +364,7 @@ bool CIPHERCERTIFICATEX509REVOCATION::CIPHERREV_AlgorithmIdentifier(const CIPHER
     }
   return reader.End();
 }
+
 
 /**-------------------------------------------------------------------------------------------------------------------
 * 
@@ -406,6 +393,7 @@ CIPHERREV_HASH CIPHERCERTIFICATEX509REVOCATION::CIPHERREV_HashAlgorithm(const CI
   return CIPHERREV_HASH_UNKNOWN;
 }
 
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         bool CIPHERCERTIFICATEX509REVOCATION::CIPHERREV_Hash(CIPHERREV_HASH type, const XBYTE* data, XDWORD size, XBUFFER& result)
@@ -433,6 +421,7 @@ bool CIPHERCERTIFICATEX509REVOCATION::CIPHERREV_Hash(CIPHERREV_HASH type, const 
   if(SHA2type==HASHSHA2TYPE_UNKNOWN) return false;
   HASHSHA2 hash(SHA2type); return hash.Do((XBYTE*)data, size) && result.Add((*hash.GetResult()));
 }
+
 
 /**-------------------------------------------------------------------------------------------------------------------
 * 
@@ -470,6 +459,7 @@ CIPHERCERTIFICATEX509_ALGORITHM_TYPE CIPHERCERTIFICATEX509REVOCATION::CIPHERREV_
   if(CIPHERCERTIFICATEX509REVOCATION::CIPHERREV_OID(OID, EC512, sizeof(EC512))) return CIPHERCERTIFICATEX509_ALGORITHM_TYPE_ECDSAWITHSHA512;
   return CIPHERCERTIFICATEX509_ALGORITHM_TYPE_UNKNOWN;
 }
+
 
 /**-------------------------------------------------------------------------------------------------------------------
 * 
@@ -520,6 +510,7 @@ bool CIPHERCERTIFICATEX509REVOCATION::CIPHERREV_PSSParameters(const CIPHERREV_DE
          (hashtype==CIPHERREV_HASH_SHA256 || hashtype==CIPHERREV_HASH_SHA384 || hashtype==CIPHERREV_HASH_SHA512);
 }
 
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         bool CIPHERCERTIFICATEX509REVOCATION::CIPHERREV_Verify(const CIPHERREV_DER& TBS, const CIPHERREV_DER& algorithm, const CIPHERREV_DER& bits, CIPHERCERTIFICATEX509& signer)
@@ -556,6 +547,7 @@ bool CIPHERCERTIFICATEX509REVOCATION::CIPHERREV_Verify(const CIPHERREV_DER& TBS,
 #endif
 }
 
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         bool CIPHERCERTIFICATEX509REVOCATION::CIPHERREV_Serial(const CIPHERREV_DER& serial)
@@ -572,6 +564,7 @@ bool CIPHERCERTIFICATEX509REVOCATION::CIPHERREV_Serial(const CIPHERREV_DER& seri
   return serial.tag==0x02 && serial.size && !(serial.data[0]&0x80) &&
          !(serial.size>1 && !serial.data[0] && !(serial.data[1]&0x80));
 }
+
 
 /**-------------------------------------------------------------------------------------------------------------------
 * 
@@ -594,6 +587,7 @@ bool CIPHERCERTIFICATEX509REVOCATION::CIPHERREV_SerialEqual(const CIPHERREV_DER&
   while(rightsize>1 && !right[0]) { right++; rightsize--; }
   return leftsize==rightsize && CIPHER::CompareConstantTime((XBYTE*)left, right, leftsize);
 }
+
 
 /**-------------------------------------------------------------------------------------------------------------------
 * 
@@ -624,6 +618,7 @@ bool CIPHERCERTIFICATEX509REVOCATION::CIPHERREV_Time(const CIPHERREV_DER& item, 
   datetime.SetMilliSeconds(0); datetime.SetIsLocal(false); return datetime.IsValidDate();
 }
 
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         bool CIPHERCERTIFICATEX509REVOCATION::CIPHERREV_Now(XQWORD& now)
@@ -641,6 +636,7 @@ bool CIPHERCERTIFICATEX509REVOCATION::CIPHERREV_Now(XQWORD& now)
   bool status=datetime->Read(false); if(status) now=datetime->GetSeconsFromDate();
   GEN_XFACTORY.DeleteDateTime(datetime); return status;
 }
+
 
 /**-------------------------------------------------------------------------------------------------------------------
 * 
@@ -668,6 +664,7 @@ bool CIPHERCERTIFICATEX509REVOCATION::CIPHERREV_TimeWindow(const CIPHERREV_DER& 
   XQWORD lastseconds=last.GetSeconsFromDate();
   return lastseconds>=firstseconds && now<=lastseconds+CIPHERREV_CLOCKSKEW_SECONDS;
 }
+
 
 /**-------------------------------------------------------------------------------------------------------------------
 * 
@@ -703,6 +700,7 @@ bool CIPHERCERTIFICATEX509REVOCATION::CIPHERREV_Extensions(const CIPHERREV_DER& 
     }
   return true;
 }
+
 
 /**-------------------------------------------------------------------------------------------------------------------
 * 
@@ -745,6 +743,7 @@ bool CIPHERCERTIFICATEX509REVOCATION::CIPHERREV_CRLEntryExtensions(const CIPHERR
   return true;
 }
 
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         bool CIPHERCERTIFICATEX509REVOCATION::CIPHERREV_ResponderMatches(const CIPHERREV_DER& responder, CIPHERCERTIFICATEX509& signer)
@@ -775,6 +774,7 @@ bool CIPHERCERTIFICATEX509REVOCATION::CIPHERREV_ResponderMatches(const CIPHERREV
   return false;
 }
 
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         bool CIPHERCERTIFICATEX509REVOCATION::CIPHERREV_DelegatedAuthorized(CIPHERCERTIFICATEX509& responder, CIPHERCERTIFICATEX509& issuer)
@@ -796,6 +796,7 @@ bool CIPHERCERTIFICATEX509REVOCATION::CIPHERREV_DelegatedAuthorized(CIPHERCERTIF
          responder.HasExtendedKeyUsage() && responder.IsExtendedKeyUsageOCSPSigning() &&
          (!responder.HasKeyUsage() || responder.IsKeyUsageDigitalSignature()) && !responder.HasUnknownCriticalExtension();
 }
+
 
 /**-------------------------------------------------------------------------------------------------------------------
 * 
@@ -823,6 +824,7 @@ bool CIPHERCERTIFICATEX509REVOCATION::CIPHERREV_CertIDMatches(const CIPHERREV_DE
          expectedkey.GetSize()==keyhash.size && CIPHER::CompareConstantTime(expectedname.Get(), (XBYTE*)namehash.data, namehash.size) &&
          CIPHER::CompareConstantTime(expectedkey.Get(), (XBYTE*)keyhash.data, keyhash.size);
 }
+
 
 /**-------------------------------------------------------------------------------------------------------------------
 * 

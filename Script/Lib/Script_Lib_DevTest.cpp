@@ -3,7 +3,7 @@
 * @file       Script_Lib_DevTest.cpp
 * 
 * @class      SCRIPT_LIB_DEVTEST
-* @brief      Script Library Developed Test 
+* @brief      Script Library Developed Test
 * @ingroup    SCRIPT
 * 
 * @copyright  EndoraSoft. All rights reserved.
@@ -13,10 +13,10 @@
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
 * the rights to use, copy, modify, merge, publish, distribute, sublicense, and/ or sell copies of the Software,
 * and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
-* 
+*
 * The above copyright notice and this permission notice shall be included in all copies or substantial portions of
 * the Software.
-* 
+*
 * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO
 * THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.IN NO EVENT SHALL THE
 * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
@@ -31,7 +31,6 @@
 #include "GEN_Defines.h"
 
 
-
 /*---- INCLUDES ------------------------------------------------------------------------------------------------------*/
 
 #include "Script_Lib_DevTest.h"
@@ -39,17 +38,12 @@
 #include "Script.h"
 
 
-
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
 #include "GEN_Control.h"
 
 
-
-
 /*---- GENERAL VARIABLE ----------------------------------------------------------------------------------------------*/
-
-
 
 
 /*---- CLASS MEMBERS -------------------------------------------------------------------------------------------------*/
@@ -100,7 +94,7 @@ bool SCRIPT_LIB_DEVTEST::AddLibraryFunctions(SCRIPT* script)
   this->script = script;
 
   script->AddLibraryFunction(this, NL("DevTest_Func1"), Call_DevTest_Func1);
-  
+
   return true;
 }
 
@@ -115,14 +109,11 @@ bool SCRIPT_LIB_DEVTEST::AddLibraryFunctions(SCRIPT* script)
 * --------------------------------------------------------------------------------------------------------------------*/
 void SCRIPT_LIB_DEVTEST::Clean()
 {
-  
+
 }
 
 
-
-
 /*---- LIBRARY FUNCTIONS ---------------------------------------------------------------------------------------------*/
-
 
 
 /**-------------------------------------------------------------------------------------------------------------------
@@ -150,7 +141,4 @@ void Call_DevTest_Func1(SCRIPT_LIB* library, SCRIPT* script, XVECTOR<XVARIANT*>*
 
   (*returnvalue) = rvalues;
 }
-
-
-
 

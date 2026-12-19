@@ -13,10 +13,10 @@
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
 * the rights to use, copy, modify, merge, publish, distribute, sublicense, and/ or sell copies of the Software,
 * and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
-* 
+*
 * The above copyright notice and this permission notice shall be included in all copies or substantial portions of
 * the Software.
-* 
+*
 * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO
 * THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.IN NO EVENT SHALL THE
 * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
@@ -29,7 +29,6 @@
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
 #include "GEN_Defines.h"
-
 
 
 /*---- INCLUDES ------------------------------------------------------------------------------------------------------*/
@@ -525,7 +524,7 @@ bool MAINPROCANDROID::OnKeyboardEvent(AInputEvent* event)
 bool MAINPROCANDROID::OnTrackballEvent(AInputEvent* event)
 {
   XTRACE_PRINTCOLOR(XTRACE_COLOR_BLUE , NL("[ANDROID Event] OnTrackballEvent"));
-  
+
   return true;
 }
 
@@ -542,7 +541,7 @@ bool MAINPROCANDROID::OnTrackballEvent(AInputEvent* event)
 STATUS MAINPROCANDROID::OnActivate()
 {
   XTRACE_PRINTCOLOR(XTRACE_COLOR_BLUE , NL("[ANDROID Event] OnActivate"));
-  
+
   return STATUS_OK;
 }
 
@@ -613,14 +612,14 @@ void MAINPROCANDROID::OnStart()
 
   androidmain.GetPackageResourcePath(androidapplication, apkpath);
   androidmain.GetAbsolutePath(androidapplication, datapath);
-   
+
   androidmain.GetXPathExec()->Set(apkpath.Get());
 
   GEN_XPATHSMANAGER.GetAppExecPath()->Set(GetXPathExec()->Get());
   GetXPathExec()->SetOnlyDriveAndPath();
-  
+
   GEN_XPATHSMANAGER.AddPathSection(XPATHSMANAGERSECTIONTYPE_ROOT, datapath);
-  
+
   #ifdef APPFLOW_ACTIVE  
   if(androidmain.Ini(&apkpath, &datapath, &GEN_appmain, APPFLOWBASE_MODE_TYPE_APPLICATION))
   #else
@@ -645,7 +644,7 @@ void MAINPROCANDROID::OnStart()
 void MAINPROCANDROID::OnResume()
 {
   XTRACE_PRINTCOLOR(XTRACE_COLOR_BLUE , NL("[ANDROID Event] OnResume"));
- 
+
 }
 
 
@@ -782,13 +781,13 @@ void MAINPROCANDROID::OnLowMemory()
 void MAINPROCANDROID::OnCreateWindow()
 {
   XTRACE_PRINTCOLOR(XTRACE_COLOR_BLUE , NL("[ANDROID Event] OnCreateWindow"));
-  
+
   if(!androidapplication)         return;
   if(!androidapplication->window) return;
 
   ANativeActivity_setWindowFlags(androidapplication->activity, AWINDOW_FLAG_FULLSCREEN, 0);
 
-  
+
   #ifndef GRP_OPENGL_ACTIVE
   // Software path: lock/unlock to query the real buffer geometry (stride).
   ANativeWindow_Buffer abuffer;
@@ -866,7 +865,7 @@ void MAINPROCANDROID::OnCreateWindow()
           if(w > h)  
                  w = abuffer.stride; 
             else h = abuffer.stride;           
-  
+
           mainscreen->SetSize(w, h);
           mainscreen->SetMaxSize(w, h);
 
@@ -940,11 +939,11 @@ void MAINPROCANDROID::OnCreateWindow()
 void MAINPROCANDROID::OnDestroyWindow()
 {
   XTRACE_PRINTCOLOR(XTRACE_COLOR_BLUE , NL("[ANDROID Event] OnDestroyWindow"));
-  
+
   #ifdef INP_ACTIVE
   DeleteInputDevices();  
   #endif
-  
+
   APPFLOWBASE* app = NULL;
   if(androidmain.GetAppMain()) app = androidmain.GetAppMain()->GetApplication();
 
@@ -1096,7 +1095,7 @@ bool MAINPROCANDROID::GetDPI(struct android_app* app)
   //grpfactory  = GEN_NEW GRPANDROIDFACTORY();
   //if(!grpfactory) return false;
 
-  //// get the screen dpi  //DIEGO : supongo que meter esto en una funci?n consum_a tinta de monitor, no? de hecho , no hay una clase para manejar el JNI????
+  //// get the screen dpi  //Consider moving this into a function. There is no class that handles JNI.
   //JNIEnv* env = NULL;
 
   //jint      res     = androidapplication->activity->vm->AttachCurrentThread(&env, NULL);
@@ -1164,12 +1163,12 @@ bool MAINPROCANDROID::Factorys_Ini()
     }
   XBUFFER::SetGlobalHardwareUseLittleEndian(GEN_XSYSTEM.HardwareUseLittleEndian());
   #endif
-  
+
   if(!XRAND::SetInstance(GEN_NEW XANDROIDRAND())) 
     {
       return false;
     }
-  
+
   #ifdef XSLEEP_ACTIVE
   if(!XSLEEP::SetInstance(GEN_NEW XANDROIDSLEEP())) 
     {
@@ -1207,7 +1206,7 @@ bool MAINPROCANDROID::Factorys_Ini()
       return false;  
     }
   #endif
-    
+
 
   #ifdef XTRACE_VIRTUALCLOCKTICK
   xtimerclock = GEN_NEW XTIMERCLOCK();
@@ -1292,7 +1291,7 @@ bool MAINPROCANDROID::Factorys_End()
       DIOGPIO::DelInstance();
     }
   #endif
-	
+
 	#ifdef DIO_STREAMUDP_ACTIVE
 	DIODNSRESOLVER::DelInstance();
 	#endif
@@ -1300,7 +1299,7 @@ bool MAINPROCANDROID::Factorys_End()
   #ifdef DIO_PING_ACTIVE
   DIOPING::DelInstance();
   #endif
-	
+
   DIOFACTORY::DelInstance();
   #endif
 
@@ -1499,7 +1498,7 @@ bool MAINPROCANDROID::AssetsDir_CreateAll(XPATH& origin)
           if(filecmp)
             {
               targetpath.Empty();
-              
+
               targetpath += filecmp->GetName();
 
               targetpath.SetOnlyPath();
@@ -1508,7 +1507,7 @@ bool MAINPROCANDROID::AssetsDir_CreateAll(XPATH& origin)
               if(position!=-1)
                 {   
                   bool found = false;
-             
+
                   targetpath.DeleteCharacters(position, assetsstring.GetSize()+1);   
 
                   for(int c=0; c<assetsdirs.GetSize(); c++)
@@ -1526,7 +1525,7 @@ bool MAINPROCANDROID::AssetsDir_CreateAll(XPATH& origin)
                   if(!found)
                     {
                       XTRACE_PRINTCOLOR(XTRACE_COLOR_BLUE, NL("Assets XPATH: %s"), targetpath.Get());
-                      
+
                       AssetsDir_Add(&targetpath);                                                                                                  
                     }
                 } 
@@ -1541,7 +1540,7 @@ bool MAINPROCANDROID::AssetsDir_CreateAll(XPATH& origin)
 
       unzip->Close();        
     }
-      
+
   GEN_DELETE unzip;
 
   return status;
@@ -1626,7 +1625,7 @@ bool MAINPROCANDROID::AssetsDir_DeleteAll()
 
   return true;
 }
-    
+
 
 #ifdef INP_ACTIVE
 
@@ -1670,7 +1669,7 @@ bool MAINPROCANDROID::DeleteInputDevices()
       GEN_INPMANAGER.DelDevice(keyboard);
       keyboard = NULL;
     }
-  
+
   if(mouse) 
     {
       GEN_INPMANAGER.DelDevice(mouse);
@@ -1727,6 +1726,4 @@ void android_main(android_app* application)
   XFEEDBACK_CONTROL_DELETERESOURCES
   XMEMORY_CONTROL_DISPLAYMEMORYLEAKS
 }
-
-
 

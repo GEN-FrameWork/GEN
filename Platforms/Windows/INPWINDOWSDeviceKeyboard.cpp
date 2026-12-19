@@ -13,10 +13,10 @@
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
 * the rights to use, copy, modify, merge, publish, distribute, sublicense, and/ or sell copies of the Software,
 * and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
-* 
+*
 * The above copyright notice and this permission notice shall be included in all copies or substantial portions of
 * the Software.
-* 
+*
 * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO
 * THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.IN NO EVENT SHALL THE
 * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
@@ -31,7 +31,6 @@
 #include "GEN_Defines.h"
 
 
-
 /*---- INCLUDES ------------------------------------------------------------------------------------------------------*/
 
 #include "INPWINDOWSDeviceKeyboard.h"
@@ -41,16 +40,12 @@
 #include "INPButton.h"
 
 
-
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
 #include "GEN_Control.h"
 
 
-
-
 /*---- GENERAL VARIABLE ----------------------------------------------------------------------------------------------*/
-
 
 
 /*---- CLASS MEMBERS -------------------------------------------------------------------------------------------------*/
@@ -246,7 +241,7 @@ bool INPWINDOWSDEVICEKEYBOARD::CreateAllButtons()
   INPBUTTON::CreateButton(&buttons, VK_RMENU, INPBUTTON_ID_ALT_RIGHT, _C('\x0'));
   INPBUTTON::CreateButton(&buttons, VK_LMENU, INPBUTTON_ID_ALT_LEFT, _C('\x0'));
 
-  // OEM keys: layout-dependent glyphs (US /?, ES '? via OEM_4, ES ¡¿ via OEM_PLUS, etc.).
+  // OEM keys: layout-dependent glyphs (US /?, Spanish OEM_4 and OEM_PLUS, etc.).
   // ScriptRecord relies on TranslateKeyCodeToUnicode(ToUnicodeEx) for the actual character.
   INPBUTTON::CreateButton(&buttons, VK_OEM_1, INPBUTTON_ID_OPEN_BRANCH, _C(';' ));
   INPBUTTON::CreateButton(&buttons, VK_OEM_PLUS, INPBUTTON_ID_CLOSE_BRANCH, _C('=' ));
@@ -346,6 +341,4 @@ bool INPWINDOWSDEVICEKEYBOARD::CreateAllButtons()
 
   return true;
 }
-
-
 

@@ -3,7 +3,7 @@
 * @file       ANDROIDJNIObject.cpp
 * 
 * @class      ANDROIDJNIOBJECT
-* @brief      ANDROID JNI Object class 
+* @brief      ANDROID JNI Object class
 * @ingroup    PLATFORM_ANDROID
 * 
 * @copyright  EndoraSoft. All rights reserved.
@@ -13,10 +13,10 @@
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
 * the rights to use, copy, modify, merge, publish, distribute, sublicense, and/ or sell copies of the Software,
 * and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
-* 
+*
 * The above copyright notice and this permission notice shall be included in all copies or substantial portions of
 * the Software.
-* 
+*
 * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO
 * THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.IN NO EVENT SHALL THE
 * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
@@ -67,14 +67,14 @@ ANDROIDJNIOBJECT::ANDROIDJNIOBJECT(XSTRING classname, XSTRING constructorsignatu
 {
   JNIEnv*   JEnv = ANDROIDJNI::GetJNIEnv();
   XBUFFER   cstr;
-  
+
   classname.ConvertToASCII(cstr);
   jniclass = ANDROIDJNI::FindJNIClass((char*)cstr.Get());  
-  
+
   cstr.Empty();
   constructorsignature.ConvertToASCII(cstr);
   jmethodID constructor = JEnv->GetMethodID(jniclass, "<init>", (char*)cstr.Get());
-  
+
   va_list params;
 
   va_start(params, constructorsignature);
@@ -165,8 +165,6 @@ jstring ANDROIDJNIOBJECT::GetJString(const XSTRING& str)
 }
 
 
-
-
 template<>
 void ANDROIDJNIOBJECT::CallMethod<void>(ANDROIDJNIMETHOD method, ...)
 {
@@ -180,8 +178,6 @@ void ANDROIDJNIOBJECT::CallMethod<void>(ANDROIDJNIMETHOD method, ...)
 
   ANDROIDJNI::CheckJavaException();
 }
-
-
 
 
 template<>
@@ -201,8 +197,6 @@ bool ANDROIDJNIOBJECT::CallMethod<bool>(ANDROIDJNIMETHOD method, ...)
 }
 
 
-
-
 template<>
 int ANDROIDJNIOBJECT::CallMethod<int>(ANDROIDJNIMETHOD method, ...)
 {
@@ -218,8 +212,6 @@ int ANDROIDJNIOBJECT::CallMethod<int>(ANDROIDJNIMETHOD method, ...)
 
   return RetVal;
 }
-
-
 
 
 template<>
@@ -241,8 +233,6 @@ jobject ANDROIDJNIOBJECT::CallMethod<jobject>(ANDROIDJNIMETHOD method, ...)
 
   return RetVal;
 }
-
-
 
 
 template<> long long ANDROIDJNIOBJECT::CallMethod<long long>(ANDROIDJNIMETHOD method, ...)
@@ -283,5 +273,4 @@ XSTRING ANDROIDJNIOBJECT::CallMethod<XSTRING>(ANDROIDJNIMETHOD method, ...)
 
   return Result;
 }
-
 

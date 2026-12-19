@@ -13,10 +13,10 @@
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
 * the rights to use, copy, modify, merge, publish, distribute, sublicense, and/ or sell copies of the Software,
 * and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
-* 
+*
 * The above copyright notice and this permission notice shall be included in all copies or substantial portions of
 * the Software.
-* 
+*
 * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO
 * THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.IN NO EVENT SHALL THE
 * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
@@ -31,7 +31,6 @@
 #include "GEN_Defines.h"
 
 
-
 #ifdef WINDOWS
 
 
@@ -44,21 +43,15 @@
 #include "XBuffer.h"
 
 
-
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
 #include "GEN_Control.h"
 
 
-
-
 /*---- GENERAL VARIABLE ----------------------------------------------------------------------------------------------*/
 
 
-
 /*---- CLASS MEMBERS -------------------------------------------------------------------------------------------------*/
-
-
 
 
 /**-------------------------------------------------------------------------------------------------------------------
@@ -223,7 +216,7 @@ bool XWINDOWSREGISTRYKEY::ReadValue(XCHAR* name, XVARIANT& data)
 
       case REG_DWORD_BIG_ENDIAN             : { XDWORD _data = 0;
                                                 databuffer.Get(_data);
-                                               
+
                                                 data = _data;
                                               }
                                               break;
@@ -357,7 +350,7 @@ bool XWINDOWSREGISTRYKEY::WriteValue(XCHAR* name, XVARIANT& data)
                                               status = RegSetValueEx(handlekey, name, 0, (DWORD)type, (LPBYTE)(string->Get()), (DWORD)string->GetSize()*sizeof(XCHAR));
                                             }
                                             break;
-        
+
       case XVARIANT_TYPE_BUFFER           : { XBUFFER* buffer =  (XBUFFER*)data.GetData();
                                               type = REG_BINARY;
                                               status = RegSetValueEx(handlekey, name, 0, (DWORD)type, (LPBYTE)buffer->Get(), (DWORD)buffer->GetSize());
@@ -365,7 +358,7 @@ bool XWINDOWSREGISTRYKEY::WriteValue(XCHAR* name, XVARIANT& data)
                                             break;           
     }
 
-  
+
   if(status != ERROR_SUCCESS) return false;
 
   return true;
@@ -855,10 +848,6 @@ void XWINDOWSREGISTRYMANAGER::Clean()
 {
 
 }
-
-
-
-
 
 
 #endif

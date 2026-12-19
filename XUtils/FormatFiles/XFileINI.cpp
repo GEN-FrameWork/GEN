@@ -13,10 +13,10 @@
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
 * the rights to use, copy, modify, merge, publish, distribute, sublicense, and/ or sell copies of the Software,
 * and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
-* 
+*
 * The above copyright notice and this permission notice shall be included in all copies or substantial portions of
 * the Software.
-* 
+*
 * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO
 * THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.IN NO EVENT SHALL THE
 * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
@@ -31,7 +31,6 @@
 #include "GEN_Defines.h"
 
 
-
 /*---- INCLUDES ------------------------------------------------------------------------------------------------------*/
 
 #include "XFileINI.h"
@@ -42,21 +41,15 @@
 #include "XPath.h"
 
 
-
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
 #include "GEN_Control.h"
 
 
-
-
 /*---- GENERAL VARIABLE ----------------------------------------------------------------------------------------------*/
 
 
-
 /*---- CLASS MEMBERS -------------------------------------------------------------------------------------------------*/
-
-
 
 
 /**-------------------------------------------------------------------------------------------------------------------
@@ -522,7 +515,7 @@ void XFILEINIREMARK::SetRelativeYPos(int relativeypos)
 {
   this->relativeypos = relativeypos;
 }
-    
+
 
 /**-------------------------------------------------------------------------------------------------------------------
 * 
@@ -588,7 +581,7 @@ bool XFILEINIREMARK::Compare(XFILEINIREMARK* remake)
   if(remake->GetRelativeSection()->Compare(relativesection, true))  return false;
   if(remake->GetRelativeKey()->Compare(relativekey, true))          return false;
   if(remake->GetRelativeYPos() != relativeypos)                     return false;
- 
+
   return true;
 }
 
@@ -644,7 +637,7 @@ bool XFILEINIREMARK::CopyFrom(XFILEINIREMARK* remake)
   return true;
 }
 
-    
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         void XFILEINIREMARK::Clean()
@@ -665,10 +658,6 @@ void XFILEINIREMARK::Clean()
 
   textremark.Empty();
 }
-
-
-
-
 
 
 /**-------------------------------------------------------------------------------------------------------------------
@@ -813,7 +802,7 @@ XFILEINISECTION* XFILEINI::GetSection(XSTRING& section)
   return NULL;
 }
 
-    
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         XFILEINISECTION* XFILEINI::GetSection(XCHAR* section)
@@ -1012,7 +1001,7 @@ XFILEINIKEY* XFILEINI::GetKey(XSTRING& section, XSTRING& key)
 {
   XFILEINISECTION* _section = GetSection(section);
   if(!_section) return NULL;
-    
+
   XFILEINIKEY* _key = _section->FindKey(key);
   if(!_key) return NULL;  
 
@@ -1478,7 +1467,7 @@ bool XFILEINI::ConvertFromLines()
   XSTRING   section;
   XSTRING   key;  
   XSTRING   value;
-  
+
   for(int c=0;c<GetNLines();c++)
     {
       XSTRING* line = GetLine(c);
@@ -1496,14 +1485,14 @@ bool XFILEINI::ConvertFromLines()
                else
                 {
                   Line_GetRemark((*line), (*remark)); 
-                  
+
                   XSTRING _section;
                   if(Line_IsSection((*line), _section))
                     {
                       section = _section;
 
                       if(!remark->GetTextRemark()->IsEmpty()) remark->SetType(XFILEINI_TYPEREMARK_IN_SECTION);
-                      
+
                       CreateSection(section);
 
                       int index = 1;  
@@ -1529,7 +1518,7 @@ bool XFILEINI::ConvertFromLines()
                    else
                     {            
                       XSTRING _key;
-  
+
                       if(Line_IsKey((*line), _key, value))
                         {
                           key = _key;
@@ -1545,7 +1534,7 @@ bool XFILEINI::ConvertFromLines()
                                   value.DeleteCharacter(_C(' '), XSTRINGCONTEXT_TO_END);
                                 }
                             }
-                          
+
                           if(!remark->GetTextRemark()->IsEmpty()) remark->SetType(XFILEINI_TYPEREMARK_IN_KEY);
 
                           int index = 1; 
@@ -1622,14 +1611,14 @@ bool XFILEINI::ConvertToLines()
           XSTRING value;
 
           AddLine(line.Get());
-         
+
           for(XDWORD d=0; d<remarks.GetSize(); d++)
             {
               XFILEINIREMARK* remark = remarks.Get(d);
               if(remark)
                 { 
                   line.Empty();
-  
+
                   if(remark->GetType() == XFILEINI_TYPEREMARK_ALL_LINE)
                     {
                       if((!remark->GetRelativeSection()->Compare(section->GetName()->Get(), true))  && (remark->GetRelativeKey()->IsEmpty()))
@@ -1641,14 +1630,14 @@ bool XFILEINI::ConvertToLines()
 
                           remark->GetTextRemark()->DeleteCharacter(_C(' '), XSTRINGCONTEXT_FROM_FIRST);    
                           remark->GetTextRemark()->DeleteCharacter(_C(' '), XSTRINGCONTEXT_TO_END);
-                          
+
                           line.AddFormat(NL("; %s"), remark->GetTextRemark()->Get());
                           AddLine(line.Get());
                         }    
                     }                     
                 }  
             }            
-       
+
           line.Format(NL("[%s]"), section->GetName()->Get());
 
           for(XDWORD d=0; d<remarks.GetSize(); d++)
@@ -1677,7 +1666,7 @@ bool XFILEINI::ConvertToLines()
                     }                     
                 }  
             }           
-          
+
           AddLine(line.Get());
 
           section->ResetSelectionKey();
@@ -1869,7 +1858,7 @@ bool XFILEINI::Line_IsSection(XSTRING& line, XSTRING& section)
 
   line.Copy(NL("["), NL("]"), true, 0, section);  
   if(section.IsEmpty()) return false;
- 
+
   section.ToUpperCase();
   section.DeleteCharacter(_C(' '), XSTRINGCONTEXT_FROM_FIRST);
   section.DeleteCharacter(_C(' '), XSTRINGCONTEXT_TO_END);
@@ -1900,7 +1889,7 @@ bool XFILEINI::Line_IsKey(XSTRING& line, XSTRING& key, XSTRING& value)
 
   if((line.Find(NL("["), true) != XSTRING_NOTFOUND) &&
      (line.Find(NL("]"), true) != XSTRING_NOTFOUND))  return false;
- 
+
   int indexvalue = line.Find(NL("="), true);
   if(indexvalue == XSTRING_NOTFOUND) return false;
 
@@ -1938,14 +1927,14 @@ bool XFILEINI::Line_GetRemark(XSTRING& line, XFILEINIREMARK& remark)
 
   int index = line.Find(NL(";"), true);
   if(index == XSTRING_NOTFOUND) return false;
- 
+
   remark.SetXPos(index);
   line.Copy(index+1, (*remark.GetTextRemark()));
 
   XSTRING first;
 
   if(index) line.Copy(0, index, first);
-      
+
   if(!first.HaveCharacters())
     {      
       remark.SetType(XFILEINI_TYPEREMARK_ALL_LINE);     
@@ -1977,8 +1966,4 @@ void XFILEINI::Clean()
 
   DeleteAllRemarks();
 }
-
-
-
-
 

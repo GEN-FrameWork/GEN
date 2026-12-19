@@ -1,13 +1,13 @@
 /**-------------------------------------------------------------------------------------------------------------------
-*
+* 
 * @file       DIODNSProtocol_MitM_Server.h
-*
+* 
 * @class      DIODNSPROTOCOL_MITM_SERVER
 * @brief      Data Input/Output Domain Network System (DNS) protocol Man-in-the-Middle (MitM) Server class
 * @ingroup    DATAIO
-*
+* 
 * @copyright  EndoraSoft. All rights reserved.
-*
+* 
 * @cond
 * Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
@@ -23,7 +23,7 @@
 * TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 * SOFTWARE.
 * @endcond
-*
+* 
 * --------------------------------------------------------------------------------------------------------------------*/
 
 #pragma once
@@ -62,7 +62,7 @@ class DIODNSPROTOCOL_MITM_SERVER : public XSUBJECT
     bool                                DeleteAllDNSServers             ();
 
     XMUTEX*                             GetServerMutex                  ();  
- 
+
   private:
 
     bool                                Detour                          (DIODNSRESOLVER_DNSSERVER* DNSserver, XBUFFER& sendbuffer, XBUFFER& receivedbuffer);
@@ -81,7 +81,5 @@ class DIODNSPROTOCOL_MITM_SERVER : public XSUBJECT
 };
 
 
-
 /*---- INLINE FUNCTIONS + PROTOTYPES ---------------------------------------------------------------------------------*/
-
 

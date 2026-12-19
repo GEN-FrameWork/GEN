@@ -13,10 +13,10 @@
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
 * the rights to use, copy, modify, merge, publish, distribute, sublicense, and/ or sell copies of the Software,
 * and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
-* 
+*
 * The above copyright notice and this permission notice shall be included in all copies or substantial portions of
 * the Software.
-* 
+*
 * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO
 * THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.IN NO EVENT SHALL THE
 * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
@@ -29,7 +29,6 @@
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
 #include "GEN_Defines.h"
-
 
 
 /*---- INCLUDES ------------------------------------------------------------------------------------------------------*/
@@ -45,16 +44,12 @@
 #include "XTranslation.h"
 
 
-
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
 #include "GEN_Control.h"
 
 
-
-
 /*---- GENERAL VARIABLE ----------------------------------------------------------------------------------------------*/
-
 
 
 /*---- CLASS MEMBERS -------------------------------------------------------------------------------------------------*/
@@ -270,7 +265,7 @@ bool APPFLOWEXTENDED_INTERNETSTATUS::Show(XCONSOLE* console)
       string2.Format(NL("[%s]"), publicIP.Get());
       APPFLOW_EXTENDED.GetConsole()->Show_Line(string, string2);
     }
- 
+
   return true;
 }
 
@@ -287,7 +282,7 @@ bool APPFLOWEXTENDED_INTERNETSTATUS::Show(XCONSOLE* console)
 bool APPFLOWEXTENDED_INTERNETSTATUS::Serialize()
 {
   Primitive_Add<XSTRING*>(&localIP            , NL("localIP"));
-  
+
   Primitive_Add<bool>(haveinternetconnection  , NL("internetconnection"));
   Primitive_Add<XSTRING*>(&publicIP           , NL("publicIP")); 
   Primitive_Add<int>(latency                  , NL("latencyms"));
@@ -308,11 +303,11 @@ bool APPFLOWEXTENDED_INTERNETSTATUS::Serialize()
 bool APPFLOWEXTENDED_INTERNETSTATUS::Deserialize()
 { 
   Primitive_Extract<XSTRING>(localIP             , NL("localIP"));
-  
+
   Primitive_Extract<bool>(haveinternetconnection , NL("internetconnection"));
   Primitive_Extract<XSTRING>(publicIP            , NL("publicIP"));
   Primitive_Extract<XDWORD>(latency              , NL("latencyms"));
- 
+
   return true;
 }
 
@@ -337,5 +332,4 @@ void APPFLOWEXTENDED_INTERNETSTATUS::Clean()
 
   latency                 = 0;
 }
-
 

@@ -1,13 +1,13 @@
 /**-------------------------------------------------------------------------------------------------------------------
-*
+* 
 * @file       CipherCertificateX509Validator.h
-*
+* 
 * @class      CIPHERCERTIFICATEX509VALIDATOR
 * @brief      Cipher Certificate X.509 validation class
 * @ingroup    CIPHER
-*
+* 
 * @copyright  EndoraSoft. All rights reserved.
-*
+* 
 * @cond
 * Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
@@ -23,7 +23,7 @@
 * TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 * SOFTWARE.
 * @endcond
-*
+* 
 * --------------------------------------------------------------------------------------------------------------------*/
 
 #pragma once
@@ -33,7 +33,6 @@
 #include "XVector.h"
 
 #include "CipherCertificateX509.h"
-
 
 
 /*---- DEFINES & ENUMS  ----------------------------------------------------------------------------------------------*/
@@ -142,7 +141,6 @@ class CIPHERCERTIFICATEX509VALIDATOR
     XVECTOR<CIPHERCERTIFICATEX509*>         certificates;
     XVECTOR<CIPHERCERTIFICATEX509*>         roots;
 };
-
 
 
 /*---- INLINE FUNCTIONS + PROTOTYPES ---------------------------------------------------------------------------------*/

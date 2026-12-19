@@ -13,10 +13,10 @@
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
 * the rights to use, copy, modify, merge, publish, distribute, sublicense, and/ or sell copies of the Software,
 * and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
-* 
+*
 * The above copyright notice and this permission notice shall be included in all copies or substantial portions of
 * the Software.
-* 
+*
 * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO
 * THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.IN NO EVENT SHALL THE
 * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
@@ -29,7 +29,6 @@
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
 #include "GEN_Defines.h"
-
 
 
 /*---- INCLUDES ------------------------------------------------------------------------------------------------------*/
@@ -60,16 +59,12 @@
 #include "CipherKeySymmetrical.h"
 
 
-
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
 #include "GEN_Control.h"
 
 
-
-
 /*---- GENERAL VARIABLE ----------------------------------------------------------------------------------------------*/
-
 
 
 /*---- CLASS MEMBERS -------------------------------------------------------------------------------------------------*/
@@ -116,7 +111,7 @@ int DIOCOREPROTOCOL_COMMAND::GetType()
   return type;
 }
 
-    
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         void DIOCOREPROTOCOL_COMMAND::SetType(int type)
@@ -131,7 +126,7 @@ void DIOCOREPROTOCOL_COMMAND::SetType(int type)
   this->type = type;
 }
 
-    
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         XSTRING* DIOCOREPROTOCOL_COMMAND::GetTypeString()
@@ -145,8 +140,8 @@ XSTRING* DIOCOREPROTOCOL_COMMAND::GetTypeString()
 {
   return &typestr;
 }
-    
-    
+
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         DIOCOREPROTOCOL_BIDIRECTIONALITYMODE DIOCOREPROTOCOL_COMMAND::GetBidirectionalityMode()
@@ -161,7 +156,7 @@ DIOCOREPROTOCOL_BIDIRECTIONALITYMODE DIOCOREPROTOCOL_COMMAND::GetBidirectionalit
   return bidirectionalitymode;
 }
 
-    
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         void DIOCOREPROTOCOL_COMMAND::SetBidirectionalityMode(DIOCOREPROTOCOL_BIDIRECTIONALITYMODE bidirectionalitymode)
@@ -176,7 +171,7 @@ void DIOCOREPROTOCOL_COMMAND::SetBidirectionalityMode(DIOCOREPROTOCOL_BIDIRECTIO
   this->bidirectionalitymode = bidirectionalitymode;
 }
 
-   
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         void DIOCOREPROTOCOL_COMMAND::Clean()
@@ -203,7 +198,7 @@ void DIOCOREPROTOCOL_COMMAND::Clean()
 DIOCOREPROTOCOL_UPDATECLASS::DIOCOREPROTOCOL_UPDATECLASS()
 {
   Clean();
-  
+
   timerlastupdate = GEN_XFACTORY.CreateTimer();
 }
 
@@ -226,7 +221,7 @@ DIOCOREPROTOCOL_UPDATECLASS::~DIOCOREPROTOCOL_UPDATECLASS()
   Clean();
 }
 
-    
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         XSTRING* DIOCOREPROTOCOL_UPDATECLASS::GetClassName()
@@ -382,7 +377,7 @@ XDWORD DIOCOREPROTOCOL_UPDATECLASS::GetTimeToUpdate()
   return timetoupdate;
 }
 
- 
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         void DIOCOREPROTOCOL_UPDATECLASS::SetTimeToUpdate(XDWORD timetoupdate)
@@ -463,7 +458,7 @@ bool DIOCOREPROTOCOL_UPDATECLASS::IsFlag(XDWORD flag)
 
   return false;
 }
-  
+
 
 /**-------------------------------------------------------------------------------------------------------------------
 * 
@@ -477,7 +472,7 @@ void DIOCOREPROTOCOL_UPDATECLASS::Clean()
 {  
   classname.Empty();   
   classptr                = NULL;
-  
+
   requieredinitialupdate  = false;
 
   nupdates                = 0;
@@ -795,7 +790,7 @@ XDWORD DIOCOREPROTOCOL::SendMsg(DIOCOREPROTOCOL_HEADER* header, XBUFFER& content
     {
       return 0;
     }
-    
+
   if(!GenerateHeaderToSend(header, senddata, &headersize))
     {
       return 0;
@@ -833,7 +828,7 @@ XDWORD DIOCOREPROTOCOL::SendMsg(DIOCOREPROTOCOL_HEADER* header, XBUFFER& content
 
       return status ? size : 0;
     }
-           
+
   senddata.Add(contentresult);
 
   XDWORD size = senddata.GetSize();
@@ -847,8 +842,6 @@ XDWORD DIOCOREPROTOCOL::SendMsg(DIOCOREPROTOCOL_HEADER* header, XBUFFER& content
 
   return size;
 }
-
-
 
 
 XDWORD DIOCOREPROTOCOL::ReceivedMsg(DIOCOREPROTOCOL_HEADER& header, XBUFFER& content)
@@ -1318,7 +1311,7 @@ DIOCOREPROTOCOL_HEADER* DIOCOREPROTOCOL::CreateHeader(XUUID* ID_message, DIOCORE
               contentresult->Delete();
               header->SetContentCompressSize(0);
             }
-  
+
           HASHCRC32 hashCRC32;
 
           if(contentresult->GetSize())
@@ -1408,7 +1401,7 @@ DIOCOREPROTOCOL_HEADER* DIOCOREPROTOCOL::CreateHeader(XUUID* ID_message, DIOCORE
           havecontent = true;
         }
     }
-   
+
   if(!havecontent)
     {
       header->SetContentType(DIOCOREPROTOCOL_HEADER_CONTENTTYPE_TEXT);
@@ -1523,7 +1516,7 @@ bool DIOCOREPROTOCOL::MaskKey(XBYTE* key, int size, XBYTE mask)
       key[c]   ^= (0xAA + mask);
       key[c+1] ^= (0x55 + mask);
     }
-      
+
   return true;
 }
 
@@ -1567,7 +1560,7 @@ bool DIOCOREPROTOCOL::Commands_Add(XDWORD type, XCHAR* command, DIOCOREPROTOCOL_
     {
       return false;
     }
-  
+
   if(Commands_Get(type))
     {
       return false;
@@ -1579,7 +1572,7 @@ bool DIOCOREPROTOCOL::Commands_Add(XDWORD type, XCHAR* command, DIOCOREPROTOCOL_
     {
       return false;
     }
-  
+
   coreprotocolcommand->SetType(type);
   coreprotocolcommand->GetTypeString()->Set(command);
   coreprotocolcommand->SetBidirectionalityMode(bidirectionalitymode);
@@ -1705,7 +1698,7 @@ bool DIOCOREPROTOCOL::Commands_DeleteAll()
     {
       return false;
     }
-    
+
   commands.DeleteContents();
   commands.DeleteAll();
 
@@ -1777,7 +1770,7 @@ bool DIOCOREPROTOCOL::UpdateClass_Add(XCHAR* classname, XSERIALIZABLE* classptr,
   updateclass->SetRequieredInitialUpdate(requieredinitialupdate);
   updateclass->SetTimeToUpdate(timetoupdate);
   updateclass->SetFlags(flags);
- 
+
   updateclass->InitCache();
 
   return updateclasses.Add(updateclass);
@@ -1861,16 +1854,16 @@ bool DIOCOREPROTOCOL::ShowDebug(bool send, DIOCOREPROTOCOL_HEADER* header, XBUFF
   XBUFFER   contentresult;  
   int       colormsg = XTRACE_COLOR_PURPLE;
   XSTRING   title; 
- 
+
   if(!header)
     {
       return false;
     }
- 
+
   if(!send)
     {
       colormsg = XTRACE_COLOR_GREEN;
-  
+
       title.Format(NL("[CoreProtocol] Read message  [%5d bytes] : "), sizeallmessage); 
     }  
    else 
@@ -1926,23 +1919,23 @@ bool DIOCOREPROTOCOL::ShowDebug(bool send, DIOCOREPROTOCOL_HEADER* header, XBUFF
         {
           contentresult.CopyFrom(content);
         }  
-  
+
       switch(header->GetContentType())
         {
           case DIOCOREPROTOCOL_HEADER_CONTENTTYPE_NONE      : break;
-  
+
           case DIOCOREPROTOCOL_HEADER_CONTENTTYPE_BINARY    : XTRACE_PRINTDATABLOCKCOLOR(colormsg, contentresult);
                                                               break; 
-  
+
           case DIOCOREPROTOCOL_HEADER_CONTENTTYPE_TEXT      : { XSTRING string;
-  
+
                                                                 string.ConvertFromUTF8(contentresult);
                                                                 XTRACE_PRINTCOLOR(colormsg, string.Get());
                                                               }
                                                               break;
-  
+
           case DIOCOREPROTOCOL_HEADER_CONTENTTYPE_JSON      : { XFILEJSON xfileJSON;   
-                                                            
+
                                                                 xfileJSON.AddBufferLines(XFILETXTFORMATCHAR_UTF8, contentresult);
                                                                 xfileJSON.DecodeAllLines();
                                                                 xfileJSON.ShowTraceJSON(colormsg);                                                                  
@@ -2126,16 +2119,13 @@ bool DIOCOREPROTOCOL::SendData(XBUFFER& senddata)
     }
 
   // ------------------------------------------------------------------------------------------------------------------------  
-  
-  /*
-  XBYTE color = XTRACE_COLOR_PURPLE;
 
-  XTRACE_PRINTCOLOR(color, NL("WRITE > > > > > > > > > > >"));     
-  XTRACE_PRINTDATABLOCKCOLOR(color, senddata);   
-  */
-  
+  // XBYTE color = XTRACE_COLOR_PURPLE;
+  // XTRACE_PRINTCOLOR(color, NL("WRITE > > > > > > > > > > >"));
+  // XTRACE_PRINTDATABLOCKCOLOR(color, senddata);
+
   // ------------------------------------------------------------------------------------------------------------------------
-     
+
   status = diostream->Write(senddata);
 
   if(protocolCFG->Channel_IsHalf())
@@ -2249,6 +2239,7 @@ bool DIOCOREPROTOCOL::DIOCOREPROTOCOL_CopyReadBufferBytes(XBUFFER* readbuffer, X
 
   return status;
 }
+
 
 /**-------------------------------------------------------------------------------------------------------------------
 * 
@@ -2488,11 +2479,11 @@ void DIOCOREPROTOCOL::Clean()
 {
   protocolCFG                           = NULL;
   diostream                             = NULL;
-  
+
   compressmanager                       = NULL;
   compressor                            = NULL;
   send_xmutex                           = NULL;
-  
+
   initialization                        = false;
   protocol_id.Empty();
 
@@ -2527,7 +2518,4 @@ bool DIOCOREPROTOCOL::Half_ConsumeRxDesync()
   half_rx_desync = false;
   return true;
 }
-
-
-
 

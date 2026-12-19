@@ -13,10 +13,10 @@
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
 * the rights to use, copy, modify, merge, publish, distribute, sublicense, and/ or sell copies of the Software,
 * and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
-* 
+*
 * The above copyright notice and this permission notice shall be included in all copies or substantial portions of
 * the Software.
-* 
+*
 * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO
 * THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.IN NO EVENT SHALL THE
 * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
@@ -37,7 +37,6 @@
 #include "DIOURL.h"
 #include "DIOStream.h"
 #include "DIOWebHeader.h"
-
 
 
 /*---- DEFINES & ENUMS  ----------------------------------------------------------------------------------------------*/
@@ -217,7 +216,7 @@ class DIOWEBCLIENT : public XSUBJECT
     DIOSTREAMTLSCONFIG*                       GetStreamTLSCFG                   ();
 
     DIOWEBCLIENT_HEADER*                      GetHeader                         ();
-    
+
     bool                                      IsActiveDoStopHTTPError           ();
     void                                      DoStopHTTPError                   (bool activate);
 
@@ -255,7 +254,7 @@ class DIOWEBCLIENT : public XSUBJECT
 
     DIOSTREAMTCPIP*                           OpenConnection                    (DIOURL& url, int timeout = DIOWEBCLIENT_TIMEOUT, XSTRING* localIP = NULL);
     DIOSTREAMTCPIP*                           OpenConnection                    (XCHAR* url, int timeout = DIOWEBCLIENT_TIMEOUT, XSTRING* localIP = NULL);
-   
+
   private:
 
     bool                                      MakeOperation                     (DIOWEBHEADER_METHOD method, DIOURL& url, XBUFFER* postdata, XCHAR* addhead, int timeout, XSTRING* localIP, bool istobuffer, void* to, int redirectcount = 0, bool internaloperation = false, XTIMER* operationtimer = NULL);
@@ -306,13 +305,8 @@ class DIOWEBCLIENT : public XSUBJECT
     bool                                      compressrequestbody;
 
 
-
-
-
     COMPRESSMANAGER*                          compressmanager;
 };
-
-
 
 
 /*---- INLINE FUNCTIONS + PROTOTYPES ---------------------------------------------------------------------------------*/

@@ -13,10 +13,10 @@
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
 * the rights to use, copy, modify, merge, publish, distribute, sublicense, and/ or sell copies of the Software,
 * and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
-* 
+*
 * The above copyright notice and this permission notice shall be included in all copies or substantial portions of
 * the Software.
-* 
+*
 * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO
 * THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.IN NO EVENT SHALL THE
 * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
@@ -29,7 +29,6 @@
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
 #include "GEN_Defines.h"
-
 
 
 /*---- INCLUDES ------------------------------------------------------------------------------------------------------*/
@@ -46,21 +45,15 @@
 #include "DIOStreamTCPIP.h"
 
 
-
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
 #include "GEN_Control.h"
 
 
-
-
 /*---- GENERAL VARIABLE ----------------------------------------------------------------------------------------------*/
 
 
-
 /*---- CLASS MEMBERS -------------------------------------------------------------------------------------------------*/
-
-
 
 
 /**-------------------------------------------------------------------------------------------------------------------
@@ -220,7 +213,7 @@ XPATH* DIOSMTPATTACHMENT::GetXPath()
 bool DIOSMTPATTACHMENT::FileExists(XQWORD* size)
 {  
   bool   status = false;
-  
+
   XFILE* xfile=GEN_XFACTORY.Create_File();
   if(xfile)
     {
@@ -1179,13 +1172,13 @@ bool DIOSMTP::Send()
                   if(xfile)
                     {
                       XQWORD br  = filesize;
-                      
+
                       if(xfile->Open((*attachment->GetXPath())))
                         {
                           datafile.Resize((XDWORD)filesize);
 
                           if(xfile->Read(datafile.Get(), (XDWORD*)&br)) datafile.ConvertToBase64(datafileenconded64);
-                    
+
                           xfile->Close();
                         }
 
@@ -1446,26 +1439,20 @@ bool DIOSMTP::CreateHeader(XSTRING& header)
 
   string.Empty();
 
-  /*
-  XDATETIME* GEN_XFACTORY_CREATE(datetime, CreateTime())
-  if(datetime)
-    {
-      datetime->Read();
-
-      string.Format(NL("Date: %d %s %d %d:%d:%d\r\n"), datetime->GetDay()
-                                                      , month[datetime->GetMonth()-1]
-                                                      , datetime->GetYear()
-                                                      , datetime->GetHours()
-                                                      , datetime->GetMinutes()
-                                                      , datetime->GetSeconds());
-
-
-      GEN_XFACTORY.DeleteTime(datetime);
-    }
-
-  if(string.IsEmpty()) return false;
-  header+= string;
-  */
+  // XDATETIME* GEN_XFACTORY_CREATE(datetime, CreateTime())
+  // if(datetime)
+  // {
+  // datetime->Read();
+  // string.Format(NL("Date: %d %s %d %d:%d:%d\r\n"), datetime->GetDay()
+  // , month[datetime->GetMonth()-1]
+  // , datetime->GetYear()
+  // , datetime->GetHours()
+  // , datetime->GetMinutes()
+  // , datetime->GetSeconds());
+  // GEN_XFACTORY.DeleteTime(datetime);
+  // }
+  // if(string.IsEmpty()) return false;
+  // header+= string;
 
   string.Format(NL("From: %s <%s>\r\n"), GetSenderName()->Get(), GetSenderEmail()->Get());
   header+= string;
@@ -1588,8 +1575,4 @@ void DIOSMTP::Clean()
 
   xpriority                 = DIOSMTPXPRIORITY_UNKNOWN;
 }
-
-
-
-
 

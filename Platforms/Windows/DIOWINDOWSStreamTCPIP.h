@@ -13,10 +13,10 @@
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
 * the rights to use, copy, modify, merge, publish, distribute, sublicense, and/ or sell copies of the Software,
 * and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
-* 
+*
 * The above copyright notice and this permission notice shall be included in all copies or substantial portions of
 * the Software.
-* 
+*
 * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO
 * THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.IN NO EVENT SHALL THE
 * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
@@ -36,7 +36,6 @@
 #include "XThreadCollected.h"
 
 #include "DIOStreamTCPIP.h"
-
 
 
 /*---- DEFINES & ENUMS  ----------------------------------------------------------------------------------------------*/
@@ -85,8 +84,6 @@ class DIOWINDOWSSTREAMTCPIP : public DIOSTREAMTCPIP , public XFSMACHINE
 
     bool                      SocketBuffers_Exchange                  ();
 
-    // SERVERMULTISOCKET: set when CONNECTED is posted so DeleteAllStreamDisconnected
-    // does not free the child while CoreProtocol still reads (ACCESS VIOLATION).
     bool                      GetServerMultiSocketSession             ();
     void                      SetServerMultiSocketSession             (bool enabled);
 
@@ -96,7 +93,7 @@ class DIOWINDOWSSTREAMTCPIP : public DIOSTREAMTCPIP , public XFSMACHINE
     int                       IsReadyConnect                          (SOCKET handlesocket);
 
   private:
-    
+
     bool                      GetHandleServer                         ();
     bool                      GetHandleClient                         ();
 
@@ -110,11 +107,5 @@ class DIOWINDOWSSTREAMTCPIP : public DIOSTREAMTCPIP , public XFSMACHINE
 };
 
 
-
-
 /*---- INLINE FUNCTIONS + PROTOTYPES ---------------------------------------------------------------------------------*/
-
-
-
-
 

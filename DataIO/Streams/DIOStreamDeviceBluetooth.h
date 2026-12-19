@@ -13,10 +13,10 @@
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
 * the rights to use, copy, modify, merge, publish, distribute, sublicense, and/ or sell copies of the Software,
 * and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
-* 
+*
 * The above copyright notice and this permission notice shall be included in all copies or substantial portions of
 * the Software.
-* 
+*
 * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO
 * THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.IN NO EVENT SHALL THE
 * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
@@ -36,7 +36,6 @@
 #include "DIOMAC.h"
 
 #include "DIOStreamDevice.h"
-
 
 
 /*---- DEFINES & ENUMS  ----------------------------------------------------------------------------------------------*/
@@ -175,8 +174,6 @@
 #define DIOSTREAMDEVICEBLUETOOTH_NOCHANNEL                                      -1
 
 
-
-
 /*---- CLASS ---------------------------------------------------------------------------------------------------------*/
 
 class DIOSTREAMDEVICEBLUETOOTHSDPSERVICEPROTOCOL
@@ -244,7 +241,7 @@ class DIOSTREAMDEVICEBLUETOOTH : public DIOSTREAMDEVICE
     virtual                                        ~DIOSTREAMDEVICEBLUETOOTH                      ();
 
     DIOMAC*                                         GetMAC                                        ();
-    
+
     int                                             GetRSSI                                       ();
     void                                            SetRSSI                                       (int rssi);
 
@@ -252,7 +249,7 @@ class DIOSTREAMDEVICEBLUETOOTH : public DIOSTREAMDEVICE
 
     bool                                            IsVisible                                     ();
     bool                                            SetIsVisible                                  (bool isvisible);
-         
+
     DIOGUID*                                        GetServiceClass                               ();
 
     bool                                            Service_Add                                   (DIOSTREAMDEVICEBLUETOOTHSDPSERVICE* service);
@@ -273,7 +270,7 @@ class DIOSTREAMDEVICEBLUETOOTH : public DIOSTREAMDEVICE
     int                                             rssi;    
     bool                                            isvisible;
     DIOGUID                                         serviceclass;
-    
+
   private:
 
     void                                            Clean                                         ();
@@ -282,11 +279,5 @@ class DIOSTREAMDEVICEBLUETOOTH : public DIOSTREAMDEVICE
 };
 
 
-
-
 /*---- INLINE FUNCTIONS + PROTOTYPES ---------------------------------------------------------------------------------*/
-
-
-
-
 

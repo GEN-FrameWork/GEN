@@ -13,10 +13,10 @@
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
 * the rights to use, copy, modify, merge, publish, distribute, sublicense, and/ or sell copies of the Software,
 * and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
-* 
+*
 * The above copyright notice and this permission notice shall be included in all copies or substantial portions of
 * the Software.
-* 
+*
 * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO
 * THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.IN NO EVENT SHALL THE
 * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
@@ -35,7 +35,6 @@
 #include "XDateTime.h"
 #include "XTrace.h"
 #include "XVector.h"
-
 
 
 /*---- DEFINES & ENUMS  ----------------------------------------------------------------------------------------------*/
@@ -100,7 +99,7 @@ class XVARIANT
                                     XVARIANT                (const XVARIANT& value);           
 
     virtual                        ~XVARIANT                ();
-        
+
     const XVARIANT&                 operator =              (const bool value);
     const XVARIANT&                 operator =              (const short value);
     const XVARIANT&                 operator =              (const XWORD value);
@@ -120,7 +119,7 @@ class XVARIANT
     const XVARIANT&                 operator =              (const void* value);
 
     const XVARIANT&                 operator =              (const XVARIANT& value);  
-   
+
     operator                        bool                    () const;
     operator                        short                   () const;
     operator                        XWORD                   () const;
@@ -138,14 +137,14 @@ class XVARIANT
     operator                        XDATETIME               () const;
     operator                        XBUFFER                 () const;
     operator                        void*                   () const;
-     
+
     XVARIANT_TYPE                   GetType                 ();
     bool                            GetType                 (XSTRING& typestr);
 
     void                            SetType                 (XVARIANT_TYPE type);
     virtual XDWORD                  GetSize                 ();
     virtual void*                   GetData                 ();
- 
+
     bool                            GetDataFromString       (char* string);
     bool                            GetDataFromString       (XCHAR* string);
     bool                            GetDataVariant          (XVARIANT& value);
@@ -169,7 +168,7 @@ class XVARIANT
     #endif
 
   protected:
-  
+
     XVARIANT_TYPE                   type;
     XDWORD                          size;
     void*                           data;
@@ -207,11 +206,5 @@ class XVARIANT
 };
 
 
-
-
 /*---- INLINE FUNCTIONS + PROTOTYPES ---------------------------------------------------------------------------------*/
-
-
-
-
 

@@ -13,10 +13,10 @@
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
 * the rights to use, copy, modify, merge, publish, distribute, sublicense, and/ or sell copies of the Software,
 * and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
-* 
+*
 * The above copyright notice and this permission notice shall be included in all copies or substantial portions of
 * the Software.
-* 
+*
 * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO
 * THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.IN NO EVENT SHALL THE
 * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
@@ -29,7 +29,6 @@
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
 #include "GEN_Defines.h"
-
 
 
 /*---- INCLUDES ------------------------------------------------------------------------------------------------------*/
@@ -49,21 +48,15 @@
 #include "DIOPing.h"
 
 
-
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
 #include "GEN_Control.h"
 
 
-
-
 /*---- GENERAL VARIABLE ----------------------------------------------------------------------------------------------*/
 
 
-
 /*---- CLASS MEMBERS -------------------------------------------------------------------------------------------------*/
-
-
 
 
 /**-------------------------------------------------------------------------------------------------------------------
@@ -235,7 +228,7 @@ DIOCHECKTCPIPCONNECTION::DIOCHECKTCPIPCONNECTION()
   Clean();
 
   url = GEN_NEW DIOURL();
-  
+
   timerconnexion=GEN_XFACTORY.CreateTimer(); 
 }
 
@@ -467,10 +460,10 @@ XDWORD DIOCHECKTCPIPCONNECTION::CreateID()
   XDWORD    _ID = 0;
 
   XBUFFER charstr;
-  
+
   url->ConvertToASCII(charstr);
   if(hashcrc32.Do((XBYTE*)charstr.Get(), url->GetSize())) _ID += hashcrc32.GetResultCRC32();
-  
+
   return _ID;
 }
 
@@ -542,7 +535,7 @@ bool DIOCHECKTCPIPCONNECTIONS::Ini(int timeconnectionchecks, bool validsomeiscon
 
   xtimerfortimeconnectionchecks=GEN_XFACTORY.CreateTimer();
   if(!xtimerfortimeconnectionchecks) return false;
-      
+
   xmutexconnections=GEN_XFACTORY.Create_Mutex();
   if(!xmutexconnections) return false;
 
@@ -965,7 +958,7 @@ bool DIOCHECKTCPIPCONNECTIONS::Connections_WaitToSomeIsChecked(int timeout)
 
   XTIMER* xtimer=GEN_XFACTORY.CreateTimer();
   if(!xtimer) return false;
-    
+
   bool status = true;
 
   xtimer->Reset();
@@ -1096,7 +1089,7 @@ bool DIOCHECKTCPIPCONNECTIONS::IsActivedExit()
 {
   return activedexit;
 }
-    
+
 
 /**-------------------------------------------------------------------------------------------------------------------
 * 
@@ -1145,7 +1138,7 @@ bool DIOCHECKTCPIPCONNECTIONS::End()
       GEN_XFACTORY.Delete_Mutex(xmutexconnections);
       xmutexconnections = NULL;
     }
- 
+
   if(xtimerfortimeconnectionchecks)
     {
       GEN_XFACTORY.DeleteTimer(xtimerfortimeconnectionchecks);
@@ -1313,11 +1306,4 @@ void DIOCHECKTCPIPCONNECTIONS::Clean()
 
   activedexit                         = false;
 }
-
-
-
-
-
-
-
 

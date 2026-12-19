@@ -1,13 +1,13 @@
 /**-------------------------------------------------------------------------------------------------------------------
-*
+* 
 * @file       UI_PropertyRegistry.cpp
-*
+* 
 * @class      UI_PROPERTYREGISTRY
 * @brief      User Interface : formal legacy<->CSS property alias table and shared CSS shorthand parsing.
 * @ingroup    USERINTERFACE
-*
+* 
 * @copyright  EndoraSoft. All rights reserved.
-*
+* 
 * @cond
 * Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
@@ -23,7 +23,7 @@
 * TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 * SOFTWARE.
 * @endcond
-*
+* 
 * --------------------------------------------------------------------------------------------------------------------*/
 
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
@@ -70,10 +70,6 @@ bool UI_PROPERTYREGISTRY::GetAliased(UI_STYLE& style, XCHAR* primarykey, XCHAR* 
 
   return !value.IsEmpty();
 }
-
-
-
-
 
 
 /**-------------------------------------------------------------------------------------------------------------------
@@ -536,6 +532,7 @@ bool UI_PROPERTYREGISTRY::ResolveMarginEdges(UI_STYLE& style, bool use_css_trbl,
   return true;
 }
 
+
 /**-------------------------------------------------------------------------------------------------------------------
 *
 * @fn         void UI_PROPERTYREGISTRY::NormalizeFontFace(XSTRING& face)
@@ -564,6 +561,7 @@ void UI_PROPERTYREGISTRY::UI_PROPERTYREGISTRY_StripFaceQuotes(XSTRING& face)
   face.DeleteNoCharacters(XSTRINGCONTEXT_FROM_FIRST);
   face.DeleteNoCharacters(XSTRINGCONTEXT_TO_END);
 }
+
 
 bool UI_PROPERTYREGISTRY::UI_PROPERTYREGISTRY_IsCSSGenericFamily(XSTRING& face)
 {

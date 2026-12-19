@@ -13,10 +13,10 @@
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
 * the rights to use, copy, modify, merge, publish, distribute, sublicense, and/ or sell copies of the Software,
 * and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
-* 
+*
 * The above copyright notice and this permission notice shall be included in all copies or substantial portions of
 * the Software.
-* 
+*
 * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO
 * THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.IN NO EVENT SHALL THE
 * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
@@ -31,7 +31,6 @@
 #include "GEN_Defines.h"
 
 
-
 /*---- INCLUDES ------------------------------------------------------------------------------------------------------*/
 
 #include "XFileDBF.h"
@@ -42,21 +41,15 @@
 #include "XDateTime.h"
 
 
-
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
 #include "GEN_Control.h"
 
 
-
-
 /*---- GENERAL VARIABLE ----------------------------------------------------------------------------------------------*/
 
 
-
 /*---- CLASS MEMBERS -------------------------------------------------------------------------------------------------*/
-
-
 
 
 /**-------------------------------------------------------------------------------------------------------------------
@@ -336,7 +329,7 @@ bool XFILEDBF_RECORD::SetDataString(int indexfield, XSTRING& string)
 
 
   XBUFFER charstr;
-  
+
   string.ConvertToASCII(charstr);
 
   memset((XBYTE*)(&datarec[offset]), ' ', field->size);
@@ -345,7 +338,7 @@ bool XFILEDBF_RECORD::SetDataString(int indexfield, XSTRING& string)
     {
       datarec[offset+c] = charstr.Get()[c];
     }
-  
+
   return true;
 }
 
@@ -372,11 +365,11 @@ bool XFILEDBF_RECORD::SetCharacterType(int indexfield, XCHAR* data)
 
   XSTRING _data(data);
   int        size = field->size;
-  
+
   XBUFFER charstr;
-  
+
   _data.ConvertToASCII(charstr);
-  
+
   memset((XBYTE*)(&datarec[offset]), ' ', size);
   memcpy((char*)(&datarec[offset]), charstr.GetPtrChar(), _data.GetSize());
 
@@ -671,14 +664,14 @@ bool XFILEDBF_HEADER::Create(XFILE* fileb)
 
 
           XBUFFER charstr;
-          
+
           field->name.ConvertToASCII(charstr);
-         
+
           XDWORD size = (int)strlen((char*)charstr.Get());
           if(size>XFILEDBF_FIELDSIZE) size = XFILEDBF_FIELDSIZE;
 
           memcpy((char*)(&headerdata[index]), charstr.Get(), size);
-                  
+
           switch(field->type)
             {
               case XFILEDBF_FIELDTYPE_CHARACTER : type='C'; break;
@@ -754,12 +747,10 @@ XFILEDBF_TYPE XFILEDBF_HEADER::GetType()
     {
       case 0x03:
       case 0x83: return XFILEDBF_TYPE_DBASEIII;
-/*
-      case 0x00: return XFILEDBF_TYPE_DBASEIV;
-      case 0x00: return XFILEDBF_TYPE_DBASEV;
-      case 0x00: return XFILEDBF_TYPE_FOXPRO;
-      case 0x00: return XFILEDBF_TYPE_CLIPPER;
-*/
+// case 0x00: return XFILEDBF_TYPE_DBASEIV;
+// case 0x00: return XFILEDBF_TYPE_DBASEV;
+// case 0x00: return XFILEDBF_TYPE_FOXPRO;
+// case 0x00: return XFILEDBF_TYPE_CLIPPER;
     }
 
   return XFILEDBF_TYPE_UNKNOWN;
@@ -1642,8 +1633,4 @@ void XFILEDBF::Clean()
 {
   header    = NULL;
 }
-
-
-
-
 

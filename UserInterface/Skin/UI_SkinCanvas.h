@@ -13,10 +13,10 @@
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
 * the rights to use, copy, modify, merge, publish, distribute, sublicense, and/ or sell copies of the Software,
 * and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
-* 
+*
 * The above copyright notice and this permission notice shall be included in all copies or substantial portions of
 * the Software.
-* 
+*
 * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO
 * THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.IN NO EVENT SHALL THE
 * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
@@ -37,7 +37,6 @@
 
 #include "UI_Element.h"
 #include "UI_Skin.h"
-
 
 
 /*---- DEFINES & ENUMS  ----------------------------------------------------------------------------------------------*/
@@ -91,7 +90,7 @@ class UI_SKINCANVAS_REBUILDAREAS : public GRP2DREBUILDAREAS
 
     void                              SetTargetCanvas                         (GRP2DCANVAS* newcanvas);
     GRP2DCANVAS*                      GetTargetCanvas                         ();
-  
+
 		GRP2DREBUILDAREA*									GetRebuildAreaByElement									(UI_ELEMENT* element);					
 
 	private:
@@ -136,8 +135,6 @@ class UI_SKINCANVAS : public UI_SKIN, public UI_SKINCANVAS_REBUILDAREAS
     virtual													 ~UI_SKINCANVAS														();
 
 		static void												GetScrollViewportSize										(UI_ELEMENT* element, double& width, double& height);
-		// Scrollbar / scroll-policy box. Same as the element viewport, except PROPERTYLIST insets
-		// the sticky header so only the variable rows scroll and the bar starts under the titles.
 		static void												GetScrollContentBox											(UI_ELEMENT* element, double x_position, double y_position, double& box_left, double& box_top, double& box_right, double& box_bottom, double& viewport_w, double& viewport_h);
 
 		GRPSCREEN*                        GetScreen																(); 
@@ -146,7 +143,7 @@ class UI_SKINCANVAS : public UI_SKIN, public UI_SKINCANVAS_REBUILDAREAS
 
 		double														GetPaintDensity													() const;
 		void															SetPaintDensity													(double density);
-		
+
 		bool															LoadFonts																();
 
 		bool															GetFatherSize														(UI_ELEMENT* element, double& width, double& height);
@@ -157,7 +154,7 @@ class UI_SKINCANVAS : public UI_SKIN, public UI_SKINCANVAS_REBUILDAREAS
 
     double														GetWidthString													(XCHAR* string, XDWORD sizefont = 12);  
     double														GetHeightString													(XCHAR* string, XDWORD sizefont = 12);  
-				           
+
 	  virtual bool                      CalculateBoundaryLine_Scroll						(UI_ELEMENT* element, bool adjustsizemargin = false);
 	  virtual bool                      CalculateBoundaryLine_Text							(UI_ELEMENT* element, bool adjustsizemargin = false);
 	  virtual bool                      CalculateBoundaryLine_TextBox						(UI_ELEMENT* element, bool adjustsizemargin = false);
@@ -195,35 +192,20 @@ class UI_SKINCANVAS : public UI_SKIN, public UI_SKINCANVAS_REBUILDAREAS
 
 		XDWORD                             CompositionCacheCount									();
 
-		// Erase alpha-blended glyph ink for a text element BEFORE its string/language changes
-		// (restore TextBackdrop + paintable father FormBackdrop). Used by chrome title language switch.
 		bool                               PrepareTextContentChange								(UI_ELEMENT* element);
 
-		// Drop TextBackdrop without restoring (caller already painted an opaque wash under the glyphs).
-		// Used when a list row selection color changes so Draw_Text re-captures the new wash instead of
-		// punching a stale white caption box into the gray selection bar.
 		bool                               DiscardTextBackdrop										(UI_ELEMENT* element);
 
-		// Same for AnimBackdrop: selection wash change must not restore a stale white icon plate into gray.
 		bool                               DiscardAnimBackdrop										(UI_ELEMENT* element);
 
-		// Same for OptionBackdrop: overlay icons on a live console must not PutBitmapNoAlpha a stale
-		// capture that still holds a previous overlay-scrollbar thumb fragment.
 		bool                               DiscardOptionBackdrop									(UI_ELEMENT* element);
 
-		// Drop FormBackdrop without restoring. Used after modal dismiss + Layout_PutBackground so a
-		// later invisible-path RestoreOnHide cannot stamp the stale plate over freshly painted content.
 		bool                               DiscardFormBackdrop										(UI_ELEMENT* element);
 
-		// After shared-slot MultiOption peels / hidden-twin RestoreOnHide, compact under-icon legend
-		// forms (height<=28) can keep a gray plate until the next tick. Call once at end of layout
-		// Update (and again after chrome) to page-fill + redraw those legends in the same frame.
 		bool                               CompactLegendsNeedRepair								() const { return compact_legends_need_repair; }
 		void                               CompactLegendsMarkNeedRepair					()       { compact_legends_need_repair = true; }
 		bool                               RepaintCompactLegendForms							(UI_LAYOUT* layout);
 
-		// Language-change leaf erase: drop intersecting rebuild areas (no restore) then blit layout
-		// background into the element AABB. Avoids global RestoreRebuildAreas (chrome-suppressed menus).
 		bool                               EraseElementRebuildArea								(UI_ELEMENT* element);
 		bool                               EraseElementWithLayoutBackground				(UI_ELEMENT* element);
 
@@ -267,7 +249,7 @@ class UI_SKINCANVAS : public UI_SKIN, public UI_SKINCANVAS_REBUILDAREAS
 
 		bool															DrawScrollBars													(UI_ELEMENT* element, UI_PROPERTY_SCROLLEABLE* scrolleable, GRP2DCANVAS* canvas, double x_position, double y_position);
 		bool															ResolveScrollPolicy											(UI_ELEMENT* element, UI_PROPERTY_SCROLLEABLE* scrolleable);
-			
+
 		double														TextBox_SizeLine												(UI_ELEMENT_TEXTBOX* element_textbox, GRP2DCANVAS* canvas, double x_position, double y_position, int nline, XSTRING& characterstr, XDWORD index_char, XVECTOR<UI_SKIN_TEXTBOX_PART*>& parts);
 		bool															TextBox_GenerateLines										(UI_ELEMENT_TEXTBOX* element, GRP2DCANVAS* canvas, double x_position, double y_position, XVECTOR<UI_SKIN_TEXTBOX_PART*>& parts); 
 
@@ -377,8 +359,6 @@ class UI_SKINCANVAS : public UI_SKIN, public UI_SKINCANVAS_REBUILDAREAS
 
 		XVECTOR<GRP2DREBUILDAREA*>				textbackdrops;
 
-		// Static/section icons (type=animation) alpha-blend like text; orphan rebuild discard without a
-		// persistent backdrop stacks PutBitmapAlpha and darkens (UI_Options ic_list / GALLERYS header).
 		GRP2DREBUILDAREA*								AnimBackdrop_Find											(UI_ELEMENT* element);
 		bool													AnimBackdrop_MatchesArea								(GRP2DREBUILDAREA* animbackdrop, GRP2DREBUILDAREA* ownarea);
 		bool													AnimBackdrop_Delete										(UI_ELEMENT* element);
@@ -395,16 +375,9 @@ class UI_SKINCANVAS : public UI_SKIN, public UI_SKINCANVAS_REBUILDAREAS
 
 		XVECTOR<GRP2DREBUILDAREA*>				optionbackdrops;
 
-		// Set when a MultiOption face peel or hidden shared-slot twin may have contaminated
-		// under-icon legend strips; cleared by RepaintCompactLegendForms().
 		bool													compact_legends_need_repair;
 };
 
 
-
-
 /*---- INLINE FUNCTIONS + PROTOTYPES ---------------------------------------------------------------------------------*/
-
-
-
 

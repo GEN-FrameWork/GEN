@@ -13,10 +13,10 @@
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
 * the rights to use, copy, modify, merge, publish, distribute, sublicense, and/ or sell copies of the Software,
 * and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
-* 
+*
 * The above copyright notice and this permission notice shall be included in all copies or substantial portions of
 * the Software.
-* 
+*
 * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO
 * THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.IN NO EVENT SHALL THE
 * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
@@ -1979,7 +1979,7 @@ bool GRPWINDOWSSCREEN::Create_Window(bool show)
     {
       alldesktoprect = GetDesktopManager()->GetDesktopMonitors()->GetMonitorsRects()->Get(nscreen);
     }
-  
+
   if(!alldesktoprect)
     {
       return false;          
@@ -2013,7 +2013,7 @@ bool GRPWINDOWSSCREEN::Create_Window(bool show)
 
           width  = alldesktoprect->GetWidth();    
           height = alldesktoprect->GetHeight(); 
-   
+
           posx   = alldesktoprect->x1;
           posy   = alldesktoprect->y1;   
         }
@@ -2066,7 +2066,7 @@ bool GRPWINDOWSSCREEN::Create_Window(bool show)
         {
           posy = positiony; 
         }
-   
+
       // NOTE: Fullscreen and Transparent styles are prioritary over any Chromes configuration (see below).
       bool usecfgchromesnative = (IsCFGChromesActive()                       &&
                                    GetCFGChromes()->GetUseNativeChromes()    &&
@@ -2197,7 +2197,7 @@ bool GRPWINDOWSSCREEN::Create_Window(bool show)
 
       point.x  += alldesktoprect->x1;
       point.y  += alldesktoprect->y1;   
-    
+
       SetPosition(point.x, point.y);
       Set_Position(point.x, point.y);
 
@@ -2681,7 +2681,7 @@ LRESULT CALLBACK GRPWINDOWSSCREEN::BaseWndProc(HWND hwnd, UINT msg, WPARAM wpara
                                               {
                                                 break;
                                               }
-  
+
                                             if(screen->Style_Is(GRPSCREENSTYLE_ZORDER))
                                               {
                                                 pwp->flags |= SWP_NOZORDER;                                        
@@ -2721,7 +2721,7 @@ LRESULT CALLBACK GRPWINDOWSSCREEN::BaseWndProc(HWND hwnd, UINT msg, WPARAM wpara
 
                                       break;
     }
- 
+
   return DefWindowProc(hwnd, msg, wparam, lparam);
 }
 
@@ -2742,6 +2742,7 @@ int GRPWINDOWSSCREEN::GRPWINDOWS_BlitGLES_SEHFilter(unsigned int code)
         return EXCEPTION_CONTINUE_SEARCH;
     }
 }
+
 
 bool GRPWINDOWSSCREEN::GRPWINDOWS_BlitGLES_CreateAndBlankSafe(GRPWINDOWSBLITGLES* blitgles, GRPWINDOWSSCREEN* screen, unsigned int* sehcode)
 {
@@ -2767,6 +2768,7 @@ bool GRPWINDOWSSCREEN::GRPWINDOWS_BlitGLES_CreateAndBlankSafe(GRPWINDOWSBLITGLES
 
   return (ok != 0);
 }
+
 
 void GRPWINDOWSSCREEN::GRPWINDOWS_BlitGLES_DeleteSafe(GRPWINDOWSBLITGLES*& blitgles)
 {
@@ -2794,6 +2796,8 @@ void GRPWINDOWSSCREEN::GRPWINDOWS_BlitGLES_DeleteSafe(GRPWINDOWSBLITGLES*& blitg
 
   GEN_DELETE local;
 }
+
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 
@@ -2821,5 +2825,4 @@ void GRPWINDOWSSCREEN::Clean()
   blitgles        = NULL;
   #endif
 }
-
 

@@ -13,10 +13,10 @@
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
 * the rights to use, copy, modify, merge, publish, distribute, sublicense, and/ or sell copies of the Software,
 * and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
-* 
+*
 * The above copyright notice and this permission notice shall be included in all copies or substantial portions of
 * the Software.
-* 
+*
 * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO
 * THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.IN NO EVENT SHALL THE
 * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
@@ -31,7 +31,6 @@
 #include "GEN_Defines.h"
 
 
-
 /*---- INCLUDES ------------------------------------------------------------------------------------------------------*/
 
 #include "DIOCLIProtocolBus.h"
@@ -42,16 +41,12 @@
 #include "XSleep.h"
 
 
-
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
 #include "GEN_Control.h"
 
 
-
-
 /*---- GENERAL VARIABLE ----------------------------------------------------------------------------------------------*/
-
 
 
 /*---- CLASS MEMBERS -------------------------------------------------------------------------------------------------*/
@@ -127,7 +122,7 @@ bool DIOCLIPROTOCOLBUS::Ini(DIOSTREAM* diostream, XCHAR* ID, int timeout)
 
   enum_timer = GEN_XFACTORY.CreateTimer();
   if(!enum_timer) return false;
-  	
+
   if(!threadreceivedcommand->Ini()) return false;
 
   return DIOCLIPROTOCOL::Ini(diostream, ID, timeout);  
@@ -200,7 +195,7 @@ bool DIOCLIPROTOCOLBUS::EnumRemoteDevices(XVECTOR<XSTRING*>* remotedevices, XDWO
   if(!enum_timer) return false;
 
   SendCommand(DIOCLIPROTOCOLBUS_COMMAND_ENUM, NULL, NULL, 0);
-    
+
   enum_maxtimersec = maxtime;
 
   enum_timer->Reset();
@@ -302,17 +297,17 @@ void DIOCLIPROTOCOLBUS::SetNRetries(int nretries)
 bool DIOCLIPROTOCOLBUS::SendCommand(XCHAR* command, XSTRING* target, XSTRING* answer, int timeoutanswer, ...)
 {
   if(!command) return false;
-  
+
   bool status    = false;
 
   if(xmutexsendcommand) xmutexsendcommand->Lock();
-  
+
   va_list arg;
-			
+
   va_start(arg, timeoutanswer);	
   status = DIOCLIPROTOCOL::SendCommandArg(command, target, answer, timeoutanswer, &arg);           																		
   va_end(arg);  
-  
+
   if(xmutexsendcommand) xmutexsendcommand->UnLock();
 
   return status;
@@ -336,9 +331,9 @@ bool DIOCLIPROTOCOLBUS::SendCommand(XCHAR* command, XSTRING* target, XSTRING* an
 bool DIOCLIPROTOCOLBUS::ReceivedCommand(XSTRING& originID, XSTRING& command, XVECTOR<XSTRING*>& params, XSTRING& answer)
 {
   bool status = false;
-  
+
 	answer.Empty();  
-  
+
   DIOCLIPROTOCOLCOMMAND* protocolcommand = GetCommand(command.Get());
 	if(protocolcommand) 
 		{
@@ -365,7 +360,7 @@ bool DIOCLIPROTOCOLBUS::ReceivedCommand(XSTRING& originID, XSTRING& command, XVE
 
           threadsendenumrequest->Ini();
 				}
-      
+
       if(!command.Compare(DIOCLIPROTOCOLBUS_COMMAND_ENUMREQUEST, true))
         {
           bool found = false;
@@ -388,7 +383,7 @@ bool DIOCLIPROTOCOLBUS::ReceivedCommand(XSTRING& originID, XSTRING& command, XVE
                   enum_remotedevices.Add(origin);
                 }
             }
-         
+
           status = true;
         }
 		}
@@ -412,7 +407,7 @@ void DIOCLIPROTOCOLBUS::End()
     {
       threadsendenumrequest->End();
       DELETEXTHREAD(XTHREADGROUPID_DIOPROTOCOL_CLI_BUS, threadsendenumrequest);
-      
+
       threadsendenumrequest = NULL;
     }
 
@@ -420,7 +415,7 @@ void DIOCLIPROTOCOLBUS::End()
     {
       threadreceivedcommand->End();
       DELETEXTHREAD(XTHREADGROUPID_DIOPROTOCOL_CLI_BUS, threadreceivedcommand);
-      
+
       threadreceivedcommand = NULL;
     }
 
@@ -497,7 +492,7 @@ void DIOCLIPROTOCOLBUS::ThreadSendEnumRequest(void* param)
    else
     {    
       XSTRING answer;
-  
+
       bool status = sp->SendCommand(DIOCLIPROTOCOLBUS_COMMAND_ENUMREQUEST, &sp->enum_sendoriginID, &answer, sp->enum_maxtimersec); 
       if(status)
         {
@@ -537,6 +532,4 @@ void DIOCLIPROTOCOLBUS::Clean()
 	threadreceivedcommand   = NULL;
   threadsendenumrequest   = NULL;
 }
-
-
 

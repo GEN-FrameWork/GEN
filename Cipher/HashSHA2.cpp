@@ -13,10 +13,10 @@
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
 * the rights to use, copy, modify, merge, publish, distribute, sublicense, and/ or sell copies of the Software,
 * and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
-* 
+*
 * The above copyright notice and this permission notice shall be included in all copies or substantial portions of
 * the Software.
-* 
+*
 * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO
 * THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.IN NO EVENT SHALL THE
 * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
@@ -31,7 +31,6 @@
 #include "GEN_Defines.h"
 
 
-
 /*---- INCLUDES ------------------------------------------------------------------------------------------------------*/
 
 #include "HashSHA2.h"
@@ -41,18 +40,15 @@
 #include "XBuffer.h"
 
 
-
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
 #include "GEN_Control.h"
 
 
-
-
 /*---- GENERAL VARIABLE ----------------------------------------------------------------------------------------------*/
 
 #if 0
-#define UNROLL_LOOPS /* Enable loops unrolling */
+#define UNROLL_LOOPS // Enable loops unrolling
 #endif
 
 #define SHFR(x, n)    (x >> n)
@@ -89,6 +85,7 @@
                                 *((str) + 0) = (XBYTE) ((x) >> 24);       \
                             }
 
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         define PACK32(str, x)
@@ -106,6 +103,7 @@
                                        | ((XDWORD) *((str) + 1) << 16)    \
                                        | ((XDWORD) *((str) + 0) << 24);   \
                             }
+
 
 /**-------------------------------------------------------------------------------------------------------------------
 * 
@@ -129,6 +127,7 @@
                                 *((str) + 0) = (XBYTE) ((x) >> 56);       \
                             }
 
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         define PACK64(str, x)
@@ -151,6 +150,7 @@
                                        | ((XQWORD) *((str) + 0) << 56);   \
                             }
 
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         define SHA256_SCR(i)
@@ -161,12 +161,13 @@
 * 
 * 
 * --------------------------------------------------------------------------------------------------------------------*/
-/* Macros used for loops unrolling */
+// Macros used for loops unrolling
 
 #define SHA256_SCR(i)       {                                             \
                                 w[i] =  SHA256_F4(w[i -  2]) + w[i -  7]  \
                                       + SHA256_F3(w[i - 15]) + w[i - 16]; \
                             }
+
 
 /**-------------------------------------------------------------------------------------------------------------------
 * 
@@ -182,6 +183,7 @@
                                 w[i] =  SHA512_F4(w[i -  2]) + w[i -  7]  \
                                       + SHA512_F3(w[i - 15]) + w[i - 16]; \
                             }
+
 
 /**-------------------------------------------------------------------------------------------------------------------
 * 
@@ -208,6 +210,7 @@
                                                   wv[d] += t1;                                            \
                                                   wv[h] = t1 + t2;                                        \
                                               }
+
 
 /**-------------------------------------------------------------------------------------------------------------------
 * 
@@ -1069,6 +1072,4 @@ void HASHSHA2::Clean()
 {
 
 }
-
-
 

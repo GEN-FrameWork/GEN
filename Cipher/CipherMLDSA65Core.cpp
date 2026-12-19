@@ -1,13 +1,13 @@
 /**-------------------------------------------------------------------------------------------------------------------
-*
+* 
 * @file       CipherMLDSA65Core.cpp
-*
+* 
 * @class      CIPHERMLDSA65CORE
 * @brief      ML-DSA-65 (FIPS 204) core
 * @ingroup    CIPHER
-*
+* 
 * @copyright  EndoraSoft. All rights reserved.
-*
+* 
 * @cond
 * Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
@@ -23,7 +23,7 @@
 * TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 * SOFTWARE.
 * @endcond
-*
+* 
 * --------------------------------------------------------------------------------------------------------------------*/
 
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
@@ -31,17 +31,14 @@
 #include "GEN_Defines.h"
 
 
-
 /*---- INCLUDES ------------------------------------------------------------------------------------------------------*/
 
 #include "CipherMLDSA65Core.h"
 
 
-
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
 #include "GEN_Control.h"
-
 
 
 /*---- GENERAL VARIABLE ----------------------------------------------------------------------------------------------*/
@@ -51,7 +48,6 @@ static const CIPHERMLDSA_LEVEL CIPHERMLDSA65CORE_level =
   6, 5, 4, 49, 196, 1 << 19, (CIPHERMLDSA_Q - 1) / 32, 55, 48,
   CIPHERMLDSA65_PUBLICKEYSIZE, CIPHERMLDSA65_PRIVATEKEYSIZE, CIPHERMLDSA65_SIGNATURESIZE
 };
-
 
 
 /*---- CLASS MEMBERS -------------------------------------------------------------------------------------------------*/

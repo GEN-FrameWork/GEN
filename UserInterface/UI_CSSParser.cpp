@@ -1,13 +1,13 @@
 /**-------------------------------------------------------------------------------------------------------------------
-*
+* 
 * @file       UI_CSSParser.cpp
-*
+* 
 * @class      UI_CSSPARSER
 * @brief      User Interface : minimal CSS parser (text -> UI_STYLESHEET), scoped to GEN's selector subset.
 * @ingroup    USERINTERFACE
-*
+* 
 * @copyright  EndoraSoft. All rights reserved.
-*
+* 
 * @cond
 * Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
@@ -23,7 +23,7 @@
 * TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 * SOFTWARE.
 * @endcond
-*
+* 
 * --------------------------------------------------------------------------------------------------------------------*/
 
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
@@ -82,7 +82,7 @@ UI_CSSPARSER::~UI_CSSPARSER()
 *
 * @fn         bool UI_CSSPARSER::ParseFile(XPATH& pathfile, UI_STYLESHEET& out)
 * @brief      Read a .css file from disk and parse it into `out`.
-* @note       Step 5 ("una sola hoja por layout"): this is also the entry point @@import recurses through, so
+* @note       Step 5 ("one sheet per layout"): this is also the entry point @@import recurses through, so
 *             it (a) guards against cycles -- a file already open somewhere up this call's @@import chain is
 *             skipped instead of recursed into again -- and (b) tracks `currentfiledir` (this file's own
 *             directory) around the ParseText() call, restoring the caller's value afterwards, so a NESTED
@@ -119,7 +119,7 @@ bool UI_CSSPARSER::ParseFile(XPATH& pathfile, UI_STYLESHEET& out)
     {
       if(file->ReadAllFile())
         {
-          // Phase 2 ("diagnóstico con línea real de fichero"): preserve a plain '\n' between source lines
+          // Phase 2 ("diagnostics with the real file line"): preserve a plain '\n' between source lines
           // instead of the previous no-separator flatten (GetAllInOneLine()'s default, XFILETXTTYPELF_UNKNOWN).
           // Every scanning loop in this parser already treats '\r'/'\n' as ordinary skippable whitespace
           // (SkipWhitespaceAndComments(), the trim passes in ParseCompoundSelector()/ReadDeclarationBlock()), so
@@ -276,7 +276,7 @@ bool UI_CSSPARSER::ParseInlineDeclarations(XSTRING& text, UI_STYLE& out)
 /**-------------------------------------------------------------------------------------------------------------------
 *
 * @fn         void UI_CSSPARSER::ResolveLineColumn(XSTRING& text, int offset, int& outline, int& outcolumn)
-* @brief      Phase 2 ("diagnóstico con línea real de fichero"): turn a raw character offset into `text` into a
+* @brief      Phase 2 ("diagnostics with the real file line"): turn a raw character offset into `text` into a
 *             1-based (line, column-within-line) pair, by counting '\n' occurrences up to `offset`. Relies on
 *             `text` actually containing real line separators -- true for anything ParseFile() flattened (see
 *             its GetAllInOneLine() call), and harmlessly degenerates to "line 1" for a caller-built buffer with
@@ -681,7 +681,7 @@ UI_CSSSELECTOR* UI_CSSPARSER::ParseCompoundSelector(XSTRING& text, int start, in
             {
               sel->AddClass(frag.Get());
             }
-           else /* marker == ':' */
+           else // marker == ':'
             {
               // Pseudo-class. ":root" is special-cased here at parse time: the parser lifts its declarations
               // into the stylesheet's variable table when the rule is finalized instead of storing it as a

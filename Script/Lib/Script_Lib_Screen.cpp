@@ -13,10 +13,10 @@
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
 * the rights to use, copy, modify, merge, publish, distribute, sublicense, and/ or sell copies of the Software,
 * and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
-* 
+*
 * The above copyright notice and this permission notice shall be included in all copies or substantial portions of
 * the Software.
-* 
+*
 * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO
 * THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.IN NO EVENT SHALL THE
 * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
@@ -29,7 +29,6 @@
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
 #include "GEN_Defines.h"
-
 
 
 /*---- INCLUDES ------------------------------------------------------------------------------------------------------*/
@@ -66,12 +65,9 @@
 #endif
 
 
-
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
 #include "GEN_Control.h"
-
-
 
 
 /*---- GENERAL VARIABLE ----------------------------------------------------------------------------------------------*/
@@ -79,11 +75,9 @@
 #ifdef SCRIPT_LIB_SCREEN_DEBUG
 APPFLOWGRAPHICS*   SCRIPT_LIB_SCREEN::appgraphics = NULL;
 #endif
-			
 
 
 /*---- LOCAL HELPERS -------------------------------------------------------------------------------------------------*/
-
 
 
 /*---- CLASS MEMBERS -------------------------------------------------------------------------------------------------*/
@@ -100,7 +94,7 @@ APPFLOWGRAPHICS*   SCRIPT_LIB_SCREEN::appgraphics = NULL;
 SCRIPT_LIB_SCREEN::SCRIPT_LIB_SCREEN() : SCRIPT_LIB(SCRIPT_LIB_NAME_SCREEN)
 {
   Clean();
-  
+
   bmpfindCFG_difflimitpercent = 2;
   bmpfindCFG_pixelmargin      = 10;
 }
@@ -148,7 +142,7 @@ bool SCRIPT_LIB_SCREEN::AddLibraryFunctions(SCRIPT* script)
   script->AddLibraryFunction(this, NL("Screen_Resize"), Call_Screen_Resize);
   script->AddLibraryFunction(this, NL("Screen_Minimize"), Call_Screen_Minimize);
   script->AddLibraryFunction(this, NL("Screen_Maximize"), Call_Screen_Maximize);
-      
+
   return true;
 }
 
@@ -246,7 +240,13 @@ void SCRIPT_LIB_SCREEN::SetAppGraphics(APPFLOWGRAPHICS* _appgraphics)
 
 #endif
 
-/** Prefer the interactive app window when several HWNDs share exe+title substring. */
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @fn         XPROCESS* SCRIPT_LIB_SCREEN::Script_Lib_Screen_FindBestAppWindow(XVECTOR<XPROCESS*>& applist, XSTRING& appname, XSTRING& windowstitle)
+* @brief      Prefer the interactive app window when several HWNDs share exe+title substring.
+* @ingroup    SCRIPT
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
 
 XPROCESS* SCRIPT_LIB_SCREEN::Script_Lib_Screen_FindBestAppWindow(XVECTOR<XPROCESS*>& applist, XSTRING& appname, XSTRING& windowstitle)
 {
@@ -296,6 +296,7 @@ XPROCESS* SCRIPT_LIB_SCREEN::Script_Lib_Screen_FindBestAppWindow(XVECTOR<XPROCES
 
   return best;
 }
+
 
 /**-------------------------------------------------------------------------------------------------------------------
 * 
@@ -355,7 +356,7 @@ bool Script_Lib_Screen_ResolvePos(SCRIPT_LIB* library, SCRIPT* script, XVECTOR<X
   XVECTOR<XPROCESS*>  applist;
   XSTRING             appname       = (*params->Get(0));
   XSTRING             windowstitle  = (*params->Get(1));
-    
+
   if(GEN_XPROCESSMANAGER.Application_GetRunningList(applist, true))
     {
       XPROCESS* matched = SCRIPT_LIB_SCREEN::Script_Lib_Screen_FindBestAppWindow(applist, appname, windowstitle);
@@ -457,7 +458,7 @@ bool Script_Lib_Screen_ResolvePos(SCRIPT_LIB* library, SCRIPT* script, XVECTOR<X
             }
         }
     }
-    
+
   applist.DeleteContents();
   applist.DeleteAll();
 
@@ -751,6 +752,7 @@ void Call_Screen_SetBmpFindCFG(SCRIPT_LIB* library, SCRIPT* script, XVECTOR<XVAR
   (*returnvalue) =  status;
 }
 
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         void Call_Screen_SetFocus(SCRIPT_LIB* library, SCRIPT* script, XVECTOR<XVARIANT*>* params, XVARIANT* returnvalue)
@@ -777,12 +779,12 @@ void Call_Screen_SetFocus(SCRIPT_LIB* library, SCRIPT* script, XVECTOR<XVARIANT*
       script->HaveError(SCRIPT_ERRORCODE_INSUF_PARAMS);
       return;
     }
- 
+
   XVECTOR<XPROCESS*>  applist;
   XSTRING             appname       = (*params->Get(0));
   XSTRING             windowstitle  = (*params->Get(1));
   bool                status        = false;
-  
+
   if(GEN_XPROCESSMANAGER.Application_GetRunningList(applist, true))
     {
       XPROCESS* matched = SCRIPT_LIB_SCREEN::Script_Lib_Screen_FindBestAppWindow(applist, appname, windowstitle);
@@ -798,10 +800,10 @@ void Call_Screen_SetFocus(SCRIPT_LIB* library, SCRIPT* script, XVECTOR<XVARIANT*
             }
         }
     }
-    
+
   applist.DeleteContents();
   applist.DeleteAll();
-   
+
   (*returnvalue) = status;
 }
 
@@ -832,7 +834,7 @@ void Call_Screen_SetPosition(SCRIPT_LIB* library, SCRIPT* script, XVECTOR<XVARIA
       script->HaveError(SCRIPT_ERRORCODE_INSUF_PARAMS);
       return;
     }
- 
+
   XVECTOR<XPROCESS*>  applist;
   XSTRING             appname       = (*params->Get(0));
   XSTRING             windowstitle  = (*params->Get(1));
@@ -842,7 +844,7 @@ void Call_Screen_SetPosition(SCRIPT_LIB* library, SCRIPT* script, XVECTOR<XVARIA
 
   library->GetParamConverted(params->Get(2), positionx);
   library->GetParamConverted(params->Get(3), positiony);
-  
+
   if(GEN_XPROCESSMANAGER.Application_GetRunningList(applist, true))
     {
       XPROCESS* matched = SCRIPT_LIB_SCREEN::Script_Lib_Screen_FindBestAppWindow(applist, appname, windowstitle);
@@ -873,10 +875,10 @@ void Call_Screen_SetPosition(SCRIPT_LIB* library, SCRIPT* script, XVECTOR<XVARIA
             }
         }
     }
-    
+
   applist.DeleteContents();
   applist.DeleteAll();
-   
+
   (*returnvalue) = status;
 }
 
@@ -986,7 +988,7 @@ void Call_Screen_Resize(SCRIPT_LIB* library, SCRIPT* script, XVECTOR<XVARIANT*>*
       script->HaveError(SCRIPT_ERRORCODE_INSUF_PARAMS);
       return;
     }
- 
+
   XVECTOR<XPROCESS*>  applist;
   XSTRING             appname       = (*params->Get(0));
   XSTRING             windowstitle  = (*params->Get(1));
@@ -996,7 +998,7 @@ void Call_Screen_Resize(SCRIPT_LIB* library, SCRIPT* script, XVECTOR<XVARIANT*>*
 
   library->GetParamConverted(params->Get(2), sizex);
   library->GetParamConverted(params->Get(3), sizey);
-  
+
   if(GEN_XPROCESSMANAGER.Application_GetRunningList(applist, true))
     {
       XPROCESS* matched = SCRIPT_LIB_SCREEN::Script_Lib_Screen_FindBestAppWindow(applist, appname, windowstitle);
@@ -1012,10 +1014,10 @@ void Call_Screen_Resize(SCRIPT_LIB* library, SCRIPT* script, XVECTOR<XVARIANT*>*
             }
         }
     }
-    
+
   applist.DeleteContents();
   applist.DeleteAll();
-   
+
   (*returnvalue) = status;
 }
 
@@ -1046,7 +1048,7 @@ void Call_Screen_Minimize(SCRIPT_LIB* library, SCRIPT* script, XVECTOR<XVARIANT*
       script->HaveError(SCRIPT_ERRORCODE_INSUF_PARAMS);
       return;
     }
- 
+
   XVECTOR<XPROCESS*>  applist;
   XSTRING             appname       = (*params->Get(0));
   XSTRING             windowstitle  = (*params->Get(1));
@@ -1054,7 +1056,7 @@ void Call_Screen_Minimize(SCRIPT_LIB* library, SCRIPT* script, XVECTOR<XVARIANT*
   bool                status        = false;
 
   library->GetParamConverted(params->Get(2), showstatus);
-  
+
   if(GEN_XPROCESSMANAGER.Application_GetRunningList(applist, true))
     {
       XPROCESS* matched = SCRIPT_LIB_SCREEN::Script_Lib_Screen_FindBestAppWindow(applist, appname, windowstitle);
@@ -1070,10 +1072,10 @@ void Call_Screen_Minimize(SCRIPT_LIB* library, SCRIPT* script, XVECTOR<XVARIANT*
             }
         }
     }
-    
+
   applist.DeleteContents();
   applist.DeleteAll();
-   
+
   (*returnvalue) = status;
 }
 
@@ -1104,7 +1106,7 @@ void Call_Screen_Maximize(SCRIPT_LIB* library, SCRIPT* script, XVECTOR<XVARIANT*
       script->HaveError(SCRIPT_ERRORCODE_INSUF_PARAMS);
       return;
     }
- 
+
   XVECTOR<XPROCESS*>  applist;
   XSTRING             appname       = (*params->Get(0));
   XSTRING             windowstitle  = (*params->Get(1));
@@ -1112,7 +1114,7 @@ void Call_Screen_Maximize(SCRIPT_LIB* library, SCRIPT* script, XVECTOR<XVARIANT*
   bool                status        = false;
 
   library->GetParamConverted(params->Get(2), showstatus);
-  
+
   if(GEN_XPROCESSMANAGER.Application_GetRunningList(applist, true))
     {
       XPROCESS* matched = SCRIPT_LIB_SCREEN::Script_Lib_Screen_FindBestAppWindow(applist, appname, windowstitle);
@@ -1128,10 +1130,10 @@ void Call_Screen_Maximize(SCRIPT_LIB* library, SCRIPT* script, XVECTOR<XVARIANT*
             }
         }
     }
-    
+
   applist.DeleteContents();
   applist.DeleteAll();
-   
+
   (*returnvalue) = status;
 }
 
@@ -1224,7 +1226,7 @@ bool FindSubBitmap(GRPBITMAP* bitmapscreen, GRPBITMAP* bitmapref, int& x, int& y
     {
       return false;
     }
-  
+
   GRPBITMAP* _bitmap = bitmapref->ConvertToMode(bitmapscreen->GetMode());
   if(!_bitmap)
     {
@@ -1240,7 +1242,7 @@ bool FindSubBitmap(GRPBITMAP* bitmapscreen, GRPBITMAP* bitmapref, int& x, int& y
     {
       return false;
     }
-  
+
   XDWORD*   bufferscreen        = (XDWORD*)bitmapscreen->GetBuffer();
   XDWORD*   bufferbitmap        = (XDWORD*)_bitmap->GetBuffer();
   XDWORD    sizepixel           = sizeof(XDWORD);
@@ -1248,7 +1250,7 @@ bool FindSubBitmap(GRPBITMAP* bitmapscreen, GRPBITMAP* bitmapref, int& x, int& y
   XDWORD    bufferbmplinesize   = _bitmap->GetWidth();
   XDWORD    ndiff               = 0;
   bool      found               = false;
-  
+
   for(XDWORD scrpos = 0; scrpos < bufferscreensize; scrpos++)
     {
       ndiff = 0;
@@ -1266,23 +1268,23 @@ bool FindSubBitmap(GRPBITMAP* bitmapscreen, GRPBITMAP* bitmapref, int& x, int& y
                 } 
             }
         }
-               
+
       found = DifferencesPerCent(ndiff, bufferbmplinesize, difflimitpercent);
       if(found)
         {
           // FillLineDebug(bitmapscreen, bufferscreen, scrpos, bufferbmplinesize, 0xFF0000FF);
-          
+
           found = false;
 
           XDWORD srcpixelsline  = bitmapscreen->GetWidth();
           XDWORD scrpos_tmp     = scrpos;
           XDWORD bmppos_tmp     = bufferbmplinesize;
-         
+
           x =  (scrpos % bitmapscreen->GetWidth());
           y =  bitmapscreen->GetHeight() - (scrpos / srcpixelsline) - _bitmap->GetHeight();           
 
           scrpos_tmp += srcpixelsline;              
-    
+
           for(XDWORD line = 1; line < _bitmap->GetHeight(); line++)
             {                                                   
               ndiff = 0;
@@ -1305,10 +1307,10 @@ bool FindSubBitmap(GRPBITMAP* bitmapscreen, GRPBITMAP* bitmapref, int& x, int& y
                           // FillLineDebug(bitmapscreen, bufferscreen, scrpos_tmp + bmppos, 1, 0xFF0000FF);
                         } 
                     }  
-                  
+
                   bmppos_tmp++;
                 }
-              
+
               found = DifferencesPerCent(ndiff, bufferbmplinesize, difflimitpercent);              
 
               if(!found)
@@ -1328,7 +1330,7 @@ bool FindSubBitmap(GRPBITMAP* bitmapscreen, GRPBITMAP* bitmapref, int& x, int& y
             }              
         }  
     } 
-  
+
   if(!found)
     {
       x = 0;
@@ -1356,9 +1358,9 @@ bool FindSubBitmap(GRPBITMAP* bitmapscreen, GRPBITMAP* bitmapref, int& x, int& y
           screen->UpdateViewports();
         }      
     }
- 
+
   GEN_DELETE _bitmap;
-  
+
   return found;  
 }
 
@@ -1382,7 +1384,7 @@ bool PutBitmap(int x, int y, GRPBITMAP* bitmap)
     {
       return false;
     }
-                                        
+
   GRPVIEWPORT* viewport = NULL;
   GRP2DCANVAS*   canvas   = NULL;
   GRPSCREEN*   screen   = SCRIPT_LIB_SCREEN::GetAppGraphics()->GetMainScreen();
@@ -1395,7 +1397,7 @@ bool PutBitmap(int x, int y, GRPBITMAP* bitmap)
       canvas->PutBitmap(x, y, bitmap);  
       screen->UpdateViewports();                                              
     }
-  
+
   return true;
 }
 
@@ -1420,7 +1422,7 @@ GRPBITMAP* GetBitmap(int x, int y, int sizex, int sizey)
     {
       return NULL;
     }
-                                        
+
   GRPVIEWPORT* viewport = NULL;
   GRP2DCANVAS*   canvas   = NULL;
   GRPSCREEN*   screen   = SCRIPT_LIB_SCREEN::GetAppGraphics()->GetMainScreen();
@@ -1434,7 +1436,7 @@ GRPBITMAP* GetBitmap(int x, int y, int sizex, int sizey)
       bitmap = canvas->GetBitmap(x, y, sizex, sizey);  
       screen->UpdateViewports();                                              
     }
-  
+
   return bitmap;
 }
 
@@ -1463,10 +1465,5 @@ void FillLineDebug(GRPBITMAP* bitmapscreen, XDWORD* bufferscreen, XDWORD scrpos,
 }
 
 
-
 #endif
-
-
-
-
 

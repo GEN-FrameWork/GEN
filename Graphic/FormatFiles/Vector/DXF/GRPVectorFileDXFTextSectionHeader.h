@@ -13,10 +13,10 @@
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
 * the rights to use, copy, modify, merge, publish, distribute, sublicense, and/ or sell copies of the Software,
 * and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
-* 
+*
 * The above copyright notice and this permission notice shall be included in all copies or substantial portions of
 * the Software.
-* 
+*
 * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO
 * THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.IN NO EVENT SHALL THE
 * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
@@ -66,7 +66,7 @@ class GRPVECTORFILEDXFTEXTSECTIONHEADER : public GRPVECTORFILEDXFTEXTSECTION
   public:
                                                             GRPVECTORFILEDXFTEXTSECTIONHEADER         ();
     virtual                                                ~GRPVECTORFILEDXFTEXTSECTIONHEADER         ();
-    
+
     bool                                                    IsKnownVariable                           (XSTRING& namevar);
     bool                                                    AddVariable                               (XCHAR* namevar, XVARIANT* variant);
     XMAP<XSTRING*, XVARIANT*>*                              GetVariables                              ();
@@ -77,7 +77,7 @@ class GRPVECTORFILEDXFTEXTSECTIONHEADER : public GRPVECTORFILEDXFTEXTSECTION
 
     bool                                                    ParserVariable                            (XFILETXT* file, GRPVECTORFILEDXFTEXTPART* part, XCHAR* namevar, ...);
     GRPVECTORFILERESULT                                     ParserTextSection                         (XFILETXT* fileTXT);
-   
+
     #ifdef XTRACE_ACTIVE
     bool                                                    ShowTraceAllVariables                     ();
     #endif
@@ -85,21 +85,12 @@ class GRPVECTORFILEDXFTEXTSECTIONHEADER : public GRPVECTORFILEDXFTEXTSECTION
     static GRPVECTORFILEDXFTEXTSECTIONHEADERDEFVARIABLE     defvariable[GRPVECTORFILEDXFTEXTSECTIONHEADER_MAXNDEFVAR];
 
   private:
-    
+
     void                                                    Clean                                     ();
 
     XMAP<XSTRING*, XVARIANT*>                               variables;
 };
 
 
-
-
 /*---- INLINE FUNCTIONS + PROTOTYPES ---------------------------------------------------------------------------------*/
-
-
-
-
-
-
-
 

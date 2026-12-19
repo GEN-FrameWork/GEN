@@ -13,10 +13,10 @@
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
 * the rights to use, copy, modify, merge, publish, distribute, sublicense, and/ or sell copies of the Software,
 * and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
-* 
+*
 * The above copyright notice and this permission notice shall be included in all copies or substantial portions of
 * the Software.
-* 
+*
 * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO
 * THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.IN NO EVENT SHALL THE
 * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
@@ -31,7 +31,6 @@
 #include "GEN_Defines.h"
 
 
-
 /*---- INCLUDES ------------------------------------------------------------------------------------------------------*/
 
 #include "DIONodeItemHandler_GPIODigital.h"
@@ -43,21 +42,15 @@
 #include "DIONode_XEvent.h"
 
 
-
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
 #include "GEN_Control.h"
 
 
-
-
 /*---- GENERAL VARIABLE ----------------------------------------------------------------------------------------------*/
 
 
-
 /*---- CLASS MEMBERS -------------------------------------------------------------------------------------------------*/
-
-
 
 
 /**-------------------------------------------------------------------------------------------------------------------
@@ -70,7 +63,7 @@
 DIONODEITEMHANDLER_ENTRYGPIO::DIONODEITEMHANDLER_ENTRYGPIO()
 {
   Clean();
-  
+
   timerstatus = GEN_XFACTORY.CreateTimer();  
 }
 
@@ -303,7 +296,7 @@ bool DIONODEITEMHANDLER_ENTRYGPIO::CopyFrom(DIONODEITEMHANDLER_ENTRYGPIO* entryG
     {
       return false;
     }
-  
+
   entryID                   = entryGPIO->entryID;
   writemode                 = entryGPIO->writemode;
   GPIO                      = entryGPIO->GPIO; 
@@ -334,7 +327,7 @@ bool DIONODEITEMHANDLER_ENTRYGPIO::CopyTo(DIONODEITEMHANDLER_ENTRYGPIO* entryGPI
     {
       return false;
     }
-  
+
   entryGPIO->entryID                   = entryID;
   entryGPIO->writemode                 = writemode;
   entryGPIO->GPIO                      = GPIO; 
@@ -479,7 +472,7 @@ bool DIONODEITEMHANDLER_GPIODIGITAL::Open()
           if(!isopen) break;
         }
     }
-  
+
   isworking = isopen;
 
   return true;
@@ -513,7 +506,7 @@ bool DIONODEITEMHANDLER_GPIODIGITAL::Update()
             {
               return false;
             }
-    
+
           XVARIANT* value = nodeitemvalue->GetValue();
           if(value)
             {
@@ -523,7 +516,7 @@ bool DIONODEITEMHANDLER_GPIODIGITAL::Update()
                    {               
                       bool     _value       = (*value); 
                       XSTRING description;
-                    
+
                       GEN_DIOGPIO.SetValue(entryGPIO->GetEntryID(), _value);    
                       nodeitemvalue->ReadUpdateDateTime();
 
@@ -531,15 +524,11 @@ bool DIONODEITEMHANDLER_GPIODIGITAL::Update()
                       entryGPIO->AdjustTimeInChange(_value);
                       nodeitemvalue->SetValueHasChanged(false);
 
-                      /*
-                      DIONODE_XEVENT xevent(this, DIONODE_XEVENT_TYPE_UPDATEVALUE); 
-                  
-                      xevent.SetNodeItem(nodeitem);
-                      xevent.SetIndexValue(c);
-             
-                      PostEvent(&xevent);
-                      */
-                      
+                      // DIONODE_XEVENT xevent(this, DIONODE_XEVENT_TYPE_UPDATEVALUE);
+                      // xevent.SetNodeItem(nodeitem);
+                      // xevent.SetIndexValue(c);
+                      // PostEvent(&xevent);
+
                       XTRACE_PRINTCOLOR(XTRACE_COLOR_BLUE, NL("[DIONODE item handler %s] %s %s [value %s]"), GetName()->Get(), entryGPIO->GetDescription()->Get(), description.Get(), _value?NL("true"):NL("false"));
                     }          
                 }
@@ -554,27 +543,27 @@ bool DIONODEITEMHANDLER_GPIODIGITAL::Update()
                       XSTRING description;  
 
                       (*value) = value_GPIO;
-                      
+
                       nodeitemvalue->ReadUpdateDateTime();
-        
+
                       nodeitemvalue->GetDescription(description);
                       entryGPIO->AdjustTimeInChange(value_GPIO);
                       nodeitemvalue->SetValueHasChanged(true);
 
                       DIONODE_XEVENT xevent(this, DIONODE_XEVENT_TYPE_UPDATEVALUE); 
-                  
+
                       xevent.SetNodeItem(nodeitem);
                       xevent.SetIndexValue(c);
-             
+
                       PostEvent(&xevent);
-                      
+
                       XTRACE_PRINTCOLOR(XTRACE_COLOR_BLUE, NL("[DIONODE item handler %s] %s %s [value %s]"), GetName()->Get(), entryGPIO->GetDescription()->Get(), description.Get(), value_GPIO?NL("true"):NL("false"));    
                     }
                 }
             }
         }
     }
-    
+
   return true;
 }
 
@@ -614,9 +603,9 @@ bool DIONODEITEMHANDLER_GPIODIGITAL::SetNodeItem(DIONODEITEM* nodeitem)
     {
       return false;
     }
-  
+
   nodeitem->SetCategory(DIONODEITEM_CATEGORY_GPIO_DIGITAL); 
-  
+
   for(XDWORD c=0; c<entrysGPIO.GetSize(); c++)
     {
       DIONODEITEMHANDLER_ENTRYGPIO* entryGPIO = entrysGPIO.Get(c);
@@ -634,7 +623,7 @@ bool DIONODEITEMHANDLER_GPIODIGITAL::SetNodeItem(DIONODEITEM* nodeitem)
             }
         }
     }
-  
+
   return true;
 }
 
@@ -649,9 +638,6 @@ bool DIONODEITEMHANDLER_GPIODIGITAL::SetNodeItem(DIONODEITEM* nodeitem)
 * --------------------------------------------------------------------------------------------------------------------*/
 void DIONODEITEMHANDLER_GPIODIGITAL::Clean()
 {
-  
+
 }
-
-
-
 

@@ -13,10 +13,10 @@
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
 * the rights to use, copy, modify, merge, publish, distribute, sublicense, and/ or sell copies of the Software,
 * and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
-* 
+*
 * The above copyright notice and this permission notice shall be included in all copies or substantial portions of
 * the Software.
-* 
+*
 * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO
 * THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.IN NO EVENT SHALL THE
 * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
@@ -29,7 +29,6 @@
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
 #include "GEN_Defines.h"
-
 
 
 /*---- INCLUDES ------------------------------------------------------------------------------------------------------*/
@@ -51,18 +50,15 @@
 #endif
 
 
-
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
 #include "GEN_Control.h"
-
 
 
 /*---- GENERAL VARIABLE ----------------------------------------------------------------------------------------------*/
 
 #include "cacert.h"
 //XCHAR*  trustedrootcertificatesX509[] = { NL("")  };
-                       
 
 
 /*---- CLASS MEMBERS -------------------------------------------------------------------------------------------------*/
@@ -458,7 +454,7 @@ bool CIPHERTRUSTEDROOTCERTIFICATESX509::ReadFromFile(XPATH* pathnamefile)
     }
 
   Certificates_DeleteAll();
-    
+
   xfiletxt = GEN_NEW XFILETXT();
   if(!xfiletxt) 
     {
@@ -472,7 +468,7 @@ bool CIPHERTRUSTEDROOTCERTIFICATESX509::ReadFromFile(XPATH* pathnamefile)
       if(status)
         {      
           DeleteAllLines(); 
-    
+
           for(XDWORD c=0; c<xfiletxt->GetNLines(); c++)
             {
               XSTRING* line = GEN_NEW XSTRING();
@@ -520,7 +516,7 @@ bool CIPHERTRUSTEDROOTCERTIFICATESX509::GenerateEmbeddedHeadere(XPATH* originpat
     {
       return false;
     }
-    
+
   originxfiletxt = GEN_NEW XFILETXT();
   if(!originxfiletxt) 
     {
@@ -544,7 +540,7 @@ bool CIPHERTRUSTEDROOTCERTIFICATESX509::GenerateEmbeddedHeadere(XPATH* originpat
                   for(XDWORD c=0; c<originxfiletxt->GetNLines(); c++)
                     {
                       line.Empty();
-  
+
                       if(!c)
                         {
                           line.AddFormat(NL("XCHAR* trustedrootcertificates[] = { NL(\"%s\") ,"), originxfiletxt->GetLine(c)->Get()); 
@@ -737,6 +733,7 @@ void CIPHERTRUSTEDROOTCERTIFICATESX509::Clean()
 
 }
 
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         bool CIPHERTRUSTPROVIDERX509::CIPHERTRUSTPROVIDERX509_LoadFile(CIPHERTRUSTPROVIDERX509* provider, const char* path, bool remove = false)
@@ -812,6 +809,7 @@ bool CIPHERTRUSTPROVIDERX509::CIPHERTRUSTPROVIDERX509_LoadDirectory(CIPHERTRUSTP
   closedir(directory);
   return loaded;
 }
+
 
 /**-------------------------------------------------------------------------------------------------------------------
 * 

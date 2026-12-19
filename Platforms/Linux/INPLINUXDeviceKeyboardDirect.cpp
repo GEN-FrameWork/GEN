@@ -13,10 +13,10 @@
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
 * the rights to use, copy, modify, merge, publish, distribute, sublicense, and/ or sell copies of the Software,
 * and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
-* 
+*
 * The above copyright notice and this permission notice shall be included in all copies or substantial portions of
 * the Software.
-* 
+*
 * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO
 * THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.IN NO EVENT SHALL THE
 * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
@@ -29,7 +29,6 @@
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
 #include "GEN_Defines.h"
-
 
 
 /*---- INCLUDES ------------------------------------------------------------------------------------------------------*/
@@ -59,16 +58,12 @@
 #include "INPLINUXFactory.h"
 
 
-
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
 #include "GEN_Control.h"
 
 
-
-
 /*---- GENERAL VARIABLE ----------------------------------------------------------------------------------------------*/
-
 
 
 /*---- CLASS MEMBERS -------------------------------------------------------------------------------------------------*/
@@ -382,7 +377,7 @@ bool INPLINUXDEVICEKEYBOARDDIRECT::CreateDevices()
 {
   INPLINUXFACTORY*     inpdevices = (INPLINUXFACTORY*)(&INPFACTORY::GetInstance());
   XVECTOR<INPLINUXDEVICEID*>  devicesID;
-      
+
   if(inpdevices) inpdevices->GetDeviceHandlers(INPDEVICE_TYPE_KEYBOARD, devicesID);
 
   for(XDWORD c=0; c<devicesID.GetSize(); c++)
@@ -392,14 +387,14 @@ bool INPLINUXDEVICEKEYBOARDDIRECT::CreateDevices()
         {
           XSTRING event;
           int     filedescriptor = INPLINUXDEVICEID_INVALID;
-     
+
           event.Format(NL("/dev/input/event%d"), deviceID->GetEventIndex());
 
           XBUFFER charstr;
-          
+
           event.ConvertToASCII(charstr); 
           filedescriptor = open(charstr.GetPtrChar(), O_RDONLY | O_NONBLOCK);
-          
+
           if(filedescriptor != -1)
             {
               char    keyboardOEMname[_MAXSTR];
@@ -407,10 +402,10 @@ bool INPLINUXDEVICEKEYBOARDDIRECT::CreateDevices()
 
               // we get the keyboard name
               memset(keyboardOEMname, 0, _MAXSTR);
-  
+
               ioctl(filedescriptor, EVIOCGNAME(_MAXSTR), keyboardOEMname);
               namehardware.Set(keyboardOEMname);
-                      
+
               deviceID->SetFileDescriptor(filedescriptor);
               //deviceID->GetName()->Set(namehardware);
 
@@ -420,7 +415,7 @@ bool INPLINUXDEVICEKEYBOARDDIRECT::CreateDevices()
     }
 
   devicesID.DeleteAll();
-  
+
   return keyboards.GetSize()?true:false;
 }
 
@@ -448,7 +443,7 @@ bool INPLINUXDEVICEKEYBOARDDIRECT::Old_CreateDevices()
   newsettings.c_lflag     &= ~(ICANON | ECHO | ISIG);
   newsettings.c_iflag      = 0;
   newsettings.c_cc[VMIN]   = INPLINUXDEVICEKEYBOARDDIRECT_OLDMAXBUFFER;
-  newsettings.c_cc[VTIME]  = 1; /* 0.1 sec intercharacter timeout */
+  newsettings.c_cc[VTIME]  = 1; // 0.1 sec intercharacter timeout
 
   if(tcsetattr(old_fd, TCSAFLUSH, &newsettings) == -1) return false;
 
@@ -530,10 +525,8 @@ int INPLINUXDEVICEKEYBOARDDIRECT::Old_OpenConsole(const char *fnam)
 {
   int fd;
 
-  /*
-   * For ioctl purposes we only need some fd and permissions
-   * do not matter. But setfont:activatemap() does a write.
-   */
+  // For ioctl purposes we only need some fd and permissions
+  // do not matter. But setfont:activatemap() does a write.
   fd = open(fnam, O_RDWR | O_NONBLOCK);
   if(fd < 0 && errno == EACCES) fd = open(fnam, O_WRONLY | O_NONBLOCK);
     if (fd < 0 && errno == EACCES) fd = open(fnam, O_RDONLY | O_NONBLOCK);
@@ -592,6 +585,4 @@ int INPLINUXDEVICEKEYBOARDDIRECT::Old_GetFD(const char *fnam)
 
   return -1;
 }
-
-
 

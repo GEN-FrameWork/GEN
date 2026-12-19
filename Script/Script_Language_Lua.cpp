@@ -13,10 +13,10 @@
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
 * the rights to use, copy, modify, merge, publish, distribute, sublicense, and/ or sell copies of the Software,
 * and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
-* 
+*
 * The above copyright notice and this permission notice shall be included in all copies or substantial portions of
 * the Software.
-* 
+*
 * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO
 * THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.IN NO EVENT SHALL THE
 * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
@@ -31,7 +31,6 @@
 #include "GEN_Defines.h"
 
 
-
 /*---- INCLUDES ------------------------------------------------------------------------------------------------------*/
 
 #include "Script_Language_Lua.h"
@@ -43,17 +42,12 @@
 #include "Script_Lib.h"
 
 
-
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
 #include "GEN_Control.h"
 
 
-
-
 /*---- GENERAL VARIABLE ----------------------------------------------------------------------------------------------*/
-
-
 
 
 /*---- CLASS MEMBERS -------------------------------------------------------------------------------------------------*/
@@ -113,7 +107,7 @@ int SCRIPT_LNG_LUA::Run(int* returnval)
   XBUFFER charnamescript;
   XBUFFER charscript;
   XSTRING currenttoken;
-  
+
   namescript.ConvertToASCII(charnamescript);
   script.ConvertToASCII(charscript);
 
@@ -124,7 +118,7 @@ int SCRIPT_LNG_LUA::Run(int* returnval)
     {
       errorcode  = SCRIPT_ERRORCODE_NONE;
       iscancelexec = false;
-      
+
       if(!HaveMainFunction())
         {
           // Exec to ajust the Stack in Lua with Main Function. lua_getglobal dont work well without this.
@@ -156,14 +150,14 @@ int SCRIPT_LNG_LUA::Run(int* returnval)
               currenttoken = lua_tostring(state, -1);
             }
         }
-      
+
       int returnvalue = (int)lua_tonumber(state, -1);
       lua_pop(state, -1);
 
       if(returnval)
         {  
           (*returnval) = (int)returnvalue;
-           
+
         }          
     }
 
@@ -208,10 +202,10 @@ bool SCRIPT_LNG_LUA::AddLibraryFunction(SCRIPT_LIB* library, XCHAR* name, SCRFUN
   namefunction = name;
 
   XBUFFER charstr;
-  
+
   namefunction.ConvertToASCII(charstr); 
   lua_register(state, charstr.GetPtrChar(), LUA_LibraryCallBack);
-  
+
   return SCRIPT::AddLibraryFunction(library, name, ptrfunction);
 }
 
@@ -266,7 +260,7 @@ bool SCRIPT_LNG_LUA::HaveError(XSTRING& currenttoken, int errorcode)
       XSTRING   errorstring;
       int       nline        = 0;
       XCHAR*    errormsg     = NL("Unknown error");
-      
+
       namefile.AdjustSize(_MAXSTR);
       errorstring.AdjustSize(_MAXSTR);
       currenttoken.UnFormat(NL("[string \"%s\"]:%d:%s"), namefile.Get(), &nline, errorstring.Get());
@@ -467,7 +461,8 @@ int LUA_LibraryCallBack(lua_State* state)
           switch(lua_type(state, c))
             {
               case LUA_TNONE          :                                                       break;
-              case LUA_TNIL           : /*(*variant) = NULL;*/                                break;
+              // (*variant) = NULL;
+              case LUA_TNIL           :                                 break;
               case LUA_TBOOLEAN       : (*variant) = (lua_toboolean(state, c)?true:false);    break;
               case LUA_TLIGHTUSERDATA :                                                       break;
               case LUA_TNUMBER        : (*variant) = (double)lua_tonumber(state, c);
@@ -565,10 +560,10 @@ int LUA_LibraryCallBack(lua_State* state)
                                            stringreturnvalue = (const XSTRING&)returnvalue;
 
                                            XBUFFER charstr;
-                                           
+
                                            stringreturnvalue.ConvertToASCII(charstr);                                           
                                            lua_pushstring(state, charstr.GetPtrChar());
-                                           
+
                                            nreturnvalues++;
                                          }
                                          break;
@@ -636,5 +631,4 @@ int LUA_LibraryCallBack(lua_State* state)
   // Let Lua know how many return values we've passed
   return nreturnvalues;
 }
-
 

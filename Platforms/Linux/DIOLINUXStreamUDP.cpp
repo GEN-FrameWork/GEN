@@ -13,10 +13,10 @@
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
 * the rights to use, copy, modify, merge, publish, distribute, sublicense, and/ or sell copies of the Software,
 * and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
-* 
+*
 * The above copyright notice and this permission notice shall be included in all copies or substantial portions of
 * the Software.
-* 
+*
 * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO
 * THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.IN NO EVENT SHALL THE
 * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
@@ -29,7 +29,6 @@
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
 #include "GEN_Defines.h"
-
 
 
 /*---- INCLUDES ------------------------------------------------------------------------------------------------------*/
@@ -73,17 +72,12 @@
 #include "DIOStreamUDP.h"
 
 
-
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
 #include "GEN_Control.h"
 
 
-
-
 /*---- GENERAL VARIABLE ----------------------------------------------------------------------------------------------*/
-
-
 
 
 /*---- CLASS MEMBERS -------------------------------------------------------------------------------------------------*/
@@ -479,7 +473,7 @@ void DIOLINUXSTREAMUDP::ThreadRunFunction(void* thread)
                                                                           struct sockaddr_in  target_addr;
                                                                           socklen_t           size_addr = sizeof(sockaddr_in);
                                                                           int                 size;
-                                                                         
+
                                                                           memset(&target_addr, 0, size_addr);
 
                                                                           target_addr.sin_family = AF_INET;
@@ -496,7 +490,7 @@ void DIOLINUXSTREAMUDP::ThreadRunFunction(void* thread)
                                                                                 }
 
                                                                               XBUFFER charstr;
-                                                                              
+
                                                                               diostream->config->GetResolvedRemoteURL()->ConvertToASCII(charstr);                                                                              
                                                                               target_addr.sin_addr.s_addr = inet_addr(charstr.GetPtrChar());                                                                              
                                                                             }
@@ -552,9 +546,9 @@ void DIOLINUXSTREAMUDP::ThreadRunFunction(void* thread)
                                                                           if(!diostream->config->GetResolvedRemoteURL()->IsEmpty())
                                                                             {    
                                                                               XBUFFER charstr;
-                                                                          
+
                                                                               diostream->config->GetResolvedRemoteURL()->ConvertToASCII(charstr);  
-                                                                        
+
                                                                               target_addr.sin_addr.s_addr  = inet_addr(charstr.GetPtrChar());                                                                               
                                                                               target_addr.sin_port         = htons(diostream->config->GetRemotePort());
 
@@ -569,7 +563,7 @@ void DIOLINUXSTREAMUDP::ThreadRunFunction(void* thread)
                                                                               diostream->outbuffer->SetBlocked(false);   
                                                                             }   
                                                                         }
-                                                                   
+
                                                                       if(size == -1)
                                                                         {
                                                                           diostream->SetEvent(DIOLINUXUDPFSMEVENT_DISCONNECTING);
@@ -586,7 +580,6 @@ void DIOLINUXSTREAMUDP::ThreadRunFunction(void* thread)
                                                             }
                                                         }
                                                         break;
-
 
 
           case DIOLINUXUDPFSMSTATE_SENDINGDATA        : break;
@@ -613,14 +606,12 @@ void DIOLINUXSTREAMUDP::ThreadRunFunction(void* thread)
                                                                     break;
                                                                   }
 
-                                                                /*
-                                                                int options = 1;
-                                                                if(setsockopt(diostream->handle, SOL_SOCKET, SO_REUSEADDR, (const char *)&options, sizeof(options)) == -1)
-                                                                  {
-                                                                    diostream->SetEvent(DIOLINUXUDPFSMEVENT_DISCONNECTING);
-                                                                    break;
-                                                                  }
-                                                                */
+                                                                // int options = 1;
+                                                                // if(setsockopt(diostream->handle, SOL_SOCKET, SO_REUSEADDR, (const char *)&options, sizeof(options)) == -1)
+                                                                // {
+                                                                // diostream->SetEvent(DIOLINUXUDPFSMEVENT_DISCONNECTING);
+                                                                // break;
+                                                                // }
 
                                                                 if(!diostream->config)
                                                                   { 
@@ -638,7 +629,7 @@ void DIOLINUXSTREAMUDP::ThreadRunFunction(void* thread)
                                                                     if(!diostream->config->GetLocalIP()->IsEmpty())
                                                                       {
                                                                         XBUFFER charstr;
-                                                                      
+
                                                                         IPstring.ConvertToASCII(charstr);                                                                      
                                                                         loc_addr.sin_addr.s_addr = inet_addr(charstr.GetPtrChar());                                                                      
 
@@ -703,6 +694,4 @@ void DIOLINUXSTREAMUDP::ThreadRunFunction(void* thread)
         }
     }
 }
-
-
 

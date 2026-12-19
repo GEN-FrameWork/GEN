@@ -3,7 +3,7 @@
 * @file       XFileCobol.cpp
 * 
 * @class      XFILECOBOL
-* @brief      eXtended Utils Cobol file class 
+* @brief      eXtended Utils Cobol file class
 * @ingroup    XUTILS
 * 
 * @copyright  EndoraSoft. All rights reserved.
@@ -13,10 +13,10 @@
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
 * the rights to use, copy, modify, merge, publish, distribute, sublicense, and/ or sell copies of the Software,
 * and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
-* 
+*
 * The above copyright notice and this permission notice shall be included in all copies or substantial portions of
 * the Software.
-* 
+*
 * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO
 * THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.IN NO EVENT SHALL THE
 * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
@@ -29,7 +29,6 @@
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
 #include "GEN_Defines.h"
-
 
 
 /*---- INCLUDES ------------------------------------------------------------------------------------------------------*/
@@ -49,21 +48,15 @@
 #include "XTrace.h"
 
 
-
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
 #include "GEN_Control.h"
 
 
-
-
 /*---- GENERAL VARIABLE ----------------------------------------------------------------------------------------------*/
 
 
-
 /*---- CLASS MEMBERS -------------------------------------------------------------------------------------------------*/
-
-
 
 
 /**-------------------------------------------------------------------------------------------------------------------
@@ -1988,7 +1981,6 @@ bool XFILECOBOL::ReadRecord(XDWORD index, XFILECOBOL_RECORD& record)
     }
 
 
-
   xfiledata->SetPosition((XDWORD)position);
 
   return xfiledata->Read(record.GetData()->Get(), record.GetData()->GetSize());
@@ -2873,17 +2865,15 @@ bool XFILECOBOL::TraslateTextToHandle(XVECTOR<XSTRING*>* lines, XFILECOBOL_HANDL
                                                                     break;
                                                                   }
 
-                                                                /*
-                                                                for(int d=0; d<(actuallevel-level); d++)
-                                                                  {
-                                                                    actualfieldnode = actualfieldnode->GetParent();
-                                                                    if(!actualfieldnode)
-                                                                      {
-                                                                        actualfieldnode = handle.GetFDTree()->GetRoot();
-                                                                        break;
-                                                                      }
-                                                                  }
-                                                                */
+                                                                // for(int d=0; d<(actuallevel-level); d++)
+                                                                // {
+                                                                // actualfieldnode = actualfieldnode->GetParent();
+                                                                // if(!actualfieldnode)
+                                                                // {
+                                                                // actualfieldnode = handle.GetFDTree()->GetRoot();
+                                                                // break;
+                                                                // }
+                                                                // }
 
                                                                 actualfieldnode->AddChild(fieldnode);
                                                                 actuallevel = level;
@@ -3099,8 +3089,4 @@ void XFILECOBOL::Clean()
   maxfilerecordsize   = 0;
   minfilerecordsize   = 0;
 }
-
-
-
-
 

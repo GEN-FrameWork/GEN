@@ -13,10 +13,10 @@
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
 * the rights to use, copy, modify, merge, publish, distribute, sublicense, and/ or sell copies of the Software,
 * and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
-* 
+*
 * The above copyright notice and this permission notice shall be included in all copies or substantial portions of
 * the Software.
-* 
+*
 * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO
 * THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.IN NO EVENT SHALL THE
 * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
@@ -29,7 +29,6 @@
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
 #include "GEN_Defines.h"
-
 
 
 /*---- INCLUDES ------------------------------------------------------------------------------------------------------*/
@@ -90,21 +89,15 @@
 #endif
 
 
-
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
 #include "GEN_Control.h"
 
 
-
-
 /*---- GENERAL VARIABLE ----------------------------------------------------------------------------------------------*/
 
 
-
-
 /*---- CLASS MEMBERS -------------------------------------------------------------------------------------------------*/
-
 
 
 /**-------------------------------------------------------------------------------------------------------------------
@@ -198,7 +191,7 @@ SCRIPT_TYPE SCRIPT::GetTypeByExtension(XCHAR* namefilescript)
   XPATH         _namefilescript;
 
   _namefilescript = namefilescript;
-                                                                                        
+
   if(!_namefilescript.IsEmpty())
     {
       _namefilescript.GetExt(ext);
@@ -408,7 +401,7 @@ bool SCRIPT::LoadAdd(XPATH& xpath)
 
   AddReturnByType();
   AddReturnByType();
-  
+
   this->xpath = xpath;
 
   xpath.GetNamefileExt(namescript);
@@ -420,7 +413,7 @@ bool SCRIPT::LoadAdd(XPATH& xpath)
       for(int c=0; c<xfiletxt->GetNLines(); c++)
         {
           script += xfiletxt->GetLine(c)->Get();
-      
+
           AddReturnByType();
         }
 
@@ -480,7 +473,7 @@ bool SCRIPT::LoadScriptAndRun(XVECTOR<XSTRING*>* listscripts, SCRFUNCADJUSTLIBRA
     }
 
   bool status = false;
-                                                                                                     
+
   for(XDWORD c=0; c<listscripts->GetSize(); c++)
     {  
       XSTRING* linescripts = listscripts->Get(c);    
@@ -520,9 +513,9 @@ bool SCRIPT::LoadScriptAndRun(XVECTOR<XSTRING*>* listscripts, SCRFUNCADJUSTLIBRA
                         {
                           adjustlibrarys(script);
                         }
-                 
+
                       GEN_XPATHSMANAGER.GetPathOfSection(XPATHSMANAGERSECTIONTYPE_SCRIPTS, allpath);
-    
+
                       for(XDWORD d=0; d<namescripts.GetSize(); d++)
                         {  
                           XSTRING* nameentry = namescripts.Get(d);
@@ -531,7 +524,7 @@ bool SCRIPT::LoadScriptAndRun(XVECTOR<XSTRING*>* listscripts, SCRFUNCADJUSTLIBRA
                           allpath += _C(',');  
                           allpath += nameentry->Get();  
                         }
-                                       
+
                       #ifdef SCRIPT_CACHE_ACTIVE
 
                       allpath.Slash_Normalize(false);
@@ -557,7 +550,7 @@ bool SCRIPT::LoadScriptAndRun(XVECTOR<XSTRING*>* listscripts, SCRFUNCADJUSTLIBRA
                               if(namescript)
                                 {                          
                                   XPATH xpath;   
-                  
+
                                   GEN_XPATHSMANAGER.GetPathOfSection(XPATHSMANAGERSECTIONTYPE_SCRIPTS, xpath);
                                   xpath.Slash_Add();
                                   xpath += namescript->Get();
@@ -570,7 +563,7 @@ bool SCRIPT::LoadScriptAndRun(XVECTOR<XSTRING*>* listscripts, SCRFUNCADJUSTLIBRA
                                 }
                             }  
                         }
-          
+
                       #ifdef SCRIPT_CACHE_ACTIVE
                       if(status && !incache)
                         {                          
@@ -582,7 +575,7 @@ bool SCRIPT::LoadScriptAndRun(XVECTOR<XSTRING*>* listscripts, SCRFUNCADJUSTLIBRA
                         {                               
                           script->Run();                                       
                         }
-                      
+
                       GEN_DELETE script;
                       script = NULL;
 
@@ -591,11 +584,11 @@ bool SCRIPT::LoadScriptAndRun(XVECTOR<XSTRING*>* listscripts, SCRFUNCADJUSTLIBRA
 
               namescripts.DeleteContents();
               namescripts.DeleteAll();              
-            
+
             } 
         } 
     }
-  
+
   return status;
 }
 
@@ -747,7 +740,7 @@ int SCRIPT::Run(int* returnval)
 
   errorcode  = 0;
   iscancelexec = false;
- 
+
   return errorcode;
 }
 
@@ -1219,7 +1212,7 @@ bool SCRIPT::EliminateExtraChars(XSTRING* namescript)
 
   namescript->DeleteCharacter(_C('\t'), XSTRINGCONTEXT_FROM_FIRST);
   namescript->DeleteCharacter(_C('\t'), XSTRINGCONTEXT_TO_END);
-  
+
   return true;
 }
 
@@ -1354,7 +1347,4 @@ void SCRIPT::Clean()
 
   iscancelexec        = false;
 }
-
-
-
 

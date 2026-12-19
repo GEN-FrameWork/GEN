@@ -13,10 +13,10 @@
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
 * the rights to use, copy, modify, merge, publish, distribute, sublicense, and/ or sell copies of the Software,
 * and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
-* 
+*
 * The above copyright notice and this permission notice shall be included in all copies or substantial portions of
 * the Software.
-* 
+*
 * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO
 * THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.IN NO EVENT SHALL THE
 * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
@@ -29,7 +29,6 @@
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
 #include "GEN_Defines.h"
-
 
 
 /*---- INCLUDES ------------------------------------------------------------------------------------------------------*/
@@ -47,12 +46,9 @@
 #include "GRPVectorFileDXFTextSectionEntities.h"
 
 
-
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
 #include "GEN_Control.h"
-
-
 
 
 /*---- GENERAL VARIABLE ----------------------------------------------------------------------------------------------*/
@@ -84,8 +80,6 @@ GRPVECTORFILEDXFTEXTSECTIONBLOCKDEF GRPVECTORFILEDXFTEXTSECTIONBLOCKS::defBlock[
                                       {   8 , NL("LAYER_NAME")                 , NL("Layer name") },
                                       { 100 , NL("SUBCLASS_ACDBBLOCKEND")      , NL("Subclass marker (AcDbBlockEnd)") } } },   
 };
-
-
 
 
 /*---- CLASS MEMBERS -------------------------------------------------------------------------------------------------*/
@@ -146,7 +140,7 @@ GRPVECTORFILEDXFTEXTSECTIONBLOCKDEF* GRPVECTORFILEDXFTEXTSECTIONBLOCKS::IsKnownB
             }    
         }
     }
-  
+
   return NULL;
 }
 
@@ -186,7 +180,7 @@ GRPVECTORFILEDXFTEXTSECTIONBLOCKDEFTYPE* GRPVECTORFILEDXFTEXTSECTIONBLOCKS::IsKn
             }    
         }
     }
-  
+
   return NULL;
 }
 
@@ -213,7 +207,7 @@ bool GRPVECTORFILEDXFTEXTSECTIONBLOCKS::AddBlock(GRPVECTORFILEDXFTEXTBLOCK* bloc
     {
       return false;
     }
-  
+
   return blocks.Add(block); 
 }
 
@@ -231,8 +225,8 @@ XVECTOR<GRPVECTORFILEDXFTEXTBLOCK*>* GRPVECTORFILEDXFTEXTSECTIONBLOCKS::GetBlock
 {
   return &blocks;
 }
-    
-    
+
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         GRPVECTORFILEDXFTEXTBLOCK* GRPVECTORFILEDXFTEXTSECTIONBLOCKS::GetBlock(XCHAR* nameblock, XDWORD index)
@@ -270,11 +264,11 @@ GRPVECTORFILEDXFTEXTBLOCK* GRPVECTORFILEDXFTEXTSECTIONBLOCKS::GetBlock(XCHAR* na
             }
         }    
     }
-  
+
   return NULL;
 }
-    
-    
+
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         bool GRPVECTORFILEDXFTEXTSECTIONBLOCKS::DeleteBlock(XCHAR* nameblock, XDWORD index)
@@ -305,8 +299,8 @@ bool GRPVECTORFILEDXFTEXTSECTIONBLOCKS::DeleteBlock(XCHAR* nameblock, XDWORD ind
 
   return false;    
 }
-    
-    
+
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         bool GRPVECTORFILEDXFTEXTSECTIONBLOCKS::DeleteAllBlocks(XCHAR* nameblock)
@@ -337,13 +331,13 @@ bool GRPVECTORFILEDXFTEXTSECTIONBLOCKS::DeleteAllBlocks(XCHAR* nameblock)
         {
           index++;
         }
-   
+
     } while(block);
 
   return true;
 }
-    
-    
+
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         bool GRPVECTORFILEDXFTEXTSECTIONBLOCKS::DeleteAllBlocks()
@@ -385,7 +379,7 @@ GRPVECTORFILERESULT GRPVECTORFILEDXFTEXTSECTIONBLOCKS::ParserTextSection(XFILETX
   GRPVECTORFILEDXFXDATACTRL*          xdatactrl = NULL;
   int                                 indexline = iniline;
   XSTRING*                            line;
-  
+
   part = GEN_NEW GRPVECTORFILEDXFTEXTPART();
 
   do{ line = fileTXT->GetLine(indexline);
@@ -401,16 +395,16 @@ GRPVECTORFILERESULT GRPVECTORFILEDXFTEXTSECTIONBLOCKS::ParserTextSection(XFILETX
               if(IsKnownBlock(*line))
                 {
                   indexline++; 
-               
+
                   if(part)
                     {
                       if(part->iniline != -1)
                         {               
                           part->endline = indexline - 2; 
-                                
+
                           parts.Add(part); 
                           part = NULL;
-                  
+
                           part = GEN_NEW GRPVECTORFILEDXFTEXTPART ();
                         }
                        else
@@ -425,7 +419,7 @@ GRPVECTORFILERESULT GRPVECTORFILEDXFTEXTSECTIONBLOCKS::ParserTextSection(XFILETX
                 }          
             } 
         }
-                           
+
       indexline++;
 
     } while(indexline < endline);
@@ -433,7 +427,7 @@ GRPVECTORFILERESULT GRPVECTORFILEDXFTEXTSECTIONBLOCKS::ParserTextSection(XFILETX
   if(part && (part->iniline != -1))
     {               
       part->endline = indexline-1; 
-      
+
       parts.Add(part); 
       part = NULL;           
     }
@@ -443,7 +437,7 @@ GRPVECTORFILERESULT GRPVECTORFILEDXFTEXTSECTIONBLOCKS::ParserTextSection(XFILETX
       GEN_DELETE part;
       part = NULL;    
     }
-  
+
   for(XDWORD c=0; c<parts.GetSize(); c++)
     {
       part = parts.Get(c);
@@ -470,7 +464,7 @@ GRPVECTORFILERESULT GRPVECTORFILEDXFTEXTSECTIONBLOCKS::ParserTextSection(XFILETX
               indexline = part->iniline;
 
               bool nomorevalues = false;
-                  
+
               while(part->endline > indexline)
                 {  
                   line = fileTXT->GetLine(indexline);      
@@ -481,14 +475,14 @@ GRPVECTORFILERESULT GRPVECTORFILEDXFTEXTSECTIONBLOCKS::ParserTextSection(XFILETX
                       GRPVECTORFILEDXF::ParserTextFilePrepareLine(line);                  
 
                       int type = line->ConvertToInt();
-                        
+
                       if(!type)
                         {                        
                           line = fileTXT->GetLine(indexline);
                           if(line)
                             {  
                               GRPVECTORFILEDXF::ParserTextFilePrepareLine(line); 
-                                                     
+
                               GRPVECTORFILEDXFTEXTSECTIONENTITIES* sectionEntities = GEN_NEW GRPVECTORFILEDXFTEXTSECTIONENTITIES();
                               if(sectionEntities)
                                 { 
@@ -500,7 +494,7 @@ GRPVECTORFILERESULT GRPVECTORFILEDXFTEXTSECTIONBLOCKS::ParserTextSection(XFILETX
                                       sectionEntities->SetGrpVectorFile(GetGrpVectorFile());
                                       sectionEntities->ParserTextSection(fileTXT);  
                                       indexline = part->endline - 1;
-                                 
+
                                       block->SetSectionEntities(sectionEntities);
 
                                       nomorevalues = true;
@@ -522,7 +516,7 @@ GRPVECTORFILERESULT GRPVECTORFILEDXFTEXTSECTIONBLOCKS::ParserTextSection(XFILETX
                                   XSTRING message;
 
                                   message.Format(NL("type data of block %d Not register [%d]"), type);
-                               
+
                                   GRPVECTORFILE_XEVENT vfevent(GetGrpVectorFile(), GRPVECTORFILE_XEVENTTYPE_PartUnknown);
 
                                   vfevent.SetType(GRPVECTORFILETYPE_DXF);
@@ -533,7 +527,7 @@ GRPVECTORFILERESULT GRPVECTORFILEDXFTEXTSECTIONBLOCKS::ParserTextSection(XFILETX
 
                                   indexline++;                          
                                   GEN_DELETE value;
-                           
+
                                   continue;
 
                                   #else
@@ -550,7 +544,7 @@ GRPVECTORFILERESULT GRPVECTORFILEDXFTEXTSECTIONBLOCKS::ParserTextSection(XFILETX
                                       XSTRING message;
 
                                       message.Format(NL("type data of block %d Not register [%d]"), type);
-                               
+
                                       GRPVECTORFILE_XEVENT vfevent(GetGrpVectorFile(), GRPVECTORFILE_XEVENTTYPE_PARTUNKNOWN);
 
                                       vfevent.SetType(GRPVECTORFILETYPE_DXF);
@@ -576,7 +570,7 @@ GRPVECTORFILERESULT GRPVECTORFILEDXFTEXTSECTIONBLOCKS::ParserTextSection(XFILETX
                               if(line)
                                 {
                                   GRPVECTORFILEDXF::ParserTextFilePrepareLine(line); 
-                           
+
                                   GetVariableFromLine(value->GetName()->Get(), type, line, (*value->GetData()));                        
 
                                   switch(IsXDataControl(type, (*line)))
@@ -597,7 +591,7 @@ GRPVECTORFILERESULT GRPVECTORFILEDXFTEXTSECTIONBLOCKS::ParserTextSection(XFILETX
                                                                                                         {
                                                                                                            XSTRING name;
                                                                                                            line->Copy(1, name);
-                                                                                       
+
                                                                                                            xdatactrl->GetName()->Set(name);
                                                                                                         }
                                                                                                      }
@@ -610,8 +604,8 @@ GRPVECTORFILERESULT GRPVECTORFILEDXFTEXTSECTIONBLOCKS::ParserTextSection(XFILETX
                                                                                                      }                              
                                                                                                      break;
                                     }
- 
-                           
+
+
                                   if(value) 
                                     {  
                                       if((value->GetType() == 2) || (value->GetType() == 3))
@@ -626,7 +620,7 @@ GRPVECTORFILERESULT GRPVECTORFILEDXFTEXTSECTIONBLOCKS::ParserTextSection(XFILETX
                             }
                         }
                     }
-         
+
                   indexline++;
 
                 }         
@@ -642,7 +636,7 @@ GRPVECTORFILERESULT GRPVECTORFILEDXFTEXTSECTIONBLOCKS::ParserTextSection(XFILETX
   #ifdef XTRACE_ACTIVE
   //ShowTraceAllBlocks();
   #endif
-   
+
   return GRPVECTORFILERESULT_OK;
 }
 
@@ -683,8 +677,6 @@ bool GRPVECTORFILEDXFTEXTSECTIONBLOCKS::ShowTraceAllBlocks()
 * --------------------------------------------------------------------------------------------------------------------*/
 void GRPVECTORFILEDXFTEXTSECTIONBLOCKS::Clean()
 {
-  
+
 }
-
-
 

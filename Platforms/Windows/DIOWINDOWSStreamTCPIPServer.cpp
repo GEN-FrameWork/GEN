@@ -13,10 +13,10 @@
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
 * the rights to use, copy, modify, merge, publish, distribute, sublicense, and/ or sell copies of the Software,
 * and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
-* 
+*
 * The above copyright notice and this permission notice shall be included in all copies or substantial portions of
 * the Software.
-* 
+*
 * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO
 * THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.IN NO EVENT SHALL THE
 * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
@@ -29,7 +29,6 @@
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
 #include "GEN_Defines.h"
-
 
 
 /*---- INCLUDES ------------------------------------------------------------------------------------------------------*/
@@ -63,24 +62,18 @@
 #endif
 
 
-
-
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
 #include "GEN_Control.h"
 
 
-
-
 /*---- GENERAL VARIABLE ----------------------------------------------------------------------------------------------*/
-
 
 
 /*---- CLASS MEMBERS -------------------------------------------------------------------------------------------------*/
 
 #ifdef DIO_STREAMTLS_ACTIVE
 #endif
-
 
 
 /**-------------------------------------------------------------------------------------------------------------------
@@ -210,7 +203,7 @@ bool DIOWINDOWSSTREAMTCPIPSERVER::Disconnect()
             }             
         }
     }
-  
+
   return true;
 }
 
@@ -291,7 +284,7 @@ bool DIOWINDOWSSTREAMTCPIPSERVER::Close()
           config->GetXMutexMultiServer()->UnLock();
         }
     }
-  
+
   return true;
 }
 
@@ -390,7 +383,7 @@ int DIOWINDOWSSTREAMTCPIPSERVER::IsReadyConnect(SOCKET handlesocket)
     {
       return  1;
     }
-  
+
   if(status3) 
     {
       return -1;
@@ -521,7 +514,7 @@ DIOSTREAM* DIOWINDOWSSTREAMTCPIPSERVER::CreateStream()
 
       diostream->ResetXBuffers();
       diostream->ResetConnectionStatistics(); 
-     
+
       multisocketstreams.Add(diostream);     
     }
 
@@ -696,11 +689,11 @@ bool DIOWINDOWSSTREAMTCPIPSERVER::GetHandleServer(DIOSTREAMTCPIP* diostream)
       if(!config->GetLocalIP()->IsEmpty())
         {
           XBUFFER charstr;
-          
+
           IPstring.ConvertToASCII(charstr);
-                    
+
           inet_pton(loc_addr.sin_family, charstr.GetPtrChar(), &loc_addr.sin_addr.s_addr);
-          
+
         } else loc_addr.sin_addr.s_addr = htonl(INADDR_ANY);
 
       loc_addr.sin_port = htons(config->GetRemotePort());
@@ -753,7 +746,7 @@ bool DIOWINDOWSSTREAMTCPIPSERVER::GetHandleServer(DIOSTREAMTCPIP* diostream)
 
   // ------------------------------------------------------------------------------------------  
 
-  
+
   XDWORD sizeaddr     = sizeof(SOCKADDR_IN);
   SOCKET handlesocket = Accept(handleserver, (SOCKADDR*)&rem_addr, &sizeaddr, 50*1000);
   if(handlesocket != INVALID_SOCKET)
@@ -784,7 +777,7 @@ bool DIOWINDOWSSTREAMTCPIPSERVER::GetHandleServer(DIOSTREAMTCPIP* diostream)
           return false;
         }
     }
-  
+
   DIOWINDOWSSTREAMTCPIP* diowindowsstreamtcpip = (DIOWINDOWSSTREAMTCPIP*)diostream;
   if(diowindowsstreamtcpip)
     {
@@ -877,7 +870,7 @@ void DIOWINDOWSSTREAMTCPIPSERVER::ThreadConnection(void* data)
                   case DIOWINDOWSTCPIPSERVERFSMSTATE_WAITINGTOREAD      : { struct timeval  waitd;
                                                                             fd_set          read_flags;
                                                                             fd_set          write_flags;
-                                                              
+
                                                                             if(diostream->GetHandleSocket() == INVALID_SOCKET)
                                                                               {
                                                                                 diostream->SetEvent(DIOWINDOWSTCPIPSERVERFSMEVENT_DISCONNECTING);
@@ -1062,7 +1055,7 @@ void DIOWINDOWSSTREAMTCPIPSERVER::ThreadConnection(void* data)
                                                                                     {
                                                                                       diostream->GetXTimerConnection()->Reset();
                                                                                     }
-                                                                                  
+
                                                                                   diostream->SetStatus(DIOSTREAMSTATUS_DISCONNECTED);
                                                                                 }
                                                                                 break;
@@ -1082,7 +1075,9 @@ void DIOWINDOWSSTREAMTCPIPSERVER::ThreadConnection(void* data)
 
 /**-------------------------------------------------------------------------------------------------------------------
 *
+* @fn         void DIOWINDOWSSTREAMTCPIPSERVER::DIOWINDOWSSTREAMTCPIPSERVER_HandshakeSiblingPump(void* context, void* selfstream)
 * @brief      During one accept-slot TLS handshake, flush TX/RX on already-connected peers.
+* @ingroup    PLATFORM_WINDOWS
 * @note       Handshake_Server blocks the accept thread; without this, challenge Write stalls
 *             and concurrent CLIENT1/CLIENT2/VIEWER fail Auth (clients-before-server).
 *
@@ -1120,6 +1115,7 @@ void DIOWINDOWSSTREAMTCPIPSERVER::DIOWINDOWSSTREAMTCPIPSERVER_HandshakeSiblingPu
     }
 }
 
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         void DIOWINDOWSSTREAMTCPIPSERVER::Clean()
@@ -1133,6 +1129,4 @@ void DIOWINDOWSSTREAMTCPIPSERVER::Clean()
   threadconnection   = NULL;
   closing            = false;
 }
-
-
 

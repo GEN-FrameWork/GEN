@@ -13,10 +13,10 @@
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
 * the rights to use, copy, modify, merge, publish, distribute, sublicense, and/ or sell copies of the Software,
 * and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
-* 
+*
 * The above copyright notice and this permission notice shall be included in all copies or substantial portions of
 * the Software.
-* 
+*
 * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO
 * THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.IN NO EVENT SHALL THE
 * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
@@ -46,10 +46,8 @@ class UI_ELEMENT_TEXT : public UI_ELEMENT
     XDWORD                            GetSizeFont                 ();      
     void                              SetSizeFont                 (XDWORD sizefont);   
 
-    // Phase 2/5: primary catalog face (first of stack); empty = resolved at draw (language/default).
     XSTRING*                          GetFontFace                 ();
     void                              SetFontFace                 (XCHAR* fontface);
-    // Phase 5: ordered font-family stack (catalog names only).
     XDWORD                            GetFontFaceStackCount       ();
     XSTRING*                          GetFontFaceStackEntry       (XDWORD index);
     void                              SetFontFaceStack            (XSTRING* faces, XDWORD count);
@@ -61,11 +59,11 @@ class UI_ELEMENT_TEXT : public UI_ELEMENT
     void                              SetMaxSizeText              (XDWORD maxsizetext);
 
     virtual void                      ReapplyStyleVisual          ();
-  	
+
   private:
 
 		void															Clean												();
-       
+
     XDWORD                            sizefont;
     XSTRING                           fontface;
     XSTRING                           fontfacestack[UI_PROPERTYREGISTRY_FONTFACE_STACK_MAX];
@@ -76,12 +74,5 @@ class UI_ELEMENT_TEXT : public UI_ELEMENT
 };
 
 
-
-
 /*---- INLINE FUNCTIONS + PROTOTYPES ---------------------------------------------------------------------------------*/
-
-
-
-
-
 

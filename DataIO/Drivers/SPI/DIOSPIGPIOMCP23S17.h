@@ -13,10 +13,10 @@
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
 * the rights to use, copy, modify, merge, publish, distribute, sublicense, and/ or sell copies of the Software,
 * and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
-* 
+*
 * The above copyright notice and this permission notice shall be included in all copies or substantial portions of
 * the Software.
-* 
+*
 * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO
 * THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.IN NO EVENT SHALL THE
 * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
@@ -34,7 +34,6 @@
 
 #include "XBase.h"
 #include "DIODeviceSPI.h"
-
 
 
 /*---- DEFINES & ENUMS  ----------------------------------------------------------------------------------------------*/
@@ -94,9 +93,9 @@ class DIOSPIGPIOMCP23S17 : public DIODEVICESPI
     virtual                  ~DIOSPIGPIOMCP23S17            ();
 
     bool                      IniDevice                     ();
-   
+
     bool                      Configure                     ();
-   
+
     bool                      Read_Register                 (XBYTE reg, XBYTE addr, XBYTE& data);
     bool                      Write_Register                (XBYTE reg, XBYTE addr, XBYTE data);
 
@@ -124,11 +123,5 @@ class DIOSPIGPIOMCP23S17 : public DIODEVICESPI
 };
 
 
-
-
 /*---- INLINE FUNCTIONS + PROTOTYPES ---------------------------------------------------------------------------------*/
-
-
-
-
 

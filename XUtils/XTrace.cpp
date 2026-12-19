@@ -3,7 +3,7 @@
 * @file       XTrace.cpp
 * 
 * @class      XTRACE
-* @brief      eXtended Utils Trace class 
+* @brief      eXtended Utils Trace class
 * @ingroup    XUTILS
 * 
 * @copyright  EndoraSoft. All rights reserved.
@@ -13,10 +13,10 @@
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
 * the rights to use, copy, modify, merge, publish, distribute, sublicense, and/ or sell copies of the Software,
 * and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
-* 
+*
 * The above copyright notice and this permission notice shall be included in all copies or substantial portions of
 * the Software.
-* 
+*
 * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO
 * THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.IN NO EVENT SHALL THE
 * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
@@ -29,7 +29,6 @@
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
 #include "GEN_Defines.h"
-
 
 
 /*---- INCLUDES ------------------------------------------------------------------------------------------------------*/
@@ -53,12 +52,9 @@
 #include "DIOPublicInternetIP.h"
 
 
-
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
 #include "GEN_Control.h"
-
-
 
 
 /*---- GENERAL VARIABLE ----------------------------------------------------------------------------------------------*/
@@ -66,10 +62,7 @@
 XTRACE* XTRACE::instance = NULL;
 
 
-
 /*---- CLASS MEMBERS -------------------------------------------------------------------------------------------------*/
-
-
 
 
 /**-------------------------------------------------------------------------------------------------------------------
@@ -289,18 +282,18 @@ bool XTRACE_TARGET::IPTarget()
       _IP.GetXString(_IPstring);
 
       #else
- 
+
       _IPstring = _aim;
 
       #endif
     }
-    
-    
+
+
   XBUFFER charstr;
- 
+
   _IPstring.ConvertToASCII(charstr);    
   memcpy(IP, charstr.GetPtrChar(), strlen(charstr.GetPtrChar())+1);
-  
+
   return true;
 }
 
@@ -517,7 +510,7 @@ int XTRACE_STATUS_MSG::Value_GetInteger()
 {
   return value_integer;
 }
-    
+
 
 /**-------------------------------------------------------------------------------------------------------------------
 * 
@@ -533,7 +526,7 @@ void XTRACE_STATUS_MSG::Value_SetInteger(int value)
   this->value_integer = value;
 }
 
-    
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         XSTRING* XTRACE_STATUS_MSG::Value_GetString()
@@ -548,7 +541,7 @@ XSTRING* XTRACE_STATUS_MSG::Value_GetString()
   return &value_string;
 }
 
-    
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         XDWORD XTRACE_STATUS_MSG::Value_GetDword()
@@ -593,7 +586,7 @@ float XTRACE_STATUS_MSG::Value_GetFloat()
   return value_float;
 }
 
-    
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         void XTRACE_STATUS_MSG::Value_SetFloat(float value)
@@ -608,7 +601,7 @@ void XTRACE_STATUS_MSG::Value_SetFloat(float value)
   value_float = value;
 }
 
-    
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         XBYTE* XTRACE_STATUS_MSG::Value_GetColor()
@@ -622,7 +615,7 @@ XBYTE* XTRACE_STATUS_MSG::Value_GetColor()
 {
   return value_color;
 }
-    
+
 
 /**-------------------------------------------------------------------------------------------------------------------
 * 
@@ -640,7 +633,7 @@ void XTRACE_STATUS_MSG::Value_SetColor(XBYTE* value)
       value_color[c] = value[c];
     }
 }
-    
+
 
 /**-------------------------------------------------------------------------------------------------------------------
 * 
@@ -680,7 +673,7 @@ XTRACE_STATUS_MSGS::XTRACE_STATUS_MSGS()
 {
   Clean();
 }
-      
+
 
 /**-------------------------------------------------------------------------------------------------------------------
 * 
@@ -778,7 +771,7 @@ XTRACE_STATUS_MSG* XTRACE_STATUS_MSGS::StatusMsg_Add(XSTRING* line)
                                           status_msg->Value_SetInteger(valuestr.ConvertToInt());
                                         } 
                                         break;
-    
+
       case XTRACE_IDMSGSTATUS_STRING  : { status_msg->SetType(XTRACE_TYPE_STATUS_MSG_STRING);
                                           status_msg->Value_GetString()->Set(valuestr);
                                         } 
@@ -788,7 +781,7 @@ XTRACE_STATUS_MSG* XTRACE_STATUS_MSGS::StatusMsg_Add(XSTRING* line)
                                           status_msg->Value_SetDword(valuestr.ConvertToDWord());
                                         }
                                         break;
-    
+
       case XTRACE_IDMSGSTATUS_FLOAT   : { status_msg->SetType(XTRACE_TYPE_STATUS_MSG_FLOAT);
                                           status_msg->Value_SetFloat(valuestr.ConvertToFloat());
                                         }
@@ -819,7 +812,7 @@ XTRACE_STATUS_MSG* XTRACE_STATUS_MSGS::StatusMsg_Add(XSTRING* line)
   return status_msg;
 }
 
-    
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         XTRACE_STATUS_MSG* XTRACE_STATUS_MSGS::StatusMsg_Get(XCHAR* name)
@@ -1341,7 +1334,7 @@ bool XTRACE::Print(XBYTE level, XCHAR* mask, ...)
   va_end(arg);
 
   sequence++;
-  
+
   if(level)
     {
       if((level & XTRACE_LEVEL_WITHCOLOR) == XTRACE_LEVEL_WITHCOLOR)
@@ -1371,7 +1364,7 @@ bool XTRACE::Print(XBYTE level, XCHAR* mask, ...)
             }
         }
     }
-  
+
   outstring += string;
 
   for(int c=0; c<XTRACE_MAXNTARGETS ; c++)
@@ -1975,7 +1968,7 @@ XDWORD XTRACE::GetTraceFromXBuffer(XBUFFER& xbufferpacket, XDWORD& publicIP, XDW
   if(!xbufferpacket.GetSize()) return 1;
 
   XDWORD IDpacket = XTRACE_IDPACKET;
-  
+
   XDWORD    sizepacketread  = 0;
   XDWORD    dword;
   XDWORD    sizeinbuffer    = xbufferpacket.GetSize();
@@ -1997,7 +1990,7 @@ XDWORD XTRACE::GetTraceFromXBuffer(XBUFFER& xbufferpacket, XDWORD& publicIP, XDW
     {
       xbufferpacket.Get(IDpacket, 0);
       if(IDpacket == XTRACE_IDPACKET) break;
-     
+
       xbufferpacket.Extract(NULL, 0, 1);
       sizeinbuffer--;
     }
@@ -2022,7 +2015,7 @@ XDWORD XTRACE::GetTraceFromXBuffer(XBUFFER& xbufferpacket, XDWORD& publicIP, XDW
       return 1;
     }
 
- 
+
   XDWORD sizeassing    = sizepacketread;
   XDWORD sizeassingmin = 5*1024;
 
@@ -2144,11 +2137,11 @@ bool XTRACE::SetTraceDataToText(XBUFFER& data, XSTRING& string)
 bool XTRACE::SetTraceToXBuffer(XDWORD publicIP, XDWORD localIP, XBYTE level, XDWORD sequence, XDATETIME* xtime, XDWORD& sizepacket, XBUFFER& xbufferpacket)
 {
   if(!xtime)  return false;
-    
+
   xbufferpacket.Empty();
 
   XDWORD IDpacket = XTRACE_IDPACKET;
- 
+
   sizepacket += sizeof(XDWORD) +                        // ID.
                 sizeof(XDWORD) +                        // SizePacket.
                 sizeof(XDWORD) +                        // public IP address origin.
@@ -2199,24 +2192,24 @@ bool XTRACE::SetTraceToXBuffer(XDWORD publicIP, XDWORD localIP, XBYTE level, XDW
 bool XTRACE::SetTraceTextToXBuffer(XDWORD publicIP, XDWORD localIP, XBYTE level, XDWORD sequence, XDATETIME* xtime, XCHAR* string, XBUFFER& xbufferpacket)
 {     
   if(!string) return false;
-  
+
   XSTRING  line;
   XBUFFER  bufferline;
 
   line = string;  
   line.ConvertToExchangeXBuffer(bufferline);
-  
+
   XDWORD sizepacket = bufferline.GetSize();    // Line (WORD) each character.
-  
+
   if(!SetTraceToXBuffer(publicIP, localIP, level, sequence, xtime, sizepacket, xbufferpacket)) return false;
-  
+
   xbufferpacket.Set(bufferline.Get(), bufferline.GetSize());
-  
+
   XWORD crc16;
   XTRACE_CRC16(xbufferpacket.Get(), (xbufferpacket.GetSize()-sizeof(XWORD)), crc16)
 
   xbufferpacket.Set((XWORD)crc16);
-    
+
   return true; 
 }
 
@@ -2359,7 +2352,7 @@ bool XTRACE::ObtainPublicIP()
   bool  status = false;
 
   #if(defined(DIO_ACTIVE) && defined(DIO_STREAMTCPIP_ACTIVE))
- 
+
   XSTRING string;
   status = GEN_DIOPUBLICINTERNETIP.Get(string);
   if(status)
@@ -2594,8 +2587,4 @@ void XTRACE::Clean()
   openheader                = false;
   sequence                  = 0;
 }
-
-
-
-
 

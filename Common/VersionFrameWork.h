@@ -13,10 +13,10 @@
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
 * the rights to use, copy, modify, merge, publish, distribute, sublicense, and/ or sell copies of the Software,
 * and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
-* 
+*
 * The above copyright notice and this permission notice shall be included in all copies or substantial portions of
 * the Software.
-* 
+*
 * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO
 * THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.IN NO EVENT SHALL THE
 * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
@@ -49,34 +49,34 @@ class VERSIONFRAMEWORK
     static bool               GetIsInstanced                ();
     static VERSIONFRAMEWORK&  GetInstance                   ();
     static bool               DelInstance                   ();
-  
+
     XSTRING*                  GetName                       ();
     XSTRING*                  GetVersion                    ();
     void                      GetVersion                    (XDWORD& version, XDWORD& subversion, XDWORD& versionerror);
     XSTRING*                  GetCodeName                   ();
-    
+
     XSTRING*                  GetAppName                    ();    
     XSTRING*                  GetAppExecName                 ();           
     void                      GetAppVersions                (XDWORD& app_version, XDWORD& app_subversion, XDWORD& app_versionerror);    
     XSTRING*                  GetAppOwner                   ();
     XDWORD                    GetAppCreationYear            ();    
-      
+
     XSTRING*                  GetAppTitle                   ();
     XSTRING*                  GetAppVersion                 ();
     bool                      GetAppVersionStatus           (XDWORD app_version, XDWORD app_subversion, XDWORD app_versionerror, XSTRING& statusstr);
     bool                      GetAppVersion                 (XDWORD app_version, XDWORD app_subversion, XDWORD app_versionerror, XSTRING& versionstr);
     bool                      SetAppVersion                 (XCHAR* app_name, XCHAR* app_execname, XDWORD app_version, XDWORD app_subversion, XDWORD app_versionerror, XCHAR* app_owner, XDWORD app_creationyear);
     bool                      UpdateYearAppVersion          ();
-    
+
   private:  
                               VERSIONFRAMEWORK              ();
                               VERSIONFRAMEWORK              (VERSIONFRAMEWORK const&);
     virtual                  ~VERSIONFRAMEWORK              ();
-  
+
     void                      operator =                    (VERSIONFRAMEWORK const&);
-  
+
     void                      Clean                         ();
-  
+
     XSTRING                   name;   
     XSTRING                   version;         
     XSTRING                   codename; 
@@ -96,11 +96,5 @@ class VERSIONFRAMEWORK
 };
 
 
-
-
 /*---- INLINE FUNCTIONS + PROTOTYPES ---------------------------------------------------------------------------------*/
-
-
-
-
 

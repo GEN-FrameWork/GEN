@@ -13,10 +13,10 @@
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
 * the rights to use, copy, modify, merge, publish, distribute, sublicense, and/ or sell copies of the Software,
 * and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
-* 
+*
 * The above copyright notice and this permission notice shall be included in all copies or substantial portions of
 * the Software.
-* 
+*
 * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO
 * THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.IN NO EVENT SHALL THE
 * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
@@ -31,7 +31,6 @@
 #include "GEN_Defines.h"
 
 
-
 /*---- INCLUDES ------------------------------------------------------------------------------------------------------*/
 
 #include "XFileJSON.h"
@@ -44,7 +43,6 @@
 #include "XTranslation.h"
 #include "XTranslation_GEN.h"
 #include "XLanguage_ISO_639_3.h"
-
 
 
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
@@ -337,7 +335,7 @@ double XFILEJSONVALUE::GetValueDoubleFloat()
 XSTRING XFILEJSONVALUE::GetValueString()
 {  
   XSTRING string = (const XSTRING&)value;
-  
+
   return string;
 }
 
@@ -682,7 +680,7 @@ bool XFILEJSONVALUE::Set(XVARIANT* variant)
   if(!variant) return false;
 
   XSTRING tempostr;
-  
+
   switch(variant->GetType())
     {
       case XVARIANT_TYPE_NULL           : type = XFILEJSONVALUETYPE_NULL;   
@@ -766,7 +764,7 @@ bool XFILEJSONVALUE::Set(XVARIANT* variant)
 
                            default      : break;                     
     }
-  
+
   return true;
 }
 
@@ -1131,7 +1129,7 @@ XFILEJSONOBJECT* XFILEJSONOBJECT::Clone()
     {      
       XFILEJSONVALUE* value    = GetValues()->Get(c); 
       XFILEJSONVALUE* newvalue = NULL;  
-     
+
       if(value)
         {
           newvalue =  value->Clone();
@@ -1156,10 +1154,6 @@ void XFILEJSONOBJECT::Clean()
   father  = NULL;
   isarray = false;
 }
-
-
-
-
 
 
 /**-------------------------------------------------------------------------------------------------------------------
@@ -1278,10 +1272,6 @@ void XFILEJSONARRAY::Clean()
 {
 
 };
-
-
-
-
 
 
 /**-------------------------------------------------------------------------------------------------------------------
@@ -1698,7 +1688,7 @@ bool XFILEJSON::ShowTraceJSON(XBYTE color, bool istabulatedline)
   DeleteAllLines();
 
   EncodeAllLines(istabulatedline);
-  
+
   for(int c=0; c<GetNLines(); c++)
     {      
       XSTRING* line = GetLine(c);
@@ -1898,7 +1888,7 @@ bool XFILEJSON::DecodeObject(int& position, bool isobject, XFILEJSONOBJECT* obje
                                                       GetText(position, valuestring);
 
                                                       valuestring.ToUpperCase();
-                                                      
+
                                                       value->Set();
 
                                                       if(!valuestring.Compare(NL("true") , true))  
@@ -2480,17 +2470,16 @@ bool XFILEJSON::EncodeObject(bool isobject, XFILEJSONOBJECT* object, bool istabu
               line2.Format(NL("%c%s%c : "), GetControlCharacter(XFILEJSONCONTROLCHAR_QUOTE), name->Get() , GetControlCharacter(XFILEJSONCONTROLCHAR_QUOTE));
               line += line2;
             }
-    
+
           switch(value->GetType())
             {              
               case XFILEJSONVALUETYPE_NULL            : line += NL("null");
                                                         break;
 
 
-
               case XFILEJSONVALUETYPE_STRING          : { XSTRING  ptrvaluestring = value->GetValueString();
                                                           XSTRING  valuestring;
-                                                         
+
                                                           valuestring.Format(NL("%c%s%c"), GetControlCharacter(XFILEJSONCONTROLCHAR_QUOTE), ptrvaluestring.Get(), GetControlCharacter(XFILEJSONCONTROLCHAR_QUOTE));
                                                           line += valuestring.Get();
                                                         }
@@ -2533,7 +2522,7 @@ bool XFILEJSON::EncodeObject(bool isobject, XFILEJSONOBJECT* object, bool istabu
                                                           line += valuestring.Get();   
                                                         }
                                                         break;  
-        
+
             }
         }
 
@@ -2583,10 +2572,4 @@ void XFILEJSON::Clean()
    root         = NULL;
    encodelevel  = 0;
 }
-
-
-
-
-
-
 

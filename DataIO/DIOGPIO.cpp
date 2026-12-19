@@ -13,10 +13,10 @@
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
 * the rights to use, copy, modify, merge, publish, distribute, sublicense, and/ or sell copies of the Software,
 * and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
-* 
+*
 * The above copyright notice and this permission notice shall be included in all copies or substantial portions of
 * the Software.
-* 
+*
 * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO
 * THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.IN NO EVENT SHALL THE
 * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
@@ -31,7 +31,6 @@
 #include "GEN_Defines.h"
 
 
-
 /*---- INCLUDES ------------------------------------------------------------------------------------------------------*/
 
 #include "DIOGPIO.h"
@@ -39,12 +38,9 @@
 #include "XTrace.h"
 
 
-
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
 #include "GEN_Control.h"
-
-
 
 
 /*---- GENERAL VARIABLE ----------------------------------------------------------------------------------------------*/
@@ -52,10 +48,7 @@
 DIOGPIO* DIOGPIO::instance = NULL;
 
 
-
 /*---- CLASS MEMBERS -------------------------------------------------------------------------------------------------*/
-
-
 
 
 /**-------------------------------------------------------------------------------------------------------------------
@@ -98,7 +91,7 @@ XDWORD DIOGPIO_ENTRY::GetID()
 {
   return ID;
 }
-    
+
 
 /**-------------------------------------------------------------------------------------------------------------------
 * 
@@ -128,7 +121,7 @@ XQWORD DIOGPIO_ENTRY::GetGPIO()
 {
   return GPIO;
 }
-  
+
 
 /**-------------------------------------------------------------------------------------------------------------------
 * 
@@ -144,7 +137,7 @@ void DIOGPIO_ENTRY::SetGPIO(XQWORD GPIO)
   this->GPIO = GPIO;
 }
 
-    
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         DIOGPIO_PINSGROUP DIOGPIO_ENTRY::GetGroup()
@@ -158,7 +151,7 @@ DIOGPIO_PINSGROUP DIOGPIO_ENTRY::GetGroup()
 {
   return group;
 }
-    
+
 
 /**-------------------------------------------------------------------------------------------------------------------
 * 
@@ -189,7 +182,7 @@ XWORD DIOGPIO_ENTRY::GetPin()
   return pin;
 }
 
-    
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         void DIOGPIO_ENTRY::SetPin(XWORD pin)
@@ -248,7 +241,7 @@ DIOGPIO_PULLMODE DIOGPIO_ENTRY::GetPullMode()
 {
   return pullmode;
 }
-  
+
 
 /**-------------------------------------------------------------------------------------------------------------------
 * 
@@ -279,7 +272,7 @@ DIOGPIO_INT_FUNCPTR DIOGPIO_ENTRY::GetIntFunctionPointer()
   return int_funcptr;
 }
 
-   
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         void DIOGPIO_ENTRY::SetIntFunctionPointer(DIOGPIO_INT_FUNCPTR int_funcptr)
@@ -354,7 +347,7 @@ void DIOGPIO_ENTRY::SetIntIRQ(XDWORD int_IRQ)
   this->int_IRQ = int_IRQ;
 }
 
-    
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         XDWORD DIOGPIO_ENTRY::GetIntPriority()
@@ -369,7 +362,7 @@ XDWORD DIOGPIO_ENTRY::GetIntPriority()
   return int_priority;
 }
 
-    
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         void DIOGPIO_ENTRY::SetIntPriority(XDWORD int_priority)
@@ -423,7 +416,7 @@ void DIOGPIO_ENTRY::Clean()
   pin              = 0;    
   mode             = DIOGPIO_MODE_NONE;   
   pullmode         = DIOGPIO_PULLMODE_OFF;
-  
+
   int_funcptr      = NULL;
   int_paramptr    =  NULL;
   int_IRQ          = 0;
@@ -601,7 +594,7 @@ DIOGPIO_ENTRY* DIOGPIO::GPIOEntry_CreateByGPIO(XDWORD ID, XQWORD GPIO)
   entry->SetPin(0); 
   entry->SetGroup(DIOGPIO_PINSGROUP_NONE);
   entry->SetGPIO(GPIO);  
- 
+
   GPIOentrys.Add(entry);
 
   return entry;
@@ -625,7 +618,7 @@ DIOGPIO_ENTRY* DIOGPIO::GPIOEntry_Create(XDWORD ID, XWORD pin, XQWORD GPIO)
 {
   DIOGPIO_ENTRY* entry = GEN_NEW DIOGPIO_ENTRY();
   if(!entry) return NULL;
-  
+
   entry->SetID(ID);
   entry->SetPin(pin); 
   entry->SetGroup(DIOGPIO_PINSGROUP_NONE); 
@@ -868,7 +861,7 @@ bool DIOGPIO::SetMode(XDWORD ID, XWORD mode)
 {
   DIOGPIO_ENTRY* entry = GPIOEntry_GetByID(ID);
   if(!entry) return false;
-  
+
   SetMode(entry, mode);  
 
   return true;
@@ -1021,8 +1014,4 @@ void DIOGPIO::Clean()
 {
   instance            = NULL;
 }
-
-
-
-
 

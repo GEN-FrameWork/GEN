@@ -13,10 +13,10 @@
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
 * the rights to use, copy, modify, merge, publish, distribute, sublicense, and/ or sell copies of the Software,
 * and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
-* 
+*
 * The above copyright notice and this permission notice shall be included in all copies or substantial portions of
 * the Software.
-* 
+*
 * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO
 * THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.IN NO EVENT SHALL THE
 * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
@@ -29,7 +29,6 @@
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
 #include "GEN_Defines.h"
-
 
 
 /*---- INCLUDES ------------------------------------------------------------------------------------------------------*/
@@ -51,16 +50,12 @@
 #include "DIOGPIO.h"
 
 
-
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
 #include "GEN_Control.h"
 
 
-
-
 /*---- GENERAL VARIABLE ----------------------------------------------------------------------------------------------*/
-
 
 
 /*---- CLASS MEMBERS -------------------------------------------------------------------------------------------------*/
@@ -110,7 +105,7 @@ XDWORD DIOI2CBATTERYCHARGERBQ24295::GetGPIOEntryID(int indexentry)
 {  
   if(indexentry < 0)                                            return DIOGPIO_ID_NOTDEFINED;
   if(indexentry >= DIOI2CBATTERYCHARGERBQ24295_GPIOENTRYID_END) return DIOGPIO_ID_NOTDEFINED;
-    
+
   return GPIOentryID[indexentry];
 }
 
@@ -148,17 +143,17 @@ bool DIOI2CBATTERYCHARGERBQ24295::SetGPIOEntryID(int indexentry, XDWORD GPIOentr
 void DIOI2CBATTERYCHARGERBQ24295::Update()
 {  
   if(!charging) return;
-            
+
   // For an unknown reason the stat pin generates an square signal and not holds the low level when is charging
   // so I have to read the register to know when the charge is done
   //I read the register every 5 seconds
-    
+
   XBYTE read_reg_fault;        
   XBYTE read_reg_status;
-      
+
   if(ReadRegister(DIOI2CBATTERYCHARGERBQ24295_FAULT_REG_REG09   , read_reg_fault)  != 0)   return;            //TODO-GFR detect FAULT errors        
   if(ReadRegister(DIOI2CBATTERYCHARGERBQ24295_SYS_STATUS_REG08  , read_reg_status) != 0)   return;            
-        
+
   if(((read_reg_status >> 4) & 0x03) == 0x03) fullycharge = true;          
 }
 
@@ -227,7 +222,7 @@ void DIOI2CBATTERYCHARGERBQ24295::SetIsCharging(bool enable)
           SetChargerEnable(false);
         }
     }  
-  
+
   charging = (enable?1:0);  
 }
 
@@ -297,7 +292,7 @@ bool DIOI2CBATTERYCHARGERBQ24295::IniDevice()
       if(diostream->WaitToConnected(timeout))
         {             
           if(!Initialize()) return false;
-          
+
           return DIODEVICE::Ini();
         }
     }
@@ -319,11 +314,11 @@ bool DIOI2CBATTERYCHARGERBQ24295::Initialize()
 {
   // Charger GPIO Inputs
   GEN_DIOGPIO.SetMode(GPIOentryID[DIOI2CBATTERYCHARGERBQ24295_GPIOENTRYID_STAT], DIOGPIO_MODE_INPUT);          
-            
+
   // Charger GPIO Outputs
   GEN_DIOGPIO.SetMode(GPIOentryID[DIOI2CBATTERYCHARGERBQ24295_GPIOENTRYID_QON], DIOGPIO_MODE_OUTPUT);
   GEN_DIOGPIO.SetMode(GPIOentryID[DIOI2CBATTERYCHARGERBQ24295_GPIOENTRYID_CE], DIOGPIO_MODE_OUTPUT);
-          
+
   // Charger GPIO Interrupts
   DIOGPIO_ENTRY* interrupt = GEN_DIOGPIO.GPIOEntry_GetByID(GPIOentryID[DIOI2CBATTERYCHARGERBQ24295_GPIOENTRYID_INT]);
   if(interrupt)
@@ -332,35 +327,35 @@ bool DIOI2CBATTERYCHARGERBQ24295::Initialize()
       interrupt->SetIntParamPointer((void*)this);      
       GEN_DIOGPIO.SetMode(GPIOentryID[DIOI2CBATTERYCHARGERBQ24295_GPIOENTRYID_INT], DIOGPIO_MODE_INTERRUPT); 
     }
-          
+
   // Charger disabled
   GEN_DIOGPIO.SetValue(GPIOentryID[DIOI2CBATTERYCHARGERBQ24295_GPIOENTRYID_CE], true);                     
-          
+
   // Shipping Mode off
   GEN_DIOGPIO.SetValue(GPIOentryID[DIOI2CBATTERYCHARGERBQ24295_GPIOENTRYID_QON], false);           
-          
+
   charging    = false;
   fault       = 0;
   fullycharge = false;
-          
+
   // Configure the charger ILMAX to 500mA  
   XBYTE read_reg;
 
   if(!ReadRegister(DIOI2CBATTERYCHARGERBQ24295_INPUT_SRC_CTRL_REG00, read_reg))         return false;
-          
+
   // IINLIM bits (010) (500mA)
   read_reg &= 0xF8;
   read_reg |= 0x02;
-          
+
   if(!WriteRegister(DIOI2CBATTERYCHARGERBQ24295_INPUT_SRC_CTRL_REG00, read_reg))        return false;
-                   
+
   // Disable the charger watchdog timer and the safety timer
   if(!ReadRegister(DIOI2CBATTERYCHARGERBQ24295_CHRG_TERM_TIMER_CTRL_REG05, read_reg))   return false;
-          
+
   // Disable timer
   read_reg &= 0xC7;
   if(!WriteRegister(DIOI2CBATTERYCHARGERBQ24295_INPUT_SRC_CTRL_REG00, read_reg))        return false;          
-                                
+
   return true;  
 }
 
@@ -496,6 +491,4 @@ void DIOI2CBATTERYCHARGERBQ24295::Clean()
   fault        = 0;
   fullycharge  = false;    
 }
-
-
 

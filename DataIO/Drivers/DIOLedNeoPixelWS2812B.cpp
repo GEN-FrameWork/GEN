@@ -13,10 +13,10 @@
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
 * the rights to use, copy, modify, merge, publish, distribute, sublicense, and/ or sell copies of the Software,
 * and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
-* 
+*
 * The above copyright notice and this permission notice shall be included in all copies or substantial portions of
 * the Software.
-* 
+*
 * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO
 * THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.IN NO EVENT SHALL THE
 * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
@@ -31,7 +31,6 @@
 #include "GEN_Defines.h"
 
 
-
 /*---- INCLUDES ------------------------------------------------------------------------------------------------------*/
 
 #include "DIOLedNeoPixelWS2812B.h"
@@ -42,16 +41,12 @@
 #include "DIOGPIO.h"
 
 
-
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
 #include "GEN_Control.h"
 
 
-
-
 /*---- GENERAL VARIABLE ----------------------------------------------------------------------------------------------*/
-
 
 
 /*---- CLASS MEMBERS -------------------------------------------------------------------------------------------------*/
@@ -98,11 +93,11 @@ DIOLEDNEOPIXELWS2812B::~DIOLEDNEOPIXELWS2812B()
 bool DIOLEDNEOPIXELWS2812B::Ini(XDWORD nled)
 {
   this->nled   = nled;
-  
+
   databuffer.Resize(nled * 3);
 
   GEN_DIOGPIO.SetMode(GPIOentryID, DIOGPIO_MODE_OUTPUT);
- 
+
   return true;
 }
 
@@ -153,7 +148,7 @@ bool DIOLEDNEOPIXELWS2812B::SendData(XBYTE* data, XDWORD size)
 {
   if(!data) return false;
   if(!size) return false;
-  
+
   XDWORD _size = size;
 
   if(_size > databuffer.GetSize())  _size = databuffer.GetSize();
@@ -224,7 +219,7 @@ bool DIOLEDNEOPIXELWS2812B::Send()
 {
   XBYTE* ptrdata  = databuffer.Get();
   int    sizedata = databuffer.GetSize();
-      
+
   DIOGPIO_ENTRY* entry = GEN_DIOGPIO.GPIOEntry_GetByID(GPIOentryID);
   if(!entry) return false;
 
@@ -297,6 +292,4 @@ void DIOLEDNEOPIXELWS2812B::Clean()
 
   brightnesslevel   = 255;
 }
-
-
 

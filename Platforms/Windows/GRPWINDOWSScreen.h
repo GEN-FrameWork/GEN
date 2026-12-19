@@ -13,10 +13,10 @@
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
 * the rights to use, copy, modify, merge, publish, distribute, sublicense, and/ or sell copies of the Software,
 * and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
-* 
+*
 * The above copyright notice and this permission notice shall be included in all copies or substantial portions of
 * the Software.
-* 
+*
 * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO
 * THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.IN NO EVENT SHALL THE
 * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
@@ -61,7 +61,6 @@ class GRPWINDOWSSCREEN : public GRPSCREEN
 
     bool                                  Get_Position                        (int &x, int &y);
     bool                                  Set_Position                        (int x, int y);
-    // External-app QA: one SetWindowPos for outer top-left + client WxH (preferred over Set+Resize).
     bool                                  Set_Geometry                        (int x, int y, int clientwidth, int clientheight);
 
     bool                                  GetClientSize                       (int& width, int& height);
@@ -76,10 +75,10 @@ class GRPWINDOWSSCREEN : public GRPSCREEN
     bool                                  Delete                              ();
 
     bool                                  Resize                              (int width, int height);
-    
+
     bool                                  Show                                (bool active);
     bool                                  ShowCursor                          (bool active);
-    
+
     void*                                 GetHandle                           ();
     void                                  SetHandle                           (void* handle_window);
 
@@ -90,10 +89,10 @@ class GRPWINDOWSSCREEN : public GRPSCREEN
     bool                                  IsClientSizeAtMaximum               ();
 
     GRPBITMAP*                            CaptureContent                      (GRPRECTINT* rect = NULL, void* handle_window = NULL);
-    
+
     void*                                 GetDesktopHandle                    ();
     void*                                 GetShellHandle                      ();
-    
+
     void*                                 GetHDC                              ();
     void                                  SetHDC                              (HDC hdc);
 
@@ -102,7 +101,7 @@ class GRPWINDOWSSCREEN : public GRPSCREEN
     #ifdef GRP_OPENGL_ACTIVE
     GRPWINDOWSBLITGLES*                   GetBlitGLES                         ();
     #endif
-    
+
   private:
 
     int                                   GetTaskbarHeight                    ();
@@ -138,9 +137,6 @@ class GRPWINDOWSSCREEN : public GRPSCREEN
 
     bool                                   windowcloaked;
     bool                                   interactivesizing;
-    // After maximize / restore / border-resize, ANGLE's HWND surface and blit texture lag the
-    // new client. Keep presenting via GDI for a few Update() frames so the composed canvas stays
-    // visible (same idea as interactivesizing) until GLES RecreateSurface can catch up.
     int                                    postresize_gdi_frames;
     bool                                   maximize_restore_valid;
     int                                    maximize_restore_x;
@@ -158,8 +154,5 @@ class GRPWINDOWSSCREEN : public GRPSCREEN
 };
 
 
-
 /*---- INLINE FUNCTIONS + PROTOTYPES ---------------------------------------------------------------------------------*/
-
-
 

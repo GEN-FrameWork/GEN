@@ -13,10 +13,10 @@
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
 * the rights to use, copy, modify, merge, publish, distribute, sublicense, and/ or sell copies of the Software,
 * and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
-* 
+*
 * The above copyright notice and this permission notice shall be included in all copies or substantial portions of
 * the Software.
-* 
+*
 * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO
 * THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.IN NO EVENT SHALL THE
 * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
@@ -29,7 +29,6 @@
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
 #include "GEN_Defines.h"
-
 
 
 /*---- INCLUDES ------------------------------------------------------------------------------------------------------*/
@@ -59,16 +58,12 @@
 #endif
 
 
-
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
 #include "GEN_Control.h"
 
 
-
-
 /*---- GENERAL VARIABLE ----------------------------------------------------------------------------------------------*/
-
 
 
 /*---- CLASS MEMBERS -------------------------------------------------------------------------------------------------*/
@@ -233,14 +228,14 @@ bool INPLINUXFACTORY::DeleteDevice(INPDEVICE* device)
 bool INPLINUXFACTORY::GetDeviceHandlers(INPDEVICE_TYPE devicetype, XVECTOR<INPLINUXDEVICEID*>& devices)
 {
   bool status = false;
-  
+
   XFILETXT* xfiletxtdevices =  GEN_NEW XFILETXT();
   if(xfiletxtdevices)
     {
       XPATH xpathdevices;
-      
+
       xpathdevices = INPLINUXDEVICEID_HANDLEFILE;
-      
+
       if(xfiletxtdevices->Open(xpathdevices))
         {
           status = xfiletxtdevices->ReadAllFile();
@@ -298,7 +293,7 @@ bool INPLINUXFACTORY::GetDeviceHandlers(INPDEVICE_TYPE devicetype, XVECTOR<INPLI
                                                   }                                                
                                               }
                                               break;        
-                           
+
                                   case  'B' : { XCHAR* prefix[] = { NL("PROP=")  , 
                                                                     NL("EV=")    ,
                                                                     NL("KEY=")   ,
@@ -345,15 +340,15 @@ bool INPLINUXFACTORY::GetDeviceHandlers(INPDEVICE_TYPE devicetype, XVECTOR<INPLI
 
 
                             } while(1);
- 
-                                
+
+
                           if((deviceID->GetEventIndex() != INPLINUXDEVICEID_INVALID) && (devicetype == deviceID->GetType()))
                             {            
                               devices.Add(deviceID);
-               
+
                               #ifdef XTRACE_ACTIVE
                               XSTRING typestr;
-   
+
                               switch(deviceID->GetType())
                                 { 
                                                       default       :   
@@ -423,5 +418,4 @@ bool INPLINUXFACTORY::DeleteSimulator(INPSIMULATE* inputsimulated)
   return true;
 }
 #endif
-
 

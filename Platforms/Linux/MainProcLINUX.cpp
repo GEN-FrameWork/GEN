@@ -13,10 +13,10 @@
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
 * the rights to use, copy, modify, merge, publish, distribute, sublicense, and/ or sell copies of the Software,
 * and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
-* 
+*
 * The above copyright notice and this permission notice shall be included in all copies or substantial portions of
 * the Software.
-* 
+*
 * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO
 * THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.IN NO EVENT SHALL THE
 * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
@@ -239,15 +239,16 @@ bool MAINPROCLINUX::Ini(APPFLOWMAIN* appmain, APPFLOWBASE_MODE_TYPE applicationm
 
   //---------------------------------------------------------------------------
   #ifdef FPE_ACTIVE
-  feenableexcept(FE_DIVBYZERO | FE_OVERFLOW /*| FE_UNDERFLOW | FE_INEXACT*/);
+  // | FE_UNDERFLOW | FE_INEXACT
+  feenableexcept(FE_DIVBYZERO | FE_OVERFLOW );
   #endif
   //---------------------------------------------------------------------------
-  
+
   if(!Factorys_Ini()) 
     {
       return false;
     }
-  
+
   #ifdef APPFLOW_ACTIVE
 
   if(!appmain)                              
@@ -394,7 +395,7 @@ bool MAINPROCLINUX::End()
   #endif
 
   GEN_VERSION.DelInstance();
-  
+
   XFILE_DISPLAYNOTCLOSEFILES
   XFEEDBACK_CONTROL_DISPLAYFEEDBACK  
   XFEEDBACK_CONTROL_DELETE 
@@ -425,7 +426,7 @@ bool MAINPROCLINUX::Factorys_Ini()
     }
 
   XFEEDBACK_CONTROL_CREATE
-  
+
   #ifdef XSYSTEM_ACTIVE  
   if(!XSYSTEM::SetInstance(GEN_NEW XLINUXSYSTEM())) 
     {
@@ -433,7 +434,7 @@ bool MAINPROCLINUX::Factorys_Ini()
     }
   XBUFFER::SetGlobalHardwareUseLittleEndian(GEN_XSYSTEM.HardwareUseLittleEndian());
   #endif  
-  
+
   if(!XRAND::SetInstance(GEN_NEW XLINUXRAND())) 
     {
       return false;
@@ -452,21 +453,21 @@ bool MAINPROCLINUX::Factorys_Ini()
       return false;
     }
   #endif
-    
+
   #ifdef XPROCESSMANAGER_ACTIVE
   if(!XPROCESSMANAGER::SetInstance(GEN_NEW XLINUXPROCESSMANAGER())) 
     {
       return false;
     }
   #endif
-  
+
   #ifdef XSHAREDMEMORYMANAGER_ACTIVE
   if(!XSHAREDMEMORYMANAGER::SetInstance(GEN_NEW XLINUXSHAREDMEMORYMANAGER())) 
     {
       return false;  
     }
   #endif
-    
+
   #ifdef XDRIVEIMAGE_ACTIVE
   if(!XDRIVEIMAGE::SetInstance(GEN_NEW XLINUXDRIVEIMAGE())) 
     {
@@ -501,7 +502,7 @@ bool MAINPROCLINUX::Factorys_Ini()
     {
       return false;
     }
-  
+
     #ifdef DIO_GPIO_ACTIVE
 
       #ifdef HW_INTEL
@@ -526,7 +527,7 @@ bool MAINPROCLINUX::Factorys_Ini()
           return false;
         }
       #endif
-    
+
     if(!DIOGPIO::GetInstance().Ini()) 
       {
         return false;
@@ -540,7 +541,7 @@ bool MAINPROCLINUX::Factorys_Ini()
         return false;
       }    
     #endif
-	
+
   #endif
 
   #ifdef SND_ACTIVE
@@ -792,7 +793,7 @@ void MAINPROCLINUX::Signal_Handler(int sign)
       if(app->GetTimerGlobal())
         {
           XSTRING string2;
-        
+
           app->GetTimerGlobal()->GetMeasureString(string2, true);
           Signal_Printf(iserror, LOG_SIGNAL, NL("Time working: %s."), string2.Get());
         }
@@ -807,7 +808,7 @@ void MAINPROCLINUX::Signal_Handler(int sign)
       case SIGABRT    :
       case SIGSTKFLT  :
       case SIGILL     : { MAINPROCLINUX::Signal_PrintfStackTrace();
-  
+
                           string.Format(NL("SIGNAL %s: %s"), signalstr.Get(), description.Get());
 
                           #ifdef DIO_ALERTS_ACTIVE
@@ -901,6 +902,7 @@ void MAINPROCLINUX::Signal_Handler(int sign)
     }
 }
 
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         inline bool MAINPROCLINUX::Signal_ResolveFunctionName(void* addr, XSTRING& namefunc)
@@ -933,7 +935,7 @@ bool MAINPROCLINUX::Signal_ResolveFunctionName(void* addr, XSTRING& namefunc)
 
   int status = -1;
   char* dem = abi::__cxa_demangle(info.dli_sname, nullptr, nullptr, &status);
-  
+
   if(status == 0 && dem)
     {
       namefunc = dem;
@@ -947,6 +949,7 @@ bool MAINPROCLINUX::Signal_ResolveFunctionName(void* addr, XSTRING& namefunc)
 
   return true;
 }
+
 
 void MAINPROCLINUX::Signal_PrintfStackTrace(FILE *out, unsigned int max_frames)
 {
@@ -972,10 +975,12 @@ void MAINPROCLINUX::Signal_PrintfStackTrace(FILE *out, unsigned int max_frames)
       XSTRING namefunc;
 
       MAINPROCLINUX::Signal_ResolveFunctionName(addrlist[c], namefunc);
-      
+
       Signal_Printf(true, LOG_SIGNAL, NL("[%-64s] %s"), namefunc.Get(), symbolstr.Get());      
     }
 }
+
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         inline void MAINPROCLINUX::Signal_PrintfStackTrace(FILE *out, unsigned int max_frames)
@@ -1002,14 +1007,10 @@ void MAINPROCLINUX::Clean()
 }
 
 
-
-
-
 /*--------------------------------------------------------------------------------------------------------------------*/
-/*  main        : Linux normal entry                                                                                  */
-/*  LIBRARY_Ini :                                                                                                     */
-/*  LIBRARY_End : Linux Library entry (Construct / Destruct)                                                          */
-/*                                                                                                                    */
+// main        : Linux normal entry
+// LIBRARY_Ini :
+// LIBRARY_End : Linux Library entry (Construct / Destruct)
 /*--------------------------------------------------------------------------------------------------------------------*/
 
 
@@ -1059,7 +1060,7 @@ int main(int argc, char* argv[])
   #ifdef GOOGLETEST_ACTIVE
   int returngoogletest = 0;
   #endif
-  
+
   #ifdef APPFLOW_ACTIVE
   if(!mainproclinux.Ini(&GEN_appmain, APPFLOWBASE_MODE_TYPE_APPLICATION))
   #else
@@ -1103,7 +1104,7 @@ int main(int argc, char* argv[])
   // (tests may temporarily SetExitType and leave a non-zero value that would fail the stage).
   returncode = returngoogletest;
   #endif
-      
+
   return returncode;
 }
 
@@ -1160,10 +1161,6 @@ void LIBRARY_End(void)
 #endif
 
 
-
-
-
-
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         void Signal_Ini(void)
@@ -1206,8 +1203,6 @@ void Signal_Ini(void)
         }
     }  
 }
-
-
 
 
 /**-------------------------------------------------------------------------------------------------------------------
@@ -1266,10 +1261,6 @@ bool Signal_Printf(bool iserror, XCHAR* title, XCHAR* mask, ...)
 }
 
 
-
-
-
-
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         bool Signal_RunLevel(XCHAR& previous, XCHAR& actual)
@@ -1309,9 +1300,4 @@ bool Signal_RunLevel(XCHAR& previous, XCHAR& actual)
 
   return status;
 }
-
-
-
-
-
 

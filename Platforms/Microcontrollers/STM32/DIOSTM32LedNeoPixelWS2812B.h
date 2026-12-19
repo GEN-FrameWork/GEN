@@ -1,13 +1,13 @@
 /**-------------------------------------------------------------------------------------------------------------------
-*
+* 
 * @file       DIOLedNeoPixelWS2812B.h
-*
+* 
 * @class      DIOLEDNEOPIXELWS2812B
 * @brief      Data Input/Output STM32 Led Neopixel WS2812B
 * @ingroup    PLATFORM_STM32
-*
+* 
 * @copyright  EndoraSoft. All rights reserved.
-*
+* 
 * @cond
 * Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
@@ -23,7 +23,7 @@
 * TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 * SOFTWARE.
 * @endcond
-*
+* 
 * --------------------------------------------------------------------------------------------------------------------*/
 
 #pragma once
@@ -42,7 +42,7 @@ class DIOSTM32LEDNEOPIXELWS2812B : public DIOLEDNEOPIXELWS2812B
   public:
                               DIOSTM32LEDNEOPIXELWS2812B    ();
     virtual                  ~DIOSTM32LEDNEOPIXELWS2812B    ();
-    
+
     bool                      Send                          ();
 
   private:
@@ -51,6 +51,4 @@ class DIOSTM32LEDNEOPIXELWS2812B : public DIOLEDNEOPIXELWS2812B
 };
 
 /*---- INLINE FUNCTIONS + PROTOTYPES ---------------------------------------------------------------------------------*/
-
-
 

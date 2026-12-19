@@ -1,13 +1,13 @@
 /**-------------------------------------------------------------------------------------------------------------------
-*
+* 
 * @file       UI_BoundaryLine.h
-*
+* 
 * @class      UI_BOUNDARYLINE
 * @brief      User Interface Boundary Line class
 * @ingroup    USERINTERFACE
-*
+* 
 * @copyright  EndoraSoft. All rights reserved.
-*
+* 
 * @cond
 * Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
@@ -23,7 +23,7 @@
 * TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 * SOFTWARE.
 * @endcond
-*
+* 
 * --------------------------------------------------------------------------------------------------------------------*/
 
 #pragma once
@@ -33,24 +33,20 @@
 #include "XBase.h"
 
 
-
 /*---- DEFINES & ENUMS  ----------------------------------------------------------------------------------------------*/
 
 
 /*-------------------------------------------------------------------------------------------------------------------*/
-/*  SINGLE COORDINATE CONVERSION POINT  (Y-axis edge resolution)                                                     */
-/*                                                                                                                   */
-/*  These two functions are THE ONLY place in the User Interface module that knows how a stored vertical anchor      */
-/*  (a boundaryline 'y' together with its 'height') maps to the top and bottom screen edges. Every draw, hit-test,   */
-/*  clip and rebuild-area call site goes through the GetTop()/GetBottom() accessors below (or the matching element   */
-/*  accessors), which in turn call these functions. No other code performs 'y - height' by hand anymore.             */
-/*                                                                                                                   */
-/*  CURRENT CONVENTION (unchanged by the 2a "seam" commit, behaviour-preserving):                                    */
-/*    Screen pixels, origin top-left, +X right, +Y down.                                                             */
-/*    The stored 'y' is the element BOTTOM edge (its baseline); the element grows UPWARDS, occupying [y-height, y].  */
-/*                                                                                                                   */
-/*  THE 2b "flip" commit will change ONLY the body of these two functions (to a top-left convention: top = y,        */
-/*  bottom = y + height), plus CalculePosition's output and the vector-font baseline. Nothing else needs editing.    */
+// SINGLE COORDINATE CONVERSION POINT  (Y-axis edge resolution)
+// These two functions are THE ONLY place in the User Interface module that knows how a stored vertical anchor
+// (a boundaryline 'y' together with its 'height') maps to the top and bottom screen edges. Every draw, hit-test,
+// clip and rebuild-area call site goes through the GetTop()/GetBottom() accessors below (or the matching element
+// accessors), which in turn call these functions. No other code performs 'y - height' by hand anymore.
+// CURRENT CONVENTION (unchanged by the 2a "seam" commit, behaviour-preserving):
+// Screen pixels, origin top-left, +X right, +Y down.
+// The stored 'y' is the element BOTTOM edge (its baseline); the element grows UPWARDS, occupying [y-height, y].
+// THE 2b "flip" commit will change ONLY the body of these two functions (to a top-left convention: top = y,
+// bottom = y + height), plus CalculePosition's output and the vector-font baseline. Nothing else needs editing.
 /*-------------------------------------------------------------------------------------------------------------------*/
 
 inline double UI_BOUNDARYLINE_EdgeTop    (double y, double height)    { return y - height; }
@@ -92,8 +88,6 @@ class UI_BOUNDARYLINE
 
     void             Clean              ();
 };
-
-
 
 
 /*---- INLINE FUNCTIONS + PROTOTYPES ---------------------------------------------------------------------------------*/

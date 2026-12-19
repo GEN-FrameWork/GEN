@@ -13,10 +13,10 @@
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
 * the rights to use, copy, modify, merge, publish, distribute, sublicense, and/ or sell copies of the Software,
 * and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
-* 
+*
 * The above copyright notice and this permission notice shall be included in all copies or substantial portions of
 * the Software.
-* 
+*
 * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO
 * THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.IN NO EVENT SHALL THE
 * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
@@ -29,7 +29,6 @@
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
 #include "GEN_Defines.h"
-
 
 
 /*---- INCLUDES ------------------------------------------------------------------------------------------------------*/
@@ -46,18 +45,14 @@
 #include "XSystem.h"
 
 
-
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
 #include "GEN_Control.h"
 
 
-
-
 /*---- GENERAL VARIABLE ----------------------------------------------------------------------------------------------*/
 
 bool XBUFFER::globalhardwareuselittleendian = true;
-
 
 
 /*---- CLASS MEMBERS -------------------------------------------------------------------------------------------------*/
@@ -2687,7 +2682,7 @@ bool XBUFFER::CopyFrom(XBUFFER& buffer)
   Empty();
 
   localhardwareuselittleendian = buffer.GetLocalHardwareUseLittleEndian();
-  
+
   return Add(buffer.Get(), buffer.GetSize());
 }
 
@@ -2708,7 +2703,7 @@ bool XBUFFER::CopyTo(XBUFFER& buffer)
   buffer.Empty();
 
   buffer.SetLocalHardwareUseLittleEndian(localhardwareuselittleendian);
-    
+
   return buffer.Add(Get(), GetSize());
 }
 
@@ -3135,7 +3130,7 @@ bool XBUFFER::ConvertFromBase64(XSTRING& in_stringbase64)
   return in_stringbase64.ConvertBase64ToBinary((*this));
 }
 
-    
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         bool XBUFFER::ConvertToBase64(XSTRING& out_stringbase64)
@@ -3711,5 +3706,4 @@ void XBUFFER::Clean()
 
   localhardwareuselittleendian = false;
 }
-
 

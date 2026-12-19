@@ -13,10 +13,10 @@
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
 * the rights to use, copy, modify, merge, publish, distribute, sublicense, and/ or sell copies of the Software,
 * and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
-* 
+*
 * The above copyright notice and this permission notice shall be included in all copies or substantial portions of
 * the Software.
-* 
+*
 * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO
 * THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.IN NO EVENT SHALL THE
 * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
@@ -31,7 +31,6 @@
 #include "GEN_Defines.h"
 
 
-
 /*---- INCLUDES ------------------------------------------------------------------------------------------------------*/
 
 #include "DIOCoreProtocol_RegisterData.h"
@@ -43,16 +42,12 @@
 #include "DIOCoreProtocol_Serialization.h"
 
 
-
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
 #include "GEN_Control.h"
 
 
-
-
 /*---- GENERAL VARIABLE ----------------------------------------------------------------------------------------------*/
-
 
 
 /*---- CLASS MEMBERS -------------------------------------------------------------------------------------------------*/
@@ -225,7 +220,7 @@ bool DIOCOREPROTOCOL_REGISTERDATA::Serialize()
   string.Empty();
   ID_connection.GetToString(string);
   Primitive_Add<XSTRING*>(&string, DIOCOREPROTOCOL_REGISTERDATA_HEADER_VAR_ID_CONNECTION);
-  
+
   Primitive_Add<XSTRING*>(&plataformname, DIOCOREPROTOCOL_REGISTERDATA_HEADER_VAR_PLATAFORM);
 
   Primitive_Add<XSTRING*>(&SOidentifier, DIOCOREPROTOCOL_REGISTERDATA_HEADER_VAR_SOIDENTIFIER);
@@ -250,7 +245,7 @@ bool DIOCOREPROTOCOL_REGISTERDATA::Serialize()
 bool DIOCOREPROTOCOL_REGISTERDATA::Deserialize()
 {
   XSTRING string;
-  
+
   string.Empty();
   Primitive_Extract<XSTRING>(string, DIOCOREPROTOCOL_REGISTERDATA_HEADER_VAR_ID_MACHINE);
   ID_machine.SetFromString(string);
@@ -258,7 +253,7 @@ bool DIOCOREPROTOCOL_REGISTERDATA::Deserialize()
   string.Empty();
   Primitive_Extract<XSTRING>(string, DIOCOREPROTOCOL_REGISTERDATA_HEADER_VAR_ID_CONNECTION);
   ID_connection.SetFromString(string);
-  
+
   Primitive_Extract<XSTRING>(plataformname, DIOCOREPROTOCOL_REGISTERDATA_HEADER_VAR_PLATAFORM); 
 
   Primitive_Extract<XSTRING>(SOidentifier, DIOCOREPROTOCOL_REGISTERDATA_HEADER_VAR_SOIDENTIFIER);
@@ -266,7 +261,7 @@ bool DIOCOREPROTOCOL_REGISTERDATA::Deserialize()
   Primitive_Extract<XSTRING>(user, DIOCOREPROTOCOL_REGISTERDATA_HEADER_VAR_USER);
 
   Primitive_Extract<XSTRING>(domain, DIOCOREPROTOCOL_REGISTERDATA_HEADER_VAR_DOMAIN);
-       
+
   return true;
 }
 
@@ -290,12 +285,12 @@ bool DIOCOREPROTOCOL_REGISTERDATA::CreateIDMachine(XUUID& ID)
   XBUFFER*  result      = NULL;
 
   ID.Empty();
-  
+
   origin.AddFormat(NL(" %s"), GEN_XSYSTEM.GetBIOSSerialNumber()->Get());
   origin.AddFormat(NL(" %s"), GEN_XSYSTEM.GetCPUSerialNumber()->Get());
 
   origin.ConvertToUTF8(originbuffer);
-    
+
   sha2 = GEN_NEW HASHSHA2(HASHSHA2TYPE_256);
   if(!sha2)
     {
@@ -399,7 +394,4 @@ bool DIOCOREPROTOCOL_REGISTERDATA::ShowDebug()
 void DIOCOREPROTOCOL_REGISTERDATA::Clean()
 {
 }
-
-
-
 

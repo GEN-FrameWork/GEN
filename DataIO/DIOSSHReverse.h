@@ -13,10 +13,10 @@
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
 * the rights to use, copy, modify, merge, publish, distribute, sublicense, and/ or sell copies of the Software,
 * and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
-* 
+*
 * The above copyright notice and this permission notice shall be included in all copies or substantial portions of
 * the Software.
-* 
+*
 * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO
 * THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.IN NO EVENT SHALL THE
 * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
@@ -58,7 +58,7 @@ class DIOSSHREVERSE
 
     static bool                   GetIsInstanced        (); 
     static DIOSSHREVERSE&         GetInstance           ();
-    
+
     static bool                   DelInstance           ();
 
     XSTRING*                      GetURLTarget          ();
@@ -72,7 +72,7 @@ class DIOSSHREVERSE
     bool                          DownloadCFG           (XCHAR* URL, XSTRING& publicIP, XSTRING& localIP);
     bool                          DownloadCFG           (XSTRING& URL, XSTRING& publicIP, XSTRING& localIP);    
     bool                          DownloadCFG           (DIOURL& URL, XSTRING& publicIP, XSTRING& localIP);
-                                  
+
     bool                          Activate              ();
     bool                          DeActivate            ();
 
@@ -81,17 +81,17 @@ class DIOSSHREVERSE
     bool                          Exec                  (XCHAR* URL, XSTRING& publicIP, XSTRING& localIP);    
     bool                          Exec                  (XSTRING& URL, XSTRING& publicIP, XSTRING& localIP);    
     bool                          Exec                  (DIOURL& URL, XSTRING& publicIP, XSTRING& localIP);
-                                  
+
 
   private:
                                   DIOSSHREVERSE         ();
                                   DIOSSHREVERSE         (DIOSSHREVERSE const&);
     virtual                      ~DIOSSHREVERSE         ();
-                                  
+
     void                          operator =            (DIOSSHREVERSE const&);
 
     void                          Clean                 ();
-    
+
     XSTRING                       URLtarget;
     XSTRING                       localIP;
     XSTRING                       login;
@@ -102,11 +102,5 @@ class DIOSSHREVERSE
 };
 
 
-
-
 /*---- INLINE FUNCTIONS + PROTOTYPES ---------------------------------------------------------------------------------*/
-
-
-
-
 

@@ -1,13 +1,13 @@
 /**-------------------------------------------------------------------------------------------------------------------
-*
+* 
 * @file       CipherAESGCM.cpp
-*
+* 
 * @class      CIPHERAESGCM
 * @brief      Cipher AES GCM (Galois/Counter Mode, NIST SP 800-38D) class
 * @ingroup    CIPHER
-*
+* 
 * @copyright  EndoraSoft. All rights reserved.
-*
+* 
 * @cond
 * Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
@@ -23,13 +23,12 @@
 * TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 * SOFTWARE.
 * @endcond
-*
+* 
 * --------------------------------------------------------------------------------------------------------------------*/
 
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
 #include "GEN_Defines.h"
-
 
 
 /*---- INCLUDES ------------------------------------------------------------------------------------------------------*/
@@ -41,12 +40,9 @@
 #include "CipherKeySymmetrical.h"
 
 
-
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
 #include "GEN_Control.h"
-
-
 
 
 /*---- GENERAL VARIABLE ----------------------------------------------------------------------------------------------*/
@@ -118,7 +114,6 @@ static const XQWORD CIPHERAESGCM_LAST4[CIPHERAESGCM_TABLESIZE] = { 0x0000, 0x1c2
                                                                   0x7080, 0x6ca0, 0x48c0, 0x54e0,
                                                                   0xe100, 0xfd20, 0xd940, 0xc560,
                                                                   0x9180, 0x8da0, 0xa9c0, 0xb5e0 };
-
 
 
 /*---- CLASS MEMBERS -------------------------------------------------------------------------------------------------*/

@@ -13,10 +13,10 @@
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
 * the rights to use, copy, modify, merge, publish, distribute, sublicense, and/ or sell copies of the Software,
 * and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
-* 
+*
 * The above copyright notice and this permission notice shall be included in all copies or substantial portions of
 * the Software.
-* 
+*
 * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO
 * THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.IN NO EVENT SHALL THE
 * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
@@ -49,17 +49,17 @@ class DIOWIFIMANAGERMODE
   public:
                                       DIOWIFIMANAGERMODE              ();
     virtual                          ~DIOWIFIMANAGERMODE              ();
-    
+
     bool                              GetSelectNetInterface           (XSTRING& netinterface);
     bool                              SetSelectNetInterface           (XCHAR* netinterface);
     bool                              SetSelectNetInterface           (XSTRING& netinterface);
 
     DIOWIFIMANAGER_MODETYPE           GetModeType                     ();
     void                              SetModeType                     (DIOWIFIMANAGER_MODETYPE modetype = DIOWIFIMANAGER_MODETYPE_DEFAULT);     
-  
+
     bool                              CheckNetInterface               (DIOIP* IP); 
     bool                              CheckNetInterface               (XSTRING* IP); 
-      
+
     virtual bool                      SetMode_AP                      (XCHAR* SSID, XCHAR* password, bool serialize);      
     bool                              SetMode_AP                      (XSTRING& SSID, XSTRING& password, bool serialize);      
     bool                              SetMode_AP                      (XSTRING& SSID, XCHAR* password, bool serialize);      
@@ -73,10 +73,10 @@ class DIOWIFIMANAGERMODE
 
     virtual bool                      APList_Reload                   ();
     XVECTOR<XSTRING*>*                APList_Get                      ();
-  
-    
+
+
   protected: 
-  
+
     XSTRING                           netinterface;
     XVECTOR<XSTRING*>                 nameAPs;
     DIOWIFIMANAGER_MODETYPE           modetype;
@@ -85,13 +85,7 @@ class DIOWIFIMANAGERMODE
 
     void                              Clean                           ();    
 }; 
-   
-
 
 
 /*---- INLINE FUNCTIONS + PROTOTYPES ---------------------------------------------------------------------------------*/
-
-
-
-
 

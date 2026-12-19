@@ -13,10 +13,10 @@
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
 * the rights to use, copy, modify, merge, publish, distribute, sublicense, and/ or sell copies of the Software,
 * and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
-* 
+*
 * The above copyright notice and this permission notice shall be included in all copies or substantial portions of
 * the Software.
-* 
+*
 * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO
 * THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.IN NO EVENT SHALL THE
 * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
@@ -29,7 +29,6 @@
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
 #include "GEN_Defines.h"
-
 
 
 /*---- INCLUDES ------------------------------------------------------------------------------------------------------*/
@@ -48,12 +47,9 @@
 #include "XFileTXT.h"
 
 
-
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
 #include "GEN_Control.h"
-
-
 
 
 /*---- GENERAL VARIABLE ----------------------------------------------------------------------------------------------*/
@@ -62,7 +58,6 @@
 unsigned long XWINDOWSCONSOLE::cursororiginsize    = 0;
 bool          XWINDOWSCONSOLE::cursororiginvisible = true;
 bool          XWINDOWSCONSOLE::cursororiginsaved   = false;
-
 
 
 /*---- CLASS MEMBERS -------------------------------------------------------------------------------------------------*/
@@ -301,7 +296,7 @@ XCONSOLE_SYMBOLSUSED XWINDOWSCONSOLE::GetSymbolsUsed()
   UINT                    in_cp  = GetConsoleCP();        
   UINT                    out_cp = GetConsoleOutputCP();  
   XCONSOLE_SYMBOLSUSED    symbol_cp = XCONSOLE_SYMBOLSUSED_UNKNWON;
-  
+
   if(in_cp != out_cp)
     {
       return symbol_cp;
@@ -337,7 +332,7 @@ XCONSOLE_SYMBOLSUSED XWINDOWSCONSOLE::GetSymbolsUsed()
       case   1256	: symbol_cp =  XCONSOLE_SYMBOLSUSED_NOTSUPPORTED;       break;  // ANSI Arabic
       case   1257	: symbol_cp =  XCONSOLE_SYMBOLSUSED_NOTSUPPORTED;       break;  // ANSI Baltic
       case   1258	: symbol_cp =  XCONSOLE_SYMBOLSUSED_NOTSUPPORTED;       break;  // ANSI Vietnamese
-     
+
       case   1200	: symbol_cp =  XCONSOLE_SYMBOLSUSED_UNICODE_UTF16;      break;  // UTF-16 LE
       case   1201	: symbol_cp =  XCONSOLE_SYMBOLSUSED_UNICODE_UTF16;      break;  // UTF-16 BE 
       case  65001 : symbol_cp =  XCONSOLE_SYMBOLSUSED_UNICODE_UTF8;       break;  // UTF-8
@@ -708,7 +703,7 @@ bool XWINDOWSCONSOLE::KBHit(void)
 int XWINDOWSCONSOLE::GetChar()
 {
   #ifndef APPFLOW_GRAPHICS_NOTCONSOLE_ACTIVE
-  
+
   //if(!KBHit()) return 0;
 
   return _getch();
@@ -760,44 +755,36 @@ bool XWINDOWSCONSOLE::Generate()
       }
   }
 
-  /*
-  HANDLE  consoleoutput = GetStdHandle(STD_OUTPUT_HANDLE);
-  int     SystemOutput  = _open_osfhandle(intptr_t(consoleoutput), _O_TEXT);
-
+  // HANDLE  consoleoutput = GetStdHandle(STD_OUTPUT_HANDLE);
+  // int     SystemOutput  = _open_osfhandle(intptr_t(consoleoutput), _O_TEXT);
   // check if output is a console and not redirected to a file
-  if(!isatty(SystemOutput))
-    {
-      return false;
-    }
-
-  FILE*   coutputhandle = _fdopen(SystemOutput, "w");
-
+  // if(!isatty(SystemOutput))
+  // {
+  // return false;
+  // }
+  // FILE*   coutputhandle = _fdopen(SystemOutput, "w");
   // Get STDERR handle
-  HANDLE  consoleerror  = GetStdHandle(STD_ERROR_HANDLE);
-  int     systemerror   = _open_osfhandle(intptr_t(consoleerror), _O_TEXT);
-  FILE*   cerrorhandle  = _fdopen(systemerror, "w");
-
+  // HANDLE  consoleerror  = GetStdHandle(STD_ERROR_HANDLE);
+  // int     systemerror   = _open_osfhandle(intptr_t(consoleerror), _O_TEXT);
+  // FILE*   cerrorhandle  = _fdopen(systemerror, "w");
   // Get STDIN handle
-  HANDLE  consoleinput  = GetStdHandle(STD_INPUT_HANDLE);
-  int     systeminput   = _open_osfhandle(intptr_t(consoleinput), _O_TEXT);
-  FILE*   cinputhandle  = _fdopen(systeminput, "r");
-
-  //make cout, wcout, cin, wcin, wcerr, cerr, wclog and clog point to console as well
-  std::ios::sync_with_stdio(true);
-
+  // HANDLE  consoleinput  = GetStdHandle(STD_INPUT_HANDLE);
+  // int     systeminput   = _open_osfhandle(intptr_t(consoleinput), _O_TEXT);
+  // FILE*   cinputhandle  = _fdopen(systeminput, "r");
+  // make cout, wcout, cin, wcin, wcerr, cerr, wclog and clog point to console as well
+  // std::ios::sync_with_stdio(true);
   // Redirect the CRT standard input, output, and error handles to the console
-  freopen_s(&cinputhandle , "CONIN$"  , "r", stdin);
-  freopen_s(&coutputhandle, "CONOUT$" , "w", stdout);
-  freopen_s(&cerrorhandle , "CONOUT$" , "w", stderr);
-  */
+  // freopen_s(&cinputhandle , "CONIN$"  , "r", stdin);
+  // freopen_s(&coutputhandle, "CONOUT$" , "w", stdout);
+  // freopen_s(&cerrorhandle , "CONOUT$" , "w", stderr);
 
   //Clear the error state for each of the C++ standard stream objects.
-  /*std::wcout.clear();
-  std::cout.clear();
-  std::wcerr.clear();
-  std::cerr.clear();
-  std::wcin.clear();
-  std::cin.clear(); */
+  // std::wcout.clear();
+  // std::cout.clear();
+  // std::wcerr.clear();
+  // std::cerr.clear();
+  // std::wcin.clear();
+  // std::cin.clear();
 
   //#endif
 
@@ -867,7 +854,4 @@ void XWINDOWSCONSOLE::SendEnterKey()
 
   #endif
 }
-
-
-
 

@@ -3,7 +3,7 @@
 * @file       DIOI2C9AxisTrackingMPU9150.cpp
 * 
 * @class      DIOI2C9AXISTRACKINGMPU9150
-* @brief      Data Input/Output I2C 9 Axis Motion Tracking MPU9150 (InvenSense - MPU9150) class 
+* @brief      Data Input/Output I2C 9 Axis Motion Tracking MPU9150 (InvenSense - MPU9150) class
 * @ingroup    DATAIO
 * 
 * @copyright  EndoraSoft. All rights reserved.
@@ -13,10 +13,10 @@
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
 * the rights to use, copy, modify, merge, publish, distribute, sublicense, and/ or sell copies of the Software,
 * and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
-* 
+*
 * The above copyright notice and this permission notice shall be included in all copies or substantial portions of
 * the Software.
-* 
+*
 * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO
 * THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.IN NO EVENT SHALL THE
 * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
@@ -29,7 +29,6 @@
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
 #include "GEN_Defines.h"
-
 
 
 /*---- INCLUDES ------------------------------------------------------------------------------------------------------*/
@@ -49,16 +48,12 @@
 #include "DIOStreamI2C.h"
 
 
-
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
 #include "GEN_Control.h"
 
 
-
-
 /*---- GENERAL VARIABLE ----------------------------------------------------------------------------------------------*/
-
 
 
 /*---- CLASS MEMBERS -------------------------------------------------------------------------------------------------*/
@@ -2974,16 +2969,10 @@ void DIOI2C9AXISTRACKINGMPU9150::ResetI2CMaster()
 }
 
 
-
-/**
- *
- *
- * When resetting only the signal path (and not the sensor registers), please
- * use Register 104, SIGNAL_PATH_RESET.
- *
- * @see DIOI2CMPU9150_RA_USER_CTRL
- * @see DIOI2CMPU9150_USERCTRL_SIG_COND_RESET_BIT
- */
+// When resetting only the signal path (and not the sensor registers), please
+// use Register 104, SIGNAL_PATH_RESET.
+// @see DIOI2CMPU9150_RA_USER_CTRL
+// @see DIOI2CMPU9150_USERCTRL_SIG_COND_RESET_BIT
 
 /**-------------------------------------------------------------------------------------------------------------------
 * 
@@ -4537,12 +4526,6 @@ bool DIOI2C9AXISTRACKINGMPU9150::WriteWords(XBYTE deviceaddr, XBYTE regaddr, XBY
 * --------------------------------------------------------------------------------------------------------------------*/
 void DIOI2C9AXISTRACKINGMPU9150::Clean()
 {
-  
+
 }
-
-
-
-
-
-
 

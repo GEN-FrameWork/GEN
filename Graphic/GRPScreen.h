@@ -13,10 +13,10 @@
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
 * the rights to use, copy, modify, merge, publish, distribute, sublicense, and/ or sell copies of the Software,
 * and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
-* 
+*
 * The above copyright notice and this permission notice shall be included in all copies or substantial portions of
 * the Software.
-* 
+*
 * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO
 * THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.IN NO EVENT SHALL THE
 * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
@@ -44,7 +44,6 @@
 #include "GRPScreenCFGChromes.h"
 
 class UI_ELEMENT;
-
 
 
 /*---- DEFINES & ENUMS  ----------------------------------------------------------------------------------------------*/
@@ -87,7 +86,7 @@ enum GRPSCREENROTATION
   GRPSCREENROTATION_90_CLOCKWISE                    ,                  
   GRPSCREENROTATION_90_ANTICLOCKWISE                ,                  
   GRPSCREENROTATION_180                             ,                  
-  
+
 };
 
 
@@ -156,7 +155,7 @@ class GRPSCREEN : public GRPPROPERTIES, public XSUBJECT
     bool                                  IsRotationOrthogonal          ();
     XDWORD                                GetPresentationWidth          ();
     XDWORD                                GetPresentationHeight         ();
-    
+
     virtual bool                          Create                        (bool show);
 
     virtual bool                          Update                        (GRP2DCANVAS* canvas);
@@ -172,7 +171,7 @@ class GRPSCREEN : public GRPPROPERTIES, public XSUBJECT
     virtual bool                          IsClientSizeAtMaximum         ();
 
     virtual bool                          Resize                        (int width, int height);
-    
+
     virtual bool                          IsShow                        ();
     virtual bool                          Show                          (bool active);
 
@@ -180,7 +179,7 @@ class GRPSCREEN : public GRPPROPERTIES, public XSUBJECT
 
     virtual void*                         GetHandle                     ();    
     virtual void                          SetHandle                     (void* handle_window);
- 
+
     virtual bool                          Set_Focus                     ();
 
     virtual bool                          Minimize                      (bool active);
@@ -188,9 +187,8 @@ class GRPSCREEN : public GRPPROPERTIES, public XSUBJECT
 
     virtual GRPBITMAP*                    CaptureContent                (GRPRECTINT* rect = NULL, void* handle_window = NULL);
 
-    // Desktop (screen/root) pointer position — available to all apps, not only custom chromes.
     virtual bool                          GetCursorDesktopPosition      (int& x, int& y);
-    
+
     virtual void*                         GetDesktopHandle              ();
     virtual void*                         GetShellHandle                ();
 
@@ -224,12 +222,9 @@ class GRPSCREEN : public GRPPROPERTIES, public XSUBJECT
 
     static bool                           UpdateAllCFGChromesDrag       ();
     #endif
-    
+
     bool                                  UpdateSize                    (int width, int height);
 
-    // Align GetWidth/GetHeight (and canvases, once created) to the live native client from GetClientSize().
-    // Call sites: GRPSCREEN::Create before allocating the screen canvas; safe no-op when already in sync
-    // or when GetClientSize falls back to content size.
     bool                                  SyncContentSizeFromNativeClient ();
 
     XVECTOR<GRPVIEWPORT*>*                GetViewports                  ();
@@ -239,7 +234,7 @@ class GRPSCREEN : public GRPPROPERTIES, public XSUBJECT
     bool                                  UpdateViewports               ();
     bool                                  DeleteViewport                (GRPVIEWPORT* viewport);
     bool                                  DeleteAllViewports            ();
-    
+
     GRPFRAMERATE*                         GetFrameRate                  ();
 
     GRPDESKTOPMANAGER*                    GetDesktopManager             ();
@@ -258,10 +253,10 @@ class GRPSCREEN : public GRPPROPERTIES, public XSUBJECT
     bool                                  isactive;
     XDWORD                                styles;
     GRPSCREENROTATION                     rotation;
-       
+
     GRP2DCANVAS*                          screencanvas;  
     XVECTOR<GRPVIEWPORT*>                 viewports;  
-    
+
     GRPFRAMERATE*                         framerate;
 
     bool                                  isshow;
@@ -311,7 +306,7 @@ class GRPSCREEN : public GRPPROPERTIES, public XSUBJECT
     bool                                  GetCFGChromesCursorPosition   (int& uix, int& uiy);
     bool                                  IsOverCFGChromesButton        (int uix, int uiy);
     #endif
-     
+
     GRPDESKTOPMANAGER*                    desktopmanager;
     GRPSCREENTYPE_DESKTOP                 desktopscreenselected;
 
@@ -320,16 +315,10 @@ class GRPSCREEN : public GRPPROPERTIES, public XSUBJECT
     #ifdef GRP_SCREEN_CUSTOMCHROMES_ACTIVE
 
 
-
     static XVECTOR<GRPSCREEN*>            allscreens;
     #endif
 };
 
 
-
-
 /*---- INLINE FUNCTIONS + PROTOTYPES ----------------------------------------------------------------------------------------------------------*/
-
-
-
 

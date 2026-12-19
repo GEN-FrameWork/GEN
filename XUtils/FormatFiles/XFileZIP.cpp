@@ -13,10 +13,10 @@
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
 * the rights to use, copy, modify, merge, publish, distribute, sublicense, and/ or sell copies of the Software,
 * and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
-* 
+*
 * The above copyright notice and this permission notice shall be included in all copies or substantial portions of
 * the Software.
-* 
+*
 * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO
 * THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.IN NO EVENT SHALL THE
 * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
@@ -31,7 +31,6 @@
 #include "GEN_Defines.h"
 
 
-
 /*---- INCLUDES ------------------------------------------------------------------------------------------------------*/
 
 #include "XFileZIP.h"
@@ -42,23 +41,15 @@
 #include "XFileZIP_XEvent.h"
 
 
-
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
 #include "GEN_Control.h"
 
 
-
-
 /*---- GENERAL VARIABLE ----------------------------------------------------------------------------------------------*/
 
 
-
-
-
 /*---- CLASS MEMBERS -------------------------------------------------------------------------------------------------*/
-
-
 
 
 /**-------------------------------------------------------------------------------------------------------------------
@@ -151,9 +142,9 @@ bool XFILECMPZIP::Open(XSTRING& password)
 
        if(!password.IsEmpty())
          {
-           
+
            XBUFFER charstr;
-           
+
            password.ConvertToASCII(charstr); 
            err = unzOpenCurrentFilePassword((unzFile)filehdl, charstr.GetPtrChar());           
          }
@@ -194,13 +185,14 @@ bool XFILECMPZIP::Create(XDWORD crcfile, zip_fileinfo* zfinfo, XCHAR* password)
   XBUFFER passwordstr; 
 
   _password = password;
-  
+
   name.ConvertToASCII(namestr); 
   _password.ConvertToASCII(passwordstr);
-  
-  err = zipOpenNewFileInZip3(filehdl, namestr.GetPtrChar(), zfinfo, NULL, 0, NULL, 0, NULL /* comment*/, (opt_compress_level != 0) ? Z_DEFLATED : 0, opt_compress_level, 0, -MAX_WBITS, DEF_MEM_LEVEL, Z_DEFAULT_STRATEGY, password?passwordstr.GetPtrChar():NULL, crcfile);
 
- 
+  // comment
+  err = zipOpenNewFileInZip3(filehdl, namestr.GetPtrChar(), zfinfo, NULL, 0, NULL, 0, NULL , (opt_compress_level != 0) ? Z_DEFLATED : 0, opt_compress_level, 0, -MAX_WBITS, DEF_MEM_LEVEL, Z_DEFAULT_STRATEGY, password?passwordstr.GetPtrChar():NULL, crcfile);
+
+
   if(err!=ZIP_OK) return false;
 
   return true;
@@ -520,13 +512,13 @@ void XFILECMPZIP::Clean()
 bool XFILECMPZIP::SelectCurrenFile()
 {
   int err;
-  
+
   XBUFFER charstr;
-  
+
   name.ConvertToASCII(charstr);  
   err=unzLocateFile((unzFile)filehdl, charstr.GetPtrChar(), 0);
   if(err!=UNZ_OK) return false;
-  
+
   return true;
 }
 
@@ -611,14 +603,14 @@ void XFILEZIP::SetMaxSizeBuffer(XDWORD maxsizebuffer)
 * --------------------------------------------------------------------------------------------------------------------*/
 bool XFILEZIP::Open(XPATH& xpath)
 {
-  
+
   XBUFFER charstr;
-  
+
   xpath.ConvertToASCII(charstr);
-   
+
   filehdl=zipOpen(charstr.GetPtrChar(), APPEND_STATUS_ADDINZIP);
   if(!filehdl)  filehdl = zipOpen(charstr.GetPtrChar(), APPEND_STATUS_CREATE);
-  
+
   lastoperationpercent  = filehdl ? 100.0f : 0.0f;
   lasterror             = filehdl ? XFILEZIP_ERROR_NONE : XFILEZIP_ERROR_ZIP_OPEN;
 
@@ -957,10 +949,10 @@ bool XFILEUNZIP::Open(XPATH& xpath)
   if(xpath.IsEmpty()) return false;
 
   XBUFFER charstr;
-  
+
   xpath.ConvertToASCII(charstr);
   filehdl = unzOpen(charstr.GetPtrChar());
- 
+
   lastoperationpercent  = filehdl ? 100.0f : 0.0f;
   lasterror             = filehdl ? XFILEZIP_ERROR_NONE : XFILEZIP_ERROR_UNZIP_OPEN;
 
@@ -1045,7 +1037,7 @@ XFILECMPZIP* XFILEUNZIP::GotoFile(XPATH& xpath)
 { 
   XBUFFER charstr; 
   int     err;
-  
+
   xpath.ConvertToASCII(charstr); 
   err=unzLocateFile(filehdl, charstr.GetPtrChar(), 0);  
   if(err!=UNZ_OK) return NULL;
@@ -1480,8 +1472,4 @@ void XFILEUNZIP::Clean()
   lastoperationpercent  = 0.0f;
   lasterror             = XFILEZIP_ERROR_NONE;
 }
-
-
-
-
 

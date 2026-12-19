@@ -13,10 +13,10 @@
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
 * the rights to use, copy, modify, merge, publish, distribute, sublicense, and/ or sell copies of the Software,
 * and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
-* 
+*
 * The above copyright notice and this permission notice shall be included in all copies or substantial portions of
 * the Software.
-* 
+*
 * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO
 * THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.IN NO EVENT SHALL THE
 * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
@@ -31,7 +31,6 @@
 #include "GEN_Defines.h"
 
 
-
 /*---- INCLUDES ------------------------------------------------------------------------------------------------------*/
 
 #include "DIOCheckInternetConnection.h"
@@ -42,16 +41,12 @@
 #include "DIOCheckTCPIPConnections.h"
 
 
-
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
 #include "GEN_Control.h"
 
 
-
-
 /*---- GENERAL VARIABLE ----------------------------------------------------------------------------------------------*/
-
 
 
 /*---- CLASS MEMBERS -------------------------------------------------------------------------------------------------*/
@@ -78,20 +73,18 @@ DIOCHECKINTERNETCONNECTION::DIOCHECKINTERNETCONNECTION(int timeconnectionchecks,
   MAINDNS  maindns[] = {  { NL("8.8.8.8")          , NL("Google DNS 1")                                 },
                           { NL("8.8.4.4")          , NL("Google DNS 2")                                 },
                           { NL("198.41.0.4")       , NL("VeriSign, Inc.")                               },
-                          
-                          /*               
-                          { NL("192.228.79.201")   , NL("University of Southern California (ISI)")      },
-                          { NL("192.33.4.12")      , NL("Cogent Communications")                        },
-                          { NL("199.7.91.13")      , NL("University of Maryland")                       },
-                          { NL("192.203.230.10")   , NL("NASA (Ames Research Center)")                  },
-                          { NL("192.5.5.241")      , NL("Internet Systems Consortium, Inc.")            },
-                          { NL("198.97.190.53")    , NL("US Army (Research Lab)")                       },
-                          { NL("192.36.148.17")    , NL("Netnod")                                       },
-                          { NL("192.58.128.30")    , NL("VeriSign, Inc.")                               },
-                          { NL("193.0.14.129")     , NL("RIPE NCC")                                     },
-                          { NL("199.7.83.42")      , NL("ICANN")                                        },
-                          { NL("202.12.27.33")     , NL("WIDE Project")                                 }
-                          */
+
+                          // { NL("192.228.79.201")   , NL("University of Southern California (ISI)")      },
+                          // { NL("192.33.4.12")      , NL("Cogent Communications")                        },
+                          // { NL("199.7.91.13")      , NL("University of Maryland")                       },
+                          // { NL("192.203.230.10")   , NL("NASA (Ames Research Center)")                  },
+                          // { NL("192.5.5.241")      , NL("Internet Systems Consortium, Inc.")            },
+                          // { NL("198.97.190.53")    , NL("US Army (Research Lab)")                       },
+                          // { NL("192.36.148.17")    , NL("Netnod")                                       },
+                          // { NL("192.58.128.30")    , NL("VeriSign, Inc.")                               },
+                          // { NL("193.0.14.129")     , NL("RIPE NCC")                                     },
+                          // { NL("199.7.83.42")      , NL("ICANN")                                        },
+                          // { NL("202.12.27.33")     , NL("WIDE Project")                                 }
                        };
   Clean();
 
@@ -182,7 +175,7 @@ bool DIOCHECKINTERNETCONNECTION::Check()
   isinternetactive = checkconnections->Connections_SomeIsConnected(); 
 
   latency = checkconnections->Connections_GetLatency();
- 
+
   if(isinternetactiveold != isinternetactive)
     {
       if(!isinternetactive)
@@ -361,6 +354,4 @@ void DIOCHECKINTERNETCONNECTION::Clean()
   xmutexconnectioncuts     = NULL;
   latency                  = 0;
 }
-
-
 

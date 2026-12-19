@@ -13,10 +13,10 @@
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
 * the rights to use, copy, modify, merge, publish, distribute, sublicense, and/ or sell copies of the Software,
 * and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
-* 
+*
 * The above copyright notice and this permission notice shall be included in all copies or substantial portions of
 * the Software.
-* 
+*
 * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO
 * THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.IN NO EVENT SHALL THE
 * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
@@ -33,7 +33,6 @@
 #include "XBase.h"
 
 #include "DIODeviceI2C.h"
-
 
 
 /*---- DEFINES & ENUMS  ----------------------------------------------------------------------------------------------*/
@@ -60,7 +59,6 @@ enum DIOI2CMONITORGAUGELTC2942_PSCM
   DIOI2CMONITORGAUGELTC2942_PSCM_64                         = 0x30  ,
   DIOI2CMONITORGAUGELTC2942_PSCM_128                        = 0x38
 };
-
 
 
 // LTC2942 AL/CC pin mode enumeration 
@@ -133,11 +131,11 @@ class DIOI2CMONITORGAUGELTC2942: public DIODEVICEI2C
     virtual                  ~DIOI2CMONITORGAUGELTC2942     ();
 
     float                     GetVoltage                    ();
-    
+
     bool                      SetAC                         (XWORD ac);
     XWORD                     GetAC                         ();
     XWORD                     GetMaxAC                      ();
-    
+
     bool                      End                           ();
 
   private:
@@ -145,13 +143,12 @@ class DIOI2CMONITORGAUGELTC2942: public DIODEVICEI2C
     bool                      IniDevice                     ();
 
     bool                      Initialize                    ();
-    
+
     bool                      ReadRegister                  (XBYTE offset, XBYTE& data);
     bool                      ReadRegister                  (XBYTE offset, XBYTE* data, XDWORD sizedata);
 
     bool                      WriteRegister                 (XBYTE offset, XBYTE data);
     bool                      WriteRegister                 (XBYTE offset, XBYTE* data, XDWORD sizedata);
-
 
 
     void                      Clean                         ();
@@ -160,11 +157,5 @@ class DIOI2CMONITORGAUGELTC2942: public DIODEVICEI2C
 };
 
 
-
-
 /*---- INLINE FUNCTIONS + PROTOTYPES ---------------------------------------------------------------------------------*/
-
-
-
-
 

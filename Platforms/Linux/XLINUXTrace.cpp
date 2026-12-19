@@ -13,10 +13,10 @@
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
 * the rights to use, copy, modify, merge, publish, distribute, sublicense, and/ or sell copies of the Software,
 * and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
-* 
+*
 * The above copyright notice and this permission notice shall be included in all copies or substantial portions of
 * the Software.
-* 
+*
 * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO
 * THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.IN NO EVENT SHALL THE
 * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
@@ -29,7 +29,6 @@
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
 #include "GEN_Defines.h"
-
 
 
 #ifdef XTRACE_ACTIVE
@@ -60,16 +59,12 @@
 #include "DIOURL.h"
 
 
-
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
 #include "GEN_Control.h"
 
 
-
-
 /*---- GENERAL VARIABLE ----------------------------------------------------------------------------------------------*/
-
 
 
 /*---- CLASS MEMBERS -------------------------------------------------------------------------------------------------*/
@@ -156,7 +151,8 @@ void XLINUXTRACE::PrintSpecial(XTRACE_TARGET* target, XBYTE level, XCHAR* string
   filehdl = open((char*)aim, O_RDWR | O_NONBLOCK);
   if(filehdl == -1)
     {
-      if(mkfifo((char*)aim, 0777 /*S_IRUSR | S_IWUSR*/)!=0) return;
+      // S_IRUSR | S_IWUSR
+      if(mkfifo((char*)aim, 0777 )!=0) return;
 
       filehdl = open((char*)aim, O_RDWR | O_NONBLOCK);
       if(filehdl == -1)
@@ -171,14 +167,14 @@ void XLINUXTRACE::PrintSpecial(XTRACE_TARGET* target, XBYTE level, XCHAR* string
   XSTRING line;
 
   line = string;
-  
+
   XBUFFER charstr;
-  
+
   line.ConvertToASCII(charstr);
 
   write(filehdl, charstr.Get(), line.GetSize());  
   write(filehdl, NL("\n\r"), 2);
-  
+
   fsync(filehdl);
 
   close(filehdl);
@@ -258,7 +254,7 @@ void XLINUXTRACE::PrintFile(XTRACE_TARGET* target, XBYTE level, XCHAR* string)
   line = string;
 
   XBUFFER charstr;
-  
+
   line.ConvertToASCII(charstr);
   fwrite(charstr.Get(), 1, line.GetSize(), file);  
   fwrite(NL("\n\r"), 1, 1, file);
@@ -297,13 +293,13 @@ void XLINUXTRACE::PrintNet(XTRACE_TARGET* target, XBYTE level, XCHAR* string)
   #endif
 
   SetTraceTextToXBuffer(publicIP, localIP, level, sequence, &xdatetime, string, xbufferpacket);
-  
+
   int handle = (int)target->GetNETHandle();
 
   send(handle, (const char*)xbufferpacket.Get(), xbufferpacket.GetSize(), 0);
 
   target->AddNSendings();
- 
+
   UnLock();
 
   #endif
@@ -425,8 +421,5 @@ bool XLINUXTRACE::UnLock()
 }
 
 
-
-
 #endif
-
 

@@ -1,13 +1,13 @@
 /**-------------------------------------------------------------------------------------------------------------------
-*
+* 
 * @file       DIOStreamTLS12Session.h
-*
+* 
 * @class      DIOSTREAMTLS12SESSION
 * @brief      Data Input/Output Stream TLS 1.2 (RFC 5246) role-neutral Session class
 * @ingroup    DATAIO
-*
+* 
 * @copyright  EndoraSoft. All rights reserved.
-*
+* 
 * @cond
 * Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
@@ -23,7 +23,7 @@
 * TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 * SOFTWARE.
 * @endcond
-*
+* 
 * --------------------------------------------------------------------------------------------------------------------*/
 
 // PARALLEL to DIOStreamTLS13Session.h (TLS 1.3): same responsibilities (ephemeral ECDHE key exchange, record
@@ -151,8 +151,6 @@ class DIOSTREAMTLS12SESSION
     bool                                    closenotifyreceived;
     bool                                    transportclosedwithoutnotify;
 };
-
-
 
 
 /*---- INLINE FUNCTIONS + PROTOTYPES ---------------------------------------------------------------------------------*/

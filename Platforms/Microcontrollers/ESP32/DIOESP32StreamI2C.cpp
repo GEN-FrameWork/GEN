@@ -1,13 +1,13 @@
 /**-------------------------------------------------------------------------------------------------------------------
-*
+* 
 * @file       DIOESP32StreamI2C.cpp
-*
+* 
 * @class      DIOESP32STREAMI2C
 * @brief      Data Input/Output ESP32 Stream I2C class
 * @ingroup    PLATFORM_ESP32
-*
+* 
 * @copyright  EndoraSoft. All rights reserved.
-*
+* 
 * @cond
 * Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
@@ -23,7 +23,7 @@
 * TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 * SOFTWARE.
 * @endcond
-*
+* 
 * --------------------------------------------------------------------------------------------------------------------*/
 
 /*---- PRECOMPILATION CONTROL ----------------------------------------------------------------------------------------*/
@@ -53,7 +53,7 @@ DIOESP32STREAMI2C*        DIOESP32STREAMI2C::handles[DIOESP32STREAMI2C_MAXHANDLE
 
 
 /*--------------------------------------------------------------------------------------------------------------------*/
-/*  DIOESP32STREAMI2CPORT                                                                                             */
+// DIOESP32STREAMI2CPORT
 /*--------------------------------------------------------------------------------------------------------------------*/
 
 
@@ -159,11 +159,9 @@ void DIOESP32STREAMI2CPORT::Clean()
 }
 
 
-
 /*--------------------------------------------------------------------------------------------------------------------*/
-/*  DIOESP32STREAMI2C                                                                                                 */
+// DIOESP32STREAMI2C
 /*--------------------------------------------------------------------------------------------------------------------*/
-
 
 
 /**-------------------------------------------------------------------------------------------------------------------
@@ -199,7 +197,6 @@ DIOESP32STREAMI2C::DIOESP32STREAMI2C() : DIOSTREAMI2C()
 
   threadconnection = CREATEXTHREAD(XTHREADGROUPID_DIOSTREAMI2C, NL("DIOESP32STREAMI2C::DIOESP32STREAMI2C"), ThreadConnection, (void*)this);
 }
-
 
 
 /**-------------------------------------------------------------------------------------------------------------------
@@ -249,7 +246,7 @@ DIOSTREAMSTATUS DIOESP32STREAMI2C::GetStatus()
 bool DIOESP32STREAMI2C::Open()
 {
   bool result = false;
-  
+
   if(!threadconnection)  return false;
   if(!config)           return false;
 
@@ -293,19 +290,19 @@ bool DIOESP32STREAMI2C::Open()
           #if defined(HW_ESP32WB55XX)
           case  3 : hi2c->Instance = I2C3;       break;
           #endif
-          
+
           default : return false;
         }
 
       #if defined(HW_ESP32F0XX) || defined(HW_ESP32F3XX)
       hi2c->Init.Timing           = 0x2000090E;
       #endif
-      
+
       #if defined(HW_ESP32WB55XX) 
       hi2c->Init.Timing           = 0x10707DBC;
       //hi2c->Init.Timing           = 0x00602173;   //  (400KHz)
       #endif
-      
+
       #if defined(ESP32F411xE) || defined(ESP32F446x)
       hi2c->Init.ClockSpeed       = 100000;
       #endif
@@ -333,7 +330,7 @@ bool DIOESP32STREAMI2C::Open()
           #if defined(HW_ESP32F0XX) || defined(HW_ESP32F3XX) || defined(HW_ESP32WB55XX) 
           result = (HAL_I2CEx_ConfigAnalogFilter(hi2c, I2C_ANALOGFILTER_ENABLE) == HAL_OK)?true:false;
           #endif
-        
+
           if(result)
             {      
               result = (HAL_I2CEx_ConfigDigitalFilter(hi2c, 0) == HAL_OK)?true:false;        
@@ -354,7 +351,7 @@ bool DIOESP32STREAMI2C::Open()
     {
       hi2c = DIOESP32STREAMI2C::ports[indexport]->GetHandleI2C();
       DIOESP32STREAMI2C::ports[indexport]->SetCounterRef(DIOESP32STREAMI2C::ports[indexport]->GetCounterRef()+1);
-      
+
       result = true;
     }
 
@@ -371,7 +368,7 @@ bool DIOESP32STREAMI2C::Open()
 
       result =threadconnection->Ini();
     }      
-    
+
   return result;
 }
 
@@ -467,7 +464,7 @@ XDWORD DIOESP32STREAMI2C::WriteDirect(XBYTE* buffer, XDWORD size)
     {
       case DIOSTREAMMODE_MASTER       :
       case DIOSTREAMMODE_SEMIMASTER   : //HAL_I2C_Mem_Write(&hi2c_fuel_gauge, LTC2942_ADDR, address, I2C_MEMADD_SIZE_8BIT, &value, 1, 10);
-                                                
+
                                         if(HAL_I2C_Master_Transmit(hi2c, (uint16_t)remoteaddress, buffer, size, 1000) == HAL_OK) bw = size;
                                         break;
 
@@ -503,7 +500,7 @@ XDWORD DIOESP32STREAMI2C::Write(XBYTE* buffer, XDWORD size)
     }
 
   outbuffer->SetBlocked(true);
-    
+
   if(!outbuffer->Add(buffer, size))  return 0;
 
   nbyteswrite+=size;
@@ -585,7 +582,6 @@ bool DIOESP32STREAMI2C::CleanBuffers()
 }
 
 
-
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         void HAL_I2C_MasterRxCpltCallback(I2C_HandleTypeDef* hi2c)
@@ -636,7 +632,6 @@ void HAL_I2C_MasterRxCpltCallback(I2C_HandleTypeDef* hi2c)
 }
 
 
-
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         void HAL_I2C_SlaveRxCpltCallback(I2C_HandleTypeDef* hi2c)
@@ -652,7 +647,6 @@ void HAL_I2C_SlaveRxCpltCallback(I2C_HandleTypeDef* hi2c)
 }
 
 
-
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         void HAL_I2C_ErrorCallback(I2C_HandleTypeDef *hi2c)
@@ -666,7 +660,6 @@ void HAL_I2C_ErrorCallback(I2C_HandleTypeDef *hi2c)
 {
   XTRACE_PRINTCOLOR(XTRACE_COLOR_RED, NL("I2C comunication error  %d"), hi2c->ErrorCode);
 }
-
 
 
 /**-------------------------------------------------------------------------------------------------------------------
@@ -778,7 +771,6 @@ void DIOESP32STREAMI2C::Clean()
   indexport         = -1;
   sizebufferdata    = 0;
 }
-
 
 
 #endif

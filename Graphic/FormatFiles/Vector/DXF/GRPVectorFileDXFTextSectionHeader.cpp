@@ -13,10 +13,10 @@
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
 * the rights to use, copy, modify, merge, publish, distribute, sublicense, and/ or sell copies of the Software,
 * and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
-* 
+*
 * The above copyright notice and this permission notice shall be included in all copies or substantial portions of
 * the Software.
-* 
+*
 * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO
 * THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.IN NO EVENT SHALL THE
 * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
@@ -31,7 +31,6 @@
 #include "GEN_Defines.h"
 
 
-
 /*---- INCLUDES ------------------------------------------------------------------------------------------------------*/
 
 #include "GRPVectorFileDXFTextSectionHeader.h"
@@ -43,12 +42,9 @@
 #include "GRPVectorFileDXF.h"
 
 
-
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
 #include "GEN_Control.h"
-
-
 
 
 /*---- GENERAL VARIABLE ----------------------------------------------------------------------------------------------*/
@@ -330,7 +326,7 @@ GRPVECTORFILEDXFTEXTSECTIONHEADERDEFVARIABLE GRPVECTORFILEDXFTEXTSECTIONHEADER::
 
   // The following header variables existed before AutoCAD Release 11 but now have independent settings for each active viewport. OPEN honors these variables when read from DXF files. If a VPORT symbol table with *ACTIVE entries is present (as is true for any DXF file produced by Release 11 or later),
   // the values in the VPORT table entries override the values of these header variables.
-   
+
   { NL("$FASTZOOM")                , 1, { {  70, NL("")  } } ,  NL("Fast zoom enabled if nonzero") },
   { NL("$GRIDMODE")                , 1, { {  70, NL("")  } } ,  NL("Grid mode on if nonzero") },
   { NL("$GRIDUNIT")                , 2, { {  10, NL("X") }, { 20, NL("Y") } } ,  NL("Grid X and Y spacing") },
@@ -344,8 +340,6 @@ GRPVECTORFILEDXFTEXTSECTIONHEADERDEFVARIABLE GRPVECTORFILEDXFTEXTSECTIONHEADER::
   { NL("$VIEWDIR")                 , 3, { {  10, NL("X") }, { 20, NL("Y") }, { 30, NL("Z") } } ,  NL("Viewing direction (direction from target, in WCS)") },
   { NL("$VIEWSIZE")                , 1, { {  40, NL("")  } } ,  NL("Height of view") }                             
 }; 
-
-
 
 
 /*---- CLASS MEMBERS -------------------------------------------------------------------------------------------------*/
@@ -406,7 +400,7 @@ bool GRPVECTORFILEDXFTEXTSECTIONHEADER::IsKnownVariable(XSTRING& namevar)
             }    
         }
     }
-  
+
   return false;
 }
 
@@ -491,7 +485,7 @@ XVARIANT* GRPVECTORFILEDXFTEXTSECTIONHEADER::GetVariable(XCHAR* namevar)
             }
         }    
     }
-  
+
   return NULL;
 }
 
@@ -585,7 +579,7 @@ XCHAR* GRPVECTORFILEDXFTEXTSECTIONHEADER::GetVariableRemark(XSTRING& namevar)
             }    
         }
     }
-  
+
   return NULL;
 }
 
@@ -610,7 +604,7 @@ bool GRPVECTORFILEDXFTEXTSECTIONHEADER::ParserVariable(XFILETXT* file, GRPVECTOR
     {
       return false;
     }
-   
+
   if(!namevar) 
     {
       return false;
@@ -625,7 +619,7 @@ bool GRPVECTORFILEDXFTEXTSECTIONHEADER::ParserVariable(XFILETXT* file, GRPVECTOR
   XSTRING     extname;
   XSTRING*    namevarext  = NULL;
   XVARIANT*   variant     = NULL;
-  
+
   va_list arg;
 
   va_start(arg, namevar);
@@ -634,7 +628,7 @@ bool GRPVECTORFILEDXFTEXTSECTIONHEADER::ParserVariable(XFILETXT* file, GRPVECTOR
   extname     = (XCHAR*)va_arg(arg, XCHAR*);
   namevarext  = (XSTRING*)va_arg(arg, XSTRING*);
   variant     = (XVARIANT*)va_arg(arg, XVARIANT*);
-   
+
   va_end(arg);
 
   int indexline = 0;
@@ -750,7 +744,7 @@ GRPVECTORFILERESULT GRPVECTORFILEDXFTEXTSECTIONHEADER::ParserTextSection(XFILETX
               XSTRING message;
 
               message.Format(NL("Header Variable Unknown [%s]"), part->name.Get());
-                               
+
               GRPVECTORFILE_XEVENT vfevent(GetGrpVectorFile(), GRPVECTORFILE_XEVENTTYPE_PARTUNKNOWN);
 
               vfevent.SetType(GRPVECTORFILETYPE_DXF);
@@ -763,7 +757,7 @@ GRPVECTORFILERESULT GRPVECTORFILEDXFTEXTSECTIONHEADER::ParserTextSection(XFILETX
             {
               XSTRING  namevar[GRPVECTORFILEDXFTEXTSECTIONHEADER_MAXNVAR];
               XVARIANT variant[GRPVECTORFILEDXFTEXTSECTIONHEADER_MAXNVAR];
-       
+
               for(int d=0; d<GRPVECTORFILEDXFTEXTSECTIONHEADER_MAXNDEFVAR; d++)
                 { 
                   for(int e=0; e<GRPVECTORFILEDXFTEXTSECTIONHEADER::defvariable[d].nvalues; e++)
@@ -774,7 +768,7 @@ GRPVECTORFILERESULT GRPVECTORFILEDXFTEXTSECTIONHEADER::ParserTextSection(XFILETX
                         }
                     }                                           
                 }
-         
+
               for(int d=0; d<GRPVECTORFILEDXFTEXTSECTIONHEADER_MAXNVAR; d++)
                 {
                   if((!namevar[d].IsEmpty()) && (variant->GetType() != XVARIANT_TYPE_NULL))
@@ -842,6 +836,6 @@ bool GRPVECTORFILEDXFTEXTSECTIONHEADER::ShowTraceAllVariables()
 * --------------------------------------------------------------------------------------------------------------------*/
 void GRPVECTORFILEDXFTEXTSECTIONHEADER::Clean()
 {
-  
+
 }
 

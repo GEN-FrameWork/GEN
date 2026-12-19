@@ -1,4 +1,4 @@
-/**-----------------------------------------------------------------------------------------------------------------
+/**-------------------------------------------------------------------------------------------------------------------
 * 
 * @file       DIOCoreProtocol.h
 * 
@@ -13,10 +13,10 @@
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
 * the rights to use, copy, modify, merge, publish, distribute, sublicense, and/ or sell copies of the Software,
 * and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
-* 
+*
 * The above copyright notice and this permission notice shall be included in all copies or substantial portions of
 * the Software.
-* 
+*
 * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO
 * THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.IN NO EVENT SHALL THE
 * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
@@ -36,7 +36,6 @@
 #include "DIOStream.h"
 
 #include "DIOCoreProtocol_Header.h"
-
 
 
 /*---- DEFINES & ENUMS  ----------------------------------------------------------------------------------------------*/
@@ -74,7 +73,7 @@ enum DIOCOREPROTOCOL_COMMAND_TYPE
   DIOCOREPROTOCOL_COMMAND_TYPE_UNKNOWN                      = 0 ,
   DIOCOREPROTOCOL_COMMAND_TYPE_HEARTBEAT                        ,
   DIOCOREPROTOCOL_COMMAND_TYPE_DISCONNECT                       ,
-  
+
   DIOCOREPROTOCOL_COMMAND_TYPE_LASTINTERNAL                   
 };
 
@@ -103,12 +102,12 @@ class DIOCOREPROTOCOL_COMMAND
     void                                                  SetType                             (int type);
 
     XSTRING*                                              GetTypeString                       ();   
-    
+
     DIOCOREPROTOCOL_BIDIRECTIONALITYMODE                  GetBidirectionalityMode             ();
     void                                                  SetBidirectionalityMode             (DIOCOREPROTOCOL_BIDIRECTIONALITYMODE bidirectionalitymode);
 
   private:
-    
+
     void                                                  Clean                               ();   
 
     int                                                   type;
@@ -122,7 +121,7 @@ class DIOCOREPROTOCOL_UPDATECLASS
  public:                                              
                                                           DIOCOREPROTOCOL_UPDATECLASS         ();
     virtual                                              ~DIOCOREPROTOCOL_UPDATECLASS         ();
-    
+
     XSTRING*                                              GetClassName                        ();
 
     bool                                                  InitCache                           ();
@@ -144,14 +143,14 @@ class DIOCOREPROTOCOL_UPDATECLASS
     XDWORD                                                GetFlags                            ();
     void                                                  SetFlags                            (XDWORD flags);
     bool                                                  IsFlag                              (XDWORD flag);
-    
+
   private:
-    
+
     void                                                  Clean                               (); 
-    
+
     XSTRING                                               classname;   
     XSERIALIZABLE*                                        classptr; 
-   
+
     bool                                                  requieredinitialupdate;
     XQWORD                                                nupdates;
 
@@ -182,7 +181,7 @@ class DIOCOREPROTOCOL_UPDATECLASSCONFIRM : public XSERIALIZABLE
 class DIOCOREPROTOCOL
 {
   public:
-                                              
+
                                                           DIOCOREPROTOCOL                             (DIOCOREPROTOCOL_CFG* protocolCFG, DIOSTREAM* diostream);
     virtual                                              ~DIOCOREPROTOCOL                             ();
 
@@ -199,7 +198,7 @@ class DIOCOREPROTOCOL
 
     XDWORD                                                SendMsg                                     (DIOCOREPROTOCOL_HEADER* header, XBUFFER& contentresult);
     XDWORD                                                ReceivedMsg                                 (DIOCOREPROTOCOL_HEADER& header, XBUFFER& content);
- 
+
     DIOCOREPROTOCOL_HEADER*                               CreateHeader                                (XUUID* ID_message, DIOCOREPROTOCOL_HEADER_OPERATION operation, XCHAR* operation_param);
     DIOCOREPROTOCOL_HEADER*                               CreateHeader                                (XUUID* ID_message, DIOCOREPROTOCOL_HEADER_OPERATION operation, XCHAR* operation_param, XBUFFER* content, XBUFFER* contentresult);
     DIOCOREPROTOCOL_HEADER*                               CreateHeader                                (XUUID* ID_message, DIOCOREPROTOCOL_HEADER_OPERATION operation, XCHAR* operation_param, XSTRING* content, XBUFFER* contentresult);
@@ -218,7 +217,7 @@ class DIOCOREPROTOCOL
     bool                                                  UpdateClass_Add                             (XCHAR* classname, XSERIALIZABLE* classcontent, bool requieredinitialupdate, XDWORD timetoupdate, XDWORD flags = 0);
     DIOCOREPROTOCOL_UPDATECLASS*                          UpdateClass_Get                             (XCHAR* classname);
     bool                                                  UpdateClass_DeleteAll                       ();
-    
+
     bool                                                  ShowDebug                                   (bool send, DIOCOREPROTOCOL_HEADER* header, XBUFFER& content, XDWORD sizeallmessage, bool showlongformat); 
 
     bool                                                  FastCipher_IsActive                         ();
@@ -236,11 +235,11 @@ class DIOCOREPROTOCOL
     DIOSTREAM*                                            diostream;    
     bool                                                  initialization;
     XSTRING                                               protocol_id; 
-    
+
   private:
-   
+
     bool                                                  GenerateHeaderToSend                        (DIOCOREPROTOCOL_HEADER* header, XBUFFER& headerdatasend, XWORD* headersize = NULL);
-      
+
     bool                                                  SendData                                    (XBUFFER& senddata);
     bool                                                  CompressContent                             (DIOCOREPROTOCOL_HEADER* header, XBUFFER& content, XBUFFER& contentresult);
     bool                                                  FastCipher_BuildNonce                       (XQWORD counter, XBUFFER& nonce);
@@ -248,7 +247,7 @@ class DIOCOREPROTOCOL
     static bool DIOCOREPROTOCOL_CopyReadBufferBytes(XBUFFER* readbuffer, XBUFFER& dest, XDWORD nbytes);
 
     void                                                  Clean                                       ();   
-       
+
     COMPRESSMANAGER*	                                    compressmanager;
     COMPRESSBASE*			                                    compressor;
     XMUTEX*                                               send_xmutex;
@@ -268,12 +267,5 @@ class DIOCOREPROTOCOL
 };  
 
 
-
-
 /*---- INLINE FUNCTIONS + PROTOTYPES ---------------------------------------------------------------------------------*/
-
-
-
-
-
 

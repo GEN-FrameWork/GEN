@@ -1,13 +1,13 @@
 /**-------------------------------------------------------------------------------------------------------------------
-*
+* 
 * @file       UI_LayoutEngine.cpp
-*
+* 
 * @class      UI_LAYOUTENGINE
 * @brief      User Interface : builds a UI_LAYOUTBOX tree from a UI_ELEMENT tree.
 * @ingroup    USERINTERFACE
-*
+* 
 * @copyright  EndoraSoft. All rights reserved.
-*
+* 
 * @cond
 * Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
@@ -23,7 +23,7 @@
 * TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 * SOFTWARE.
 * @endcond
-*
+* 
 * --------------------------------------------------------------------------------------------------------------------*/
 
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
@@ -73,7 +73,7 @@ UI_LAYOUTBOX* UI_LAYOUTENGINE::BuildTree(UI_ELEMENT* root, bool prefer_intrinsic
 
   UI_CSSBOX cssbox = UI_CSSBox_Get(root);
 
-  // Phase 4 ("migración del ejemplo" -- footer icon/text gap regression fix, see UI_SKIN::CalculateBoundaryLine()'s
+  // Phase 4 ("example migration" -- footer icon/text gap regression fix, see UI_SKIN::CalculateBoundaryLine()'s
   // own SCOPE ADDENDUM for the full root-cause story): for FLEX ITEMS (prefer_intrinsic), CONTENT SIZE must come
   // from INTRINSIC size, NOT from GetBoundaryLine()/UI_CSSBox_Get() which WriteBackTree() overwrites. The
   // RunLayout ROOT must NOT prefer intrinsic: ChangeTextElementValue reflows only the flex father, and using a

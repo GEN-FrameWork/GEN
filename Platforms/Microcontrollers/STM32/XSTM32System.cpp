@@ -1,13 +1,13 @@
 /**-------------------------------------------------------------------------------------------------------------------
-*
+* 
 * @file       XSTM32System.cpp
-*
+* 
 * @class      XSTM32SYSTEM
 * @brief      eXtended utils STM32 system class
 * @ingroup    PLATFORM_STM32
-*
+* 
 * @copyright  EndoraSoft. All rights reserved.
-*
+* 
 * @cond
 * Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
@@ -23,7 +23,7 @@
 * TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 * SOFTWARE.
 * @endcond
-*
+* 
 * --------------------------------------------------------------------------------------------------------------------*/
 
 /*---- PRECOMPILATION CONTROL ----------------------------------------------------------------------------------------*/
@@ -48,7 +48,6 @@
 /*---- CLASS MEMBERS -------------------------------------------------------------------------------------------------*/
 
 
-
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         XSTM32SYSTEM::XSTM32SYSTEM() : XSYSTEM()
@@ -60,7 +59,6 @@ XSTM32SYSTEM::XSTM32SYSTEM() : XSYSTEM()
 {
   Clean();
 }
-
 
 
 /**-------------------------------------------------------------------------------------------------------------------
@@ -108,7 +106,7 @@ XSYSTEM_HARDWARETYPE XSTM32SYSTEM::GetTypeHardware(int* revision)
 XSYSTEM_PLATFORM XSTM32SYSTEM::GetPlatform(XSTRING* namestring)
 {
   if(namestring)  namestring->Set(NL("STM32"));
-    
+
   #if defined(STM32F072xB)
   if(namestring)  namestring->Set(NL("STM32F072xB"));
   #endif
@@ -116,7 +114,7 @@ XSYSTEM_PLATFORM XSTM32SYSTEM::GetPlatform(XSTRING* namestring)
   #if defined(STM32F303xC) 
   if(namestring)  namestring->Set(NL("STM32F303xC"));
   #endif
-  
+
   #if defined(STM32F303xE)
   if(namestring)  namestring->Set(NL("STM32F303xE"));
   #endif
@@ -124,11 +122,11 @@ XSYSTEM_PLATFORM XSTM32SYSTEM::GetPlatform(XSTRING* namestring)
   #if defined(STM32F407xx) 
   if(namestring)  namestring->Set(NL("STM32F407xx"));
   #endif
-  
+
   #if defined(STM32F411xE)  
   if(namestring)  namestring->Set(NL("STM32F411xE"));  
   #endif
-      
+
   #if defined(STM32F446xx)
   if(namestring)  namestring->Set(NL("STM32F446xx"));
   #endif
@@ -136,11 +134,11 @@ XSYSTEM_PLATFORM XSTM32SYSTEM::GetPlatform(XSTRING* namestring)
   #if defined(STM32WB55xx)
   if(namestring)  namestring->Set(NL("STM32WB55xx"));
   #endif
-  
+
   #if defined(STM32WB5Mxx)
   if(namestring)  namestring->Set(NL("STM32WB5Mxx"));  
   #endif
-    
+
   #if defined(STM32WB35xx)
   if(namestring)  namestring->Set(NL("STM32WB35xx"));
   #endif

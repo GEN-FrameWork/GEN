@@ -1,13 +1,13 @@
 /**-------------------------------------------------------------------------------------------------------------------
-*
+* 
 * @file       DIOCoreProtocol_Serialization.cpp
-*
+* 
 * @class      DIOCOREPROTOCOL_SERIALIZATION
 * @brief      Data Input/Output Core Protocol serialization factory
 * @ingroup    DATAIO
-*
+* 
 * @copyright  EndoraSoft. All rights reserved.
-*
+* 
 * @cond
 * Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
@@ -23,13 +23,12 @@
 * TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 * SOFTWARE.
 * @endcond
-*
+* 
 * --------------------------------------------------------------------------------------------------------------------*/
 
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
 #include "GEN_Defines.h"
-
 
 
 /*---- INCLUDES ------------------------------------------------------------------------------------------------------*/
@@ -59,16 +58,12 @@
 #endif
 
 
-
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
 #include "GEN_Control.h"
 
 
-
-
 /*---- GENERAL VARIABLE ----------------------------------------------------------------------------------------------*/
-
 
 
 /*---- CLASS MEMBERS -------------------------------------------------------------------------------------------------*/
@@ -129,8 +124,6 @@ bool DIOCOREPROTOCOL_SERIALIZATION::ConsumedFromTextSpan(XSTRING& text, int endi
 
   return headerbytes.Add(instream.Get(), consumed);
 }
-
-
 
 
 bool DIOCOREPROTOCOL_SERIALIZATION::FindJSONObjectEnd(XSTRING& text, int& endinclusive)
@@ -850,6 +843,7 @@ bool DIOCOREPROTOCOL_SERIALIZATION::TryConsumeOneHeaderRoot(DIOCOREPROTOCOL_SERI
                                               default  : return false;
     }
 }
+
 
 /**-------------------------------------------------------------------------------------------------------------------
 *

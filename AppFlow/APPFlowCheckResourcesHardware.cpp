@@ -13,10 +13,10 @@
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
 * the rights to use, copy, modify, merge, publish, distribute, sublicense, and/ or sell copies of the Software,
 * and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
-* 
+*
 * The above copyright notice and this permission notice shall be included in all copies or substantial portions of
 * the Software.
-* 
+*
 * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO
 * THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.IN NO EVENT SHALL THE
 * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
@@ -29,7 +29,6 @@
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
 #include "GEN_Defines.h"
-
 
 
 /*---- INCLUDES ------------------------------------------------------------------------------------------------------*/
@@ -46,16 +45,12 @@
 #include "APPFlowCheckResourcesHardware_XEvent.h"
 
 
-
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
 #include "GEN_Control.h"
 
 
-
-
 /*---- GENERAL VARIABLE ----------------------------------------------------------------------------------------------*/
-
 
 
 /*---- CLASS MEMBERS -------------------------------------------------------------------------------------------------*/
@@ -139,16 +134,14 @@ bool APPFLOWCHECKRESOURCESHARDWARE::Ini(APPFLOWCFG* cfg)
     }
 
   //---------------------------------------------------------
-  
-  /*
-  for(int c=0; c<100; c++)
-    {
-      CheckTotalCPUUsageStatus();   
-      CheckAppCPUUsageStatus();   
-      GEN_XSLEEP.MilliSeconds(10);  
-    }
-  */
-  
+
+  // for(int c=0; c<100; c++)
+  // {
+  // CheckTotalCPUUsageStatus();
+  // CheckAppCPUUsageStatus();
+  // GEN_XSLEEP.MilliSeconds(10);
+  // }
+
   if(cfg->CheckResourcesHardware_GetTotalCPUUsageCheckCadence())
     {
       xtask = GEN_NEW XSCHEDULERTASK(xscheduler);
@@ -343,7 +336,7 @@ bool APPFLOWCHECKRESOURCESHARDWARE::CheckMemoryStatus()
 
       //bool status =  GEN_XSYSTEM.FreeCacheMemory();
       //GEN_XLOG.AddEntry((status?XLOGLEVEL_INFO:XLOGLEVEL_WARNING), APPFLOW_CFG_LOG_SECTIONID_STATUSAPP, false, NL("Low free memory: %d Kb (%d%%). Cache memory released: %s"), free,  freepercent, (status?NL("Ok."):NL("Error!")));      
-     
+
       APPFLOWCHECKRESOURCESHARDWARE_XEVENT  xevent(this, APPFLOWCHECKRESOURCESHARDWARE_XEVENT_TYPE_MEMFREELIMIT);      
       xevent.SetActualMemFree(mem_free, GEN_XSYSTEM.GetFreeMemoryPercent());      
       PostEvent(&xevent);
@@ -377,11 +370,11 @@ bool APPFLOWCHECKRESOURCESHARDWARE::CheckTotalCPUUsageStatus()
         {
           maxtotalCPUusage = cpuusage;
         }
-  
+
       ntotalCPUusage  += cpuusage;
       ntotalCPUsamples++;
     }
-   
+
   if(ntotalCPUsamples > 5)
     {
       if(GetCPUTotalCPUUsageAverange() > (XDWORD)cfg->CheckResourcesHardware_GetTotalCPUUsageLimitPercent())
@@ -391,7 +384,7 @@ bool APPFLOWCHECKRESOURCESHARDWARE::CheckTotalCPUUsageStatus()
           PostEvent(&xevent);
         } 
     }
-    
+
   return true;
 }
 
@@ -439,7 +432,7 @@ bool APPFLOWCHECKRESOURCESHARDWARE::CheckAppCPUUsageStatus()
           PostEvent(&xevent);
         } 
     }
-    
+
   return true;
 }
 
@@ -523,5 +516,4 @@ void APPFLOWCHECKRESOURCESHARDWARE::Clean()
   nappCPUsamples          = 0;
   maxappCPUusage          = 0;
 }
-
 

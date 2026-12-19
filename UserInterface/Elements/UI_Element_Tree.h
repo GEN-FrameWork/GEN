@@ -1,13 +1,13 @@
 /**-------------------------------------------------------------------------------------------------------------------
-*
+* 
 * @file       UI_Element_Tree.h
-*
+* 
 * @class      UI_ELEMENT_TREE
 * @brief      Generic hierarchical tree (unlimited nesting, [+]/[-] boxes, dotted guides, H/V scroll, selection)
 * @ingroup    USERINTERFACE
-*
+* 
 * @copyright  EndoraSoft. All rights reserved.
-*
+* 
 * @cond
 * Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
@@ -23,7 +23,7 @@
 * TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 * SOFTWARE.
 * @endcond
-*
+* 
 * --------------------------------------------------------------------------------------------------------------------*/
 
 #pragma once
@@ -53,7 +53,7 @@ struct UI_ELEMENT_TREE_NODE
                                      ~UI_ELEMENT_TREE_NODE          ();
 
   XSTRING                             text;
-  XSTRING                             icon;              // optional graphics resource (empty = no icon)
+  XSTRING                             icon;
   bool                                expanded;
   XVECTOR<UI_ELEMENT_TREE_NODE*>      children;
   UI_ELEMENT_TREE_NODE*               father;
@@ -90,8 +90,6 @@ class UI_ELEMENT_TREE : public UI_ELEMENT, public UI_PROPERTY_SCROLLEABLE
     double                            GetContentWidth               ();
     void                              SetContentWidth               (double contentwidth);
 
-    // Structure. father == NULL adds a top-level node.
-    // icon: optional PNG/SVG resource drawn before the label at height == sizefont (square box).
     UI_ELEMENT_TREE_NODE*             AddNode                       (UI_ELEMENT_TREE_NODE* father, XCHAR* text);
     UI_ELEMENT_TREE_NODE*             AddNode                       (UI_ELEMENT_TREE_NODE* father, XCHAR* text, XCHAR* icon);
     bool                              RemoveNode                    (UI_ELEMENT_TREE_NODE* node);
@@ -102,36 +100,29 @@ class UI_ELEMENT_TREE : public UI_ELEMENT, public UI_PROPERTY_SCROLLEABLE
     XVECTOR<UI_ELEMENT_TREE_NODE*>*   GetRoots                      ();
     XDWORD                            GetNodeDepth                  (UI_ELEMENT_TREE_NODE* node);
 
-    // Selection.
     UI_ELEMENT_TREE_NODE*             GetSelected                   ();
     bool                              SetSelected                   (UI_ELEMENT_TREE_NODE* node);
 
-    // Expansion.
     bool                              Expand                        (UI_ELEMENT_TREE_NODE* node);
     bool                              Collapse                      (UI_ELEMENT_TREE_NODE* node);
     bool                              Toggle                        (UI_ELEMENT_TREE_NODE* node);
 
-    // Flattened visible rows (only nodes whose ancestors are all expanded).
     XDWORD                            GetVisibleRowCount            ();
     UI_ELEMENT_TREE_NODE*             GetVisibleNode                (XDWORD row);
     int                               GetVisibleRowOfNode           (UI_ELEMENT_TREE_NODE* node);
 
-    // Hit-test (local coordinates: x from the left edge, y from the top edge of the element box, in design px).
-    // Current vertical and horizontal scroll displacements are taken into account.
     UI_ELEMENT_TREE_NODE*             HitTestExpandBox              (double local_x, double local_y);
     UI_ELEMENT_TREE_NODE*             HitTestNode                   (double local_x, double local_y);
     UI_ELEMENT_TREE_NODE*             HitTestRow                    (double local_y);
     bool                              ScreenToLocal                 (int screen_x, int screen_y, double& local_x, double& local_y);
 
-    // Layout metrics (shared by draw and hit-test; local to the box, without scroll).
     double                            GetBoxCenterX                 (XDWORD depth);
-    double                            GetLabelX                     (XDWORD depth);                  // start of icon-or-text band
-    double                            GetTextX                      (XDWORD depth);                  // same as GetLabelX (legacy)
-    double                            GetTextX                      (UI_ELEMENT_TREE_NODE* node);    // after optional icon
-    double                            GetIconSize                   ();                              // == sizefont
-    double                            GetRowTop                     (XDWORD row);                    // vertical scroll applied
+    double                            GetLabelX                     (XDWORD depth);
+    double                            GetTextX                      (XDWORD depth);
+    double                            GetTextX                      (UI_ELEMENT_TREE_NODE* node);
+    double                            GetIconSize                   ();
+    double                            GetRowTop                     (XDWORD row);
 
-    // Applies a click at local coordinates: expand box toggles; label selects. Returns true if something changed.
     bool                              ClickAt                       (double local_x, double local_y);
 
   private:
@@ -152,7 +143,7 @@ class UI_ELEMENT_TREE : public UI_ELEMENT, public UI_PROPERTY_SCROLLEABLE
     XVECTOR<UI_ELEMENT_TREE_NODE*>    roots;
     UI_ELEMENT_TREE_NODE*             selected;
 
-    XVECTOR<UI_ELEMENT_TREE_NODE*>    visible_nodes;                                                 // cache (rebuilt on demand)
+    XVECTOR<UI_ELEMENT_TREE_NODE*>    visible_nodes;
     bool                              visible_dirty;
 };
 

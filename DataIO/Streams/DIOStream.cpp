@@ -13,10 +13,10 @@
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
 * the rights to use, copy, modify, merge, publish, distribute, sublicense, and/ or sell copies of the Software,
 * and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
-* 
+*
 * The above copyright notice and this permission notice shall be included in all copies or substantial portions of
 * the Software.
-* 
+*
 * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO
 * THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.IN NO EVENT SHALL THE
 * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
@@ -29,7 +29,6 @@
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
 #include "GEN_Defines.h"
-
 
 
 /*---- INCLUDES ------------------------------------------------------------------------------------------------------*/
@@ -45,16 +44,12 @@
 #include "DIOStream_XEvent.h"
 
 
-
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
 #include "GEN_Control.h"
 
 
-
-
 /*---- GENERAL VARIABLE ----------------------------------------------------------------------------------------------*/
-
 
 
 /*---- CLASS MEMBERS -------------------------------------------------------------------------------------------------*/
@@ -83,7 +78,7 @@ DIOSTREAM::DIOSTREAM()
   xtimerconnection=GEN_XFACTORY.CreateTimer();
   xtimernotactivity=GEN_XFACTORY.CreateTimer();
   xtimerout=GEN_XFACTORY.CreateTimer();
-  
+
   RegisterEvent(DIOSTREAM_XEVENT_TYPE_GETTINGCONNECTION);
   RegisterEvent(DIOSTREAM_XEVENT_TYPE_CONNECTED);
   RegisterEvent(DIOSTREAM_XEVENT_TYPE_DISCONNECTED);
@@ -241,12 +236,12 @@ bool DIOSTREAM::WaitToConnected(int timeout)
           status = true;
           break;
         }
-      
+
       if(GetStatus() == DIOSTREAMSTATUS_DISCONNECTED)
         {
           break;
         }
-      
+
 
       if((int)xtimerconnection->GetMeasureSeconds() >= timeout)
         {
@@ -474,10 +469,10 @@ bool DIOSTREAM::ReadStr(char* str)
   bool    status = ReadStr(string);
 
   XBUFFER charstr;
-  
+
   string.ConvertToASCII(charstr);  
   memcpy(str, charstr.Get(), string.GetSize());
-  
+
   return status;
 }
 
@@ -625,9 +620,9 @@ bool DIOSTREAM::WriteStr(XCHAR* string)
   XSTRING str(string);
 
   XBUFFER charstr;
-  
+
   str.ConvertToASCII(charstr);
-  
+
   return WriteStr(charstr.GetPtrChar());
 }
 
@@ -646,9 +641,9 @@ bool DIOSTREAM::WriteStr(XCHAR* string)
 bool DIOSTREAM::WriteStr(XSTRING& string)
 {
   XBUFFER charstr;
-  
+
   string.ConvertToASCII(charstr);
-  
+
   return WriteStr(charstr.GetPtrChar());  
 }
 

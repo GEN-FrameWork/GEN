@@ -13,10 +13,10 @@
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
 * the rights to use, copy, modify, merge, publish, distribute, sublicense, and/ or sell copies of the Software,
 * and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
-* 
+*
 * The above copyright notice and this permission notice shall be included in all copies or substantial portions of
 * the Software.
-* 
+*
 * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO
 * THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.IN NO EVENT SHALL THE
 * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
@@ -62,7 +62,7 @@ class XLINUXPROCESSMANAGER : public XPROCESSMANAGER
   private:
 
 
-    static int XLINUXProcessManager_XErrorIgnore(Display* /*display*/, XErrorEvent* /*event*/);
+    static int XLINUXProcessManager_XErrorIgnore(Display* , XErrorEvent* );
     static bool XLINUXProcessManager_GetWindowPid(Display* display, Window window, XDWORD& outpid);
     static bool XLINUXProcessManager_GetWindowTitle(Display* display, Window window, XSTRING& title);
     static bool XLINUXProcessManager_GetWindowRect(Display* display, Window window, GRPRECTINT& rect);
@@ -73,11 +73,5 @@ class XLINUXPROCESSMANAGER : public XPROCESSMANAGER
 };
 
 
-
-
 /*---- INLINE FUNCTIONS + PROTOTYPES ---------------------------------------------------------------------------------*/
-
-
-
-
 

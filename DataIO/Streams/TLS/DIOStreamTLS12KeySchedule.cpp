@@ -1,13 +1,13 @@
 /**-------------------------------------------------------------------------------------------------------------------
-*
+* 
 * @file       DIOStreamTLS12KeySchedule.cpp
-*
+* 
 * @class      DIOSTREAMTLS12KEYSCHEDULE
 * @brief      Data Input/Output Stream TLS 1.2 key schedule class (RFC 5246)
 * @ingroup    DATAIO
-*
+* 
 * @copyright  EndoraSoft. All rights reserved.
-*
+* 
 * @cond
 * Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
@@ -23,13 +23,12 @@
 * TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 * SOFTWARE.
 * @endcond
-*
+* 
 * --------------------------------------------------------------------------------------------------------------------*/
 
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
 #include "GEN_Defines.h"
-
 
 
 /*---- INCLUDES ------------------------------------------------------------------------------------------------------*/
@@ -43,17 +42,12 @@
 #include "HashHMAC.h"
 
 
-
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
 #include "GEN_Control.h"
 
 
-
 /*---- GENERAL VARIABLE ----------------------------------------------------------------------------------------------*/
-
-
-
 
 
 class DIOSTREAMTLS12SECUREBUFFER : public XBUFFER
@@ -91,7 +85,6 @@ class DIOSTREAMTLS12SECUREHMAC : public HASHHMAC
       if(GetResult()) DIOSTREAMTLS12KEYSCHEDULE::DIOStreamTLS12_BufferErase((*GetResult()));
     }
 };
-
 
 
 /*---- CLASS MEMBERS -------------------------------------------------------------------------------------------------*/
@@ -628,6 +621,7 @@ void DIOSTREAMTLS12KEYSCHEDULE::DIOStreamTLS12_BufferErase(XBUFFER& buffer)
 
   buffer.Delete();
 }
+
 
 /**-------------------------------------------------------------------------------------------------------------------
 *

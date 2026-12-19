@@ -13,10 +13,10 @@
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
 * the rights to use, copy, modify, merge, publish, distribute, sublicense, and/ or sell copies of the Software,
 * and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
-* 
+*
 * The above copyright notice and this permission notice shall be included in all copies or substantial portions of
 * the Software.
-* 
+*
 * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO
 * THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.IN NO EVENT SHALL THE
 * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
@@ -37,14 +37,13 @@
 #include "UI_Skin.h"
 
 
-
 /*---- DEFINES & ENUMS  ----------------------------------------------------------------------------------------------*/
 
-// UIScale (Opción A): authors write XML/CSS in design pixels. scale = screen/design (or zoom).
+// UIScale (option A): authors write XML/CSS in design pixels. scale = screen/design (or zoom).
 // Fase 1: API + contract — scale 1.0 identical to baseline.
 // Fase 2: ScreenToDesign / DesignToScreen; input maps screen→design before IsWithin (AABB stay design px).
 // Fase 3: paint via design offscreen canvas + scaled present (letterbox offsets in ScreenToDesign).
-// Fase 4: runtime SetUIScale + product clamp [MIN..MAX]; demo zoom +/- in UI_System.
+// Phase 4: runtime SetUIScale + product clamp [MIN..MAX]; demo zoom +/- in UI_System.
 // Fase 5: autofit scale = min(sw/dw, sh/dh), recalc on window resize (FIT_MIN..MAX).
 // Fase 6: min hit-target in design px (expand IsWithin only; paint AABB unchanged).
 // Layouts WITHOUT a stylesheet (and without SetUIScaleEnabled(true)) keep the legacy path (UI_Options).
@@ -156,10 +155,5 @@ class UI_LAYOUT
 };
 
 
-
-
 /*---- INLINE FUNCTIONS + PROTOTYPES ---------------------------------------------------------------------------------*/
-
-
-
 

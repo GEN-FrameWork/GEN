@@ -13,10 +13,10 @@
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
 * the rights to use, copy, modify, merge, publish, distribute, sublicense, and/ or sell copies of the Software,
 * and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
-* 
+*
 * The above copyright notice and this permission notice shall be included in all copies or substantial portions of
 * the Software.
-* 
+*
 * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO
 * THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.IN NO EVENT SHALL THE
 * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
@@ -36,7 +36,6 @@
 #include "XFSMachine.h"
 
 #include "SNDFactory.h"
-
 
 
 /*---- DEFINES & ENUMS  ----------------------------------------------------------------------------------------------*/
@@ -101,11 +100,11 @@ class SNDOPENALFACTORY : public SNDFACTORY
   public:
                                               SNDOPENALFACTORY          ();
     virtual                                  ~SNDOPENALFACTORY          ();
-    
+
     bool                                      Ini                       ();
     bool  		    						                Update								    ();
     bool                                      End                       ();
-    
+
     bool                                      Sound_Play                (SNDITEM* item, SNDPLAYCFG* playCFG = NULL, int ntimestoplay = 1);    
     bool                                      Sound_Pause               (SNDITEM* item);   
     bool                                      Sound_Stop                (SNDITEM* item);  
@@ -122,7 +121,7 @@ class SNDOPENALFACTORY : public SNDFACTORY
 
     XMUTEX*                                   GetPlayMutex              ();
     XVECTOR<SNDOPENALPLAYITEM*>*              GetSoundPlayItems         ();
-      
+
   private:
 
     SNDOPENALPLAYITEM*                        GetPlayItemFromItem       (SNDITEM* item);    
@@ -131,7 +130,7 @@ class SNDOPENALFACTORY : public SNDFACTORY
     bool                                      GenerateBuffer            (SNDOPENALPLAYITEM* playitem, SNDFILE* soundfile);
 
     static void                               ThreadPlay                (void* param);
-   
+
     void                                      Clean                     ();  
 
     ALCdevice*                                device;
@@ -146,10 +145,5 @@ class SNDOPENALFACTORY : public SNDFACTORY
 };
 
 
-
 /*---- INLINE FUNCTIONS + PROTOTYPES ---------------------------------------------------------------------------------*/
-
-
-
-
 

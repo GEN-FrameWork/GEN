@@ -13,10 +13,10 @@
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
 * the rights to use, copy, modify, merge, publish, distribute, sublicense, and/ or sell copies of the Software,
 * and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
-* 
+*
 * The above copyright notice and this permission notice shall be included in all copies or substantial portions of
 * the Software.
-* 
+*
 * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO
 * THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.IN NO EVENT SHALL THE
 * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
@@ -31,7 +31,6 @@
 #include "GEN_Defines.h"
 
 
-
 /*---- INCLUDES ------------------------------------------------------------------------------------------------------*/
 
 #include "Script_Lib_Log.h"
@@ -44,16 +43,12 @@
 #include "Script.h"
 
 
-
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
 #include "GEN_Control.h"
 
 
-
-
 /*---- GENERAL VARIABLE ----------------------------------------------------------------------------------------------*/
-
 
 
 /*---- CLASS MEMBERS -------------------------------------------------------------------------------------------------*/
@@ -114,7 +109,7 @@ bool SCRIPT_LIB_LOG::AddLibraryFunctions(SCRIPT* script)
   script->AddLibraryFunction(this, NL("Log_CFG_SetFilters"), Call_Log_CFG_SetFilters);
   script->AddLibraryFunction(this, NL("Log_CFG_SetBackup"), Call_Log_CFG_SetBackup);
   script->AddLibraryFunction(this, NL("Log_AddEntry"), Call_Log_AddEntry);
-  
+
   return true;
 }
 
@@ -161,7 +156,6 @@ void SCRIPT_LIB_LOG::Clean()
 {
   log = NULL;
 }
-
 
 
 /*---- LIBRARY FUNCTIONS ---------------------------------------------------------------------------------------------*/
@@ -256,7 +250,7 @@ void Call_Log_CFG_SetLimit(SCRIPT_LIB* library, SCRIPT* script, XVECTOR<XVARIANT
 
       status = liblog->GetLog()->SetLimit(XLOGTYPELIMIT_SIZE, limit, reductionpercent);
     }
-  
+
   (*returnvalue) = status;
 }
 
@@ -300,7 +294,7 @@ void Call_Log_CFG_SetFilters(SCRIPT_LIB* library, SCRIPT* script, XVECTOR<XVARIA
 
       status = liblog->GetLog()->SetFilters(sectionsID.Get(), levelmask);
     }
-  
+
   (*returnvalue) = status;
 }
 
@@ -346,7 +340,7 @@ void Call_Log_CFG_SetBackup(SCRIPT_LIB* library, SCRIPT* script, XVECTOR<XVARIAN
 
       status = liblog->GetLog()->SetBackup(activebackup, maxfiles, iscompress);     
     }
-     
+
   (*returnvalue) = status;
 }
 
@@ -382,9 +376,9 @@ void Call_Log_AddEntry(SCRIPT_LIB* library, SCRIPT* script, XVECTOR<XVARIANT*>* 
   int             level   = 0;
   XVARIANT*       variant = params->Get(1);
   XSTRING         section = (*variant);  
-    
+
   library->GetParamConverted(params->Get(0), level);
-  
+
   XVARIANT  variantmask = (*params->Get(2));
   XCHAR*    mask = variantmask;
   XSTRING   outstring;
@@ -494,5 +488,4 @@ void Call_Log_AddEntry(SCRIPT_LIB* library, SCRIPT* script, XVECTOR<XVARIANT*>* 
       GEN_XLOG.AddEntry((XLOGLEVEL)level, section.Get(), false, outstring.Get());
     }
 }
-
 

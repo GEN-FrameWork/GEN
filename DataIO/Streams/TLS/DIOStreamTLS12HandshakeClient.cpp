@@ -1,13 +1,13 @@
 /**-------------------------------------------------------------------------------------------------------------------
-*
+* 
 * @file       DIOStreamTLS12HandshakeClient.cpp
-*
+* 
 * @class      DIOSTREAMTLS12HANDSHAKECLIENT
 * @brief      Data Input/Output Stream TLS 1.2 (RFC 5246) Client Handshake class
 * @ingroup    DATAIO
-*
+* 
 * @copyright  EndoraSoft. All rights reserved.
-*
+* 
 * @cond
 * Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
@@ -23,13 +23,12 @@
 * TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 * SOFTWARE.
 * @endcond
-*
+* 
 * --------------------------------------------------------------------------------------------------------------------*/
 
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
 #include "GEN_Defines.h"
-
 
 
 /*---- INCLUDES ------------------------------------------------------------------------------------------------------*/
@@ -47,7 +46,6 @@
 #include "XRand.h"
 
 
-
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
 #include "GEN_Control.h"
@@ -55,10 +53,7 @@
 #include "XTrace.h"
 
 
-
-
 /*---- GENERAL VARIABLE ----------------------------------------------------------------------------------------------*/
-
 
 
 /*---- CLASS MEMBERS -------------------------------------------------------------------------------------------------*/
@@ -720,7 +715,8 @@ bool DIOSTREAMTLS12HANDSHAKECLIENT::ClientHello_Create(XCHAR* servername, XBUFFE
       return SetError();
     }
 
-  if(!pointformats->List_Add(0) /* uncompressed */ || !body->Extensions_Add(pointformats))
+  // uncompressed
+  if(!pointformats->List_Add(0)  || !body->Extensions_Add(pointformats))
     {
       GEN_DELETE pointformats;
       return SetError();

@@ -1,13 +1,13 @@
 /**-------------------------------------------------------------------------------------------------------------------
-*
+* 
 * @file       XSTM32Factory.cpp
-*
+* 
 * @class      XSTM32FACTORY
 * @brief      eXtended utils STM32 platform factory class
 * @ingroup    PLATFORM_STM32
-*
+* 
 * @copyright  EndoraSoft. All rights reserved.
-*
+* 
 * @cond
 * Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
@@ -23,7 +23,7 @@
 * TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 * SOFTWARE.
 * @endcond
-*
+* 
 * --------------------------------------------------------------------------------------------------------------------*/
 
 /*---- PRECOMPILATION CONTROL ----------------------------------------------------------------------------------------*/
@@ -54,7 +54,6 @@
 /*---- CLASS MEMBERS -------------------------------------------------------------------------------------------------*/
 
 
-
 CREATEFUNC(XSTM32FACTORY  , XTIMER          , XSTM32TIMER            , CreateTimer)
 DELETEFUNC(XSTM32FACTORY  , XTIMER          , XSTM32TIMER            , DeleteTimer)
 
@@ -75,8 +74,6 @@ DELETEFUNC(XSTM32FACTORY  , XSYSTEM         , XSTM32SYSTEM           , DeleteSys
 
 CREATEFUNC(XSTM32FACTORY  , XMUTEX          , XSTM32MUTEX            , Create_Mutex)
 DELETEFUNC(XSTM32FACTORY  , XMUTEX          , XSTM32MUTEX            , Delete_Mutex)
-
-
 
 
 /**-------------------------------------------------------------------------------------------------------------------
@@ -121,6 +118,4 @@ bool XSTM32FACTORY::DeleteThread(XTHREADGROUPID groupID, XTHREAD* xthread)
 
   return true;
 };
-
-
 

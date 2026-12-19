@@ -13,10 +13,10 @@
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
 * the rights to use, copy, modify, merge, publish, distribute, sublicense, and/ or sell copies of the Software,
 * and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
-* 
+*
 * The above copyright notice and this permission notice shall be included in all copies or substantial portions of
 * the Software.
-* 
+*
 * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO
 * THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.IN NO EVENT SHALL THE
 * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
@@ -36,7 +36,6 @@
 #include "DIOCameraFrame.h"
 
 
-
 /*---- DEFINES & ENUMS  ----------------------------------------------------------------------------------------------*/
 
 enum DIOCAMERA_TYPE
@@ -49,13 +48,10 @@ enum DIOCAMERA_TYPE
 };
 
 
-
 /*---- CLASS ---------------------------------------------------------------------------------------------------------*/
 
-/**
-* @brief      One native capture size reported by a camera device (unique WxH).
-*             maxfps is optional (0 = unknown / not provided by the backend).
-*/
+// @brief      One native capture size reported by a camera device (unique WxH).
+// maxfps is optional (0 = unknown / not provided by the backend).
 class DIOCAMERARESOLUTION
 {
   public:
@@ -105,12 +101,6 @@ class DIOCAMERACONFIG
     XDWORD                  GetFPS                        ();
     void                    SetFPS                        (XDWORD fps);
 
-    /**
-    * @brief      Requested delivery format for CaptureOneFrame / GetLastFrame.
-    *             Default RGB24 (preview, motion, ROI). MJPEG_COMPRESSED asks native
-    *             JPEG passthrough when the backend can (V4L2 MJPEG, IP); otherwise
-    *             backends keep RGB24 (Windows MF in v1).
-    */
     DIOCAMERA_PIXELFORMAT   GetPixelFormat                ();
     void                    SetPixelFormat                (DIOCAMERA_PIXELFORMAT pixelformat);
 
@@ -130,10 +120,5 @@ class DIOCAMERACONFIG
 };
 
 
-
 /*---- INLINE FUNCTIONS + PROTOTYPES ---------------------------------------------------------------------------------*/
-
-
-
-
 

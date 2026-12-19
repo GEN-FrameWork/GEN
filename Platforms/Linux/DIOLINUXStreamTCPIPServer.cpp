@@ -13,10 +13,10 @@
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
 * the rights to use, copy, modify, merge, publish, distribute, sublicense, and/ or sell copies of the Software,
 * and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
-* 
+*
 * The above copyright notice and this permission notice shall be included in all copies or substantial portions of
 * the Software.
-* 
+*
 * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO
 * THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.IN NO EVENT SHALL THE
 * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
@@ -29,7 +29,6 @@
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
 #include "GEN_Defines.h"
-
 
 
 /*---- INCLUDES ------------------------------------------------------------------------------------------------------*/
@@ -85,16 +84,12 @@
 #endif
 
 
-
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
 #include "GEN_Control.h"
 
 
-
-
 /*---- GENERAL VARIABLE ----------------------------------------------------------------------------------------------*/
-
 
 
 /*---- CLASS MEMBERS -------------------------------------------------------------------------------------------------*/
@@ -220,7 +215,7 @@ bool DIOLINUXSTREAMTCPIPSERVER::Disconnect()
             }             
         }
     }
-  
+
   return true;
 }
 
@@ -301,7 +296,7 @@ bool DIOLINUXSTREAMTCPIPSERVER::Close()
           config->GetXMutexMultiServer()->UnLock();
         }
     }
-  
+
   return true;
 }
 
@@ -397,7 +392,7 @@ int DIOLINUXSTREAMTCPIPSERVER::IsReadyConnect(int handlesocket)
     {
       return  1;
     }
-  
+
   if(status3) 
     {
       return -1;
@@ -528,7 +523,7 @@ DIOSTREAM* DIOLINUXSTREAMTCPIPSERVER::CreateStream()
 
       diostream->ResetXBuffers();
       diostream->ResetConnectionStatistics(); 
-     
+
       multisocketstreams.Add(diostream);     
     }
 
@@ -690,10 +685,10 @@ bool DIOLINUXSTREAMTCPIPSERVER::GetHandleServer(DIOSTREAMTCPIP* diostream)
       if(!config->GetLocalIP()->IsEmpty())
         {          
           XBUFFER charstr;
-          
+
           IPstring.ConvertToASCII(charstr);
           loc_addr.sin_addr.s_addr  = inet_addr(charstr.GetPtrChar());
-          
+
         } else loc_addr.sin_addr.s_addr = htonl(INADDR_ANY);
 
       loc_addr.sin_port = htons(config->GetRemotePort());
@@ -746,7 +741,8 @@ bool DIOLINUXSTREAMTCPIPSERVER::GetHandleServer(DIOSTREAMTCPIP* diostream)
   // ------------------------------------------------------------------------------------------    
 
   socklen_t sizeaddr     = sizeof(struct sockaddr_in);
-  int       handlesocket = Accept(handleserver, (struct sockaddr*)&rem_addr, &sizeaddr, 100/*50*1000*/);
+  // 50*1000
+  int       handlesocket = Accept(handleserver, (struct sockaddr*)&rem_addr, &sizeaddr, 100);
   if(handlesocket >= 0)
     {
       int opt = 1;
@@ -779,7 +775,7 @@ bool DIOLINUXSTREAMTCPIPSERVER::GetHandleServer(DIOSTREAMTCPIP* diostream)
     {
       diowindowsstreamtcpip->SetHandleSocket(handlesocket);
     }
-  
+
   // ------------------------------------------------------------------------------------------  
 
   return true;
@@ -1038,7 +1034,7 @@ void DIOLINUXSTREAMTCPIPSERVER::ThreadConnection(void* data)
                       case DIOLINUXTCPIPSERVERFSMSTATE_DISCONNECTING        : { DIOSTREAM_XEVENT xevent(diostream, DIOSTREAM_XEVENT_TYPE_DISCONNECTED);
                                                                                 xevent.SetDIOStream(diostream);
                                                                                 diostreamserver->PostEvent(&xevent);
-                                                                              
+
                                                                                 diostream->SetStatus(DIOSTREAMSTATUS_DISCONNECTED);
                                                                               }
                                                                               break;
@@ -1064,9 +1060,4 @@ void DIOLINUXSTREAMTCPIPSERVER::Clean()
   threadconnection   = NULL;
   closing            = false;
 }
-
-
-
-
-
 

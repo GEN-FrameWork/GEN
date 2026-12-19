@@ -13,10 +13,10 @@
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
 * the rights to use, copy, modify, merge, publish, distribute, sublicense, and/ or sell copies of the Software,
 * and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
-* 
+*
 * The above copyright notice and this permission notice shall be included in all copies or substantial portions of
 * the Software.
-* 
+*
 * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO
 * THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.IN NO EVENT SHALL THE
 * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
@@ -31,7 +31,6 @@
 /*---- INCLUDES ------------------------------------------------------------------------------------------------------*/
 
 #include "XBER.h"
-
 
 
 /*---- DEFINES & ENUMS  ----------------------------------------------------------------------------------------------*/
@@ -79,7 +78,6 @@ enum DIOSNMP_OPERATION
 #define DIOSNMP_DEFAULT_TRAPPORT                162
 
 
-
 /*---- CLASS ---------------------------------------------------------------------------------------------------------*/
 
 class DIOSTREAMUDPCONFIG;
@@ -110,7 +108,7 @@ class DIOSNMP_BASE
 
     DIOSNMP_VERSION           GetVersion                    ();
     void                      SetVersion                    (DIOSNMP_VERSION version);     
-    
+
     bool                      Open                          (XCHAR* IPtarget, int port = DIOSNMP_DEFAULT_TRAPPORT, bool checkavailableNMS = true, XCHAR* localIP = NULL);    
     bool                      Close                         ();  
 
@@ -131,9 +129,9 @@ class DIOSNMP_TRAP : public DIOSNMP_BASE
    public:
                               DIOSNMP_TRAP                  ();
     virtual                  ~DIOSNMP_TRAP                  ();
-    
+
     bool                      Send                          (XCHAR* community, XCHAR* enterprise, XCHAR* agentip, int generictrap, int specifictrap, XDWORD timestamp, int nvar, ...);
-   
+
    private:
 
     void                      Clean                         ();        
@@ -148,18 +146,12 @@ class DIOSNMP : public DIOSNMP_BASE
 
     bool                      Get                           (DIOSNMP_OPERATION operation, XCHAR* community, XCHAR* OIDstr, DIOSNMP_XBER& xberout);
     bool                      Send                          (XCHAR* community, XCHAR* enterprise, XCHAR* agentip, int generictrap, int specifictrap, XDWORD timestamp, int nvar, ...);
-    
+
    private:
 
     void                      Clean                         ();        
 };
 
 
-
-
 /*---- INLINE FUNCTIONS + PROTOTYPES ---------------------------------------------------------------------------------*/
-
-
-
-
 

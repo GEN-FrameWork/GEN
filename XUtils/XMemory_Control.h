@@ -13,10 +13,10 @@
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
 * the rights to use, copy, modify, merge, publish, distribute, sublicense, and/ or sell copies of the Software,
 * and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
-* 
+*
 * The above copyright notice and this permission notice shall be included in all copies or substantial portions of
 * the Software.
-* 
+*
 * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO
 * THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.IN NO EVENT SHALL THE
 * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
@@ -53,7 +53,6 @@
 #endif
 
 #include "XBase.h"
-
 
 
 /*---- DEFINES & ENUMS  ----------------------------------------------------------------------------------------------*/
@@ -153,8 +152,6 @@ class XMEMORY_CONTROL
 };
 
 
-
-
 /*---- INLINE FUNCTIONS + PROTOTYPES ---------------------------------------------------------------------------------*/
 
   extern XMEMORY_CONTROL XMemory_Control;
@@ -163,7 +160,7 @@ class XMEMORY_CONTROL
   void* operator new[]    (size_t size, char const* namefile, int line);
   void  operator delete   (void* ptr) throw ();
   void  operator delete[] (void* ptr) throw ();
-  
+
   void* ReAlloc           (void* assign, size_t size);
 
   #define GEN_NEW                                 new(GEN_MODULE_EXEC, GEN_LINE_EXEC)
@@ -193,8 +190,4 @@ class XMEMORY_CONTROL
   #define XMEMORY_CONTROL_DEACTIVATED
 
 #endif
-
-
-
-
 

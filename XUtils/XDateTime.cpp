@@ -13,10 +13,10 @@
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
 * the rights to use, copy, modify, merge, publish, distribute, sublicense, and/ or sell copies of the Software,
 * and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
-* 
+*
 * The above copyright notice and this permission notice shall be included in all copies or substantial portions of
 * the Software.
-* 
+*
 * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO
 * THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.IN NO EVENT SHALL THE
 * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
@@ -29,7 +29,6 @@
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
 #include "GEN_Defines.h"
-
 
 
 /*---- INCLUDES ------------------------------------------------------------------------------------------------------*/
@@ -47,16 +46,12 @@
 #include "XTranslation_GEN.h"
 
 
-
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
 #include "GEN_Control.h"
 
 
-
-
 /*---- GENERAL VARIABLE ----------------------------------------------------------------------------------------------*/
-
 
 
 /*---- CLASS MEMBERS -------------------------------------------------------------------------------------------------*/
@@ -1617,7 +1612,7 @@ bool XDATETIME::GetDateTimeToString(XDWORD modificator, XSTRING& string)
 bool XDATETIME::GetDateTimeToStringISO8601(XDWORD modificator, XSTRING& string)
 {
   string.Empty();
-  
+
   XSTRING datestr;
   XSTRING timestr;
   XCHAR   dateseparator = _C('-');
@@ -1631,7 +1626,7 @@ bool XDATETIME::GetDateTimeToStringISO8601(XDWORD modificator, XSTRING& string)
   if(IsModificatorActive(modificator, XDATETIME_FORMAT_ISO8601_BASIC))
     {
       datestr.Format(NL("%04d%02d%02d"), year, month, day);
-    
+
       if(IsModificatorActive(modificator, XDATETIME_FORMAT_TIMEWITHSECONDS))
         {
           timestr.Format(NL("%02d%02d%02d"), hours, minutes, seconds);
@@ -1644,7 +1639,7 @@ bool XDATETIME::GetDateTimeToStringISO8601(XDWORD modificator, XSTRING& string)
    else
     {
       datestr.Format(NL("%04d%c%02d%c%02d") , year, dateseparator, month, dateseparator, day);
-    
+
       if(IsModificatorActive(modificator, XDATETIME_FORMAT_TIMEWITHSECONDS))
         {
           timestr.Format(NL("%02d%c%02d%c%02d"), hours, timeseparator, minutes, timeseparator , seconds);
@@ -1699,9 +1694,9 @@ bool XDATETIME::GetDateTimeToStringISO8601(XDWORD modificator, XSTRING& string)
                 {
                   XSTRING meridiandiffstr;  
                   int     bias         = 0;
-                  
+
                   datetime->IsDayLigthSavingTime(&bias);
-                  
+
                   datetime->SetToZero();
 
                   datetime->SetIsLocal(true);
@@ -1711,7 +1706,7 @@ bool XDATETIME::GetDateTimeToStringISO8601(XDWORD modificator, XSTRING& string)
                   datetime->SetYear(1);
 
                   datetime->AddMinutes(abs(meridiandiff) + abs(bias));
-              
+
                   datetime->GetDateTimeToString(XDATETIME_FORMAT_ADDTIME, meridiandiffstr);
 
                   string.AddFormat(NL("%c%s"), (meridiandiff>0)?_C('+'):_C('-'), meridiandiffstr.Get());
@@ -1725,7 +1720,7 @@ bool XDATETIME::GetDateTimeToStringISO8601(XDWORD modificator, XSTRING& string)
           string.Add(NL("Z"));
         }
     }
-     
+
   return IsValidDate(); 
 }
 
@@ -1927,7 +1922,7 @@ bool XDATETIME::GetDateTimeFromStringISO8601(XSTRING& string, XWORD modificator)
     }
 
   validcharacters  = NL("0123456789 -+:.TZ");
-  
+
   if(!string.AreValidCharacters(validcharacters.Get())) return false;
 
   if(IsModificatorActive(modificator, XDATETIME_FORMAT_ADDDATE))                                                                                  
@@ -1969,7 +1964,7 @@ bool XDATETIME::GetDateTimeFromStringISO8601(XSTRING& string, XWORD modificator)
                            {
                              partial.UnFormat(NL("%04d-%02d-%02d"), &year, &month, &day);
                            }
-                          
+
                           break;     
 
                   case 2: if(IsModificatorActive(modificator, XDATETIME_FORMAT_ISO8601_BASIC))
@@ -2163,7 +2158,7 @@ int XDATETIME::GetWeekOfYear()
   int dayofyear   = XDATETIME::GetDayOfYear();
   int daysperweek = 7;
   int weekofyear  = 0;
-    
+
   // Calculate the week of the year
   weekofyear = (dayofyear - 1) / daysperweek + 1;
 
@@ -2474,6 +2469,4 @@ void XDATETIME::Clean()
   seconds       = 0;
   milliseconds  = 0;
 }
-
-
 

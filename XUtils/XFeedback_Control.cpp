@@ -13,10 +13,10 @@
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
 * the rights to use, copy, modify, merge, publish, distribute, sublicense, and/ or sell copies of the Software,
 * and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
-* 
+*
 * The above copyright notice and this permission notice shall be included in all copies or substantial portions of
 * the Software.
-* 
+*
 * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO
 * THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.IN NO EVENT SHALL THE
 * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
@@ -29,7 +29,6 @@
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
 #include "GEN_Defines.h"
-
 
 
 #ifdef XFEEDBACK_CONTROL_ACTIVE
@@ -47,16 +46,12 @@
 #include "XTrace.h"
 
 
-
 /*---- GENERAL VARIABLE ----------------------------------------------------------------------------------------------*/
 
 XFEEDBACK_CONTROL* XFeedback_Control = NULL;
 
 
-
 /*---- CLASS MEMBERS -------------------------------------------------------------------------------------------------*/
-
-
 
 
 /**-------------------------------------------------------------------------------------------------------------------
@@ -143,7 +138,7 @@ XSTRING* XFEEDBACK::GetModuleName()
   return modulename;
 }
 
-               
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         int XFEEDBACK::GetModuleLine()
@@ -309,7 +304,7 @@ bool XFEEDBACK_CONTROL::AddFeedbak(char const* namefile, XFEEDBACK_CODE code, in
       feedback->SetModuleLine(line);
 
       XSTRING text;
-      
+
       if(GetFeedbakText(code, text))
         {
           if(!text.IsEmpty())
@@ -317,7 +312,7 @@ bool XFEEDBACK_CONTROL::AddFeedbak(char const* namefile, XFEEDBACK_CODE code, in
               va_list arg;
 
               va_start(arg, line);
-           
+
               switch(code)
                 {
                   case XFEEDBACK_CODE_UNKNOWN                     : feedback->GetText()->Set(text);  
@@ -360,19 +355,17 @@ bool XFEEDBACK_CONTROL::AddFeedbak(char const* namefile, XFEEDBACK_CODE code, in
 
               va_end(arg);
 
-  
 
              GEN_XLOG.AddEntry(XLOGLEVEL_WARNING, XFEEDBACK_CONTROL_LOG_SECTIONID, false, NL("%05d line %d, module %s -> %s"), feedbacks.GetSize() + 1, feedback->GetModuleLine(), feedback->GetModuleName()->Get(), feedback->GetText()->Get());       
 
 
-              
               return feedbacks.Add(feedback);
             }
         }
     }
 
   GEN_DELETE feedback;
-  
+
   return false;
 }
 
@@ -389,16 +382,13 @@ bool XFEEDBACK_CONTROL::AddFeedbak(char const* namefile, XFEEDBACK_CODE code, in
 bool XFEEDBACK_CONTROL::DisplayAll()
 {     
   #ifdef XTRACE_ACTIVE
-  
-  XDWORD  nfeedback = feedbacks.GetSize();
-  
-/*
-  XBYTE   level     = (!nfeedback?XTRACE_COLOR_BLUE:XTRACE_COLOR_RED);
 
-  XTRACE_PRINT(NL(" "));
-  XTRACE_PRINTHEADER((level | XTRACE_LEVEL_WITHCOLOR), (!nfeedback)?NL("ALL FEEDBACK ENTRYS"):NL("NOT FEEDBACK ENTRYS"));
-  XTRACE_PRINT(NL(" "));
-  */
+  XDWORD  nfeedback = feedbacks.GetSize();
+
+// XBYTE   level     = (!nfeedback?XTRACE_COLOR_BLUE:XTRACE_COLOR_RED);
+// XTRACE_PRINT(NL(" "));
+// XTRACE_PRINTHEADER((level | XTRACE_LEVEL_WITHCOLOR), (!nfeedback)?NL("ALL FEEDBACK ENTRYS"):NL("NOT FEEDBACK ENTRYS"));
+// XTRACE_PRINT(NL(" "));
 
   if(nfeedback)
     {
@@ -407,13 +397,13 @@ bool XFEEDBACK_CONTROL::DisplayAll()
       XTRACE_PRINTCOLOR(XTRACE_COLOR_PURPLE, NL(" "));
       XTRACE_PRINTHEADER((XTRACE_COLOR_PURPLE | XTRACE_LEVEL_WITHCOLOR), NL("ALL FEEDBACK ENTRYS"));
       XTRACE_PRINTCOLOR(XTRACE_COLOR_PURPLE, NL(" "));
-           
+
       title.Format(NL("%-8s %-5s %-72s %s"), NL("Index"), NL("Line"), NL("Module"), NL("Description"));  
 
       XTRACE_PRINTCOLOR(XTRACE_COLOR_PURPLE, NL("Number feedbacks  : %d"), nfeedback);
       XTRACE_PRINTCOLOR(XTRACE_COLOR_PURPLE, NL(" "));
       XTRACE_PRINTCOLOR(XTRACE_COLOR_PURPLE, title.Get());
-      
+
       for(XDWORD c=0; c<nfeedback; c++)
         {
           XFEEDBACK* feedback = feedbacks.Get(c);
@@ -430,7 +420,7 @@ bool XFEEDBACK_CONTROL::DisplayAll()
   #endif
 
   return true;
-  
+
 }
 
 
@@ -508,7 +498,7 @@ bool XFEEDBACK_CONTROL::GetFeedbakText(XFEEDBACK_CODE code, XSTRING& text)
     }
 
   text = (*textcontainer);
-  
+
   return true;
 }
 
@@ -527,11 +517,5 @@ void XFEEDBACK_CONTROL::Clean()
 }
 
 
-
-
-
-
 #endif
-
-
 

@@ -13,10 +13,10 @@
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
 * the rights to use, copy, modify, merge, publish, distribute, sublicense, and/ or sell copies of the Software,
 * and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
-* 
+*
 * The above copyright notice and this permission notice shall be included in all copies or substantial portions of
 * the Software.
-* 
+*
 * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO
 * THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.IN NO EVENT SHALL THE
 * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
@@ -29,7 +29,6 @@
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
 #include "GEN_Defines.h"
-
 
 
 /*---- INCLUDES ------------------------------------------------------------------------------------------------------*/
@@ -48,16 +47,12 @@
 #include "Script.h"
 
 
-
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
 #include "GEN_Control.h"
 
 
-
-
 /*---- GENERAL VARIABLE ----------------------------------------------------------------------------------------------*/
-			
 
 
 /*---- CLASS MEMBERS -------------------------------------------------------------------------------------------------*/
@@ -117,7 +112,7 @@ bool SCRIPT_LIB_INPUTSIMULATE::AddLibraryFunctions(SCRIPT* script)
   script->AddLibraryFunction(this, NL("InpSim_Key_ClickByText"), Call_Key_ClickByText);
   script->AddLibraryFunction(this, NL("InpSim_Mouse_SetPos"), Call_Mouse_SetPos);
   script->AddLibraryFunction(this, NL("InpSim_Mouse_Click"), Call_Mouse_Click);
-      
+
   return true;
 }
 
@@ -169,16 +164,16 @@ void Call_Key_Press(SCRIPT_LIB* library, SCRIPT* script, XVECTOR<XVARIANT*>* par
     }
 
   int key = 0;
-  
+
   library->GetParamConverted(params->Get(0), key);
-  
+
   INPSIMULATE* inpsimulate = GEN_INPFACTORY.CreateSimulator();
   if(!inpsimulate)
     {
       (*returnvalue) = status;
       return;
     }
-  
+
   status = inpsimulate->Key_Press((XBYTE)key);
 
   GEN_INPFACTORY.DeleteSimulator(inpsimulate);
@@ -217,16 +212,16 @@ void Call_Key_UnPress(SCRIPT_LIB* library, SCRIPT* script, XVECTOR<XVARIANT*>* p
     }
 
   int key = 0;
-  
+
   library->GetParamConverted(params->Get(0), key);
-  
+
   INPSIMULATE* inpsimulate = GEN_INPFACTORY.CreateSimulator();
   if(!inpsimulate)
     {
       (*returnvalue) = status;
       return;
     }
-  
+
   status = inpsimulate->Key_UnPress((XBYTE)key);
 
   GEN_INPFACTORY.DeleteSimulator(inpsimulate);
@@ -269,14 +264,14 @@ void Call_Key_Click(SCRIPT_LIB* library, SCRIPT* script, XVECTOR<XVARIANT*>* par
 
   library->GetParamConverted(params->Get(0), key);
   library->GetParamConverted(params->Get(1), pressuretime);
-  
+
   INPSIMULATE* inpsimulate = GEN_INPFACTORY.CreateSimulator();
   if(!inpsimulate)
     {
       (*returnvalue) = status;
       return;
     }
-  
+
   status = inpsimulate->Key_Click((XBYTE)key, pressuretime);
 
   GEN_INPFACTORY.DeleteSimulator(inpsimulate);
@@ -321,14 +316,14 @@ void Call_Key_ClickByLiteral(SCRIPT_LIB* library, SCRIPT* script, XVECTOR<XVARIA
   int     pressuretime = 0;
 
   library->GetParamConverted(params->Get(1), pressuretime);
-    
+
   INPSIMULATE* inpsimulate = GEN_INPFACTORY.CreateSimulator();
   if(!inpsimulate)
     {
       (*returnvalue) = status;
       return;
     }
-  
+
   status = inpsimulate->Key_ClickByLiteral(literal.Get(), pressuretime);
 
   GEN_INPFACTORY.DeleteSimulator(inpsimulate);
@@ -449,14 +444,14 @@ void Call_Key_ClickByText(SCRIPT_LIB* library, SCRIPT* script, XVECTOR<XVARIANT*
   int     pressuretime = 0;
 
   library->GetParamConverted(params->Get(1), pressuretime);
-    
+
   INPSIMULATE* inpsimulate = GEN_INPFACTORY.CreateSimulator();
   if(!inpsimulate)
     {
       (*returnvalue) = status;
       return;
     }
-  
+
   status = inpsimulate->Key_ClickByText(text.Get(), pressuretime);
 
   GEN_INPFACTORY.DeleteSimulator(inpsimulate);
@@ -499,18 +494,18 @@ void Call_Mouse_SetPos(SCRIPT_LIB* library, SCRIPT* script, XVECTOR<XVARIANT*>* 
 
   library->GetParamConverted(params->Get(0), x);
   library->GetParamConverted(params->Get(1), y);
-  
+
   INPSIMULATE* inpsimulate = GEN_INPFACTORY.CreateSimulator();
   if(!inpsimulate)
     {
       (*returnvalue) = status;
       return;
     }
-  
+
   status = inpsimulate->Mouse_SetPos(x, y);
 
   GEN_INPFACTORY.DeleteSimulator(inpsimulate);
-  
+
   (*returnvalue) = status;
 }
 
@@ -556,14 +551,11 @@ void Call_Mouse_Click(SCRIPT_LIB* library, SCRIPT* script, XVECTOR<XVARIANT*>* p
       (*returnvalue) = status;
       return;
     }
-  
+
   status = inpsimulate->Mouse_Click(x, y);
 
   GEN_INPFACTORY.DeleteSimulator(inpsimulate);
-  
+
   (*returnvalue) = status;
 }
-
-
-
 

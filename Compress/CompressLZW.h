@@ -13,10 +13,10 @@
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
 * the rights to use, copy, modify, merge, publish, distribute, sublicense, and/ or sell copies of the Software,
 * and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
-* 
+*
 * The above copyright notice and this permission notice shall be included in all copies or substantial portions of
 * the Software.
-* 
+*
 * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO
 * THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.IN NO EVENT SHALL THE
 * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
@@ -37,7 +37,7 @@
 #define   LZW_MAX_TABLE_SIZE    4096
 #define   LZW_MAX_HASHSIZE      0x1000FF // (4096 << 8) + 0xFF
 
-#define   LZW_MAX_OVERCMP       1024       // A?adido por si la compresion es deficiente.
+#define   LZW_MAX_OVERCMP       1024       // Added in case compression is deficient.
 
 typedef struct tagLZW_STRING
 {
@@ -106,10 +106,5 @@ class COMPRESS_LZW : public COMPRESSBASE
 };
 
 
-
 /*---- INLINE FUNCTIONS + PROTOTYPES ---------------------------------------------------------------------------------*/
-
-
-
-
 

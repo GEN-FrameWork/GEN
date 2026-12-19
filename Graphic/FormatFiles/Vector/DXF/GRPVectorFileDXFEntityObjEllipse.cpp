@@ -13,10 +13,10 @@
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
 * the rights to use, copy, modify, merge, publish, distribute, sublicense, and/ or sell copies of the Software,
 * and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
-* 
+*
 * The above copyright notice and this permission notice shall be included in all copies or substantial portions of
 * the Software.
-* 
+*
 * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO
 * THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.IN NO EVENT SHALL THE
 * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
@@ -31,7 +31,6 @@
 #include "GEN_Defines.h"
 
 
-
 /*---- INCLUDES ------------------------------------------------------------------------------------------------------*/
 
 #include "GRPVectorFileDXFEntityObjEllipse.h"
@@ -39,16 +38,12 @@
 #include "GRPVectorFileDXFTextSectionEntities.h"
 
 
-
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
 #include "GEN_Control.h"
 
 
-
-
 /*---- GENERAL VARIABLE ----------------------------------------------------------------------------------------------*/
-
 
 
 /*---- CLASS MEMBERS -------------------------------------------------------------------------------------------------*/
@@ -161,7 +156,7 @@ bool GRPVECTORFILEDXFENTITYOBJELLIPSE::SetMajorAxis(GRPVECTORFILEDXFENTITYDEFPOI
 
   return true;
 }
-  
+
 
 /**-------------------------------------------------------------------------------------------------------------------
 * 
@@ -356,7 +351,7 @@ bool GRPVECTORFILEDXFENTITYOBJELLIPSE::ApplyData(GRPVECTORFILEDXFENTITY* entity)
     {
       center.SetZ((*value->GetData()));             
     }
-   
+
   value = GetDataValue(VFDXF_END_POINT_X , entity); 
   if(value) 
     {
@@ -374,7 +369,7 @@ bool GRPVECTORFILEDXFENTITYOBJELLIPSE::ApplyData(GRPVECTORFILEDXFENTITY* entity)
     {
       majoraxis.SetZ((*value->GetData()));  
     }  
-   
+
   value = GetDataValue(VFDXF_INI_PARAMETER, entity);
   if(value) 
     {
@@ -386,13 +381,13 @@ bool GRPVECTORFILEDXFENTITYOBJELLIPSE::ApplyData(GRPVECTORFILEDXFENTITY* entity)
     {
       endparameter = (*value->GetData());  
     }
- 
+
   value = GetDataValue( VFDXF_RADIOUS, entity); 
   if(value) 
     {
       radius =(*value->GetData());      
     }
-   
+
   value = GetDataValue(VFDXF_THICKNESS, entity);  
   if(value) 
     {
@@ -416,7 +411,7 @@ bool GRPVECTORFILEDXFENTITYOBJELLIPSE::ApplyData(GRPVECTORFILEDXFENTITY* entity)
     {
       dirextrusion.SetY((*value->GetData()));      
     }
-      
+
   return true;
 }
 
@@ -438,6 +433,4 @@ void GRPVECTORFILEDXFENTITYOBJELLIPSE::Clean()
 
   thickness= 0.0f;
 }
-
-
 

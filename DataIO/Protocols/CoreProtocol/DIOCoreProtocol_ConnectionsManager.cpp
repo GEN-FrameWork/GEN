@@ -13,10 +13,10 @@
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
 * the rights to use, copy, modify, merge, publish, distribute, sublicense, and/ or sell copies of the Software,
 * and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
-* 
+*
 * The above copyright notice and this permission notice shall be included in all copies or substantial portions of
 * the Software.
-* 
+*
 * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO
 * THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.IN NO EVENT SHALL THE
 * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
@@ -29,7 +29,6 @@
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
 #include "GEN_Defines.h"
-
 
 
 /*---- INCLUDES ------------------------------------------------------------------------------------------------------*/
@@ -61,21 +60,15 @@
 #include "HashSHA2.h"
 
 
-
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
 #include "GEN_Control.h"
 
 
-
-
 /*---- GENERAL VARIABLE ----------------------------------------------------------------------------------------------*/
 
 
-
 /*---- CLASS MEMBERS -------------------------------------------------------------------------------------------------*/
-
-
 
 
 /**-------------------------------------------------------------------------------------------------------------------
@@ -90,7 +83,7 @@ DIOCOREPROTOCOL_CONNECTIONSMANAGER::DIOCOREPROTOCOL_CONNECTIONSMANAGER()
   Clean(); 
 
   diostreams.SetIsMulti(false);
-  
+
   RegisterEvent(DIOCOREPROTOCOL_CONNECTIONSMANAGER_XEVENT_TYPE_CREATECONNECTION);
   RegisterEvent(DIOCOREPROTOCOL_CONNECTIONSMANAGER_XEVENT_TYPE_READMSG);
   RegisterEvent(DIOCOREPROTOCOL_CONNECTIONSMANAGER_XEVENT_TYPE_COMMANDRESPONSE);
@@ -150,7 +143,7 @@ bool DIOCOREPROTOCOL_CONNECTIONSMANAGER::Ini()
         {      
           SubscribeEvent(DIOSTREAM_XEVENT_TYPE_CONNECTED    , diostream);
           SubscribeEvent(DIOSTREAM_XEVENT_TYPE_DISCONNECTED , diostream);
-  
+
           // Non-blocking startup: do not fail Ini if the port/peer is down.
           // Application (NetConn) retries via DIOSTREAM Close/Open.
           if(diostream->Open())
@@ -209,7 +202,7 @@ bool DIOCOREPROTOCOL_CONNECTIONSMANAGER::Ini()
             }
         }      
     }
-    
+
 
   End();
 
@@ -301,7 +294,7 @@ bool DIOCOREPROTOCOL_CONNECTIONSMANAGER::End()
           connection->SetEvent(DIOCOREPROTOCOL_CONNECTION_XFSMEVENT_DISCONNECTED);
         }
     }
-  
+
   Connections_DeleteAll();
 
   if(connections_delete_xmutex)
@@ -323,11 +316,11 @@ bool DIOCOREPROTOCOL_CONNECTIONSMANAGER::End()
         {        
           UnSubscribeEvent(DIOSTREAM_XEVENT_TYPE_CONNECTED    , diostream);
           UnSubscribeEvent(DIOSTREAM_XEVENT_TYPE_DISCONNECTED , diostream);
-  
+
           diostream->Close();          
         }
     }
-  
+
   return true;
 }
 
@@ -436,7 +429,7 @@ bool DIOCOREPROTOCOL_CONNECTIONSMANAGER::DIOStream_DeleteAll()
 
   diostreams.DeleteKeyContents();
   diostreams.DeleteElementContents();
-  
+
   diostreams.DeleteAll();
 
   return true;
@@ -736,7 +729,7 @@ DIOCOREPROTOCOL_CONNECTION* DIOCOREPROTOCOL_CONNECTIONSMANAGER::Connections_Get(
     }
 
   connection = connections.Get(index);
-  
+
   if(connections_delete_xmutex)
     {
       connections_delete_xmutex->UnLock();
@@ -776,7 +769,7 @@ bool DIOCOREPROTOCOL_CONNECTIONSMANAGER::Connections_Delete(DIOCOREPROTOCOL_CONN
     {
       connections_delete_xmutex->UnLock();
     }
-  
+
   return true;
 }
 
@@ -864,8 +857,8 @@ bool DIOCOREPROTOCOL_CONNECTIONSMANAGER::Connections_DeleteAll()
     {
       connections_delete_xmutex->Lock();
     }
-  
- 
+
+
   int index = 0;
 
   do{ DIOCOREPROTOCOL_CONNECTION* connection = connections.Get(index);
@@ -911,12 +904,12 @@ bool DIOCOREPROTOCOL_CONNECTIONSMANAGER::CreateIDMachine(XUUID& ID)
   ID.Empty();
 
   GEN_XSYSTEM.GetOperativeSystemID(origin);
-  
+
   origin.AddFormat(NL(" %s"), GEN_XSYSTEM.GetBIOSSerialNumber()->Get());
   origin.AddFormat(NL(" %s"), GEN_XSYSTEM.GetCPUSerialNumber()->Get());
 
   origin.ConvertToUTF8(originbuffer);
-    
+
   sha2 = GEN_NEW HASHSHA2(HASHSHA2TYPE_256);
   if(!sha2)
     {
@@ -957,7 +950,7 @@ bool DIOCOREPROTOCOL_CONNECTIONSMANAGER::CreateIDMachine(XUUID& ID)
 
   return true;
 }
-         
+
 
 /**-------------------------------------------------------------------------------------------------------------------
 * 
@@ -988,14 +981,14 @@ bool DIOCOREPROTOCOL_CONNECTIONSMANAGER::Connections_ReadMessages()
                   if(messages)
                     {
                       int indexmsg = 0;
-   
+
                       while(indexmsg < messages->GetAll()->GetSize())
                         {
                           DIOCOREPROTOCOL_MESSAGE* message[2] = { NULL, NULL };
 
                           message[0] = messages->GetAll()->GetKey(indexmsg);
                           message[1] = messages->GetAll()->GetElement(indexmsg);
-                          
+
                           if(message[0])
                             {
                               if(!message[0]->IsConsumed())
@@ -1019,7 +1012,7 @@ bool DIOCOREPROTOCOL_CONNECTIONSMANAGER::Connections_ReadMessages()
                                                                                                   // messages->ShowDebug(connection->IsServer());                                                                                              
                                                                                                   break;
 
-                                          
+
                                           case DIOCOREPROTOCOL_HEADER_OPERATION_UPDATECLASS     : if(Received_AllUpdateClassMessages(connection, message[0]))
                                                                                                     {                                                                                                       
                                                                                                       message[1] = messages->GetAll()->GetElement(indexmsg);                                                                                     
@@ -1085,22 +1078,22 @@ bool DIOCOREPROTOCOL_CONNECTIONSMANAGER::Connections_ReadMessages()
                                     }
                                 }
                             }
-                             
+
                           indexmsg++;
                         }                                      
                     }
                 }
             }
-            
+
           index++;
         }
 
     } while(index < connections.GetSize());
 
-   
+
   // -----------------------------------------------------------------------------------------------
   // Delete consumed messages
-                      
+
   index = 0;
 
   do{ DIOCOREPROTOCOL_CONNECTION* connection = connections.Get(index);
@@ -1121,7 +1114,7 @@ bool DIOCOREPROTOCOL_CONNECTIONSMANAGER::Connections_ReadMessages()
     } while(index < connections.GetSize());
 
   // -----------------------------------------------------------------------------------------------
-  
+
   return true;
 }
 
@@ -1162,10 +1155,10 @@ bool DIOCOREPROTOCOL_CONNECTIONSMANAGER::Received_AllCommandMessages(DIOCOREPROT
     }
 
   connection->Mutex_Activate(connection->GetInsideCommandMutex(), true);
-  
+
   bool managermessage = false;
   bool status         = false;
-    
+
   if(!managermessage)
     {   
       if(!message->GetHeader()->GetOperationParam()->Compare(protocol->Commands_Get(DIOCOREPROTOCOL_COMMAND_TYPE_HEARTBEAT), true))
@@ -1174,7 +1167,7 @@ bool DIOCOREPROTOCOL_CONNECTIONSMANAGER::Received_AllCommandMessages(DIOCOREPROT
 
           connection->SetHeartBetsCounter(0);    
           connection->SetEvent(DIOCOREPROTOCOL_CONNECTION_XFSMEVENT_READY);
-      
+
           status = connection->Command_Do(message->GetHeader()->GetIDMessage(), DIOCOREPROTOCOL_COMMAND_TYPE_HEARTBEAT);
           if(status)
             {
@@ -1182,7 +1175,7 @@ bool DIOCOREPROTOCOL_CONNECTIONSMANAGER::Received_AllCommandMessages(DIOCOREPROT
             }
         }
     }
-  
+
   if(!managermessage)
     {     
       if(!message->GetHeader()->GetOperationParam()->Compare(protocol->Commands_Get(DIOCOREPROTOCOL_COMMAND_TYPE_DISCONNECT), true))
@@ -1195,7 +1188,7 @@ bool DIOCOREPROTOCOL_CONNECTIONSMANAGER::Received_AllCommandMessages(DIOCOREPROT
             }                      
         }
     }
-  
+
   if(!managermessage)
     {
       status = Received_AdditionalCommandMessages(connection, message);
@@ -1250,7 +1243,7 @@ bool DIOCOREPROTOCOL_CONNECTIONSMANAGER::Received_AdditionalCommandMessages(DIOC
           DIOCOREPROTOCOL_CONNECTIONSMANAGER_XEVENT xevent(this, DIOCOREPROTOCOL_CONNECTIONSMANAGER_XEVENT_TYPE_COMMANDRESPONSE);
           xevent.SetConnection(connection);
           xevent.SetMsg(message);
-                      
+
           status = PostEvent(&xevent);  
 
           message->SetIsConsumed(true);     
@@ -1317,7 +1310,7 @@ bool DIOCOREPROTOCOL_CONNECTIONSMANAGER::Received_AllUpdateClassMessages(DIOCORE
     {
       return false;
     }
-  
+
   bool managermessage = false;
   bool status         = false;
 
@@ -1364,7 +1357,7 @@ bool DIOCOREPROTOCOL_CONNECTIONSMANAGER::Received_AllUpdateClassMessages(DIOCORE
     {
       status = true;
     }
- 
+
   return status;
 }
 
@@ -1394,13 +1387,13 @@ bool DIOCOREPROTOCOL_CONNECTIONSMANAGER::Received_AdditionalUpdateClassMessages(
     {
       return false;
     }
- 
+
   if(message->GetHeader()->GetOperation() == DIOCOREPROTOCOL_HEADER_OPERATION_UPDATECLASS)
     {
       DIOCOREPROTOCOL_CONNECTIONSMANAGER_XEVENT xevent(this, DIOCOREPROTOCOL_CONNECTIONSMANAGER_XEVENT_TYPE_UPDATECLASS);
       xevent.SetConnection(connection);
       xevent.SetMsg(message);
-                      
+
       status = PostEvent(&xevent);       
 
       message->SetIsConsumed(true);
@@ -1460,7 +1453,7 @@ bool DIOCOREPROTOCOL_CONNECTIONSMANAGER::Received_AllAskUpdateClassMessages(DIOC
     {
       return false;
     }
-  
+
   bool managermessage = false;
   bool status         = false;
 
@@ -1498,7 +1491,7 @@ bool DIOCOREPROTOCOL_CONNECTIONSMANAGER::Received_AllAskUpdateClassMessages(DIOC
     {
       status = true;
     }
- 
+
   return status;
 }
 
@@ -1528,13 +1521,13 @@ bool DIOCOREPROTOCOL_CONNECTIONSMANAGER::Received_AdditionalAskUpdateClassMessag
     {
       return false;
     }
- 
+
   if(message->GetHeader()->GetOperation() == DIOCOREPROTOCOL_HEADER_OPERATION_ASKUPDATECLASS)
     {
       DIOCOREPROTOCOL_CONNECTIONSMANAGER_XEVENT xevent(this, DIOCOREPROTOCOL_CONNECTIONSMANAGER_XEVENT_TYPE_ASKUPDATECLASS);
       xevent.SetConnection(connection);
       xevent.SetMsg(message);
-                      
+
       status = PostEvent(&xevent);       
 
       message->SetIsConsumed(true);
@@ -1905,7 +1898,7 @@ void DIOCOREPROTOCOL_CONNECTIONSMANAGER::ThreadFileAskResponse(void* param)
       connectionsmanager->fileask_response_xthread->Wait(50);
     }
 }
-#endif /* DIO_COREPROTOCOL_FILETRANSFER_ACTIVE */
+#endif // DIO_COREPROTOCOL_FILETRANSFER_ACTIVE
 
 
 #ifdef DIO_COREPROTOCOL_MEDIAFRAME_ACTIVE
@@ -1951,7 +1944,7 @@ bool DIOCOREPROTOCOL_CONNECTIONSMANAGER::Received_AllFrameSendMessages(DIOCOREPR
 
   return true;
 }
-#endif /* DIO_COREPROTOCOL_MEDIAFRAME_ACTIVE */
+#endif // DIO_COREPROTOCOL_MEDIAFRAME_ACTIVE
 
 
 /**-------------------------------------------------------------------------------------------------------------------
@@ -1973,7 +1966,7 @@ bool DIOCOREPROTOCOL_CONNECTIONSMANAGER::GenerateResponseUpdateClass(XFILEJSON& 
 
   xfileJSON.DeleteAllLines();
   xfileJSON.DeleteAllObjects();
-         
+
   root = xfileJSON.GetRoot();
   if(!root)
     {
@@ -2017,7 +2010,7 @@ bool DIOCOREPROTOCOL_CONNECTIONSMANAGER::ManagerUpdateClasses()
     {
       updateclass_xmutex->Lock();
     }
- 
+
   for(int c=0; c<connections.GetSize(); c++)
     {  
       DIOCOREPROTOCOL_CONNECTION* connection = connections.Get(c);
@@ -2027,7 +2020,7 @@ bool DIOCOREPROTOCOL_CONNECTIONSMANAGER::ManagerUpdateClasses()
             {       
               continue;
             }
-            
+
           DIOCOREPROTOCOL* protocol = connection->GetCoreProtocol();
           if(!protocol)
             {    
@@ -2046,7 +2039,7 @@ bool DIOCOREPROTOCOL_CONNECTIONSMANAGER::ManagerUpdateClasses()
             }
 
           bool initials_failed = false;
-                                    
+
           for(XDWORD d=0; d<protocol->UpdateClass_GetAll()->GetSize(); d++)
             {
               bool needtoupdate = false;
@@ -2056,7 +2049,7 @@ bool DIOCOREPROTOCOL_CONNECTIONSMANAGER::ManagerUpdateClasses()
                 {                  
                   continue;        
                 }
-          
+
               if(!connection->CompletedInitialUpdateClasses() && updateclass->RequieredInitialUpdate())
                 {
                   updateclass->GetClassPtr()->HasBeenChanged();
@@ -2091,7 +2084,7 @@ bool DIOCOREPROTOCOL_CONNECTIONSMANAGER::ManagerUpdateClasses()
                         }
                     } 
                 }
-                                         
+
               if(needtoupdate)
                 {                                                             
                   bool   status;
@@ -2103,9 +2096,9 @@ bool DIOCOREPROTOCOL_CONNECTIONSMANAGER::ManagerUpdateClasses()
                     {
                       rpctimeout = 5;
                     }
-                       
+
                   status = connection->UpdateClass_Do(updateclass->GetClassName()->Get(), updateclass->GetClassPtr(), connection->Channel_ResolveRpcTimeout(rpctimeout));                                   
-                                                 
+
                   if(status)
                     {                      
                       updateclass->GetTimerLastUpdate()->Reset();
@@ -2131,7 +2124,7 @@ bool DIOCOREPROTOCOL_CONNECTIONSMANAGER::ManagerUpdateClasses()
     {
       updateclass_xmutex->UnLock();
     }
-  
+
   return true;
 }
 
@@ -2202,7 +2195,7 @@ bool DIOCOREPROTOCOL_CONNECTIONSMANAGER::ManagerHeartBet()
     }
 
   int index = 0;
-  
+
   do{ DIOCOREPROTOCOL_CONNECTION* connection = connections.Get(index);
       if(connection)  
         {                           
@@ -2228,7 +2221,7 @@ bool DIOCOREPROTOCOL_CONNECTIONSMANAGER::ManagerHeartBet()
                         {
                           XBUFFER result;
                           bool    status;
-                                                   
+
                           status = connection->Heartbeat_Do(result, connection->Channel_ResolveRpcTimeout(GetProtocolCFG()->GetTimeOutNoResponse())); 
 
                           if(connection->GetHeartBetsCounter() >= protocol->GetProtocolCFG()->GetNTrysToCheckConnection())
@@ -2240,7 +2233,7 @@ bool DIOCOREPROTOCOL_CONNECTIONSMANAGER::ManagerHeartBet()
                             {
                               connection->SetEvent(DIOCOREPROTOCOL_CONNECTION_XFSMEVENT_INSTABILITY);   
                             }
-                      
+
                           if(GetProtocolCFG()->GetIsServer())
                             { 
                               if(!status)                            
@@ -2255,7 +2248,7 @@ bool DIOCOREPROTOCOL_CONNECTIONSMANAGER::ManagerHeartBet()
                 }
                }
             }
-                      
+
           index++;
         }
 
@@ -2350,7 +2343,7 @@ void DIOCOREPROTOCOL_CONNECTIONSMANAGER::HandleEvent_DIOStream(DIOSTREAM_XEVENT*
                                                     if(connection)
                                                       {                                                        
                                                         connection->SetEvent(DIOCOREPROTOCOL_CONNECTION_XFSMEVENT_DISCONNECTED);                                                                                                             
-                                                      
+
                                                         UnSubscribeEvent(DIOCOREPROTOCOL_CONNECTIONSMANAGER_XEVENT_TYPE_CREATECONNECTION, this);
                                                         UnSubscribeEvent(DIOCOREPROTOCOL_CONNECTIONSMANAGER_XEVENT_TYPE_STATUSCHANGE    , connection);
                                                         UnSubscribeEvent(DIOCOREPROTOCOL_CONNECTIONSMANAGER_XEVENT_TYPE_READMSG         , this);
@@ -2464,7 +2457,7 @@ void DIOCOREPROTOCOL_CONNECTIONSMANAGER::ThreadConnections(void* param)
             }  
         }
     } 
-   
+
   for(XDWORD c=0; c<connectionsmanager->Connections_GetAll()->GetSize(); c++)
     {
       DIOCOREPROTOCOL_CONNECTION* connection = connectionsmanager->Connections_GetAll()->Get(c);
@@ -2578,7 +2571,7 @@ void DIOCOREPROTOCOL_CONNECTIONSMANAGER::ThreadConnections(void* param)
 
                                                                default      : break;                                           
                         }
-                                    
+
                         }
 
                       if(status)
@@ -2594,7 +2587,7 @@ void DIOCOREPROTOCOL_CONNECTIONSMANAGER::ThreadConnections(void* param)
                           xevent.SetActualStatus(connection->Status_Get());                      
                           xevent.SetNextStatus(DIOCOREPROTOCOL_CONNECTION_STATUS_NONE);
                           xevent.SetMsg(message);
- 
+
                           connectionsmanager->PostEvent(&xevent);    
 
                           connection->GetXTimerWithoutConnexion()->Reset();                                                     
@@ -2609,7 +2602,7 @@ void DIOCOREPROTOCOL_CONNECTIONSMANAGER::ThreadConnections(void* param)
             }            
         }      
     }
- 
+
   connectionsmanager->Connections_ReadMessages();  
 }
 
@@ -2635,7 +2628,7 @@ void DIOCOREPROTOCOL_CONNECTIONSMANAGER::ThreadUpdateConnection(void* param)
     {
       return;
     }
-   
+
   for(XDWORD c=0; c<connectionsmanager->Connections_GetAll()->GetSize(); c++)
     {
       DIOCOREPROTOCOL_CONNECTION* connection = connectionsmanager->Connections_GetAll()->Get(c);
@@ -2676,7 +2669,7 @@ void DIOCOREPROTOCOL_CONNECTIONSMANAGER::ThreadAutomaticOperations(void* param)
   connectionsmanager->ManagerTimeSync();
 
   connectionsmanager->ManagerUpdateClasses();
-   
+
   connectionsmanager->ManagerHeartBet();  
 
   connectionsmanager->Connections_DeleteAllDisconnected();  
@@ -2701,7 +2694,7 @@ void DIOCOREPROTOCOL_CONNECTIONSMANAGER::Clean()
 
   connections_xthread         = NULL;
   connection_update_xthread   = NULL;
- 
+
   automaticoperations_xthread = NULL;
 
   #ifdef DIO_COREPROTOCOL_FILETRANSFER_ACTIVE
@@ -2711,7 +2704,4 @@ void DIOCOREPROTOCOL_CONNECTIONSMANAGER::Clean()
   fileask_response_pending    = false;
   #endif
 }
-
-
-
 

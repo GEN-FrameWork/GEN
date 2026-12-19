@@ -1,13 +1,13 @@
 /**-------------------------------------------------------------------------------------------------------------------
-*
+* 
 * @file       DIOSTM32Factory.cpp
-*
+* 
 * @class      DIOSTM32FACTORY
 * @brief      Data Input/Output STM32 class
 * @ingroup    PLATFORM_STM32
-*
+* 
 * @copyright  EndoraSoft. All rights reserved.
-*
+* 
 * @cond
 * Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
@@ -23,7 +23,7 @@
 * TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 * SOFTWARE.
 * @endcond
-*
+* 
 * --------------------------------------------------------------------------------------------------------------------*/
 
 /*---- PRECOMPILATION CONTROL ----------------------------------------------------------------------------------------*/
@@ -66,7 +66,6 @@
 /*---- GENERAL VARIABLE ----------------------------------------------------------------------------------------------*/
 
 /*---- CLASS MEMBERS -------------------------------------------------------------------------------------------------*/
-
 
 
 #ifdef ANYTYPEOFDIOSTREAMIO
@@ -145,7 +144,6 @@ bool DIOSTM32FACTORY::DeleteStreamIO(DIOSTREAM* diostream)
 }
 
 
-
 #ifdef DIO_LEDNEOPIXELWS2812B_ACTIVE 
 
 /**-------------------------------------------------------------------------------------------------------------------
@@ -179,19 +177,15 @@ DIOLEDNEOPIXELWS2812B* DIOSTM32FACTORY::CreateLedNeopixelWS2812B()
 bool DIOSTM32FACTORY::DeleteLedNeopixelWS2812B(DIOLEDNEOPIXELWS2812B* ledneopixelws2812b)
 {
   if(!ledneopixelws2812b) return false;
-  
+
   GEN_DELETE ledneopixelws2812b;
   ledneopixelws2812b = NULL;
-  
+
   return true;
 }
 
 
 #endif
-
-
-
-
 
 
 #endif

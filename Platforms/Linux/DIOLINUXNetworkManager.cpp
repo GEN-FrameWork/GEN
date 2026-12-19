@@ -13,10 +13,10 @@
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
 * the rights to use, copy, modify, merge, publish, distribute, sublicense, and/ or sell copies of the Software,
 * and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
-* 
+*
 * The above copyright notice and this permission notice shall be included in all copies or substantial portions of
 * the Software.
-* 
+*
 * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO
 * THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.IN NO EVENT SHALL THE
 * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
@@ -31,7 +31,6 @@
 #include "GEN_Defines.h"
 
 
-
 /*---- INCLUDES ------------------------------------------------------------------------------------------------------*/
 
 #include "DIOLINUXNetworkManager.h"
@@ -44,16 +43,12 @@
 #include "DIOLINUXDBus.h"
 
 
-
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
 #include "GEN_Control.h"
 
 
-
-
 /*---- GENERAL VARIABLE ----------------------------------------------------------------------------------------------*/
-
 
 
 /*---- CLASS MEMBERS -------------------------------------------------------------------------------------------------*/
@@ -148,11 +143,11 @@ bool DIOLINUXNETWORKMANAGER::Enable(bool on)
       DIOLINUXDBUS_ARGUMENTS arguments(true, &message);
 
       arguments.Append(on);
-      
+
       status = dbus->CallMethod(message, reply);                       
       if(status) 
         {
-          
+
         }   
 
       reply.Delete();
@@ -199,7 +194,7 @@ DIOLINUXNETWORKMANAGER_STATE DIOLINUXNETWORKMANAGER::GetConnectionState()
       if(status) 
         {
           XDWORD result = 0;
-      
+
           reply.GetResult(result);
 
           switch(result)
@@ -300,21 +295,18 @@ bool DIOLINUXNETWORKMANAGER::GetDevices(XVECTOR<DIOSTREAMDEVICEIP*>& devices)
             //case NM_DEVICE_TYPE_MACSE         : // a MACsec interface
             //case NM_DEVICE_TYPE_DUMMY         : // a dummy interface                                                  
                                                   break;
-              /*    
-              case NM_DEVICE_TYPE_PPP           : // a PPP interface
-                                                  deviceIP->SetIPType(DIOSTREAMIPDEVICE_TYPE_PPP);
-                                                  break;
-                  
-              case NM_DEVICE_TYPE_OVS_INTERFACE : // a Open vSwitch interface
-              case NM_DEVICE_TYPE_OVS_PORT      : // a Open vSwitch port
-              case NM_DEVICE_TYPE_OVS_BRIDGE    : // a Open vSwitch bridge
-              case NM_DEVICE_TYPE_WPAN          : // a IEEE 802.15.4 (WPAN) MAC Layer Device
-              case NM_DEVICE_TYPE_6LOWPAN       : // 6LoWPAN interface
-              case NM_DEVICE_TYPE_WIREGUARD     : // a WireGuard interface
-              case NM_DEVICE_TYPE_WIFI_P2P      : // an 802.11 Wi-Fi P2P device. Since: 1.16.
-              case NM_DEVICE_TYPE_VRF           : // A VRF (Virtual Routing and Forwarding) interface. Since: 1.24.
-                                                  break;
-              */
+              // case NM_DEVICE_TYPE_PPP           : // a PPP interface
+              // deviceIP->SetIPType(DIOSTREAMIPDEVICE_TYPE_PPP);
+              // break;
+              // case NM_DEVICE_TYPE_OVS_INTERFACE : // a Open vSwitch interface
+              // case NM_DEVICE_TYPE_OVS_PORT      : // a Open vSwitch port
+              // case NM_DEVICE_TYPE_OVS_BRIDGE    : // a Open vSwitch bridge
+              // case NM_DEVICE_TYPE_WPAN          : // a IEEE 802.15.4 (WPAN) MAC Layer Device
+              // case NM_DEVICE_TYPE_6LOWPAN       : // 6LoWPAN interface
+              // case NM_DEVICE_TYPE_WIREGUARD     : // a WireGuard interface
+              // case NM_DEVICE_TYPE_WIFI_P2P      : // an 802.11 Wi-Fi P2P device. Since: 1.16.
+              // case NM_DEVICE_TYPE_VRF           : // A VRF (Virtual Routing and Forwarding) interface. Since: 1.24.
+              // break;
                                    default      : break; 
             }
 
@@ -326,9 +318,7 @@ bool DIOLINUXNETWORKMANAGER::GetDevices(XVECTOR<DIOSTREAMDEVICEIP*>& devices)
           GetProperty(DIOLINUXNETWORKMANAGER_DEFAULT_DBUS_IFACE_DEVICE, pathdevices.Get(c)->Get(), NL("Udi") , value);  
           value.ToString(valuestr);
           deviceIP->GetResource()->Set(valuestr.Get());
-        
 
-      
 
           GetProperty(DIOLINUXNETWORKMANAGER_DEFAULT_DBUS_IFACE_DEVICE, pathdevices.Get(c)->Get(), NL("Ip4Config") , value);  
           value.ToString(valuestr);
@@ -338,7 +328,7 @@ bool DIOLINUXNETWORKMANAGER::GetDevices(XVECTOR<DIOSTREAMDEVICEIP*>& devices)
           devices.Add(deviceIP);
         }          
     }       
-      
+
   pathdevices.DeleteContents();
   pathdevices.DeleteAll();
 
@@ -454,7 +444,7 @@ bool DIOLINUXNETWORKMANAGER::GetDevicePathList(XVECTOR<XSTRING*>& pathdevices)
         {
           XTRACE_PRINTCOLOR(XTRACE_COLOR_RED, NL("[DBUS] Error get result ..."));    
         } 
-                  
+
       reply.Delete();
     }   
 
@@ -483,12 +473,12 @@ bool DIOLINUXNETWORKMANAGER::GetProperty(XCHAR* iface, XCHAR* pathdevice, XCHAR*
   DIOLINUXDBUS_MESSAGE  message;  
   DIOLINUXDBUS_MESSAGE  reply; 
   bool                  status  = false;
-  
+
   message.GetDestination()->Set(DIOLINUXNETWORKMANAGER_DEFAULT_DBUS_DESTINATION);
   message.GetPath()->Set(pathdevice);
   message.GetIFace()->Set(DIOLINUXDBUS_IFACE_PROPERTIES);
   message.GetMethod()->Set("Get");
- 
+
   status = message.Create();
   if(status) 
     {  
@@ -496,7 +486,7 @@ bool DIOLINUXNETWORKMANAGER::GetProperty(XCHAR* iface, XCHAR* pathdevice, XCHAR*
 
       arg_in.AppendIterator(iface);
       arg_in.AppendIterator(propertyname);
-      
+
       status = dbus->CallMethod(message, reply);                       
       if(status)
         {    
@@ -509,14 +499,14 @@ bool DIOLINUXNETWORKMANAGER::GetProperty(XCHAR* iface, XCHAR* pathdevice, XCHAR*
           switch(result.GetType())
             {
               case XVARIANT_TYPE_NULL           : break;
-                
+
               case XVARIANT_TYPE_INTEGER        : { XDWORD value;
                                                     value = (XDWORD)result;
 
                                                     XTRACE_PRINTCOLOR(XTRACE_COLOR_BLUE, NL("Property INTEGER : %08X"), value);      
                                                   } 
                                                   break;
-                                                  
+
               case XVARIANT_TYPE_DOUBLEINTEGER  :
               case XVARIANT_TYPE_FLOAT          :
               case XVARIANT_TYPE_DOUBLE         : break;
@@ -538,7 +528,7 @@ bool DIOLINUXNETWORKMANAGER::GetProperty(XCHAR* iface, XCHAR* pathdevice, XCHAR*
             }           
 
           //--------------------------------------------------------------------
-            
+
         }
     }
 
@@ -586,7 +576,7 @@ void DIOLINUXNETWORKMANAGER::HandleEvent_Signal(DIOLINUXDBUS_XEVENT* event)
 void DIOLINUXNETWORKMANAGER::HandleEvent(XEVENT* xevent)
 {
   if(!xevent) return;
-  
+
   switch(xevent->GetEventFamily())
     {
       case XEVENT_TYPE_LINUX_DBUS      : { DIOLINUXDBUS_XEVENT* event = (DIOLINUXDBUS_XEVENT*)xevent;
@@ -597,11 +587,11 @@ void DIOLINUXNETWORKMANAGER::HandleEvent(XEVENT* xevent)
                                          break;
 
                           default      : break; 
-      
+
     }
 }
 
-  
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         void DIOLINUXNETWORKMANAGER::Clean()
@@ -617,8 +607,4 @@ void DIOLINUXNETWORKMANAGER::Clean()
   dbus_destination.Empty();
   dbus_path.Empty();
 }
-
-
-
-
 

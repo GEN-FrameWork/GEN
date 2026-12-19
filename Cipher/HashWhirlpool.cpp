@@ -13,10 +13,10 @@
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
 * the rights to use, copy, modify, merge, publish, distribute, sublicense, and/ or sell copies of the Software,
 * and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
-* 
+*
 * The above copyright notice and this permission notice shall be included in all copies or substantial portions of
 * the Software.
-* 
+*
 * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO
 * THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.IN NO EVENT SHALL THE
 * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
@@ -31,7 +31,6 @@
 #include "GEN_Defines.h"
 
 
-
 /*---- INCLUDES ------------------------------------------------------------------------------------------------------*/
 
 #include "HashWhirlpool.h"
@@ -41,12 +40,9 @@
 #include "XBuffer.h"
 
 
-
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
 #include "GEN_Control.h"
-
-
 
 
 /*---- GENERAL VARIABLE ----------------------------------------------------------------------------------------------*/
@@ -614,7 +610,6 @@ XQWORD HASHWHIRLPOOL::rc[HASHWHIRLPOOL_ROUNDS+1]  = { LL(0x0000000000000000),
                                                     };
 
 
-
 /*---- CLASS MEMBERS -------------------------------------------------------------------------------------------------*/
 
 
@@ -943,11 +938,11 @@ void HASHWHIRLPOOL::Ini(WHIRLPOOL* structpointer)
   memset(structpointer->bitlength, 0, 32);
 
   structpointer->bufferbits = structpointer->bufferpos = 0;
-  structpointer->buffer[0] = 0; /* it's only necessary to cleanup buffer[bufferPos] */
+  structpointer->buffer[0] = 0; // it's only necessary to cleanup buffer[bufferPos]
 
   for(i=0; i<8; i++)
     {
-      structpointer->hash[i] = 0L; /* initial value */
+      structpointer->hash[i] = 0L; // initial value
     }
 }
 
@@ -965,9 +960,9 @@ void HASHWHIRLPOOL::Ini(WHIRLPOOL* structpointer)
 * --------------------------------------------------------------------------------------------------------------------*/
 void HASHWHIRLPOOL::Add(XBYTE* source, XDWORD sourceBits, WHIRLPOOL* structpointer)
 {
-  int     sourcePos    = 0; /* index of leftmost source XBYTE containing data (1 to 8 bits). */
-  int     sourceGap    = (8 - ((int)sourceBits & 7)) & 7; /* space on source[sourcePos]. */
-  int     bufferRem    = structpointer->bufferbits & 7; /* occupied bits on buffer[bufferPos]. */
+  int     sourcePos    = 0; // index of leftmost source XBYTE containing data (1 to 8 bits).
+  int     sourceGap    = (8 - ((int)sourceBits & 7)) & 7; // space on source[sourcePos].
+  int     bufferRem    = structpointer->bufferbits & 7; // occupied bits on buffer[bufferPos].
   int     i;
   XDWORD  b;
   XDWORD  carry;
@@ -1001,7 +996,7 @@ void HASHWHIRLPOOL::Add(XBYTE* source, XDWORD sourceBits, WHIRLPOOL* structpoint
       // process this byte:
 
       buffer[bufferPos++] |= (XBYTE)(b >> bufferRem);
-      bufferBits += 8 - bufferRem; /* bufferBits = 8*bufferPos; */
+      bufferBits += 8 - bufferRem; // bufferBits = 8*bufferPos;
 
       if(bufferBits == HASHWHIRLPOOL_DIGESTBITS)
         {
@@ -1027,7 +1022,7 @@ void HASHWHIRLPOOL::Add(XBYTE* source, XDWORD sourceBits, WHIRLPOOL* structpoint
 
   if(sourceBits > 0)
     {
-       b = (source[sourcePos] << sourceGap) & 0xff; /* bits are left-justified on b. */
+       b = (source[sourcePos] << sourceGap) & 0xff; // bits are left-justified on b.
 
        // process the remaining bits:
 
@@ -1095,7 +1090,7 @@ void HASHWHIRLPOOL::End(WHIRLPOOL* structpointer, XBYTE* result)
   // append a '1'-bit:
 
   buffer[bufferPos] |= 0x80U >> (bufferBits & 7);
-  bufferPos++; /* all remaining bits on the current XBYTE are set to zero. */
+  bufferPos++; // all remaining bits on the current XBYTE are set to zero.
 
   // pad with zero bits to complete (N*WBLOCKBITS - LENGTHBITS) bits:
 
@@ -1162,6 +1157,4 @@ void HASHWHIRLPOOL::Clean()
 {
 
 }
-
-
 

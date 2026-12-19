@@ -3,7 +3,7 @@
 * @file       DIOLINUXGPIO.cpp
 * 
 * @class      DIOLINUXGPIO
-* @brief      LINUX Data Input/Output GPIO (General Purpose Input/Output) 
+* @brief      LINUX Data Input/Output GPIO (General Purpose Input/Output)
 * @ingroup    PLATFORM_LINUX
 * 
 * @copyright  EndoraSoft. All rights reserved.
@@ -13,10 +13,10 @@
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
 * the rights to use, copy, modify, merge, publish, distribute, sublicense, and/ or sell copies of the Software,
 * and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
-* 
+*
 * The above copyright notice and this permission notice shall be included in all copies or substantial portions of
 * the Software.
-* 
+*
 * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO
 * THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.IN NO EVENT SHALL THE
 * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
@@ -29,7 +29,6 @@
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
 #include "GEN_Defines.h"
-
 
 
 /*---- INCLUDES ------------------------------------------------------------------------------------------------------*/
@@ -52,16 +51,12 @@
 #include "XFile.h"
 
 
-
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
 #include "GEN_Control.h"
 
 
-
-
 /*---- GENERAL VARIABLE ----------------------------------------------------------------------------------------------*/
-
 
 
 /*---- CLASS MEMBERS -------------------------------------------------------------------------------------------------*/
@@ -107,7 +102,7 @@ bool DIOLINUXGPIO::Ini()
 {
   return true;
 }
-   
+
 
 /**-------------------------------------------------------------------------------------------------------------------
 * 
@@ -141,7 +136,7 @@ bool DIOLINUXGPIO::SetMode(DIOGPIO_ENTRY* entry, XWORD mode)
 		{
 			isinput = false;
 		}
-	
+
 	return GPIO_SetDirection(entry->GetGPIO(), isinput); 
 }
 
@@ -331,23 +326,23 @@ bool DIOLINUXGPIO::GPIO_Export(XDWORD GPIO, bool isexport)
 	xpath.Format(NL("%s/%s"), DIOLINUXGPIO_PATH, (isexport?NL("export"):NL("unexport")));
 
   XBUFFER pathchar;
-  
+
   xpath.ConvertToASCII(pathchar);	
 	int fd = open(pathchar.GetPtrChar(), O_WRONLY);
 	if(fd >= 0) 
 		{					
 			GPIOdatastr.Format(NL("%d"), GPIO);
-			
+
       XBUFFER GPIOdatachar;
-      
+
       GPIOdatastr.ConvertToASCII(GPIOdatachar);      
 			write(fd, (char*)GPIOdatachar.Get(), GPIOdatastr.GetSize());
-			
+
 			close(fd);
-			
+
 			status = true;
 		} 
-	
+
 	//XTRACE_PRINTCOLOR((status?XTRACE_COLOR_BLUE:XTRACE_COLOR_RED), NL("[Linux GPIO] Export %s %s"), xpath.Get(), GPIOdatastr.Get());
 
 	return status;
@@ -371,11 +366,11 @@ bool DIOLINUXGPIO::GPIO_SetDirection(XDWORD GPIO, bool isinput)
 	XPATH			xpath;
 	XSTRING		GPIOdatastr;
 	bool			status = false;
-		
+
 	xpath.Format(NL("%s/gpio%d/direction"), DIOLINUXGPIO_PATH, GPIO);
-	  
+
   XBUFFER pathchar;
-  
+
   xpath.ConvertToASCII(pathchar);	
 	int fd = open(pathchar.GetPtrChar(), O_WRONLY);
 	if(fd >= 0) 
@@ -383,15 +378,15 @@ bool DIOLINUXGPIO::GPIO_SetDirection(XDWORD GPIO, bool isinput)
 			GPIOdatastr.Format(NL("%s"), (isinput?NL("in"):NL("out")));
 
       XBUFFER GPIOdatachar;
-      
+
       GPIOdatastr.ConvertToASCII(GPIOdatachar);			      
 			write(fd, (char*)GPIOdatachar.Get(), GPIOdatastr.GetSize());
-			
+
 			close(fd);
-	
+
 			status = true;
 		}
-	
+
 	//XTRACE_PRINTCOLOR((status?XTRACE_COLOR_BLUE:XTRACE_COLOR_RED), NL("[Linux GPIO] Set Direction %s %s"), xpath.Get(), GPIOdatastr.Get());
 
 	return status;
@@ -413,11 +408,11 @@ bool DIOLINUXGPIO::GPIO_GetData(XDWORD GPIO)
 {
 	XPATH   xpath;
 	bool	  status = false;		
-	
+
 	xpath.Format(NL("%s/gpio%d/value"), DIOLINUXGPIO_PATH, GPIO);
-	
+
   XBUFFER pathchar;
-  
+
   xpath.ConvertToASCII(pathchar);  
 	int fd = open(pathchar.GetPtrChar(), O_RDONLY);
 	if(fd >= 0) 
@@ -430,10 +425,10 @@ bool DIOLINUXGPIO::GPIO_GetData(XDWORD GPIO)
 				{
 					status = true;
 				}
-				
+
 			close(fd);				
 		}
-	
+
 	//XTRACE_PRINTCOLOR((status?XTRACE_COLOR_BLUE:XTRACE_COLOR_RED), NL("[Linux GPIO] Get Data %s %s"), xpath.Get(), status?NL("1"):NL("0"));
 
 	return status;
@@ -457,11 +452,11 @@ bool DIOLINUXGPIO::GPIO_SetData(XDWORD GPIO, bool on)
 	XPATH			xpath;
 	XSTRING		GPIOdatastr;	
 	bool			status = false;
-			
+
 	xpath.Format(NL("%s/gpio%d/value"), DIOLINUXGPIO_PATH, GPIO);
 
   XBUFFER pathchar;
-  
+
   xpath.ConvertToASCII(pathchar);
 	int fd = open(pathchar.GetPtrChar(), O_WRONLY);
 	if(fd >= 0) 
@@ -469,12 +464,12 @@ bool DIOLINUXGPIO::GPIO_SetData(XDWORD GPIO, bool on)
 			GPIOdatastr.Format(NL("%s"), (on?NL("1"):NL("0")));
 
       XBUFFER GPIOdatachar;
-      
+
       GPIOdatastr.ConvertToASCII(GPIOdatachar);			
 			write(fd, (char*)GPIOdatachar.Get(), GPIOdatastr.GetSize());
 
 			close(fd);
-			
+
 			status = true;
 		}
 
@@ -496,11 +491,4 @@ void DIOLINUXGPIO::Clean()
 {
 
 }
-
-
-
-
-
-
-
 

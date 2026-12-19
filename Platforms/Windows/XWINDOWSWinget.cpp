@@ -13,10 +13,10 @@
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
 * the rights to use, copy, modify, merge, publish, distribute, sublicense, and/ or sell copies of the Software,
 * and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
-* 
+*
 * The above copyright notice and this permission notice shall be included in all copies or substantial portions of
 * the Software.
-* 
+*
 * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO
 * THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.IN NO EVENT SHALL THE
 * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
@@ -31,7 +31,6 @@
 #include "GEN_Defines.h"
 
 
-
 /*---- INCLUDES ------------------------------------------------------------------------------------------------------*/
 
 #include "Windows.h"
@@ -44,11 +43,9 @@
 #include "XTrace.h"
 
 
-
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
 #include "GEN_Control.h"
-
 
 
 /*---- GENERAL VARIABLE ----------------------------------------------------------------------------------------------*/
@@ -56,10 +53,7 @@
 XWINDOWSWINGET* XWINDOWSWINGET::instance = NULL;
 
 
-
 /*---- CLASS MEMBERS -------------------------------------------------------------------------------------------------*/
-
-
 
 
 /**-------------------------------------------------------------------------------------------------------------------
@@ -108,7 +102,7 @@ bool XWINDOWSWINGET_ELEMENTRESULT::Serialize()
   return true;
 }
 
-   
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         bool XWINDOWSWINGET_ELEMENTRESULT::Deserialize()
@@ -184,11 +178,11 @@ XWINDOWSWINGET_LISTRESULT::~XWINDOWSWINGET_LISTRESULT()
 bool XWINDOWSWINGET_LISTRESULT::Serialize()
 {
   XVectorClass_Add<XWINDOWSWINGET_ELEMENTRESULT>(&list, NL("list"), NL(""));
- 
+
   return true;
 }
 
-   
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         bool XWINDOWSWINGET_LISTRESULT::Deserialize()
@@ -201,7 +195,7 @@ bool XWINDOWSWINGET_LISTRESULT::Serialize()
 bool XWINDOWSWINGET_LISTRESULT::Deserialize()
 {
   XVectorClass_Extract<XWINDOWSWINGET_ELEMENTRESULT>(&list, NL("list"), NL(""));
-  
+
   return true;
 }
 
@@ -288,13 +282,11 @@ bool XWINDOWSWINGET::InstallModule()
 {
   XBUFFER    buffer_output;
   bool       status = false;
- 
-  /*
-  status = Exec( NL("Import-Module PackageManagement -Force"), buffer_output);
-  status = Exec( NL("Import-Module PowerShellGet -Force"), buffer_output);
-  status = Exec( NL("Install-PackageProvider -Name NuGet -MinimumVersion 2.8.5.201 -Force -Confirm:$false | Out-Null"), buffer_output);
-  status = Exec( NL("Install-Module Microsoft.WinGet.Client -Force -Confirm:$false -AllowClobber"), buffer_output);
-  */
+
+  // status = Exec( NL("Import-Module PackageManagement -Force"), buffer_output);
+  // status = Exec( NL("Import-Module PowerShellGet -Force"), buffer_output);
+  // status = Exec( NL("Install-PackageProvider -Name NuGet -MinimumVersion 2.8.5.201 -Force -Confirm:$false | Out-Null"), buffer_output);
+  // status = Exec( NL("Install-Module Microsoft.WinGet.Client -Force -Confirm:$false -AllowClobber"), buffer_output);
 
   status = Exec( NL("Install-Module Microsoft.WinGet.Client -Force -Confirm:$false -AllowClobber"), buffer_output);
 
@@ -365,7 +357,7 @@ bool XWINDOWSWINGET::List(XWINDOWSWINGET_LISTRESULT* listresult)
 
   list_name.DeleteContents();
   list_ID.DeleteContents();
-    
+
   return status;
 }              
 
@@ -444,7 +436,7 @@ bool XWINDOWSWINGET::ListUpdateAvailable(XWINDOWSWINGET_LISTRESULT* listresult)
 
   list_actualversion.DeleteContents();
   list_availableversion.DeleteContents();
-    
+
   return status;
 }              
 
@@ -507,7 +499,7 @@ bool XWINDOWSWINGET::Find(XCHAR* search, XWINDOWSWINGET_LISTRESULT* listresult)
                               elementresult->name             = list_name.Get(c)->Get();
                               elementresult->ID               = list_ID.Get(c)->Get();
                               elementresult->actualversion    = list_actualversion.Get(c)->Get();
-                                  
+
                               listresult->list.Add(elementresult); 
 
                               status = true;
@@ -527,7 +519,7 @@ bool XWINDOWSWINGET::Find(XCHAR* search, XWINDOWSWINGET_LISTRESULT* listresult)
   list_name.DeleteContents();
   list_ID.DeleteContents();
   list_actualversion.DeleteContents();
-    
+
   return status;
 }              
 
@@ -551,13 +543,13 @@ bool XWINDOWSWINGET::List(bool updateavaible, XSTRING& jsonresult)
   XWINDOWSWINGET              winget;  
   XWINDOWSWINGET_LISTRESULT   listresult;
   bool                        status = false;
- 
+
   status = updateavaible?winget.ListUpdateAvailable(&listresult):winget.List(&listresult);
   if(!status)
     {
       return false;
     }
-     
+
   serializationmethod = XSERIALIZABLE::CreateInstance(xfileJSON);
 
   status = listresult.DoSerialize(serializationmethod);
@@ -566,7 +558,7 @@ bool XWINDOWSWINGET::List(bool updateavaible, XSTRING& jsonresult)
   xfileJSON.GetAllInOneLine(jsonresult);
 
   // xfileJSON.ShowTraceJSON(XTRACE_COLOR_BLUE);
- 
+
   GEN_DELETE serializationmethod;
 
   return status;
@@ -597,13 +589,13 @@ bool XWINDOWSWINGET::Find(XCHAR* search, XSTRING& jsonresult)
   XWINDOWSWINGET              winget;  
   XWINDOWSWINGET_LISTRESULT   listresult;
   bool                        status = false;
- 
+
   status = winget.Find(search, &listresult);
   if(!status)
     {
       return false;
     }
-     
+
   serializationmethod = XSERIALIZABLE::CreateInstance(xfileJSON);
 
   status = listresult.DoSerialize(serializationmethod);
@@ -612,7 +604,7 @@ bool XWINDOWSWINGET::Find(XCHAR* search, XSTRING& jsonresult)
   xfileJSON.GetAllInOneLine(jsonresult);
 
   //xfileJSON.ShowTraceJSON(XTRACE_COLOR_BLUE);
- 
+
   GEN_DELETE serializationmethod;
 
   return status;
@@ -751,8 +743,8 @@ bool XWINDOWSWINGET::Exec(XCHAR* params, XBUFFER& output)
   //cmd_str.Format(NL("powershell.exe -NonInteractive -Command \"%s\" 2>&1"), params);
   cmd_str.Format(NL("pwsh.exe -NonInteractive -Command \"%s\" 2>&1"), params);
 
-  
-  // Crear pipe para capturar salida
+
+  // Create a pipe to capture output
   SECURITY_ATTRIBUTES sa;  
   STARTUPINFO         si;  
   PROCESS_INFORMATION pi;    
@@ -771,7 +763,7 @@ bool XWINDOWSWINGET::Exec(XCHAR* params, XBUFFER& output)
       return false;
     }
 
-  // El extremo de lectura NO debe heredarse
+  // The read end must not be inherited
   SetHandleInformation(hread, HANDLE_FLAG_INHERIT, 0);
 
   si.cb           = sizeof(si);
@@ -809,7 +801,7 @@ bool XWINDOWSWINGET::Exec(XCHAR* params, XBUFFER& output)
     }
 
   CloseHandle(hread);
-  
+
   WaitForSingleObject(pi.hProcess, INFINITE);
 
   CloseHandle(pi.hThread);
@@ -899,22 +891,22 @@ void XWINDOWSWINGET::ConvertUTF16ToUTF8(XBYTE* data)
   wchar_t*  w     = (wchar_t*)(data + 2);
   int       wlen  = (len - 2) / 2;
   XBYTE*    out   = (XBYTE*)malloc(wlen * 3 + 1);
-  
+
   if(!out) 
     {
       return;
     }
-  
+
   int r = WideCharToMultiByte(CP_UTF8, 0, w, wlen, (char*)out, wlen * 3, NULL, NULL);
   if(r < 0) 
     {
       r = 0;
     }
-  
+
   out[r] = 0;
-  
+
   strcpy((char*)data, (char*)out);
-  
+
   free(out);
 }
 
@@ -933,7 +925,7 @@ void XWINDOWSWINGET::ConvertUTF16ToUTF8(XBYTE* data)
 void XWINDOWSWINGET::CP437ToASCII(XBYTE* dst, const XBYTE* src, int max) 
 {
   int di = 0;
-  
+
   for(int i = 0; src[i] && di < max - 1; i++) 
     {
       XBYTE c = (XBYTE)src[i];
@@ -969,17 +961,17 @@ void XWINDOWSWINGET::NormalizeUnicode(XBYTE* data)
 
   int     len    = (int)strlen((char*)data);
   XBYTE*  buffer = (XBYTE*)data;
-  
+
   if(LooksLikeUTF16(buffer, len)) 
     {
       ConvertUTF16ToUTF8(data);
       return;
     }
-  
+
   if(!LooksLikeUTF8(buffer, len)) 
     {
       char* tmp = GEN_NEW char[32768];
-      
+
       if(tmp)
         {  
           memset(tmp, 0, 32768);
@@ -1041,7 +1033,7 @@ bool XWINDOWSWINGET::GenerateList(XSTRING& result, XVECTOR<XSTRING*>* list)
   XSTRING literal2  = NL("\x1B[0m\r\n");
   int     start     =  XSTRING_NOTFOUND;
   int     end       =  XSTRING_NOTFOUND;
-  
+
   start = result.Find(literal1.Get(), true);
   if(start == XSTRING_NOTFOUND)
     {
@@ -1057,7 +1049,7 @@ bool XWINDOWSWINGET::GenerateList(XSTRING& result, XVECTOR<XSTRING*>* list)
     }
 
   start = end + literal2.GetSize();;
-  
+
   while(1)
     {
       end = result.Find(NL("\r\n"), true, start);
@@ -1065,7 +1057,7 @@ bool XWINDOWSWINGET::GenerateList(XSTRING& result, XVECTOR<XSTRING*>* list)
         {
           break;
         }
-  
+
       XSTRING* element = GEN_NEW XSTRING();
       if(!element)
         {
@@ -1102,9 +1094,4 @@ void XWINDOWSWINGET::Clean()
 {
 
 }
-
-
-
-
-
 

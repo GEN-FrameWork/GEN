@@ -13,10 +13,10 @@
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
 * the rights to use, copy, modify, merge, publish, distribute, sublicense, and/ or sell copies of the Software,
 * and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
-* 
+*
 * The above copyright notice and this permission notice shall be included in all copies or substantial portions of
 * the Software.
-* 
+*
 * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO
 * THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.IN NO EVENT SHALL THE
 * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
@@ -29,7 +29,6 @@
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
 #include "GEN_Defines.h"
-
 
 
 /*---- INCLUDES ------------------------------------------------------------------------------------------------------*/
@@ -65,33 +64,18 @@
 #endif
 
 
-
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
 #include "GEN_Control.h"
 
 
-
-
 /*---- GENERAL VARIABLE ----------------------------------------------------------------------------------------------*/
-
 
 
 #ifdef LINUX_X11_ACTIVE
 
 
-
-
-
-
-
-
-
-
-
-
 #endif // LINUX_X11_ACTIVE
-
 
 
 /*---- CLASS MEMBERS -------------------------------------------------------------------------------------------------*/
@@ -141,13 +125,13 @@ bool XLINUXPROCESSMANAGER::MakeSystemCommand(XCHAR* command)
   bool      status = false;
 
   _command = command;
-  
+
   XBUFFER cmdchar;
-  
+
   _command.ConvertToASCII(cmdchar);  
   //printf(" -- %s\n", cmdchar.GetPtrChar());
   if(system(cmdchar.GetPtrChar()) == -1) status = false; else status = true;
-    
+
   return status;
 }
 
@@ -175,11 +159,11 @@ bool XLINUXPROCESSMANAGER::MakeCommand(XCHAR* command, XBUFFER* out, int* return
   _command = command;
 
   XBUFFER cmdchar;
-  
+
   _command.ConvertToASCII(cmdchar);   
   pipe = popen(cmdchar.GetPtrChar(), "r");
   if(pipe == NULL) status = false;
-  
+
   if(!status) return false;
 
   memset(buffer, 0, _MAXBUFFER);
@@ -211,7 +195,7 @@ bool XLINUXPROCESSMANAGER::OpenURL(XCHAR* url)
 {
   XSTRING command = NL("xdg-open ");
   int     result  = -1;
- 
+
   command.Add(url);
 
   result = MakeSystemCommand(command.Get());
@@ -220,7 +204,7 @@ bool XLINUXPROCESSMANAGER::OpenURL(XCHAR* url)
     {
       return false;
     }
-        
+
   return true;
 }
 
@@ -290,27 +274,27 @@ bool XLINUXPROCESSMANAGER::Application_Execute(XCHAR* applicationpath, XCHAR* pa
 
 
   XBUFFER charstr;
-  
+
   cmd.ConvertToASCII(charstr);
   system(charstr.GetPtrChar());
 
   //------------------------------------------
 
   cmd = applicationpath;
-  
+
   _params.Add(cmd);
   if(params)
     {
       _params.Add(" ");
       _params.Add(params);
     }
- 
+
   char*     param[MAXNPARAMS] = { NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL,
                                   NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL
                                 };
   int       start             = 0;
   bool      endfound          = false;
-  
+
   for(int c=0; c<MAXNPARAMS; c++)
     {
       XSTRING   string;
@@ -329,19 +313,19 @@ bool XLINUXPROCESSMANAGER::Application_Execute(XCHAR* applicationpath, XCHAR* pa
         }
 
       string.ConvertToASCII(xbuffer);
-         
+
       param[c] = GEN_NEW char[xbuffer.GetSize()+1];
       if(param[c])
         {
           memset(param[c], 0, xbuffer.GetSize()+1);
           memcpy(param[c], xbuffer.Get(), xbuffer.GetSize());         
         }
-                 
+
       if(endfound) break;
     }
 
   pID = fork();
-  
+
   if(pID == 0) 
     {
       // Child
@@ -841,10 +825,13 @@ bool XLINUXPROCESSMANAGER::Application_Terminate(XDWORD processID, XDWORD exitco
 }
 
 
-int XLINUXPROCESSMANAGER::XLINUXProcessManager_XErrorIgnore(Display* /*display*/, XErrorEvent* /*event*/)
+// display
+// event
+int XLINUXPROCESSMANAGER::XLINUXProcessManager_XErrorIgnore(Display* , XErrorEvent* )
 {
   return 0;
 }
+
 
 bool XLINUXPROCESSMANAGER::XLINUXProcessManager_GetWindowPid(Display* display, Window window, XDWORD& outpid)
 {
@@ -874,6 +861,7 @@ bool XLINUXPROCESSMANAGER::XLINUXProcessManager_GetWindowPid(Display* display, W
   if(prop) XFree(prop);
   return ok;
 }
+
 
 bool XLINUXPROCESSMANAGER::XLINUXProcessManager_GetWindowTitle(Display* display, Window window, XSTRING& title)
 {
@@ -915,6 +903,7 @@ bool XLINUXPROCESSMANAGER::XLINUXProcessManager_GetWindowTitle(Display* display,
   return false;
 }
 
+
 bool XLINUXPROCESSMANAGER::XLINUXProcessManager_GetWindowRect(Display* display, Window window, GRPRECTINT& rect)
 {
   rect.x1 = 0; rect.y1 = 0; rect.x2 = 0; rect.y2 = 0;
@@ -940,6 +929,7 @@ bool XLINUXPROCESSMANAGER::XLINUXProcessManager_GetWindowRect(Display* display, 
   rect.y2 = rooty + attr.height;
   return !rect.IsEmpty();
 }
+
 
 void XLINUXPROCESSMANAGER::XLINUXProcessManager_CollectWindows(Display* display, Window window, XVECTOR<Window>& windows, int depth)
 {
@@ -978,6 +968,7 @@ void XLINUXPROCESSMANAGER::XLINUXProcessManager_CollectWindows(Display* display,
 
   if(children) XFree(children);
 }
+
 
 bool XLINUXPROCESSMANAGER::XLINUXProcessManager_FillFromWindow(Display* display, Window window, XPROCESS& process)
 {
@@ -1064,6 +1055,8 @@ bool XLINUXPROCESSMANAGER::XLINUXProcessManager_FillFromWindow(Display* display,
 
   return !process.GetName()->IsEmpty() && (process.GetWindowHandle() != NULL);
 }
+
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 
@@ -1077,5 +1070,4 @@ void XLINUXPROCESSMANAGER::Clean()
 {
 
 }
-
 

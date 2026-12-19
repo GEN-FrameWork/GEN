@@ -1,13 +1,13 @@
 /**-------------------------------------------------------------------------------------------------------------------
-*
+* 
 * @file       DIOESP32StreamUART.cpp
-*
+* 
 * @class      DIOESP32STREAMUART
 * @brief      Data Input/Output ESP32 Stream UART class
 * @ingroup    PLATFORM_ESP32
-*
+* 
 * @copyright  EndoraSoft. All rights reserved.
-*
+* 
 * @cond
 * Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
@@ -23,7 +23,7 @@
 * TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 * SOFTWARE.
 * @endcond
-*
+* 
 * --------------------------------------------------------------------------------------------------------------------*/
 
 /*---- PRECOMPILATION CONTROL ----------------------------------------------------------------------------------------*/
@@ -49,7 +49,6 @@
 DIOESP32STREAMUART*   diostreamuartptrhandle[DIOESP32STREAMIUART_MAXHANDLES] = { NULL, NULL, NULL, NULL };
 
 /*---- CLASS MEMBERS -------------------------------------------------------------------------------------------------*/
-
 
 
 /**-------------------------------------------------------------------------------------------------------------------
@@ -85,7 +84,6 @@ DIOESP32STREAMUART::DIOESP32STREAMUART() : DIOSTREAMUART(), XFSMACHINE(0)
 
   threadconnection = CREATEXTHREAD(XTHREADGROUPID_DIOSTREAMUART, NL("DIOESP32STREAMUART::DIOESP32STREAMUART"), ThreadConnection, (void*)this);
 }
-
 
 
 /**-------------------------------------------------------------------------------------------------------------------
@@ -139,14 +137,12 @@ bool DIOESP32STREAMUART::Open()
   switch(config->GetPort())
     {
       case  1 : huart.Instance = USART1;      break;
-			
-/*			
-      case  2 : huart.Instance = USART2;      break;
-      #ifndef HW_ESP32F4XX
-      case  3 : huart.Instance = USART3;      break;
-      #endif
-      default : return false;
-*/			
+
+// case  2 : huart.Instance = USART2;      break;
+// #ifndef HW_ESP32F4XX
+// case  3 : huart.Instance = USART3;      break;
+// #endif
+// default : return false;
     }
 
   indexport = (config->GetPort()-1);
@@ -165,24 +161,20 @@ bool DIOESP32STREAMUART::Open()
       case  1 : HAL_NVIC_SetPriority(USART1_IRQn, 0, 0);
                 HAL_NVIC_EnableIRQ(USART1_IRQn);
                 break;
-/*
-      case  2 : HAL_NVIC_SetPriority(USART2_IRQn, 0, 0);
-                HAL_NVIC_EnableIRQ(USART2_IRQn);
-                break;
-
-      #ifndef HW_ESP32F4XX
-      case  3 :
-                #ifdef HW_ESP32F0XX
-                HAL_NVIC_SetPriority(USART3_4_IRQn, 0, 0);
-                HAL_NVIC_EnableIRQ(USART3_4_IRQn);
-                #else
-                HAL_NVIC_SetPriority(USART3_IRQn, 0, 0);
-                HAL_NVIC_EnableIRQ(USART3_IRQn);
-                #endif
-
-                break;			
-      #endif
-*/			
+// case  2 : HAL_NVIC_SetPriority(USART2_IRQn, 0, 0);
+// HAL_NVIC_EnableIRQ(USART2_IRQn);
+// break;
+// #ifndef HW_ESP32F4XX
+// case  3 :
+// #ifdef HW_ESP32F0XX
+// HAL_NVIC_SetPriority(USART3_4_IRQn, 0, 0);
+// HAL_NVIC_EnableIRQ(USART3_4_IRQn);
+// #else
+// HAL_NVIC_SetPriority(USART3_IRQn, 0, 0);
+// HAL_NVIC_EnableIRQ(USART3_IRQn);
+// #endif
+// break;
+// #endif
 
       default : return false;
     }
@@ -544,11 +536,9 @@ UART_HandleTypeDef* DIOESP32STREAMUART::GetHuart()
 void DIOESP32STREAMUART::SetHuart(UART_HandleTypeDef* huart)
 {
 	if(!huart) return;
-	
+
   this->huart = (*huart);
 }
-
-
 
 
 /**-------------------------------------------------------------------------------------------------------------------
@@ -565,12 +555,12 @@ void HAL_UART_RxCpltCallback(UART_HandleTypeDef *huart)
   int indexport = -1;
 
   if(huart->Instance == USART1) indexport = 0;
-	
+
   //if(huart->Instance == USART2) indexport = 1;
   //#ifndef HW_ESP32F4XX
   //if(huart->Instance == USART3) indexport = 2;
   //#endif
-	
+
 
   if(indexport == -1)                                                                       return;
   if(!diostreamuartptrhandle[indexport])                                                    return;
@@ -596,7 +586,6 @@ void HAL_UART_RxCpltCallback(UART_HandleTypeDef *huart)
 
   HAL_UART_Receive_IT(&diostreamuartptrhandle[indexport]->huart, (uint8_t*)&diostreamuartptrhandle[indexport]->receiveddata, 1);
 }
-
 
 
 /**-------------------------------------------------------------------------------------------------------------------
@@ -704,8 +693,6 @@ void DIOESP32STREAMUART::Clean()
   threadconnection   = NULL;
   indexport         = -1;
 }
-
-
 
 
 #endif

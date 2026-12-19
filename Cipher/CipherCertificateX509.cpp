@@ -3,8 +3,6 @@
 * @file       CipherCertificateX509.cpp
 * 
 * @class      CIPHERCERTIFICATEX509
-* @internal
-* 
 * @brief      Cipher Certificate X509 class
 * @ingroup    CIPHER
 * 
@@ -15,10 +13,10 @@
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
 * the rights to use, copy, modify, merge, publish, distribute, sublicense, and/ or sell copies of the Software,
 * and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
-* 
+*
 * The above copyright notice and this permission notice shall be included in all copies or substantial portions of
 * the Software.
-* 
+*
 * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO
 * THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.IN NO EVENT SHALL THE
 * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
@@ -28,10 +26,11 @@
 * 
 * --------------------------------------------------------------------------------------------------------------------*/
 
+// @internal
+
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
 #include "GEN_Defines.h"
-
 
 
 /*---- INCLUDES ------------------------------------------------------------------------------------------------------*/
@@ -76,12 +75,9 @@
 #include "HashSHA1.h"
 
 
-
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
 #include "GEN_Control.h"
-
-
 
 
 /*---- GENERAL VARIABLE ----------------------------------------------------------------------------------------------*/
@@ -200,67 +196,12 @@ class CIPHERCERTIFICATEX509_DERREADER
 };
 
 
-/** @cond INTERNAL_FILE_HELPERS */
-
-
-/** @cond INTERNAL_FILE_HELPERS */
-/** @endcond */
-
-
-/** @cond INTERNAL_FILE_HELPERS */
-/** @endcond */
-
-
-
-/** @cond INTERNAL_FILE_HELPERS */
-/** @endcond */
-
-
-
-/** @cond INTERNAL_FILE_HELPERS */
-/** @endcond */
-
-
-
-/** @cond INTERNAL_FILE_HELPERS */
-/** @endcond */
-
-
-/** @cond INTERNAL_FILE_HELPERS */
-/** @endcond */
-
-
-/** @cond INTERNAL_FILE_HELPERS */
-/** @endcond */
-
-
-/** @cond INTERNAL_FILE_HELPERS */
-/** @endcond */
-
-
-
-/** @cond INTERNAL_FILE_HELPERS */
-/** @endcond */
-
-
-
-/** @cond INTERNAL_FILE_HELPERS */
-/** @endcond */
-
-
-/** @cond INTERNAL_FILE_HELPERS */
-/** @endcond */
-
-
-
-
 /*---- CLASS MEMBERS -------------------------------------------------------------------------------------------------*/
-
-
 
 
 /**-------------------------------------------------------------------------------------------------------------------
 * 
+* @fn         CIPHERCERTIFICATEX509_ID::CIPHERCERTIFICATEX509_ID()
 * @brief      Constructor of class
 * @ingroup    CIPHER
 * 
@@ -273,6 +214,7 @@ CIPHERCERTIFICATEX509_ID::CIPHERCERTIFICATEX509_ID()
 
 /**-------------------------------------------------------------------------------------------------------------------
 * 
+* @fn         CIPHERCERTIFICATEX509_ID::~CIPHERCERTIFICATEX509_ID()
 * @brief      Destructor of class
 * @note       VIRTUAL
 * @ingroup    CIPHER
@@ -286,6 +228,7 @@ CIPHERCERTIFICATEX509_ID::~CIPHERCERTIFICATEX509_ID()
 
 /**-------------------------------------------------------------------------------------------------------------------
 * 
+* @fn         XSTRING* CIPHERCERTIFICATEX509_ID::GetCountryName()
 * @brief      get country name
 * @ingroup    CIPHER
 * 
@@ -300,6 +243,7 @@ XSTRING* CIPHERCERTIFICATEX509_ID::GetCountryName()
 
 /**-------------------------------------------------------------------------------------------------------------------
 * 
+* @fn         XSTRING* CIPHERCERTIFICATEX509_ID::GetOrganizationName()
 * @brief      get organization name
 * @ingroup    CIPHER
 * 
@@ -314,6 +258,7 @@ XSTRING* CIPHERCERTIFICATEX509_ID::GetOrganizationName()
 
 /**-------------------------------------------------------------------------------------------------------------------
 * 
+* @fn         XSTRING* CIPHERCERTIFICATEX509_ID::GetOrganizationalUnitName()
 * @brief      get organizational unit name
 * @ingroup    CIPHER
 * 
@@ -328,6 +273,7 @@ XSTRING* CIPHERCERTIFICATEX509_ID::GetOrganizationalUnitName()
 
 /**-------------------------------------------------------------------------------------------------------------------
 * 
+* @fn         XSTRING* CIPHERCERTIFICATEX509_ID::GetOrganizationalUnitNamePlus()
 * @brief      get organizational unit name plus
 * @ingroup    CIPHER
 * 
@@ -342,6 +288,7 @@ XSTRING* CIPHERCERTIFICATEX509_ID::GetOrganizationalUnitNamePlus()
 
 /**-------------------------------------------------------------------------------------------------------------------
 * 
+* @fn         XSTRING* CIPHERCERTIFICATEX509_ID::GetCommonName()
 * @brief      get common name
 * @ingroup    CIPHER
 * 
@@ -356,6 +303,7 @@ XSTRING* CIPHERCERTIFICATEX509_ID::GetCommonName()
 
 /**-------------------------------------------------------------------------------------------------------------------
 * 
+* @fn         int CIPHERCERTIFICATEX509_ID::Compare(CIPHERCERTIFICATEX509_ID* certificateID, bool ignorecase )
 * @brief      compare
 * @ingroup    CIPHER
 * 
@@ -405,6 +353,7 @@ int CIPHERCERTIFICATEX509_ID::Compare(CIPHERCERTIFICATEX509_ID* certificateID, b
 
 /**-------------------------------------------------------------------------------------------------------------------
 * 
+* @fn         int CIPHERCERTIFICATEX509_ID::Compare(CIPHERCERTIFICATEX509_ID& certificateID, bool ignorecase)
 * @brief      compare
 * @ingroup    CIPHER
 * 
@@ -422,6 +371,7 @@ int CIPHERCERTIFICATEX509_ID::Compare(CIPHERCERTIFICATEX509_ID& certificateID, b
 
 /**-------------------------------------------------------------------------------------------------------------------
 * 
+* @fn         bool CIPHERCERTIFICATEX509_ID::CopyTo(CIPHERCERTIFICATEX509_ID* certificateID)
 * @brief      copy to
 * @ingroup    CIPHER
 * 
@@ -468,6 +418,7 @@ bool CIPHERCERTIFICATEX509_ID::CopyTo(CIPHERCERTIFICATEX509_ID* certificateID)
 
 /**-------------------------------------------------------------------------------------------------------------------
 * 
+* @fn         bool CIPHERCERTIFICATEX509_ID::CopyTo(CIPHERCERTIFICATEX509_ID& certificateID)
 * @brief      copy to
 * @ingroup    CIPHER
 * 
@@ -484,6 +435,7 @@ bool CIPHERCERTIFICATEX509_ID::CopyTo(CIPHERCERTIFICATEX509_ID& certificateID)
 
 /**-------------------------------------------------------------------------------------------------------------------
 * 
+* @fn         bool CIPHERCERTIFICATEX509_ID::CopyFrom(CIPHERCERTIFICATEX509_ID* certificateID)
 * @brief      copy from
 * @ingroup    CIPHER
 * 
@@ -530,6 +482,7 @@ bool CIPHERCERTIFICATEX509_ID::CopyFrom(CIPHERCERTIFICATEX509_ID* certificateID)
 
 /**-------------------------------------------------------------------------------------------------------------------
 * 
+* @fn         bool CIPHERCERTIFICATEX509_ID::CopyFrom(CIPHERCERTIFICATEX509_ID& certificateID)
 * @brief      copy from
 * @ingroup    CIPHER
 * 
@@ -546,6 +499,7 @@ bool CIPHERCERTIFICATEX509_ID::CopyFrom(CIPHERCERTIFICATEX509_ID& certificateID)
 
 /**-------------------------------------------------------------------------------------------------------------------
 * 
+* @fn         void CIPHERCERTIFICATEX509_ID::Clean()
 * @brief      Clean the attributes of the class: Default initialize
 * @note       INTERNAL
 * @ingroup    CIPHER
@@ -563,6 +517,7 @@ void CIPHERCERTIFICATEX509_ID::Clean()
 
 /**-------------------------------------------------------------------------------------------------------------------
 * 
+* @fn         CIPHERCERTIFICATEX509::CIPHERCERTIFICATEX509()
 * @brief      Constructor of class
 * @ingroup    CIPHER
 * 
@@ -575,6 +530,7 @@ CIPHERCERTIFICATEX509::CIPHERCERTIFICATEX509()
 
 /**-------------------------------------------------------------------------------------------------------------------
 * 
+* @fn         CIPHERCERTIFICATEX509::~CIPHERCERTIFICATEX509()
 * @brief      Destructor of class
 * @note       VIRTUAL
 * @ingroup    CIPHER
@@ -604,6 +560,7 @@ CIPHERCERTIFICATEX509::~CIPHERCERTIFICATEX509()
 
 /**-------------------------------------------------------------------------------------------------------------------
 * 
+* @fn         XWORD CIPHERCERTIFICATEX509::GetVersion()
 * @brief      Get version
 * @ingroup    CIPHER
 * 
@@ -615,9 +572,10 @@ XWORD CIPHERCERTIFICATEX509::GetVersion()
   return version;
 }
 
-    
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
+* @fn         void CIPHERCERTIFICATEX509::SetVersion(XWORD version)
 * @brief      Set version
 * @ingroup    CIPHER
 * 
@@ -632,6 +590,7 @@ void CIPHERCERTIFICATEX509::SetVersion(XWORD version)
 
 /**-------------------------------------------------------------------------------------------------------------------
 * 
+* @fn         XBUFFER* CIPHERCERTIFICATEX509::GetSerial()
 * @brief      Get serial
 * @ingroup    CIPHER
 * 
@@ -646,6 +605,7 @@ XBUFFER* CIPHERCERTIFICATEX509::GetSerial()
 
 /**-------------------------------------------------------------------------------------------------------------------
 * 
+* @fn         CIPHERCERTIFICATEX509_ALGORITHM_TYPE CIPHERCERTIFICATEX509::GetAlgorithmType()
 * @brief      get algorithm type
 * @ingroup    CIPHER
 * 
@@ -660,6 +620,7 @@ CIPHERCERTIFICATEX509_ALGORITHM_TYPE CIPHERCERTIFICATEX509::GetAlgorithmType()
 
 /**-------------------------------------------------------------------------------------------------------------------
 * 
+* @fn         bool CIPHERCERTIFICATEX509::SetAlgorithmType(XCHAR* OID)
 * @brief      Set algorithm type
 * @ingroup    CIPHER
 * 
@@ -711,7 +672,7 @@ bool CIPHERCERTIFICATEX509::SetAlgorithmType(XCHAR* OID)
       algorithmtype     = CIPHERCERTIFICATEX509_ALGORITHM_TYPE_MD5WITHRSAENCRYPTION;
       algorithmtypestr  = NL("RSA signature with MD5");
     }
- 
+
   if(!_OID.Compare(NL("1.2.840.10045.4.1"), false))
     {
       algorithmtype     = CIPHERCERTIFICATEX509_ALGORITHM_TYPE_ECDSAWITHSHA1;
@@ -735,19 +696,19 @@ bool CIPHERCERTIFICATEX509::SetAlgorithmType(XCHAR* OID)
       algorithmtype     = CIPHERCERTIFICATEX509_ALGORITHM_TYPE_ECDSAWITHSHA512;
       algorithmtypestr  = NL("ECDSA signature using SHA-512");
     }	      
-      
+
   if(!_OID.Compare(NL("1.2.840.10040.4.3"), false))
     {
       algorithmtype     = CIPHERCERTIFICATEX509_ALGORITHM_TYPE_DSAWITHSHA1;
       algorithmtypestr  = NL("DSA signature with SHA-1");
     }	     
-           
+
   if(!_OID.Compare(NL("2.16.840.1.101.3.4.3.2"), false))
     {
       algorithmtype     = CIPHERCERTIFICATEX509_ALGORITHM_TYPE_DSAWITHSHA256;
       algorithmtypestr  = NL("DSA signature using SHA-256");
     }	   
-               
+
   if(!_OID.Compare(NL("1.2.840.113549.1.1.10"), false))
     {
       algorithmtype     = CIPHERCERTIFICATEX509_ALGORITHM_TYPE_RSASSAPSS;    	                  
@@ -784,13 +745,14 @@ bool CIPHERCERTIFICATEX509::SetAlgorithmType(XCHAR* OID)
       algorithmtype     = CIPHERCERTIFICATEX509_ALGORITHM_TYPE_SLHDSA_SHA2_128S;
       algorithmtypestr  = NL("SLH-DSA-SHA2-128s signature");
     }
- 
+
   return (algorithmtype != CIPHERCERTIFICATEX509_ALGORITHM_TYPE_UNKNOWN)?true:false;
 }
 
 
 /**-------------------------------------------------------------------------------------------------------------------
 * 
+* @fn         XSTRING* CIPHERCERTIFICATEX509::GetAlgorithmTypeStr()
 * @brief      get algorithm type str
 * @ingroup    CIPHER
 * 
@@ -805,6 +767,7 @@ XSTRING* CIPHERCERTIFICATEX509::GetAlgorithmTypeStr()
 
 /**-------------------------------------------------------------------------------------------------------------------
 *
+* @fn         CIPHERCERTIFICATEX509_RSASSAPSS_HASH_TYPE CIPHERCERTIFICATEX509::GetRSASSAPSSHashType()
 * @brief      Get the validated RSA-PSS hash algorithm
 * @ingroup    CIPHER
 *
@@ -819,6 +782,7 @@ CIPHERCERTIFICATEX509_RSASSAPSS_HASH_TYPE CIPHERCERTIFICATEX509::GetRSASSAPSSHas
 
 /**-------------------------------------------------------------------------------------------------------------------
 *
+* @fn         XDWORD CIPHERCERTIFICATEX509::GetRSASSAPSSSaltSize()
 * @brief      Get the validated RSA-PSS salt size
 * @ingroup    CIPHER
 *
@@ -833,6 +797,7 @@ XDWORD CIPHERCERTIFICATEX509::GetRSASSAPSSSaltSize()
 
 /**-------------------------------------------------------------------------------------------------------------------
 * 
+* @fn         CIPHERCERTIFICATEX509_RSASSAPSS_HASH_TYPE CIPHERCERTIFICATEX509::GetPublicKeyRSASSAPSSHashType()
 * @brief      Get public key rsassapss hash type
 * @ingroup    CIPHER
 * 
@@ -847,6 +812,7 @@ CIPHERCERTIFICATEX509_RSASSAPSS_HASH_TYPE CIPHERCERTIFICATEX509::GetPublicKeyRSA
 
 /**-------------------------------------------------------------------------------------------------------------------
 * 
+* @fn         XDWORD CIPHERCERTIFICATEX509::GetPublicKeyRSASSAPSSSaltSize()
 * @brief      Get public key rsassapss salt size
 * @ingroup    CIPHER
 * 
@@ -861,6 +827,7 @@ XDWORD CIPHERCERTIFICATEX509::GetPublicKeyRSASSAPSSSaltSize()
 
 /**-------------------------------------------------------------------------------------------------------------------
 * 
+* @fn         CIPHERCERTIFICATEX509_ID* CIPHERCERTIFICATEX509::GetIssuerID()
 * @brief      get issuer Id
 * @ingroup    CIPHER
 * 
@@ -875,6 +842,7 @@ CIPHERCERTIFICATEX509_ID* CIPHERCERTIFICATEX509::GetIssuerID()
 
 /**-------------------------------------------------------------------------------------------------------------------
 * 
+* @fn         bool CIPHERCERTIFICATEX509::IsValidDates()
 * @brief      is valid dates
 * @ingroup    CIPHER
 * 
@@ -900,6 +868,7 @@ bool CIPHERCERTIFICATEX509::IsValidDates()
 
 /**-------------------------------------------------------------------------------------------------------------------
 *
+* @fn         bool CIPHERCERTIFICATEX509::IsValidDates(XDATETIME* datetime)
 * @brief      Check certificate validity at a supplied UTC time
 * @ingroup    CIPHER
 *
@@ -925,6 +894,7 @@ bool CIPHERCERTIFICATEX509::IsValidDates(XDATETIME* datetime)
 
 /**-------------------------------------------------------------------------------------------------------------------
 * 
+* @fn         XDATETIME* CIPHERCERTIFICATEX509::GetDateNotBefore()
 * @brief      Get date not before
 * @ingroup    CIPHER
 * 
@@ -939,6 +909,7 @@ XDATETIME* CIPHERCERTIFICATEX509::GetDateNotBefore()
 
 /**-------------------------------------------------------------------------------------------------------------------
 * 
+* @fn         XDATETIME* CIPHERCERTIFICATEX509::GetDateNotAfter()
 * @brief      Get date not after
 * @ingroup    CIPHER
 * 
@@ -953,6 +924,7 @@ XDATETIME* CIPHERCERTIFICATEX509::GetDateNotAfter()
 
 /**-------------------------------------------------------------------------------------------------------------------
 * 
+* @fn         bool CIPHERCERTIFICATEX509::IsSelfSigned()
 * @brief      is self signed
 * @ingroup    CIPHER
 * 
@@ -972,6 +944,7 @@ bool CIPHERCERTIFICATEX509::IsSelfSigned()
 
 /**-------------------------------------------------------------------------------------------------------------------
 * 
+* @fn         CIPHERCERTIFICATEX509_ID* CIPHERCERTIFICATEX509::GetSubjectID()
 * @brief      get subject Id
 * @ingroup    CIPHER
 * 
@@ -986,6 +959,7 @@ CIPHERCERTIFICATEX509_ID* CIPHERCERTIFICATEX509::GetSubjectID()
 
 /**-------------------------------------------------------------------------------------------------------------------
 * 
+* @fn         bool CIPHERCERTIFICATEX509::IsPublicCipherKeyUsage()
 * @brief      is public cipher key usage
 * @ingroup    CIPHER
 * 
@@ -1000,6 +974,7 @@ bool CIPHERCERTIFICATEX509::IsPublicCipherKeyUsage()
 
 /**-------------------------------------------------------------------------------------------------------------------
 * 
+* @fn         void CIPHERCERTIFICATEX509::SetPublicCipherKeyUsage(bool isusage)
 * @brief      set public cipher key usage
 * @ingroup    CIPHER
 * 
@@ -1014,6 +989,7 @@ void CIPHERCERTIFICATEX509::SetPublicCipherKeyUsage(bool isusage)
 
 /**-------------------------------------------------------------------------------------------------------------------
 * 
+* @fn         bool CIPHERCERTIFICATEX509::IsPublicCipherKeyBasicConstraints()
 * @brief      is public cipher key basic constraints
 * @ingroup    CIPHER
 * 
@@ -1028,6 +1004,7 @@ bool CIPHERCERTIFICATEX509::IsPublicCipherKeyBasicConstraints()
 
 /**-------------------------------------------------------------------------------------------------------------------
 * 
+* @fn         void CIPHERCERTIFICATEX509::SetPublicCipherKeyBasicConstraints(bool basicconstraints)
 * @brief      set public cipher key basic constraints
 * @ingroup    CIPHER
 * 
@@ -1042,6 +1019,7 @@ void CIPHERCERTIFICATEX509::SetPublicCipherKeyBasicConstraints(bool basicconstra
 
 /**-------------------------------------------------------------------------------------------------------------------
 * 
+* @fn         bool CIPHERCERTIFICATEX509::IsPublicCipherKeyValid()
 * @brief      is public cipher key valid
 * @ingroup    CIPHER
 * 
@@ -1056,6 +1034,7 @@ bool CIPHERCERTIFICATEX509::IsPublicCipherKeyValid()
 
 /**-------------------------------------------------------------------------------------------------------------------
 * 
+* @fn         void CIPHERCERTIFICATEX509::SetPublicCipherKeyValid(bool isvalid)
 * @brief      set public cipher key valid
 * @ingroup    CIPHER
 * 
@@ -1070,6 +1049,7 @@ void CIPHERCERTIFICATEX509::SetPublicCipherKeyValid(bool isvalid)
 
 /**-------------------------------------------------------------------------------------------------------------------
 * 
+* @fn         XSTRING* CIPHERCERTIFICATEX509::GetPublicCipherKeyID()
 * @brief      get public cipher key Id
 * @ingroup    CIPHER
 * 
@@ -1084,6 +1064,7 @@ XSTRING* CIPHERCERTIFICATEX509::GetPublicCipherKeyID()
 
 /**-------------------------------------------------------------------------------------------------------------------
 * 
+* @fn         CIPHERKEY* CIPHERCERTIFICATEX509::GetPublicCipherKey()
 * @brief      get public cipher key
 * @ingroup    CIPHER
 * 
@@ -1098,6 +1079,7 @@ CIPHERKEY* CIPHERCERTIFICATEX509::GetPublicCipherKey()
 
 /**-------------------------------------------------------------------------------------------------------------------
 * 
+* @fn         bool CIPHERCERTIFICATEX509::SetPublicCipherKey(CIPHERKEY* publiccipherkey)
 * @brief      Set public cipher key
 * @ingroup    CIPHER
 * 
@@ -1121,6 +1103,7 @@ bool CIPHERCERTIFICATEX509::SetPublicCipherKey(CIPHERKEY* publiccipherkey)
 
 /**-------------------------------------------------------------------------------------------------------------------
 * 
+* @fn         HASH* CIPHERCERTIFICATEX509::GetHash()
 * @brief      get hash
 * @ingroup    CIPHER
 * 
@@ -1135,6 +1118,7 @@ HASH* CIPHERCERTIFICATEX509::GetHash()
 
 /**-------------------------------------------------------------------------------------------------------------------
 * 
+* @fn         void CIPHERCERTIFICATEX509::SetHash(HASH* hash)
 * @brief      set hash
 * @ingroup    CIPHER
 * 
@@ -1149,6 +1133,7 @@ void CIPHERCERTIFICATEX509::SetHash(HASH* hash)
 
 /**-------------------------------------------------------------------------------------------------------------------
 * 
+* @fn         XBUFFER* CIPHERCERTIFICATEX509::GetHashData()
 * @brief      get hash data
 * @ingroup    CIPHER
 * 
@@ -1159,20 +1144,6 @@ XBUFFER* CIPHERCERTIFICATEX509::GetHashData()
 {
   return &hashdata;
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 /**-------------------------------------------------------------------------------------------------------------------
@@ -1365,6 +1336,7 @@ bool CIPHERCERTIFICATEX509::EncodeSelfSigned(CIPHERKEY* privatekey, CIPHERKEY* p
 
 /**-------------------------------------------------------------------------------------------------------------------
 *
+* @fn         bool CIPHERCERTIFICATEX509::Decode(XBUFFER& certificate)
 * @brief      Decode a bounded DER X.509 certificate
 * @ingroup    CIPHER
 *
@@ -2271,6 +2243,7 @@ bool CIPHERCERTIFICATEX509::Decode(XBUFFER& certificate)
 
 /**-------------------------------------------------------------------------------------------------------------------
 *
+* @fn         XBUFFER* CIPHERCERTIFICATEX509::GetCertificateData()
 * @brief      Get the complete DER certificate
 * @ingroup    CIPHER
 *
@@ -2285,6 +2258,7 @@ XBUFFER* CIPHERCERTIFICATEX509::GetCertificateData()
 
 /**-------------------------------------------------------------------------------------------------------------------
 *
+* @fn         XBUFFER* CIPHERCERTIFICATEX509::GetTBSData()
 * @brief      Get the exact DER TBSCertificate signed by the issuer
 * @ingroup    CIPHER
 *
@@ -2299,6 +2273,7 @@ XBUFFER* CIPHERCERTIFICATEX509::GetTBSData()
 
 /**-------------------------------------------------------------------------------------------------------------------
 *
+* @fn         XBUFFER* CIPHERCERTIFICATEX509::GetSignature()
 * @brief      Get the certificate signature
 * @ingroup    CIPHER
 *
@@ -2313,6 +2288,7 @@ XBUFFER* CIPHERCERTIFICATEX509::GetSignature()
 
 /**-------------------------------------------------------------------------------------------------------------------
 *
+* @fn         XBUFFER* CIPHERCERTIFICATEX509::GetIssuerData()
 * @brief      Get the exact DER issuer name
 * @ingroup    CIPHER
 *
@@ -2327,6 +2303,7 @@ XBUFFER* CIPHERCERTIFICATEX509::GetIssuerData()
 
 /**-------------------------------------------------------------------------------------------------------------------
 *
+* @fn         XBUFFER* CIPHERCERTIFICATEX509::GetSubjectData()
 * @brief      Get the exact DER subject name
 * @ingroup    CIPHER
 *
@@ -2341,6 +2318,7 @@ XBUFFER* CIPHERCERTIFICATEX509::GetSubjectData()
 
 /**-------------------------------------------------------------------------------------------------------------------
 * 
+* @fn         XBUFFER* CIPHERCERTIFICATEX509::GetSubjectPublicKeyData()
 * @brief      Get subject public key data
 * @ingroup    CIPHER
 * 
@@ -2355,6 +2333,7 @@ XBUFFER* CIPHERCERTIFICATEX509::GetSubjectPublicKeyData()
 
 /**-------------------------------------------------------------------------------------------------------------------
 * 
+* @fn         bool CIPHERCERTIFICATEX509::HasSubjectKeyIdentifier()
 * @brief      Has subject key identifier
 * @ingroup    CIPHER
 * 
@@ -2369,6 +2348,7 @@ bool CIPHERCERTIFICATEX509::HasSubjectKeyIdentifier()
 
 /**-------------------------------------------------------------------------------------------------------------------
 * 
+* @fn         XBUFFER* CIPHERCERTIFICATEX509::GetSubjectKeyIdentifier()
 * @brief      Get subject key identifier
 * @ingroup    CIPHER
 * 
@@ -2383,6 +2363,7 @@ XBUFFER* CIPHERCERTIFICATEX509::GetSubjectKeyIdentifier()
 
 /**-------------------------------------------------------------------------------------------------------------------
 * 
+* @fn         bool CIPHERCERTIFICATEX509::HasAuthorityKeyIdentifier()
 * @brief      Has authority key identifier
 * @ingroup    CIPHER
 * 
@@ -2397,6 +2378,7 @@ bool CIPHERCERTIFICATEX509::HasAuthorityKeyIdentifier()
 
 /**-------------------------------------------------------------------------------------------------------------------
 * 
+* @fn         XBUFFER* CIPHERCERTIFICATEX509::GetAuthorityKeyIdentifier()
 * @brief      Get authority key identifier
 * @ingroup    CIPHER
 * 
@@ -2411,6 +2393,7 @@ XBUFFER* CIPHERCERTIFICATEX509::GetAuthorityKeyIdentifier()
 
 /**-------------------------------------------------------------------------------------------------------------------
 *
+* @fn         bool CIPHERCERTIFICATEX509::HasBasicConstraints()
 * @brief      Check whether BasicConstraints is present
 * @ingroup    CIPHER
 *
@@ -2425,6 +2408,7 @@ bool CIPHERCERTIFICATEX509::HasBasicConstraints()
 
 /**-------------------------------------------------------------------------------------------------------------------
 *
+* @fn         bool CIPHERCERTIFICATEX509::IsCertificateAuthority()
 * @brief      Check whether BasicConstraints authorizes certificate signing
 * @ingroup    CIPHER
 *
@@ -2439,6 +2423,7 @@ bool CIPHERCERTIFICATEX509::IsCertificateAuthority()
 
 /**-------------------------------------------------------------------------------------------------------------------
 *
+* @fn         int CIPHERCERTIFICATEX509::GetBasicConstraintsPathLength()
 * @brief      Get the BasicConstraints path length
 * @ingroup    CIPHER
 *
@@ -2453,6 +2438,7 @@ int CIPHERCERTIFICATEX509::GetBasicConstraintsPathLength()
 
 /**-------------------------------------------------------------------------------------------------------------------
 *
+* @fn         bool CIPHERCERTIFICATEX509::HasKeyUsage()
 * @brief      Check whether KeyUsage is present
 * @ingroup    CIPHER
 *
@@ -2467,6 +2453,7 @@ bool CIPHERCERTIFICATEX509::HasKeyUsage()
 
 /**-------------------------------------------------------------------------------------------------------------------
 *
+* @fn         bool CIPHERCERTIFICATEX509::IsKeyUsageDigitalSignature()
 * @brief      Check the digitalSignature KeyUsage bit
 * @ingroup    CIPHER
 *
@@ -2481,6 +2468,7 @@ bool CIPHERCERTIFICATEX509::IsKeyUsageDigitalSignature()
 
 /**-------------------------------------------------------------------------------------------------------------------
 *
+* @fn         bool CIPHERCERTIFICATEX509::IsKeyUsageCertificateSign()
 * @brief      Check the keyCertSign KeyUsage bit
 * @ingroup    CIPHER
 *
@@ -2495,6 +2483,7 @@ bool CIPHERCERTIFICATEX509::IsKeyUsageCertificateSign()
 
 /**-------------------------------------------------------------------------------------------------------------------
 * 
+* @fn         bool CIPHERCERTIFICATEX509::IsKeyUsageCRLSign()
 * @brief      Is key usage crl sign
 * @ingroup    CIPHER
 * 
@@ -2509,6 +2498,7 @@ bool CIPHERCERTIFICATEX509::IsKeyUsageCRLSign()
 
 /**-------------------------------------------------------------------------------------------------------------------
 *
+* @fn         bool CIPHERCERTIFICATEX509::HasExtendedKeyUsage()
 * @brief      Check whether ExtendedKeyUsage is present
 * @ingroup    CIPHER
 *
@@ -2523,6 +2513,7 @@ bool CIPHERCERTIFICATEX509::HasExtendedKeyUsage()
 
 /**-------------------------------------------------------------------------------------------------------------------
 *
+* @fn         bool CIPHERCERTIFICATEX509::IsExtendedKeyUsageServerAuthentication()
 * @brief      Check the id-kp-serverAuth ExtendedKeyUsage
 * @ingroup    CIPHER
 *
@@ -2537,6 +2528,7 @@ bool CIPHERCERTIFICATEX509::IsExtendedKeyUsageServerAuthentication()
 
 /**-------------------------------------------------------------------------------------------------------------------
 *
+* @fn         bool CIPHERCERTIFICATEX509::IsExtendedKeyUsageClientAuthentication()
 * @brief      Check the id-kp-clientAuth ExtendedKeyUsage
 * @ingroup    CIPHER
 *
@@ -2551,6 +2543,7 @@ bool CIPHERCERTIFICATEX509::IsExtendedKeyUsageClientAuthentication()
 
 /**-------------------------------------------------------------------------------------------------------------------
 * 
+* @fn         bool CIPHERCERTIFICATEX509::IsExtendedKeyUsageOCSPSigning()
 * @brief      Is extended key usage ocsp signing
 * @ingroup    CIPHER
 * 
@@ -2565,6 +2558,7 @@ bool CIPHERCERTIFICATEX509::IsExtendedKeyUsageOCSPSigning()
 
 /**-------------------------------------------------------------------------------------------------------------------
 *
+* @fn         bool CIPHERCERTIFICATEX509::HasUnknownCriticalExtension()
 * @brief      Check whether an unsupported critical extension was found
 * @ingroup    CIPHER
 *
@@ -2577,16 +2571,9 @@ bool CIPHERCERTIFICATEX509::HasUnknownCriticalExtension()
 }
 
 
-/** @cond INTERNAL_FILE_HELPERS */
-/** @endcond */
-
-
-/** @cond INTERNAL_FILE_HELPERS */
-/** @endcond */
-
-
 /**-------------------------------------------------------------------------------------------------------------------
 * 
+* @fn         bool CIPHERCERTIFICATEX509::HasNameConstraints()
 * @brief      Has name constraints
 * @ingroup    CIPHER
 * 
@@ -2601,6 +2588,7 @@ bool CIPHERCERTIFICATEX509::HasNameConstraints()
 
 /**-------------------------------------------------------------------------------------------------------------------
 * 
+* @fn         bool CIPHERCERTIFICATEX509::AreNamesPermitted(CIPHERCERTIFICATEX509* certificate)
 * @brief      Are names permitted
 * @ingroup    CIPHER
 * 
@@ -2647,6 +2635,7 @@ bool CIPHERCERTIFICATEX509::AreNamesPermitted(CIPHERCERTIFICATEX509* certificate
 
 /**-------------------------------------------------------------------------------------------------------------------
 *
+* @fn         XVECTOR<XSTRING*>* CIPHERCERTIFICATEX509::GetSubjectAlternativeNamesDNS()
 * @brief      Get decoded dNSName subject alternative names
 * @ingroup    CIPHER
 *
@@ -2661,6 +2650,7 @@ XVECTOR<XSTRING*>* CIPHERCERTIFICATEX509::GetSubjectAlternativeNamesDNS()
 
 /**-------------------------------------------------------------------------------------------------------------------
 *
+* @fn         XVECTOR<XBUFFER*>* CIPHERCERTIFICATEX509::GetSubjectAlternativeNamesIP()
 * @brief      Get decoded iPAddress subject alternative names
 * @ingroup    CIPHER
 *
@@ -2675,6 +2665,7 @@ XVECTOR<XBUFFER*>* CIPHERCERTIFICATEX509::GetSubjectAlternativeNamesIP()
 
 /**-------------------------------------------------------------------------------------------------------------------
 *
+* @fn         bool CIPHERCERTIFICATEX509::HasCAIssuersURL()
 * @brief      Check whether an AuthorityInfoAccess id-ad-caIssuers URL is present
 * @ingroup    CIPHER
 *
@@ -2689,6 +2680,7 @@ bool CIPHERCERTIFICATEX509::HasCAIssuersURL()
 
 /**-------------------------------------------------------------------------------------------------------------------
 *
+* @fn         XSTRING* CIPHERCERTIFICATEX509::GetCAIssuersURL()
 * @brief      Get the AuthorityInfoAccess id-ad-caIssuers URL used to fetch the certificate's issuer
 * @ingroup    CIPHER
 *
@@ -2703,6 +2695,7 @@ XSTRING* CIPHERCERTIFICATEX509::GetCAIssuersURL()
 
 /**-------------------------------------------------------------------------------------------------------------------
 * 
+* @fn         bool CIPHERCERTIFICATEX509::HasOCSPURL()
 * @brief      Has ocspurl
 * @ingroup    CIPHER
 * 
@@ -2717,6 +2710,7 @@ bool CIPHERCERTIFICATEX509::HasOCSPURL()
 
 /**-------------------------------------------------------------------------------------------------------------------
 * 
+* @fn         XSTRING* CIPHERCERTIFICATEX509::GetOCSPURL()
 * @brief      Get ocspurl
 * @ingroup    CIPHER
 * 
@@ -2731,6 +2725,7 @@ XSTRING* CIPHERCERTIFICATEX509::GetOCSPURL()
 
 /**-------------------------------------------------------------------------------------------------------------------
 *
+* @fn         bool CIPHERCERTIFICATEX509::IsServerNameValid(XCHAR* servername)
 * @brief      Match a TLS server name exclusively against subjectAltName
 * @ingroup    CIPHER
 *
@@ -2781,6 +2776,7 @@ bool CIPHERCERTIFICATEX509::IsServerNameValid(XCHAR* servername)
 
 /**-------------------------------------------------------------------------------------------------------------------
 *
+* @fn         bool CIPHERCERTIFICATEX509::VerifySignature(CIPHERKEY* issuerpublickey)
 * @brief      Verify the X.509 signature with the issuer public key
 * @ingroup    CIPHER
 *
@@ -2819,6 +2815,7 @@ bool CIPHERCERTIFICATEX509::VerifySignature(CIPHERKEY* issuerpublickey)
 
 /**-------------------------------------------------------------------------------------------------------------------
 * 
+* @fn         bool CIPHERCERTIFICATEX509::VerifyDataSignature(CIPHERKEY* issuerpublickey, CIPHERCERTIFICATEX509_ALGORITHM_TYPE algorithm, XBUFFER& data, XBUFFER& signature)
 * @brief      Verify data signature
 * @ingroup    CIPHER
 * 
@@ -2933,6 +2930,7 @@ bool CIPHERCERTIFICATEX509::VerifyDataSignature(CIPHERKEY* issuerpublickey, CIPH
 
 /**-------------------------------------------------------------------------------------------------------------------
 *
+* @fn         bool CIPHERCERTIFICATEX509::ConvertDateTime(XCHAR* datestr, XDATETIME* datetime)
 * @brief      Convert date time
 * @ingroup    CIPHER
 *
@@ -3001,6 +2999,7 @@ bool CIPHERCERTIFICATEX509::ConvertDateTime(XCHAR* datestr, XDATETIME* datetime)
 
 /**-------------------------------------------------------------------------------------------------------------------
 * 
+* @fn         bool CIPHERCERTIFICATEX509::XTraceCertificatedPropertys()
 * @brief      Xtrace certificated propertys
 * @ingroup    CIPHER
 * 
@@ -3026,11 +3025,11 @@ bool CIPHERCERTIFICATEX509::XTraceCertificatedPropertys()
     }
 
   XTRACE_PRINTCOLOR(XTRACE_COLOR_BLUE, NL("Serial                       : %s"), string.Get());
-  
+
   XTRACE_PRINTCOLOR(XTRACE_COLOR_BLUE, NL("Algorithm Identifier         : %s"), GetAlgorithmTypeStr()->Get());
 
   //------------------------------------------------------------------
-  
+
   XTRACE_PRINTCOLOR(XTRACE_COLOR_BLUE, NL(""));   
   XTRACE_PRINTCOLOR(XTRACE_COLOR_BLUE, NL("Issuer ID"));   
   XTRACE_PRINTCOLOR(XTRACE_COLOR_BLUE, NL("Contry name                  : %s"), GetIssuerID()->GetCountryName()->Get()); 
@@ -3051,7 +3050,7 @@ bool CIPHERCERTIFICATEX509::XTraceCertificatedPropertys()
     {
       validdatestr = NL("Expired certificate");
     }  
- 
+
   XTRACE_PRINTCOLOR(XTRACE_COLOR_BLUE, NL("Validity dates               : %s"), validdatestr.Get());
 
   xdatetime = GetDateNotBefore();
@@ -3060,7 +3059,7 @@ bool CIPHERCERTIFICATEX509::XTraceCertificatedPropertys()
       xdatetime->GetDateTimeToString(XDATETIME_FORMAT_STANDARD, string);
     }    
   XTRACE_PRINTCOLOR(XTRACE_COLOR_BLUE, NL("UTC Time Not Before          : %s"), string.Get());
-  
+
   xdatetime = GetDateNotAfter();
   if(xdatetime)
     {
@@ -3108,11 +3107,11 @@ bool CIPHERCERTIFICATEX509::XTraceCertificatedPropertys()
     {
       havehash = (GetHash()->GetType() != HASHTYPE_NONE)?true:false;
     }
- 
+
   XTRACE_PRINTCOLOR((havehash?XTRACE_COLOR_BLUE:XTRACE_COLOR_RED), NL("Hash                         : %s [%s]"), (havehash?NL("Obtained and valid"):NL("Not valid")), havehash?GetHash()->GetTypeStr():NL(""));  
 
   //------------------------------------------------------------------
-  
+
   XTRACE_PRINTCOLOR(XTRACE_COLOR_BLUE, NL(""));  
 
   return true;
@@ -3121,6 +3120,7 @@ bool CIPHERCERTIFICATEX509::XTraceCertificatedPropertys()
 
 /**-------------------------------------------------------------------------------------------------------------------
 * 
+* @fn         bool CIPHERCERTIFICATEX509::CIPHERCERTIFICATEX509_DER_OIDCompare(CIPHERCERTIFICATEX509_DERITEM& item, const XBYTE* OID, XDWORD OIDsize)
 * @brief      Oid compare
 * @ingroup    CIPHER
 * 
@@ -3137,14 +3137,15 @@ bool CIPHERCERTIFICATEX509::CIPHERCERTIFICATEX509_DER_OIDCompare(CIPHERCERTIFICA
     {
       return false;
     }
-/** @endcond */
 
 
   return !memcmp(item.data, OID, OIDsize);
 }
 
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
+* @fn         bool CIPHERCERTIFICATEX509::CIPHERCERTIFICATEX509_DER_OIDToString(CIPHERCERTIFICATEX509_DERITEM& item, XSTRING& OID)
 * @internal
 * 
 * @brief      Oid to string
@@ -3231,8 +3232,10 @@ bool CIPHERCERTIFICATEX509::CIPHERCERTIFICATEX509_DER_OIDToString(CIPHERCERTIFIC
   return true;
 }
 
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
+* @fn         bool CIPHERCERTIFICATEX509::CIPHERCERTIFICATEX509_DER_Algorithm(CIPHERCERTIFICATEX509_DERITEM& item, XSTRING& OID, CIPHERCERTIFICATEX509_DERITEM* algorithmparameters )
 * @internal
 * 
 * @brief      Algorithm
@@ -3281,8 +3284,10 @@ bool CIPHERCERTIFICATEX509::CIPHERCERTIFICATEX509_DER_Algorithm(CIPHERCERTIFICAT
   return true;
 }
 
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
+* @fn         bool CIPHERCERTIFICATEX509::CIPHERCERTIFICATEX509_DER_PositiveInteger(CIPHERCERTIFICATEX509_DERITEM& item, XDWORD& value)
 * @internal
 * 
 * @brief      Positive integer
@@ -3318,8 +3323,10 @@ bool CIPHERCERTIFICATEX509::CIPHERCERTIFICATEX509_DER_PositiveInteger(CIPHERCERT
   return true;
 }
 
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
+* @fn         bool CIPHERCERTIFICATEX509::CIPHERCERTIFICATEX509_DER_RSASSAPSSHash(CIPHERCERTIFICATEX509_DERITEM& item, CIPHERCERTIFICATEX509_RSASSAPSS_HASH_TYPE& hashtype)
 * @internal
 * 
 * @brief      Rsassapss hash
@@ -3360,8 +3367,10 @@ bool CIPHERCERTIFICATEX509::CIPHERCERTIFICATEX509_DER_RSASSAPSSHash(CIPHERCERTIF
   return false;
 }
 
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
+* @fn         bool CIPHERCERTIFICATEX509::CIPHERCERTIFICATEX509_DER_RSASSAPSSParameters(CIPHERCERTIFICATEX509_DERITEM& parameters, CIPHERCERTIFICATEX509_RSASSAPSS_HASH_TYPE& hashtype, XDWORD& saltsize)
 * @internal
 * 
 * @brief      Rsassapss parameters
@@ -3451,8 +3460,10 @@ bool CIPHERCERTIFICATEX509::CIPHERCERTIFICATEX509_DER_RSASSAPSSParameters(CIPHER
   return false;
 }
 
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
+* @fn         bool CIPHERCERTIFICATEX509::CIPHERCERTIFICATEX509_DER_String(CIPHERCERTIFICATEX509_DERITEM& item, XSTRING& string)
 * @internal
 * 
 * @brief      String
@@ -3502,8 +3513,10 @@ bool CIPHERCERTIFICATEX509::CIPHERCERTIFICATEX509_DER_String(CIPHERCERTIFICATEX5
   return false;
 }
 
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
+* @fn         bool CIPHERCERTIFICATEX509::CIPHERCERTIFICATEX509_DER_Name(CIPHERCERTIFICATEX509_DERITEM& item, CIPHERCERTIFICATEX509_ID* ID)
 * @internal
 * 
 * @brief      Name
@@ -3592,8 +3605,10 @@ bool CIPHERCERTIFICATEX509::CIPHERCERTIFICATEX509_DER_Name(CIPHERCERTIFICATEX509
   return true;
 }
 
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
+* @fn         bool CIPHERCERTIFICATEX509::CIPHERCERTIFICATEX509_DER_Time(CIPHERCERTIFICATEX509_DERITEM& item, XDATETIME& datetime)
 * @internal
 * 
 * @brief      Time
@@ -3655,8 +3670,10 @@ bool CIPHERCERTIFICATEX509::CIPHERCERTIFICATEX509_DER_Time(CIPHERCERTIFICATEX509
   return datetime.IsValidDate();
 }
 
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
+* @fn         int CIPHERCERTIFICATEX509::CIPHERCERTIFICATEX509_HexValue(XCHAR character)
 * @internal
 * 
 * @brief      Hex value
@@ -3676,8 +3693,10 @@ int CIPHERCERTIFICATEX509::CIPHERCERTIFICATEX509_HexValue(XCHAR character)
   return -1;
 }
 
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
+* @fn         bool CIPHERCERTIFICATEX509::CIPHERCERTIFICATEX509_IPAddress(XCHAR* address, XBUFFER& binary)
 * @internal
 * 
 * @brief      Ip address
@@ -3838,8 +3857,10 @@ bool CIPHERCERTIFICATEX509::CIPHERCERTIFICATEX509_IPAddress(XCHAR* address, XBUF
   return true;
 }
 
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
+* @fn         bool CIPHERCERTIFICATEX509::CIPHERCERTIFICATEX509_DNSName(XSTRING& pattern, XCHAR* servername)
 * @internal
 * 
 * @brief      Dns name
@@ -3889,6 +3910,7 @@ bool CIPHERCERTIFICATEX509::CIPHERCERTIFICATEX509_DNSName(XSTRING& pattern, XCHA
   return !hostnamesuffix.Compare(patternsuffix, true);
 }
 
+
 /**-------------------------------------------------------------------------------------------------------------------
 *
 * @fn         bool CIPHERCERTIFICATEX509::CIPHERCERTIFICATEX509_DER_AppendLength(XBUFFER& out, XDWORD length)
@@ -3918,6 +3940,7 @@ bool CIPHERCERTIFICATEX509::CIPHERCERTIFICATEX509_DER_AppendLength(XBUFFER& out,
          out.Add((XBYTE)(length & 0xFF));
 }
 
+
 /**-------------------------------------------------------------------------------------------------------------------
 *
 * @fn         bool CIPHERCERTIFICATEX509::CIPHERCERTIFICATEX509_DER_AppendTLV(XBUFFER& out, XBYTE tag, XBUFFER& value)
@@ -3929,6 +3952,7 @@ bool CIPHERCERTIFICATEX509::CIPHERCERTIFICATEX509_DER_AppendTLV(XBUFFER& out, XB
 {
   return out.Add(tag) && CIPHERCERTIFICATEX509::CIPHERCERTIFICATEX509_DER_AppendLength(out, value.GetSize()) && out.Add(value);
 }
+
 
 /**-------------------------------------------------------------------------------------------------------------------
 *
@@ -3945,6 +3969,7 @@ bool CIPHERCERTIFICATEX509::CIPHERCERTIFICATEX509_DER_AppendOIDContent(XBUFFER& 
   return CIPHERCERTIFICATEX509::CIPHERCERTIFICATEX509_DER_AppendTLV(out, 0x06, value);
 }
 
+
 /**-------------------------------------------------------------------------------------------------------------------
 *
 * @fn         bool CIPHERCERTIFICATEX509::CIPHERCERTIFICATEX509_DER_AppendAlgorithmID(XBUFFER& out, const XBYTE* oid, XDWORD oidsize)
@@ -3960,6 +3985,7 @@ bool CIPHERCERTIFICATEX509::CIPHERCERTIFICATEX509_DER_AppendAlgorithmID(XBUFFER&
   return CIPHERCERTIFICATEX509::CIPHERCERTIFICATEX509_DER_AppendTLV(out, 0x30, algorithm);
 }
 
+
 /**-------------------------------------------------------------------------------------------------------------------
 *
 * @fn         bool CIPHERCERTIFICATEX509::CIPHERCERTIFICATEX509_DER_AppendBITSTRING(XBUFFER& out, XBUFFER& bits)
@@ -3974,6 +4000,7 @@ bool CIPHERCERTIFICATEX509::CIPHERCERTIFICATEX509_DER_AppendBITSTRING(XBUFFER& o
   if(!value.Add((XBYTE)0x00) || !value.Add(bits)) return false;
   return CIPHERCERTIFICATEX509::CIPHERCERTIFICATEX509_DER_AppendTLV(out, 0x03, value);
 }
+
 
 /**-------------------------------------------------------------------------------------------------------------------
 *
@@ -3994,6 +4021,7 @@ bool CIPHERCERTIFICATEX509::CIPHERCERTIFICATEX509_DER_AppendUTF8String(XBUFFER& 
   if(!value.Add(utf8)) return false;
   return CIPHERCERTIFICATEX509::CIPHERCERTIFICATEX509_DER_AppendTLV(out, 0x0C, value);
 }
+
 
 /**-------------------------------------------------------------------------------------------------------------------
 *
@@ -4016,8 +4044,10 @@ bool CIPHERCERTIFICATEX509::CIPHERCERTIFICATEX509_DER_AppendCNName(XBUFFER& out,
   return CIPHERCERTIFICATEX509::CIPHERCERTIFICATEX509_DER_AppendTLV(out, 0x30, name);
 }
 
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
+* @fn         bool CIPHERCERTIFICATEX509::CIPHERCERTIFICATEX509_DNSConstraintMatch(XSTRING* name, XSTRING* constraint)
 * @brief      Dns constraint match
 * @ingroup    CIPHER
 * 
@@ -4046,8 +4076,10 @@ bool CIPHERCERTIFICATEX509::CIPHERCERTIFICATEX509_DNSConstraintMatch(XSTRING* na
   return (namelen == constraintlen) || (normalizedname.Get()[namelen - constraintlen - 1] == '.');
 }
 
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
+* @fn         bool CIPHERCERTIFICATEX509::CIPHERCERTIFICATEX509_IPConstraintMatch(XBUFFER* address, XBUFFER* constraint)
 * @internal
 * 
 * @brief      Ip constraint match
@@ -4070,8 +4102,10 @@ bool CIPHERCERTIFICATEX509::CIPHERCERTIFICATEX509_IPConstraintMatch(XBUFFER* add
   return true;
 }
 
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
+* @fn         void CIPHERCERTIFICATEX509::Clean()
 * @brief      Clean the attributes of the class: Default initialize
 * @note       INTERNAL
 * @ingroup    CIPHER

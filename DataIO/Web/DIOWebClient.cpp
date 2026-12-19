@@ -13,10 +13,10 @@
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
 * the rights to use, copy, modify, merge, publish, distribute, sublicense, and/ or sell copies of the Software,
 * and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
-* 
+*
 * The above copyright notice and this permission notice shall be included in all copies or substantial portions of
 * the Software.
-* 
+*
 * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO
 * THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.IN NO EVENT SHALL THE
 * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
@@ -29,7 +29,6 @@
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
 #include "GEN_Defines.h"
-
 
 
 /*---- INCLUDES ------------------------------------------------------------------------------------------------------*/
@@ -61,16 +60,12 @@
 #include "DIOWebClient_XEvent.h"
 
 
-
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
 #include "GEN_Control.h"
 
 
-
-
 /*---- GENERAL VARIABLE ----------------------------------------------------------------------------------------------*/
-
 
 
 /*---- CLASS MEMBERS -------------------------------------------------------------------------------------------------*/
@@ -595,22 +590,19 @@ bool DIOWEBCLIENT_HEADER::GetETag(XSTRING& etag)
 
   return etag.GetSize()?true:false;
 
-  /*
-  for(XDWORD c=0; c<lines.GetSize(); c++)
-    {
-      XSTRING* line = lines.Get(c);
-      if(line)
-        {
-          if(line.Find(DIOWEBHEADER_ETAG, true) != XSTRING_NOTFOUND)
-            {
-              int index = line.Find(NL(":"), true);
-              if(index != XSTRING_NOTFOUND)  line.Copy(index+1, etag);
-            }
-        }
-    }
-
-  return etag.GetSize()?true:false;
-  */
+  // for(XDWORD c=0; c<lines.GetSize(); c++)
+  // {
+  // XSTRING* line = lines.Get(c);
+  // if(line)
+  // {
+  // if(line.Find(DIOWEBHEADER_ETAG, true) != XSTRING_NOTFOUND)
+  // {
+  // int index = line.Find(NL(":"), true);
+  // if(index != XSTRING_NOTFOUND)  line.Copy(index+1, etag);
+  // }
+  // }
+  // }
+  // return etag.GetSize()?true:false;
 }
 
 
@@ -702,7 +694,7 @@ DIOWEBCLIENT::DIOWEBCLIENT(XDWORD maxsizebuffer)
   RegisterEvent(DIOWEBCLIENT_XEVENT_TYPE_CLOSEWEB);
 
   timerout=GEN_XFACTORY.CreateTimer();
-  
+
   #ifdef DIO_STREAMTLS_ACTIVE
 
   diostreamcfg = GEN_NEW DIOSTREAMTLSCONFIG();
@@ -1308,7 +1300,7 @@ bool DIOWEBCLIENT::Get(DIOURL& url, XPATH& pathfile, XCHAR* addheader, int timeo
       OperationError_Set(DIOWEBCLIENT_ERROR_INVALIDARGUMENT);
       return false;
     }
-  
+
   bool status  = false;
 
   if(!file->Open(pathfile, false))
@@ -2652,7 +2644,7 @@ bool DIOWEBCLIENT::MakeOperation(DIOWEBHEADER_METHOD method, DIOURL& url, XBUFFE
       XSTRING   opaque_str;
       XSTRING   algorithm_str;
       XSTRING   response;
-      
+
       sendheader.DeleteCharacters(sendheader.GetSize()-2, 2);
 
       diostream->Close();
@@ -2685,10 +2677,10 @@ bool DIOWEBCLIENT::MakeOperation(DIOWEBHEADER_METHOD method, DIOURL& url, XBUFFE
 
       nc_str.Format(NL("%08x"), nc);
       cnonce_str.Format(NL("%08x"), cnonce);
-      
-       
+
+
       header.GetWWWAuthenticate(www_authenticate);
-      
+
       //XTRACE_PRINTCOLOR(XTRACE_COLOR_BLUE, NL("%s"), www_authenticate.Get());
 
       GetSubStringWWWWAuthenticate(www_authenticate, NL("realm"), realm_str);
@@ -2696,49 +2688,47 @@ bool DIOWEBCLIENT::MakeOperation(DIOWEBHEADER_METHOD method, DIOURL& url, XBUFFE
       GetSubStringWWWWAuthenticate(www_authenticate, NL("opaque"), opaque_str);
       GetSubStringWWWWAuthenticate(www_authenticate, NL("algorithm") , algorithm_str, false);
 
-      /*
-      if(algorithm_str.Compare(NL("MD5"), true))
-        {
-          diostream->Close();
-          return false;
-        }    
-      */
-     
+      // if(algorithm_str.Compare(NL("MD5"), true))
+      // {
+      // diostream->Close();
+      // return false;
+      // }
+
       { calculatehash.Format(NL("%s:%s:%s"), login.Get(), realm_str.Get(), password.Get());
-       
+
         XBUFFER charhash;
-        
+
         calculatehash.ConvertToASCII(charhash);       
         md5.Do((XBYTE*)charhash.Get(), calculatehash.GetSize());
-        
+
         md5.GetResultString(HA1);
       }
 
       md5.ResetResult();
 
       { calculatehash.Format(NL("%s:%s"), methodstring.Get(), resource.Get());
-  
+
         XBUFFER charhash;
-        
+
         calculatehash.ConvertToASCII(charhash);       
         md5.Do((XBYTE*)charhash.Get(), calculatehash.GetSize());
-        
+
         md5.GetResultString(HA2);
       }
 
       md5.ResetResult();  
 
       { calculatehash.Format(NL("%s:%s:%s:%s:%s:%s"), HA1.Get(), nonce_str.Get(), nc_str.Get(), cnonce_str.Get(), auth_str.Get(), HA2.Get());
-  
+
         XBUFFER charhash;
-        
+
         calculatehash.ConvertToASCII(charhash);       
         md5.Do((XBYTE*)charhash.Get(), calculatehash.GetSize());
-        
+
         md5.GetResultString(response);
       }
-     
-   
+
+
       sendheader.AddFormat(NL("Authorization: Digest "));     
       sendheader.AddFormat(NL("username=\"%s\", "), login.Get());           
       sendheader.AddFormat(NL("realm=\"%s\", "), realm_str.Get());           
@@ -2753,7 +2743,7 @@ bool DIOWEBCLIENT::MakeOperation(DIOWEBHEADER_METHOD method, DIOURL& url, XBUFFE
       sendheader += NL("\r\n");
 
       sendheader += NL("\r\n");
-      
+
       //XTRACE_PRINTCOLOR(XTRACE_COLOR_PURPLE, NL("%s"), sendheader.Get());
 
       if(!diostream->WriteStr(sendheader))

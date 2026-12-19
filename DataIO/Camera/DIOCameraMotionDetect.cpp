@@ -1,13 +1,13 @@
 /**-------------------------------------------------------------------------------------------------------------------
-*
+* 
 * @file       DIOCameraMotionDetect.cpp
-*
+* 
 * @class      DIOCAMERAMOTIONDETECT
 * @brief      Low-cost motion detector for DIOCAMERA frames (decoupled from capture)
 * @ingroup    DATAIO
-*
+* 
 * @copyright  EndoraSoft. All rights reserved.
-*
+* 
 * @cond
 * Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
@@ -23,13 +23,12 @@
 * TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 * SOFTWARE.
 * @endcond
-*
+* 
 * --------------------------------------------------------------------------------------------------------------------*/
 
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
 #include "GEN_Defines.h"
-
 
 
 #if defined(DIO_CAMERA_ACTIVE) && defined(DIO_CAMERA_MOTIONDETECT_ACTIVE)
@@ -43,16 +42,12 @@
 #include "DIOCameraMotionDetect.h"
 
 
-
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
 #include "GEN_Control.h"
 
 
-
-
 /*---- GENERAL VARIABLE ----------------------------------------------------------------------------------------------*/
-
 
 
 /*---- CLASS MEMBERS -------------------------------------------------------------------------------------------------*/
@@ -166,6 +161,7 @@ void DIOCAMERAMOTIONDETECT::SetAnalysisIntervalMs(XDWORD ms)
 
 /**-------------------------------------------------------------------------------------------------------------------
 *
+* @brief      GEN function
 * @fn         XDWORD DIOCAMERAMOTIONDETECT::GetAnalysisIntervalMs() const
 * @ingroup    DATAIO
 *
@@ -178,6 +174,7 @@ XDWORD DIOCAMERAMOTIONDETECT::GetAnalysisIntervalMs() const
 
 /**-------------------------------------------------------------------------------------------------------------------
 *
+* @brief      GEN function
 * @fn         void DIOCAMERAMOTIONDETECT::SetDownscaleMaxWidth(XDWORD width)
 * @ingroup    DATAIO
 *
@@ -196,6 +193,7 @@ void DIOCAMERAMOTIONDETECT::SetDownscaleMaxWidth(XDWORD width)
 
 /**-------------------------------------------------------------------------------------------------------------------
 *
+* @brief      GEN function
 * @fn         XDWORD DIOCAMERAMOTIONDETECT::GetDownscaleMaxWidth() const
 * @ingroup    DATAIO
 *
@@ -222,6 +220,7 @@ void DIOCAMERAMOTIONDETECT::SetSensitivity(XBYTE sensitivity)
 
 /**-------------------------------------------------------------------------------------------------------------------
 *
+* @brief      GEN function
 * @fn         XBYTE DIOCAMERAMOTIONDETECT::GetSensitivity() const
 * @ingroup    DATAIO
 *
@@ -249,6 +248,7 @@ void DIOCAMERAMOTIONDETECT::SetMinChangedRatio(float ratio)
 
 /**-------------------------------------------------------------------------------------------------------------------
 *
+* @brief      GEN function
 * @fn         float DIOCAMERAMOTIONDETECT::GetMinChangedRatio() const
 * @ingroup    DATAIO
 *
@@ -261,6 +261,7 @@ float DIOCAMERAMOTIONDETECT::GetMinChangedRatio() const
 
 /**-------------------------------------------------------------------------------------------------------------------
 *
+* @brief      GEN function
 * @fn         void DIOCAMERAMOTIONDETECT::SetCooldownMs(XDWORD ms)
 * @ingroup    DATAIO
 *
@@ -273,6 +274,7 @@ void DIOCAMERAMOTIONDETECT::SetCooldownMs(XDWORD ms)
 
 /**-------------------------------------------------------------------------------------------------------------------
 *
+* @brief      GEN function
 * @fn         XDWORD DIOCAMERAMOTIONDETECT::GetCooldownMs() const
 * @ingroup    DATAIO
 *
@@ -298,6 +300,7 @@ void DIOCAMERAMOTIONDETECT::SetStartupIgnoreMs(XDWORD ms)
 
 /**-------------------------------------------------------------------------------------------------------------------
 *
+* @brief      GEN function
 * @fn         XDWORD DIOCAMERAMOTIONDETECT::GetStartupIgnoreMs() const
 * @ingroup    DATAIO
 *
@@ -310,6 +313,7 @@ XDWORD DIOCAMERAMOTIONDETECT::GetStartupIgnoreMs() const
 
 /**-------------------------------------------------------------------------------------------------------------------
 *
+* @brief      GEN function
 * @fn         void DIOCAMERAMOTIONDETECT::SetMinConsecutive(XDWORD count)
 * @ingroup    DATAIO
 *
@@ -323,6 +327,7 @@ void DIOCAMERAMOTIONDETECT::SetMinConsecutive(XDWORD count)
 
 /**-------------------------------------------------------------------------------------------------------------------
 *
+* @brief      GEN function
 * @fn         XDWORD DIOCAMERAMOTIONDETECT::GetMinConsecutive() const
 * @ingroup    DATAIO
 *
@@ -441,6 +446,7 @@ bool DIOCAMERAMOTIONDETECT::ProcessFrame(DIOCAMERAFRAME& frame)
 
 /**-------------------------------------------------------------------------------------------------------------------
 *
+* @brief      GEN function
 * @fn         float DIOCAMERAMOTIONDETECT::GetLastMotionScore() const
 * @ingroup    DATAIO
 *
@@ -453,6 +459,7 @@ float DIOCAMERAMOTIONDETECT::GetLastMotionScore() const
 
 /**-------------------------------------------------------------------------------------------------------------------
 *
+* @brief      GEN function
 * @fn         bool DIOCAMERAMOTIONDETECT::GetLastMotionTriggered() const
 * @ingroup    DATAIO
 *
@@ -487,6 +494,7 @@ void DIOCAMERAMOTIONDETECT::Reset()
 
 /**-------------------------------------------------------------------------------------------------------------------
 *
+* @brief      GEN function
 * @fn         bool DIOCAMERAMOTIONDETECT::EnsureTimer()
 * @note       INTERNAL
 * @ingroup    DATAIO
@@ -502,6 +510,7 @@ bool DIOCAMERAMOTIONDETECT::EnsureTimer()
 
 /**-------------------------------------------------------------------------------------------------------------------
 *
+* @brief      GEN function
 * @fn         XBYTE DIOCAMERAMOTIONDETECT::PixelThresholdFromSensitivity() const
 * @note       INTERNAL — maps sensitivity 0..100 to per-pixel abs-diff threshold ~40..8
 * @ingroup    DATAIO
@@ -519,6 +528,7 @@ XBYTE DIOCAMERAMOTIONDETECT::PixelThresholdFromSensitivity() const
 
 /**-------------------------------------------------------------------------------------------------------------------
 *
+* @brief      GEN function
 * @fn         bool DIOCAMERAMOTIONDETECT::BuildGrayDownscale(...)
 * @note       INTERNAL — nearest-neighbor subsample + Rec.601 luma
 * @ingroup    DATAIO
@@ -573,6 +583,7 @@ bool DIOCAMERAMOTIONDETECT::BuildGrayDownscale(DIOCAMERAFRAME& frame, XBUFFER& o
 
 /**-------------------------------------------------------------------------------------------------------------------
 *
+* @brief      GEN function
 * @fn         void DIOCAMERAMOTIONDETECT::PostMotionEvent(float score, DIOCAMERAFRAME* frame)
 * @note       INTERNAL
 * @ingroup    DATAIO
@@ -589,6 +600,7 @@ void DIOCAMERAMOTIONDETECT::PostMotionEvent(float score, DIOCAMERAFRAME* frame)
 
 /**-------------------------------------------------------------------------------------------------------------------
 *
+* @brief      GEN function
 * @fn         void DIOCAMERAMOTIONDETECT::Clean()
 * @note       INTERNAL
 * @ingroup    DATAIO

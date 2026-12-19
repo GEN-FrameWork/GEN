@@ -13,10 +13,10 @@
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
 * the rights to use, copy, modify, merge, publish, distribute, sublicense, and/ or sell copies of the Software,
 * and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
-* 
+*
 * The above copyright notice and this permission notice shall be included in all copies or substantial portions of
 * the Software.
-* 
+*
 * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO
 * THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.IN NO EVENT SHALL THE
 * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
@@ -31,7 +31,6 @@
 #include "GEN_Defines.h"
 
 
-
 /*---- INCLUDES ------------------------------------------------------------------------------------------------------*/
 
 #include "XFileTXT.h"
@@ -44,16 +43,12 @@
 #include "XBuffer.h"
 
 
-
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
 #include "GEN_Control.h"
 
 
-
-
 /*---- GENERAL VARIABLE ----------------------------------------------------------------------------------------------*/
-
 
 
 /*---- CLASS MEMBERS -------------------------------------------------------------------------------------------------*/
@@ -154,7 +149,7 @@ bool XFILETXT::Open(XPATH& xpath, bool readonly)
 
   if(formatchar == XFILETXTFORMATCHAR_UNKNOWN) formatchar = XFILETXTFORMATCHAR_ASCII;
   typeLF = XFILETXTTYPELF_DEFAULT;
-  
+
   lines.SetAddInLimit((int)(file->GetSize()/15));
 
   if((formatchar == XFILETXTFORMATCHAR_ASCII) || (formatchar == XFILETXTFORMATCHAR_UTF8))
@@ -680,7 +675,7 @@ bool XFILETXT::IsBinaryFile()
   if(percent < 10) istextfile = true;
 
   file->SetPosition(position);
-  
+
   return !istextfile;
 }
 
@@ -1003,7 +998,7 @@ bool XFILETXT::ReadNLines(int nlines)
       br      = XFILETXT_MAXBUFFER;
       endfile = !file->Read(readbuffer, &br);
       if(!br) break;
-      
+
       do{ XFILETXTTYPELF  _typeLF   = XFILETXTTYPELF_UNKNOWN;
           XDWORD          sizeLF    = 0;
           XDWORD          sizeline  = 0;
@@ -1041,7 +1036,7 @@ bool XFILETXT::ReadNLines(int nlines)
                   break;
                 }
             }
-          
+
         } while(bufferpos < br);
 
     } while(!endfile);
@@ -1149,7 +1144,7 @@ bool XFILETXT::AddLine(XBUFFER& data, XFILETXTFORMATCHAR formatchar)
   string->ConvertFromXBuffer(data, format);
 
   lines.Add(string);
-  
+
   return true;
 }
 
@@ -1315,7 +1310,7 @@ bool XFILETXT::AddLineAlready(XSTRING& line, XDWORD* resultsizeline, XDWORD* res
           case XFILETXTFORMATCHAR_ASCII     : { bw = line.GetSize();
 
                                                 XBUFFER charstr;
-                                                
+
                                                 line.ConvertToASCII(charstr); 
                                                 memcpy(buffer, (XBYTE*)charstr.Get(), bw);                                                
                                               }
@@ -1735,6 +1730,4 @@ void XFILETXT::Clean()
   formatchar = XFILETXTFORMATCHAR_UNKNOWN;
   typeLF     = XFILETXTTYPELF_UNKNOWN;
 }
-
-
 

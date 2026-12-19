@@ -1,13 +1,13 @@
 /**-------------------------------------------------------------------------------------------------------------------
-*
+* 
 * @file       XSTM32File_NotUnicode.h
-*
+* 
 * @class      XSTM32FILE_NOTUNICODE
 * @brief      STM32 eXtended Not Unicode File class (Use FatFs - Generic FAT file system module)
 * @ingroup    PLATFORM_STM32
-*
+* 
 * @copyright  EndoraSoft. All rights reserved.
-*
+* 
 * @cond
 * Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
@@ -23,7 +23,7 @@
 * TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 * SOFTWARE.
 * @endcond
-*
+* 
 * --------------------------------------------------------------------------------------------------------------------*/
 
 #pragma once
@@ -69,29 +69,28 @@ class XSTM32FILE_NOTUNICODE : public XFILE
 
     bool              Erase                       (XCHAR* path, bool overwrite = false);
     bool              Rename                      (XCHAR* pathold, XCHAR* pathnew);
-    
+
     FILE*             CreateStructHandle          ();
     bool              DeleteStructHandle          ();
-  
+
   protected:
 
     bool              ActualizeSize               ();
-     
+
   private:
 
     void              Clean                       ();  
-    
+
     FATFS             userFATFS;
     FRESULT           fresult; 
-    
+
     FIL               file;   
     FILINFO           fileinfo;
-        
+
     bool              ismount;    
 
 };
 
 
 /*---- INLINE FUNCTIONS + PROTOTYPES ---------------------------------------------------------------------------------*/
-
 

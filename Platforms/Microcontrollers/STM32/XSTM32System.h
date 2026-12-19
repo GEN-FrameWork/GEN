@@ -1,13 +1,13 @@
 /**-------------------------------------------------------------------------------------------------------------------
-*
+* 
 * @file       XSTM32System.h
-*
+* 
 * @class      XSTM32SYSTEM
 * @brief      eXtended utils STM32 system class
 * @ingroup    PLATFORM_STM32
-*
+* 
 * @copyright  EndoraSoft. All rights reserved.
-*
+* 
 * @cond
 * Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
@@ -23,7 +23,7 @@
 * TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 * SOFTWARE.
 * @endcond
-*
+* 
 * --------------------------------------------------------------------------------------------------------------------*/
 
 #pragma once
@@ -44,7 +44,7 @@ class XSTM32SYSTEM : public XSYSTEM
     virtual 				       ~XSTM32SYSTEM                ();
 
     XSYSTEM_HARDWARETYPE    GetTypeHardware             (int* revision = NULL);
-    
+
     XSYSTEM_PLATFORM        GetPlatform                 (XSTRING* namestring = NULL);
 
     bool                    GetMemoryInfo               (XDWORD& total, XDWORD& free);
@@ -58,5 +58,4 @@ class XSTM32SYSTEM : public XSYSTEM
 
 
 /*---- INLINE FUNCTIONS + PROTOTYPES ---------------------------------------------------------------------------------*/
-
 

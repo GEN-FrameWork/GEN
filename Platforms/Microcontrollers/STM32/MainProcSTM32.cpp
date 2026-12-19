@@ -1,13 +1,13 @@
 /**-------------------------------------------------------------------------------------------------------------------
-*
+* 
 * @file       MainProcSTM32.cpp
-*
+* 
 * @class      MAINPROCSTM32
 * @brief      Main Proc STM32 class
 * @ingroup    PLATFORM_STM32
-*
+* 
 * @copyright  EndoraSoft. All rights reserved.
-*
+* 
 * @cond
 * Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
@@ -23,7 +23,7 @@
 * TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 * SOFTWARE.
 * @endcond
-*
+* 
 * --------------------------------------------------------------------------------------------------------------------*/
 
 /*---- PRECOMPILATION CONTROL ----------------------------------------------------------------------------------------*/
@@ -77,7 +77,6 @@ XSTM32TRACE      STM32trace;
 MAINPROCSTM32    mainprocstm32;
 
 /*---- CLASS MEMBERS -------------------------------------------------------------------------------------------------*/
-
 
 
 /**-------------------------------------------------------------------------------------------------------------------
@@ -217,9 +216,9 @@ bool MAINPROCSTM32::End()
     }
 
   #endif
-  
+
   VERSION::DelInstance();
-  
+
   XFILE_DISPLAYNOTCLOSEFILES
   XFEEDBACK_CONTROL_DISPLAYFEEDBACK
   XFEEDBACK_CONTROL_DELETERESOURCES
@@ -251,7 +250,7 @@ bool MAINPROCSTM32::Factorys_Ini()
 
   XSYSTEM::SetInstance(GEN_NEW XSTM32SYSTEM());
   if(!XSYSTEM::GetIsInstanced()) return false;
-  
+
   #ifdef XEEPROMMEMORYMANAGER_ACTIVE  
   XEEPROMMEMORYMANAGER::SetInstance(GEN_NEW XSTM32EEPROMMEMORYMANAGER());
   if(!XEEPROMMEMORYMANAGER::GetIsInstanced()) return false;  
@@ -297,36 +296,36 @@ bool MAINPROCSTM32::Factorys_End()
 
   if(DIOFACTORY::GetIsInstanced()) DIOFACTORY::DelInstance();
   #endif
-    
+
   #ifdef XEEPROMMEMORYMANAGER_ACTIVE    
   if(XEEPROMMEMORYMANAGER::GetIsInstanced()) XEEPROMMEMORYMANAGER::DelInstance();
   #endif
-  
+
   #ifdef XEEPROMMEMORYMANAGER_ACTIVE
   XEEPROMMEMORYMANAGER::DelInstance();
   #endif
-  
+
   XPATHSMANAGER::DelInstance();
 
   XTRANSLATION::DelInstance();
   XTRANSLATION_GEN::DelInstance();
-  
+
   XRAND::DelInstance();
 
   XSLEEP::DelInstance();
 
   XSYSTEM::DelInstance();
-  
+
   XPUBLISHER::DelInstance();
-  
+
   XTHREADLISTNONPREEMPTIVE::DelInstance();
-  
+
   #ifdef XTHREADCOLLECTED_ACTIVE
   XTHREADSCOLLECTEDMANAGER::DelInstance();
   #endif
 
   XFACTORY::DelInstance();
-  
+
   return true;
 }
 
@@ -345,16 +344,11 @@ void MAINPROCSTM32::Clean()
 }
 
 
-
-
-
 /**-------------------------------------------------------------------------------------------------------------------
 *
 * Main entrys: main
 *
 * --------------------------------------------------------------------------------------------------------------------*/
-
-
 
 
 /**-------------------------------------------------------------------------------------------------------------------
@@ -383,5 +377,4 @@ void MAINPROCSTM32::Clean()
 
   return status;
 }
-
 

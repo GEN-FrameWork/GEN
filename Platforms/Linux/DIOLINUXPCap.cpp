@@ -13,10 +13,10 @@
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
 * the rights to use, copy, modify, merge, publish, distribute, sublicense, and/ or sell copies of the Software,
 * and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
-* 
+*
 * The above copyright notice and this permission notice shall be included in all copies or substantial portions of
 * the Software.
-* 
+*
 * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO
 * THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.IN NO EVENT SHALL THE
 * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
@@ -31,7 +31,6 @@
 #include "GEN_Defines.h"
 
 
-
 #ifdef DIO_PCAP_ACTIVE
 
 
@@ -43,16 +42,12 @@
 #include "XTrace.h"
 
 
-
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
 #include "GEN_Control.h"
 
 
-
-
 /*---- GENERAL VARIABLE ----------------------------------------------------------------------------------------------*/
-
 
 
 /*---- CLASS MEMBERS -------------------------------------------------------------------------------------------------*/
@@ -107,39 +102,32 @@ bool DIOLINUXPCAP::Capture_Start(DIOPCAPNETINTERFACE* netinterface, bool promisc
   char errbuf[PCAP_ERRBUF_SIZE];
 
   XBUFFER ni;
-  
+
   (*netinterface->GetName()).ConvertToASCII(ni);
-  
+
   handle = pcap_open_live(ni.GetPtrChar(),        // name of the device
                           65536,                  // portion of the packet to capture
                           promiscuousmode?1:0,    // promiscuous mode
                           timeout,                // read timeout
                           errbuf);                // error buffer
-  
+
   if(handle == NULL) return false;
-  
-  /*
-  handle = pcap_create(ni.GetPtrChar(), errbuf);
-  if(handle == NULL)
-    {    
-      XTRACE_PRINTCOLOR(XTRACE_COLOR_RED, NL("[PCAP] error to create..."));  
-      return false;
-    }
 
-  if(pcap_set_rfmon(handle,1) == 0)
-    {
-      XTRACE_PRINTCOLOR(XTRACE_COLOR_RED, NL("[PCAP] error to rfmonitor..."));    
-    }
-  
-  pcap_set_snaplen(handle, 2048);       // Set the snapshot length to 2048
-  pcap_set_promisc(handle, promiscuousmode?1:0);          // Turn promiscuous mode off
-  pcap_set_timeout(handle, timeout);    // Set the timeout to 512 milliseconds
-
-  int status = pcap_activate(handle);
-  
-  
-  XTRACE_PRINTCOLOR(XTRACE_COLOR_RED, NL("[PCAP] activate: %d"), status);
-  */  
+  // handle = pcap_create(ni.GetPtrChar(), errbuf);
+  // if(handle == NULL)
+  // {
+  // XTRACE_PRINTCOLOR(XTRACE_COLOR_RED, NL("[PCAP] error to create..."));
+  // return false;
+  // }
+  // if(pcap_set_rfmon(handle,1) == 0)
+  // {
+  // XTRACE_PRINTCOLOR(XTRACE_COLOR_RED, NL("[PCAP] error to rfmonitor..."));
+  // }
+  // pcap_set_snaplen(handle, 2048);       // Set the snapshot length to 2048
+  // pcap_set_promisc(handle, promiscuousmode?1:0);          // Turn promiscuous mode off
+  // pcap_set_timeout(handle, timeout);    // Set the timeout to 512 milliseconds
+  // int status = pcap_activate(handle);
+  // XTRACE_PRINTCOLOR(XTRACE_COLOR_RED, NL("[PCAP] activate: %d"), status);
 
   threadcapture = CREATEXTHREAD(XTHREADGROUPID_DIOPCAP, NL("DIOLINUXPCAP::Capture_Start"), ThreadCapture, (void*)this);
   if(!threadcapture) return false;
@@ -291,9 +279,6 @@ void DIOLINUXPCAP::Clean()
   handle        = NULL;
   threadcapture = NULL;
 }
-
-
-
 
 
 #endif

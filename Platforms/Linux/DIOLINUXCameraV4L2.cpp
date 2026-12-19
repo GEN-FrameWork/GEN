@@ -13,10 +13,10 @@
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
 * the rights to use, copy, modify, merge, publish, distribute, sublicense, and/ or sell copies of the Software,
 * and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
-* 
+*
 * The above copyright notice and this permission notice shall be included in all copies or substantial portions of
 * the Software.
-* 
+*
 * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO
 * THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.IN NO EVENT SHALL THE
 * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
@@ -29,7 +29,6 @@
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
 #include "GEN_Defines.h"
-
 
 
 #ifdef DIO_CAMERA_ACTIVE
@@ -60,11 +59,9 @@ extern "C" {
 #include "DIOLINUXCameraV4L2.h"
 
 
-
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
 #include "GEN_Control.h"
-
 
 
 /*---- GENERAL VARIABLE ----------------------------------------------------------------------------------------------*/
@@ -77,7 +74,6 @@ struct DIOLINUXCAMERAV4L2_JPEG_ERROR
 };
 
 #endif
-
 
 
 /*---- CLASS MEMBERS -------------------------------------------------------------------------------------------------*/
@@ -376,6 +372,7 @@ bool DIOLINUXCAMERAV4L2::NegotiateFormat()
 
 /**-------------------------------------------------------------------------------------------------------------------
 *
+* @brief      GEN function
 * @fn         bool DIOLINUXCAMERAV4L2::StartStreaming()
 * @ingroup    PLATFORM_LINUX
 *
@@ -394,6 +391,7 @@ bool DIOLINUXCAMERAV4L2::StartStreaming()
 
 /**-------------------------------------------------------------------------------------------------------------------
 *
+* @brief      GEN function
 * @fn         bool DIOLINUXCAMERAV4L2::StopStreaming()
 * @ingroup    PLATFORM_LINUX
 *
@@ -974,6 +972,8 @@ void DIOLINUXCAMERAV4L2::DIOLINUXCAMERAV4L2_JPEG_error_exit(j_common_ptr cinfo)
   DIOLINUXCAMERAV4L2_JPEG_ERROR* err = (DIOLINUXCAMERAV4L2_JPEG_ERROR*)cinfo->err;
   longjmp(err->setjmp_buffer, 1);
 }
+
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 

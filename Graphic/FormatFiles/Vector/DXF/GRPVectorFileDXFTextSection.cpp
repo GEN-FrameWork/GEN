@@ -13,10 +13,10 @@
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
 * the rights to use, copy, modify, merge, publish, distribute, sublicense, and/ or sell copies of the Software,
 * and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
-* 
+*
 * The above copyright notice and this permission notice shall be included in all copies or substantial portions of
 * the Software.
-* 
+*
 * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO
 * THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.IN NO EVENT SHALL THE
 * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
@@ -31,7 +31,6 @@
 #include "GEN_Defines.h"
 
 
-
 /*---- INCLUDES ------------------------------------------------------------------------------------------------------*/
 
 #include "GRPVectorFileDXFTextSection.h"
@@ -42,12 +41,9 @@
 #include "GRPVectorFileDXFTextSectionEntities.h"
 
 
-
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
 #include "GEN_Control.h"
-
-
 
 
 /*---- GENERAL VARIABLE ----------------------------------------------------------------------------------------------*/
@@ -164,8 +160,6 @@ GRPVECTORFILEDXFTEXTSECTIONGENERICDEFTYPE GRPVECTORFILEDXFTEXTSECTION::genericde
 };
 
 
-
-
 /*---- CLASS MEMBERS -------------------------------------------------------------------------------------------------*/
 
 
@@ -209,8 +203,8 @@ GRPVECTORFILE* GRPVECTORFILEDXFTEXTSECTION::GetGrpVectorFile()
 {
   return vectorfile;
 }
-   
- 
+
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         void GRPVECTORFILEDXFTEXTSECTION::SetGrpVectorFile(GRPVECTORFILE* vectorfile)
@@ -257,7 +251,7 @@ GRPVECTORFILEDXFTEXTSECTION* GRPVECTORFILEDXFTEXTSECTION::CreateInstance(GRPVECT
 
       case GRPVECTORFILEDXFTEXTSECTION_TYPESECTION_ENTITIES       : section = GEN_NEW GRPVECTORFILEDXFTEXTSECTIONENTITIES();
                                                                     break;  
-                                                              
+
       case GRPVECTORFILEDXFTEXTSECTION_TYPESECTION_OBJECTS        : break; 
       case GRPVECTORFILEDXFTEXTSECTION_TYPESECTION_ACDSDATA       : break;
       case GRPVECTORFILEDXFTEXTSECTION_TYPESECTION_THUMBNAILIMAGE : break;   
@@ -349,7 +343,7 @@ GRPVECTORFILEDXFTEXTSECTION_BASICTYPE GRPVECTORFILEDXFTEXTSECTION::GetTypeBasic(
       case   37   :
       case   38   :
       case   39   :  // Double precision 3D point value
-                                                
+
       case   40   :  
       case   41   :
       case   42   :
@@ -409,7 +403,7 @@ GRPVECTORFILEDXFTEXTSECTION_BASICTYPE GRPVECTORFILEDXFTEXTSECTION::GetTypeBasic(
       case  102   :  // String (255-character maximum, less for Unicode strings); see the "Storage of String Values" section for more information
       case  105   :  // String representing hexadecimal (hex) handle value
                      return GRPVECTORFILEDXFTEXTSECTION_BASICTYPE_STRING;
-                     
+
       case  110   :  
       case  111   :
       case  112   :
@@ -818,7 +812,7 @@ GRPVECTORFILEDXFTEXTSECTION_BASICTYPE GRPVECTORFILEDXFTEXTSECTION::GetTypeBasic(
       case 1058   :
       case 1059   :  // Double-precision floating-point value
                      return GRPVECTORFILEDXFTEXTSECTION_BASICTYPE_DOUBLE;
-                
+
       case 1060   :  
       case 1061   :
       case 1062   :
@@ -834,7 +828,7 @@ GRPVECTORFILEDXFTEXTSECTION_BASICTYPE GRPVECTORFILEDXFTEXTSECTION::GetTypeBasic(
       case 1071   : // 32-bit integer value            
                     return GRPVECTORFILEDXFTEXTSECTION_BASICTYPE_INTEGER;
    }
-  
+
   return GRPVECTORFILEDXFTEXTSECTION_BASICTYPE_UNKNOWN;
 }
 
@@ -898,16 +892,16 @@ void GRPVECTORFILEDXFTEXTSECTION::GetVariableFromLine(XCHAR* namevar, int type, 
 
       case GRPVECTORFILEDXFTEXTSECTION_BASICTYPE_INTEGER    : variant = line->ConvertToInt();
                                                               break;  
-                                                   
+
       case GRPVECTORFILEDXFTEXTSECTION_BASICTYPE_DOUBLE     : variant = line->ConvertToDouble();
                                                               break;          
 
       case GRPVECTORFILEDXFTEXTSECTION_BASICTYPE_STRING     : variant = line->Get();
                                                               break;       
-      
+
                                         default             : XTRACE_PRINTCOLOR(XTRACE_COLOR_PURPLE, NL("[GRPVECTORFILEDXF] Type Variable %s Unknown [%d]"), namevar, type);
                                                               break; 
-                  
+
     }   
 }
 

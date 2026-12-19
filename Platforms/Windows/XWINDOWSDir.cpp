@@ -13,10 +13,10 @@
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
 * the rights to use, copy, modify, merge, publish, distribute, sublicense, and/ or sell copies of the Software,
 * and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
-* 
+*
 * The above copyright notice and this permission notice shall be included in all copies or substantial portions of
 * the Software.
-* 
+*
 * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO
 * THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.IN NO EVENT SHALL THE
 * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
@@ -31,7 +31,6 @@
 #include "GEN_Defines.h"
 
 
-
 /*---- INCLUDES ------------------------------------------------------------------------------------------------------*/
 
 #include "XWINDOWSDir.h"
@@ -43,16 +42,12 @@
 #include "XTrace.h"
 
 
-
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
 #include "GEN_Control.h"
 
 
-
-
 /*---- GENERAL VARIABLE ----------------------------------------------------------------------------------------------*/
-
 
 
 /*---- CLASS MEMBERS -------------------------------------------------------------------------------------------------*/
@@ -165,7 +160,7 @@ bool XWINDOWSDIR::Make(XCHAR* path, bool recursive)
 
   xpath.Slash_Add();
   xpath.Slash_Normalize(true);
-  
+
   if(recursive)
     {      
       XPATH   xpathsequence;
@@ -173,7 +168,7 @@ bool XWINDOWSDIR::Make(XCHAR* path, bool recursive)
       int     index = 0;
 
       xpathsequence.Empty();
-    
+
       do{
           if(xpath.GetPathInSequence(index, pathpart))
             {
@@ -366,9 +361,9 @@ bool XWINDOWSDIR::FirstSearch(XCHAR* xpath, XCHAR* patternsearch, XDIRELEMENT* s
 
       return false;
     }
-  
+
   XSTRING searchfilename(search->cFileName);
-  
+
   if((!searchfilename.Compare(NL(".")))||
      (!searchfilename.Compare(NL(".."))))
     {
@@ -408,7 +403,7 @@ bool XWINDOWSDIR::NextSearch(XDIRELEMENT* searchelement)
     }
 
    XSTRING searchfilename(search->cFileName);
-   
+
    if((!searchfilename.Compare(NL(".")))||
       (!searchfilename.Compare(NL(".."))))
      {
@@ -442,7 +437,7 @@ bool XWINDOWSDIR::ReconvertSearchData(XDIRELEMENT* searchelement)
   WIN32_FIND_DATA* search =(WIN32_FIND_DATA*)searchelement->GetFindFileData();
 
   searchelement->GetNameFile()->Set(search->cFileName);
-  
+
   if(search->dwFileAttributes&FILE_ATTRIBUTE_DIRECTORY)
           searchelement->SetType(XDIRELEMENTTYPE_DIR);
     else  searchelement->SetType(XDIRELEMENTTYPE_FILE);
@@ -498,7 +493,7 @@ bool XWINDOWSDIR::SetFileDate(XDIRELEMENT* searchelement)
           datetimefile->SetMilliSeconds(st.wMilliseconds);
         }
     }
- 
+
   return true;
 }
 
@@ -515,7 +510,4 @@ void XWINDOWSDIR::Clean()
 {
 
 }
-
-
-
 

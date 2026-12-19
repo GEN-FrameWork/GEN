@@ -1,13 +1,13 @@
 /**-------------------------------------------------------------------------------------------------------------------
-*
+* 
 * @file       DIOStreamTLS12KeySchedule.h
-*
+* 
 * @class      DIOSTREAMTLS12KEYSCHEDULE
 * @brief      Data Input/Output Stream TLS 1.2 key schedule class (RFC 5246)
 * @ingroup    DATAIO
-*
+* 
 * @copyright  EndoraSoft. All rights reserved.
-*
+* 
 * @cond
 * Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
@@ -23,7 +23,7 @@
 * TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 * SOFTWARE.
 * @endcond
-*
+* 
 * --------------------------------------------------------------------------------------------------------------------*/
 
 #pragma once
@@ -33,7 +33,6 @@
 #include "XBuffer.h"
 
 #include "DIOStreamTLSMessages.h"
-
 
 
 /*---- DEFINES & ENUMS  ----------------------------------------------------------------------------------------------*/
@@ -88,7 +87,7 @@ class DIOSTREAMTLS12KEYSCHEDULE
     XBUFFER*                                GetKey                                            (DIOSTREAMTLSKEYSCHEDULE_DIRECTION direction);
     XBUFFER*                                GetFixedIV                                        (DIOSTREAMTLSKEYSCHEDULE_DIRECTION direction);
 
-    
+
     bool                                    VerifyData_Create                                 (bool isclient, XBUFFER& handshakehash, XBUFFER& verifydata);
 
   private:
@@ -115,8 +114,6 @@ class DIOSTREAMTLS12KEYSCHEDULE
     XSECUREBUFFER                           key[DIOSTREAMTLSKEYSCHEDULE_MAXDIRECTIONS];
     XBUFFER                                 fixedIV[DIOSTREAMTLSKEYSCHEDULE_MAXDIRECTIONS];
 };
-
-
 
 
 /*---- INLINE FUNCTIONS + PROTOTYPES ---------------------------------------------------------------------------------*/

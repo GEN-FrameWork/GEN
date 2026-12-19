@@ -13,10 +13,10 @@
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
 * the rights to use, copy, modify, merge, publish, distribute, sublicense, and/ or sell copies of the Software,
 * and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
-* 
+*
 * The above copyright notice and this permission notice shall be included in all copies or substantial portions of
 * the Software.
-* 
+*
 * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO
 * THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.IN NO EVENT SHALL THE
 * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
@@ -31,7 +31,6 @@
 #include "GEN_Defines.h"
 
 
-
 /*---- INCLUDES ------------------------------------------------------------------------------------------------------*/
 
 #include "DIOCoreProtocol_Messages.h"
@@ -40,17 +39,12 @@
 #include "XFactory.h"
 
 
-
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
 #include "GEN_Control.h"
 
 
-
-
 /*---- GENERAL VARIABLE ----------------------------------------------------------------------------------------------*/
-
-
 
 
 /*---- CLASS MEMBERS -------------------------------------------------------------------------------------------------*/
@@ -111,7 +105,7 @@ void DIOCOREPROTOCOL_MESSAGE::SetAcquisitionType(DIOCOREPROTOCOL_MESSAGE_TYPE_AC
 {
   this->acquisitiontype = acquisitiontype;
 }  
-    
+
 
 /**-------------------------------------------------------------------------------------------------------------------
 * 
@@ -423,7 +417,7 @@ bool DIOCOREPROTOCOL_MESSAGES::DeleteAll()
     {
       return false;
     }
-  
+
   if(xmutexmessages)
     {
       xmutexmessages->Lock();
@@ -431,7 +425,7 @@ bool DIOCOREPROTOCOL_MESSAGES::DeleteAll()
 
   allmessages.DeleteKeyContents();
   allmessages.DeleteElementContents();
- 
+
   bool status = allmessages.DeleteAll();
 
   if(xmutexmessages)
@@ -766,7 +760,7 @@ bool DIOCOREPROTOCOL_MESSAGES::AddResponse(DIOCOREPROTOCOL_MESSAGE* message_resp
         {
           xmutexmessages->Lock();
         }
-    
+
       DIOCOREPROTOCOL_MESSAGE* message_request = allmessages.GetKey(index);
       if(message_request)
         {
@@ -809,7 +803,7 @@ bool DIOCOREPROTOCOL_MESSAGES::ShowDebug(bool isserver)
 
   XTRACE_PRINTCOLOR(color, NL("-------------------------------------------------------------------------------"));
   XTRACE_PRINTCOLOR(color, NL("Actual Messages: [%d]"), allmessages.GetSize());
-  
+
   for(XDWORD c=0; c<allmessages.GetSize(); c++)
     {
       DIOCOREPROTOCOL_MESSAGE*  message_request  = allmessages.GetKey(c);  
@@ -868,7 +862,7 @@ bool DIOCOREPROTOCOL_MESSAGES::ShowDebug(bool isserver)
         {
           line.AddFormat(NL("%-12s %08X %-42s consumed: %-10s"), NL("unknown"), 0, NL("NULL"), NL("none"));
         } 
-      
+
       XTRACE_PRINTCOLOR(color, NL("%s"), line.Get());
       if(message_response)
         {      
@@ -880,7 +874,7 @@ bool DIOCOREPROTOCOL_MESSAGES::ShowDebug(bool isserver)
     {
       xmutexmessages->UnLock();
     }
-   
+
   return true;
 }
 
@@ -897,6 +891,4 @@ void DIOCOREPROTOCOL_MESSAGES::Clean()
 {
   xmutexmessages  = NULL;
 }
-
-
 

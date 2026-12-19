@@ -13,10 +13,10 @@
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
 * the rights to use, copy, modify, merge, publish, distribute, sublicense, and/ or sell copies of the Software,
 * and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
-* 
+*
 * The above copyright notice and this permission notice shall be included in all copies or substantial portions of
 * the Software.
-* 
+*
 * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO
 * THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.IN NO EVENT SHALL THE
 * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
@@ -29,7 +29,6 @@
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
 #include "GEN_Defines.h"
-
 
 
 /*---- INCLUDES ------------------------------------------------------------------------------------------------------*/
@@ -47,7 +46,6 @@
 #include "UI_Manager.h"
 
 
-
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
 #include "GEN_Control.h"
@@ -56,10 +54,7 @@
 /*---- GENERAL VARIABLE ----------------------------------------------------------------------------------------------*/
 
 
-
 /*---- CLASS MEMBERS -------------------------------------------------------------------------------------------------*/
-
-
 
 
 /**-------------------------------------------------------------------------------------------------------------------
@@ -74,7 +69,7 @@ UI_SKIN_TEXTBOX_PART::UI_SKIN_TEXTBOX_PART()
   Clean();
 }
 
-		
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         UI_SKIN_TEXTBOX_PART::~UI_SKIN_TEXTBOX_PART()
@@ -118,7 +113,7 @@ void UI_SKIN_TEXTBOX_PART::SetLineNumber(XDWORD linenumber)
   this->linenumber = linenumber;
 }
 
-		
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         XDWORD UI_SKIN_TEXTBOX_PART::GetXPos()
@@ -148,7 +143,7 @@ void UI_SKIN_TEXTBOX_PART::SetXPos(XDWORD xpos)
   this->xpos = xpos;
 }
 
-		
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         XDWORD UI_SKIN_TEXTBOX_PART::GetYPos()
@@ -163,7 +158,7 @@ XDWORD UI_SKIN_TEXTBOX_PART::GetYPos()
   return ypos;
 }	
 
-	
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         void UI_SKIN_TEXTBOX_PART::SetYPos(XDWORD ypos)
@@ -237,7 +232,7 @@ XDWORD UI_SKIN_TEXTBOX_PART::GetHeight()
 {
   return height;
 }
-	
+
 
 /**-------------------------------------------------------------------------------------------------------------------
 * 
@@ -253,7 +248,7 @@ void UI_SKIN_TEXTBOX_PART::SetHeight(XDWORD height)
   this->height = height;
 }
 
-		
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         XSTRING* UI_SKIN_TEXTBOX_PART::GetText()
@@ -298,7 +293,7 @@ void UI_SKIN_TEXTBOX_PART::SetImage(GRPBITMAP* image)
   this->image = image;
 }
 
-	
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         void UI_SKIN_TEXTBOX_PART::Clean()
@@ -331,7 +326,7 @@ void UI_SKIN_TEXTBOX_PART::Clean()
 UI_SKIN::UI_SKIN()    
 { 
   Clean();     
-  
+
   this->name = UI_SKIN_NAME_UNKNOWN;
 }
 
@@ -746,7 +741,7 @@ double UI_SKIN::GetWidthString(XSTRING& string, XDWORD sizefont)
   return GetWidthString(string.Get(), sizefont);
 }
 
-  
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         double UI_SKIN::GetHeightString(XCHAR* string, XDWORD sizefont)
@@ -831,7 +826,7 @@ bool UI_SKIN::CalculateBoundaryLine(UI_ELEMENT* element, bool adjustsizemargin)
       case UI_ELEMENT_TYPE_STATISTICSCHART   : status = CalculateBoundaryLine_StatisticsChart(element, adjustsizemargin);    break;
     }
 
-  // Phase 4 ("migración del ejemplo" -- footer icon/text gap regression fix). SCOPE ADDENDUM: this is the ONE
+  // Phase 4 ("example migration" -- footer icon/text gap regression fix). SCOPE ADDENDUM: this is the ONE
   // place every CalculateBoundaryLine_* builder funnels back through (element creation via UI_MANAGER::
   // GetLayoutElement_CalculateBoundaryLine(), AND every live re-measurement via UI_SKIN::
   // CalculeBoundaryLine_AllElements() -- see UI_MANAGER::ChangeTextElementValue()), so it is also the one place
@@ -1328,9 +1323,9 @@ bool UI_SKIN::GetAddPositionScrollSteps(UI_ELEMENT* element, double& x_positionw
       x_positionwithscroll += property_scrolleable->Scroll_GetDisplacement(UI_PROPERTY_SCROLLEABLE_TYPE_HORIZONTAL);   
       y_positionwithscroll += property_scrolleable->Scroll_GetDisplacement(UI_PROPERTY_SCROLLEABLE_TYPE_VERTICAL);   
     }
-    
+
   if(element->GetFather()) GetAddPositionScrollSteps(element->GetFather(), x_positionwithscroll, y_positionwithscroll);      
-    
+
   return true;
 }
 
@@ -1382,7 +1377,7 @@ bool UI_SKIN::Elements_SetToRedraw(UI_ELEMENT* element, bool recursive)
           if(subelement) 
             { 
               status = Elements_SetToRedraw(subelement, recursive);          
-              
+
             } else break;
         }           
     }
@@ -1474,7 +1469,7 @@ bool UI_SKIN::Draw(UI_ELEMENT* element)
           element->SwitchStateBlink();                  
           Elements_SetToRedraw(element);
         }
-       
+
       if(!element->GetStateBlink()) return false;
     }
 
@@ -1663,7 +1658,7 @@ bool UI_SKIN::Draw_Tooltip(UI_ELEMENT* element)
 {
   return false;
 }
- 
+
 
 /**-------------------------------------------------------------------------------------------------------------------
 * 
@@ -1984,8 +1979,4 @@ void UI_SKIN::Clean()
 {
   drawmode           = UI_SKIN_DRAWMODE_UNKNOWN;  
 }
-
-
-
-
 

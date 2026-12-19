@@ -13,10 +13,10 @@
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
 * the rights to use, copy, modify, merge, publish, distribute, sublicense, and/ or sell copies of the Software,
 * and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
-* 
+*
 * The above copyright notice and this permission notice shall be included in all copies or substantial portions of
 * the Software.
-* 
+*
 * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO
 * THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.IN NO EVENT SHALL THE
 * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
@@ -29,7 +29,6 @@
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
 #include "GEN_Defines.h"
-
 
 
 #if defined(DB_SQL_ACTIVE) && defined(DB_SQLITE_ACTIVE)
@@ -47,16 +46,12 @@
 #include "DB_SQL_Query.h"
 
 
-
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
 #include "GEN_Control.h"
 
 
-
-
 /*---- GENERAL VARIABLE ----------------------------------------------------------------------------------------------*/
-
 
 
 /*---- CLASS MEMBERS -------------------------------------------------------------------------------------------------*/
@@ -192,11 +187,11 @@ bool SQLITE_DATABASE::Rollback(XCHAR* savepoint)
           text.Format(NL("ROLLBACK TO SAVEPOINT %s"), savepoint);
 
           XBUFFER rollbacktext;
-          
+
           text.ConvertToASCII(rollbacktext);
           int rc = sqlite3_exec(sqlite3database, rollbacktext.GetPtrChar(), 0, 0, 0);
           transactionstarted = false;
-          
+
           return (rc==SQLITE_OK);
         }
     }
@@ -222,10 +217,10 @@ bool SQLITE_DATABASE::Savepoint(XCHAR* savepoint)
   text.Format(NL("SAVEPOINT %s"), savepoint);
 
   XBUFFER rollbacktext;
-  
+
   text.ConvertToASCII(rollbacktext);         
   int rc=sqlite3_exec(sqlite3database, rollbacktext.GetPtrChar(), 0, 0, 0);
-  
+
   return (rc==SQLITE_OK);
 }
 
@@ -247,10 +242,10 @@ bool SQLITE_DATABASE::ReleaseSavepoint(XCHAR* savepoint)
   text.Format(NL("RELEASE %s"), savepoint);
 
   XBUFFER rollbacktext;
-  
+
   text.ConvertToASCII(rollbacktext);  
   int rc=sqlite3_exec(sqlite3database, rollbacktext.GetPtrChar(), 0, 0, 0);
-  
+
   return (rc==SQLITE_OK);
 }
 
@@ -460,8 +455,6 @@ void SQLITE_DATABASE::Clean()
   connection      = NULL;
   sqlite3database = NULL;
 }
-
-
 
 
 #endif

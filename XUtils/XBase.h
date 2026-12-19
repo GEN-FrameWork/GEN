@@ -13,10 +13,10 @@
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
 * the rights to use, copy, modify, merge, publish, distribute, sublicense, and/ or sell copies of the Software,
 * and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
-* 
+*
 * The above copyright notice and this permission notice shall be included in all copies or substantial portions of
 * the Software.
-* 
+*
 * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO
 * THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.IN NO EVENT SHALL THE
 * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
@@ -29,8 +29,6 @@
 #pragma once
 
 /*---- INCLUDES ------------------------------------------------------------------------------------------------------*/
-
-
 
 
 /*---- DEFINES & ENUMS  ----------------------------------------------------------------------------------------------*/
@@ -137,7 +135,7 @@ typedef void*                 POINTER;
                                b = a ^ b; \
                                a = a ^ b;  
 
-            
+
 #if defined(APPMODE_LIBRARY_DINAMIC_ACTIVE)
 
   #if defined(WINDOWS)
@@ -155,7 +153,7 @@ typedef void*                 POINTER;
     #define GEN_API_LIB_EXP
     #define GEN_API_LIB_IMP  
   #endif
-  
+
 #else
   #define GEN_API_LIB_EXP
   #define GEN_API_LIB_IMP  
@@ -175,7 +173,7 @@ typedef bool (*PROGRESS_FUNCTION)(void);
 #ifdef __GNUC__                                                          
   #define  TYPEDEF_STRUCT_ALIGNMENT_BYTE_INI          typedef struct __attribute__ ((__packed__))
 #endif
- 
+
 
 #ifdef _MSC_VER    
  #define  TYPEDEF_STRUCT_ALIGNMENT_BYTE_END           _Pragma("pack(pop)")                                                          
@@ -202,8 +200,6 @@ typedef bool (*PROGRESS_FUNCTION)(void);
 #endif 
 
 
-
-
 /*---- CLASS ---------------------------------------------------------------------------------------------------------*/
 
 
@@ -219,8 +215,6 @@ class XBASE
 
     void             Clean   ();
 };
-
-
 
 
 /*---- INLINE FUNCTIONS + PROTOTYPES ---------------------------------------------------------------------------------*/
@@ -259,7 +253,4 @@ XBYTE     RotateBitRight      (XBYTE byte);
 XBYTE     RotateBitReverse    (XBYTE byte);
 
 int       SizeBufferASCII     (XBYTE* buffer, int sizemax = 65535);
-
-
-
 

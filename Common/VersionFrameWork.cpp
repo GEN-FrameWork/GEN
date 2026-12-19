@@ -13,10 +13,10 @@
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
 * the rights to use, copy, modify, merge, publish, distribute, sublicense, and/ or sell copies of the Software,
 * and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
-* 
+*
 * The above copyright notice and this permission notice shall be included in all copies or substantial portions of
 * the Software.
-* 
+*
 * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO
 * THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.IN NO EVENT SHALL THE
 * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
@@ -31,7 +31,6 @@
 #include "GEN_Defines.h"
 
 
-
 /*---- INCLUDES ------------------------------------------------------------------------------------------------------*/
 
 #include "VersionFrameWork.h"
@@ -40,18 +39,14 @@
 #include "XDateTime.h"
 
 
-
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
 #include "GEN_Control.h"
 
 
-
-
 /*---- GENERAL VARIABLE ----------------------------------------------------------------------------------------------*/
 
 VERSIONFRAMEWORK* VERSIONFRAMEWORK::instance = NULL;
-
 
 
 /*---- CLASS MEMBERS -------------------------------------------------------------------------------------------------*/
@@ -321,7 +316,7 @@ bool VERSIONFRAMEWORK::GetAppVersionStatus(XDWORD app_version, XDWORD app_subver
 
   if((app_version < 1) && (app_subversion <  1)) statusstr += NL(" (Alpha)");
   if((app_version < 1) && (app_subversion >= 1)) statusstr += NL(" (Beta)");
-      
+
   #ifdef DEBUG_ACTIVE
   statusstr += NL(" [Debug]");
   #endif
@@ -349,10 +344,10 @@ bool VERSIONFRAMEWORK::GetAppVersion(XDWORD app_version, XDWORD app_subversion, 
   XSTRING statusstr;
 
   versionstr.Format(NL("%d.%d.%d"), app_version, app_subversion, app_versionerror);
- 
+
   if((app_version < 1) && (app_subversion <  1)) statusstr += NL(" (Alpha)");
   if((app_version < 1) && (app_subversion >= 1)) statusstr += NL(" (Beta)");
-      
+
   #ifdef DEBUG_ACTIVE
   statusstr += NL(" [Debug]");
   #endif
@@ -394,12 +389,12 @@ bool VERSIONFRAMEWORK::SetAppVersion(XCHAR* app_name, XCHAR* app_execname, XDWOR
   this->app_creationyear  = app_creationyear;
 
   app_versionstr.Format(NL("%s %d.%d.%d"), app_name?app_name:NL(""), app_version, app_subversion, app_versionerror);
- 
+
   XSTRING statusstr;
 
   GetAppVersionStatus(app_version, app_subversion, app_versionerror, statusstr);
   app_versionstr += statusstr;
- 
+
   app_titlestr = app_versionstr;
   app_titlestr += NL(" Copyright (c) ");
 
@@ -415,7 +410,7 @@ bool VERSIONFRAMEWORK::SetAppVersion(XCHAR* app_name, XCHAR* app_execname, XDWOR
 
   app_titlestr += string2;
   if(app_owner) app_titlestr += app_owner;
-  
+
   return true;
 }
 
@@ -435,12 +430,12 @@ bool VERSIONFRAMEWORK::UpdateYearAppVersion()
   app_versionstr.Empty();
 
   app_versionstr.Format(NL("%s %d.%d.%d"), !app_name.IsEmpty()?app_name.Get():NL(""), app_version, app_subversion, app_versionerror);
- 
+
   XSTRING statusstr;
 
   GetAppVersionStatus(app_version, app_subversion, app_versionerror, statusstr);
   app_versionstr += statusstr;
- 
+
   app_titlestr = app_versionstr;
   app_titlestr += NL(" Copyright (c) ");
 
@@ -456,7 +451,7 @@ bool VERSIONFRAMEWORK::UpdateYearAppVersion()
 
   app_titlestr += string2;
   if(!app_owner.IsEmpty()) app_titlestr += app_owner;
-  
+
   return true;
 }
 
@@ -521,5 +516,4 @@ void VERSIONFRAMEWORK::Clean()
   app_creationyear    = 0;
   app_versionstr.Empty();
 }
-
 

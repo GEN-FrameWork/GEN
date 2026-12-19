@@ -13,10 +13,10 @@
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
 * the rights to use, copy, modify, merge, publish, distribute, sublicense, and/ or sell copies of the Software,
 * and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
-* 
+*
 * The above copyright notice and this permission notice shall be included in all copies or substantial portions of
 * the Software.
-* 
+*
 * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO
 * THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.IN NO EVENT SHALL THE
 * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
@@ -29,7 +29,6 @@
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
 #include "GEN_Defines.h"
-
 
 
 /*---- INCLUDES ------------------------------------------------------------------------------------------------------*/
@@ -50,12 +49,9 @@
 #include "DIOGPIO.h"
 
 
-
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
 #include "GEN_Control.h"
-
-
 
 
 /*---- GENERAL VARIABLE ----------------------------------------------------------------------------------------------*/
@@ -102,14 +98,13 @@ struct bmi2_map_int bmi270_map_int[DIOI2C6AXISTRACKINGBMI270_MAX_INT_MAP]       
                                                                                                   { BMI2_NO_MOTION                  ,  DIOI2C6AXISTRACKINGBMI270_INT_NO_MOT_MASK                                 },
                                                                                               };
 
- 
+
 // Select features and their pins to be mapped to.
 struct bmi2_sens_int_config sens_int[4]                                                     = {   { BMI2_ANY_MOTION                 ,  BMI2_INT1                                              },
                                                                                                   { BMI2_NO_MOTION                  ,  BMI2_INT1                                              },
                                                                                                   { BMI2_STEP_DETECTOR              ,  BMI2_INT1                                              },			
                                                                                                   { BMI2_SIG_MOTION                 ,  BMI2_INT1                                              },			
                                                                                               };
-
 
 
 // Global array that stores the configuration file of BMI270 
@@ -548,7 +543,6 @@ const XBYTE bmi270_config_file[]                                                
                                                                                             };
 
 
-
 /*---- CLASS MEMBERS -------------------------------------------------------------------------------------------------*/
 
 
@@ -657,12 +651,12 @@ void DIOI2C6AXISTRACKINGBMI270::SetIsNecessaryUpdate(bool isnecessaryupdate)
 XBYTE DIOI2C6AXISTRACKINGBMI270::Update()
 {
   XBYTE ret_value = 0xFF;
-    
+
   if(!IsNecessaryUpdate()) return ret_value;
-              
+
   XWORD int_status = 0;     // Variable to get interrupt status. 	    
   XBYTE rslt;	              // Status of api are returned to this variable. 
-	
+
   // Loop to get interrupt. 
   // Clear buffer. 
   int_status = 0;
@@ -670,7 +664,7 @@ XBYTE DIOI2C6AXISTRACKINGBMI270::Update()
   // To get the interrupt status 
   rslt = bmi2_get_int_status(&int_status, &bmi2_dev);
   bmi2_error_codes_print_result(rslt);
-	
+
   if(prev_status != -1 && int_status == prev_status || (int_status&0xFF) == 0)  
     {
       return ret_value;
@@ -686,7 +680,7 @@ XBYTE DIOI2C6AXISTRACKINGBMI270::Update()
     {
       any_motion          = 0;       
     }	    
-    
+
   // To check the interrupt status of no-motion. 
   if(int_status & DIOI2C6AXISTRACKINGBMI270_NO_MOT_STATUS_MASK)
     {      
@@ -697,7 +691,7 @@ XBYTE DIOI2C6AXISTRACKINGBMI270::Update()
     {
       no_motion           = 0;          
     }		
-    
+
   // To check the interrupt status of no-motion. 
   if(int_status & DIOI2C6AXISTRACKINGBMI270_SIG_MOT_STATUS_MASK)
     {
@@ -708,7 +702,7 @@ XBYTE DIOI2C6AXISTRACKINGBMI270::Update()
     {
       sig_motion          = 0;      
     }		
-    
+
   if(int_status & DIOI2C6AXISTRACKINGBMI270_STEP_CNT_STATUS_MASK)
     {
       // XTRACE_PRINTCOLOR(XTRACE_COLOR_BLUE, NL("[ACCEL] Counter interrupt is generated"));       
@@ -718,16 +712,16 @@ XBYTE DIOI2C6AXISTRACKINGBMI270::Update()
     {
       step_event          = 0;      
     }		
-    
+
   if(int_status & DIOI2C6AXISTRACKINGBMI270_STEP_ACT_STATUS_MASK)
     {
       // XTRACE_PRINTCOLOR(XTRACE_COLOR_BLUE, NL("[ACCEL] Activity interrupt is generated"));      
     }
-	
+
   prev_status = (XDWORDSIG)int_status;
-    
+
   SetIsNecessaryUpdate(false);
-      
+
   return ret_value;
 }
 
@@ -744,12 +738,12 @@ XBYTE DIOI2C6AXISTRACKINGBMI270::Update()
 bool DIOI2C6AXISTRACKINGBMI270::GetSetAnyMove()
 {
   XBYTE any_motion_ = any_motion;
-  
+
   if(any_motion)
     {
       any_motion          = 0;  
     }
-  
+
   return any_motion_; 
 }
 
@@ -766,13 +760,13 @@ bool DIOI2C6AXISTRACKINGBMI270::GetSetAnyMove()
 bool DIOI2C6AXISTRACKINGBMI270::GetSignificantMotion()
 {
   XBYTE sig_motion_ = sig_motion;
-  
+
   if(sig_motion)
     {
       sig_motion            = 0;  
       any_motion            = 0;
     }
-        
+
   return sig_motion_;    
 }
 
@@ -789,13 +783,13 @@ bool DIOI2C6AXISTRACKINGBMI270::GetSignificantMotion()
 bool DIOI2C6AXISTRACKINGBMI270::GetStep_AddOne()
 {  
   XBYTE step_event_ = step_event;
-  
+
   if(step_event)
     {
       step_event          = 0;
       any_motion          = 0;
     }        
-  
+
   return step_event_; 
 }
 
@@ -813,13 +807,13 @@ bool DIOI2C6AXISTRACKINGBMI270::GetTap_AddOne()
 {
 
   XBYTE tap_event_ = tap_event;
-  
+
   if(tap_event)
     {
       any_motion          = 0;    
       tap_event           = 0;  
     }
-    
+
   return tap_event_;         
 }
 
@@ -836,13 +830,13 @@ bool DIOI2C6AXISTRACKINGBMI270::GetTap_AddOne()
 bool DIOI2C6AXISTRACKINGBMI270::GetHighGMotion()
 {  
   XBYTE highGmotion_ = highGmotion;
-  
+
   if(highGmotion)
     {
       any_motion          = 0;    
       highGmotion         = 0;  
     }
-    
+
   return highGmotion_;      
 }
 
@@ -859,13 +853,13 @@ bool DIOI2C6AXISTRACKINGBMI270::GetHighGMotion()
 bool DIOI2C6AXISTRACKINGBMI270::GetLowGMotion()
 {
   XBYTE lowGmotion_ = lowGmotion;
-  
+
   if(lowGmotion)
     {
       any_motion            = 0;    
       lowGmotion            = 0;  
     }
-      
+
   return lowGmotion_;     
 }
 
@@ -890,7 +884,7 @@ bool DIOI2C6AXISTRACKINGBMI270::GetNotMove()
 
   return 0;      
 }
- 
+
 
 /**-------------------------------------------------------------------------------------------------------------------
 * 
@@ -956,7 +950,7 @@ bool DIOI2C6AXISTRACKINGBMI270::Inicializate()
   sens_list[2] = BMI2_SIG_MOTION;
   sens_list[3] = BMI2_ANY_MOTION;
   sens_list[4] = BMI2_STEP_DETECTOR;
-  
+
 
   // Variable to get any-motion interrupt status. 
   //XWORD int_status = 0;
@@ -964,7 +958,7 @@ bool DIOI2C6AXISTRACKINGBMI270::Inicializate()
   // Interface reference is given as a parameter
   // For I2C : BMI2_I2C_INTF
   // For SPI : BMI2_SPI_INTF
-   
+
   rslt = bmi2_interface_init(&bmi2_dev, BMI2_I2C_INTF);
   bmi2_error_codes_print_result(rslt);
 
@@ -989,12 +983,12 @@ bool DIOI2C6AXISTRACKINGBMI270::Inicializate()
                     // Map the feature interrupt. 
                     rslt = bmi270_map_feat_int(sens_int, 4, &bmi2_dev);
                     bmi2_error_codes_print_result(rslt);
-                    
+
                     // XTRACE_PRINTCOLOR(XTRACE_COLOR_BLUE, NL("[ACCEL: Move the board]"));                  
                 }
           }
     }
-      
+
   sig_motion           = 0;
   highGmotion          = 0;
   lowGmotion           = 0;
@@ -1004,7 +998,7 @@ bool DIOI2C6AXISTRACKINGBMI270::Inicializate()
   no_motion            = 0;
 
   //Enable interrupt pin
-   
+
   return rslt;
 }
 
@@ -1133,14 +1127,14 @@ BMI2_INTF_RETURN_TYPE DIOI2C6AXISTRACKINGBMI270::bmi2_i2c_write(XBYTE reg_addr, 
 XBYTESIG DIOI2C6AXISTRACKINGBMI270::SetFeatureConfig(struct bmi2_dev *bmi2_dev)
 {
 
-  /* Status of api are returned to this variable. */
+  // Status of api are returned to this variable.
   XBYTESIG rslt;
 
-  /* Structure to define the type of sensor and its configurations. */
+  // Structure to define the type of sensor and its configurations.
   struct bmi2_sens_config config;
-    
 
-    /**********************************************************************/    
+
+    // ******************************************************************
 //    /* Configure the type of feature. */
 //    config.type = BMI2_ACCEL;
 //
@@ -1180,77 +1174,77 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::SetFeatureConfig(struct bmi2_dev *bmi2_dev)
 //          bmi2_error_codes_print_result(rslt);
 //      }
 //        
-    
-	/**********************************************************************/
-  /* Configure the type of feature. */
+
+	// ******************************************************************
+  // Configure the type of feature.
   config.type = BMI2_ANY_MOTION;
 
-  /* Get default configurations for the type of feature selected. */
+  // Get default configurations for the type of feature selected.
   rslt = bmi270_get_sensor_config(&config, 1, bmi2_dev);
   bmi2_error_codes_print_result(rslt);
   if(rslt == BMI2_OK)
     {
-        /* NOTE: The user can change the following configuration parameters according to their requirement. */
-        /* 1LSB equals 20ms. Default is 100ms, setting to 80ms. */
+        // NOTE: The user can change the following configuration parameters according to their requirement.
+        // 1LSB equals 20ms. Default is 100ms, setting to 80ms.
         config.cfg.any_motion.duration = 0x0A;//0x04;
 
-        /* 1LSB equals to 0.48mg. Default is 83mg, setting to 50mg. */
+        // 1LSB equals to 0.48mg. Default is 83mg, setting to 50mg.
         config.cfg.any_motion.threshold = 0x9C;//0x68;
 
-        /* Set GEN_NEW configurations. */
+        // Set GEN_NEW configurations.
         rslt = bmi270_set_sensor_config(&config, 1, bmi2_dev);
         bmi2_error_codes_print_result(rslt);
     }
-	/**********************************************************************/		
-	/* Configure the type of feature. */
+	// ******************************************************************
+	// Configure the type of feature.
   config.type = BMI2_NO_MOTION;
 
-  /* Get default configurations for the type of feature selected. */
+  // Get default configurations for the type of feature selected.
   rslt = bmi270_get_sensor_config(&config, 1, bmi2_dev);
   bmi2_error_codes_print_result(rslt);
   if(rslt == BMI2_OK)
     {
-        /* NOTE: The user can change the following configuration parameters according to their requirement. */
-        /* 1LSB equals 20ms. Default is 100ms, setting to 80ms. */
+        // NOTE: The user can change the following configuration parameters according to their requirement.
+        // 1LSB equals 20ms. Default is 100ms, setting to 80ms.
         config.cfg.no_motion.duration = 0x04;
 
-        /* 1LSB equals to 0.48mg. Default is 83mg, setting to 50mg. */
+        // 1LSB equals to 0.48mg. Default is 83mg, setting to 50mg.
         config.cfg.no_motion.threshold = 0x68;
 
-        /* Set GEN_NEW configurations. */
+        // Set GEN_NEW configurations.
         rslt = bmi270_set_sensor_config(&config, 1, bmi2_dev);
         bmi2_error_codes_print_result(rslt);
     }		
-	/**********************************************************************/		
-	/* Configure the type of feature. */
+	// ******************************************************************
+	// Configure the type of feature.
   config.type = BMI2_STEP_DETECTOR;
 
-  /* Get default configurations for the type of feature selected. */
+  // Get default configurations for the type of feature selected.
   rslt = bmi270_get_sensor_config(&config, 1, bmi2_dev);
   bmi2_error_codes_print_result(rslt);
   if(rslt == BMI2_OK)
     {
       //config.cfg.step_counter_params
 
-        /* Set GEN_NEW configurations. */
+        // Set GEN_NEW configurations.
         //rslt = bmi270_set_sensor_config(&config, 1, bmi2_dev);
         //bmi2_error_codes_print_result(rslt);
     }				
-		
-	/**********************************************************************/		
-	/* Configure the type of feature. */
+
+	// ******************************************************************
+	// Configure the type of feature.
   config.type = BMI2_SIG_MOTION;
 
-  /* Get default configurations for the type of feature selected. */
+  // Get default configurations for the type of feature selected.
   rslt = bmi270_get_sensor_config(&config, 1, bmi2_dev);
   bmi2_error_codes_print_result(rslt);
   if(rslt == BMI2_OK)
     {
 
     }		
-    
-	/**********************************************************************/		
-	/* Configure the type of feature. */
+
+	// ******************************************************************
+	// Configure the type of feature.
   //    config.type = BMI2_LOW_G;
   //
   //    /* Get default configurations for the type of feature selected. */
@@ -1285,7 +1279,7 @@ void DIOI2C6AXISTRACKINGBMI270::bmi2_delay_us(XDWORD period, void *intf_ptr)
        GEN_XSLEEP.MilliSeconds(period/1000);
     else
       GEN_XSLEEP.MilliSeconds(1);
-	
+
 }
 
 
@@ -1310,27 +1304,27 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::bmi2_interface_init(struct bmi2_dev *bmi, XB
     {
       GEN_XSLEEP.MilliSeconds(200);
 
-      /* Bus configuration : I2C */
+      // Bus configuration : I2C
       if(intf == BMI2_I2C_INTF)
       {
-          /* To initialize the user I2C function */
+          // To initialize the user I2C function
           dev_addr = BMI2_I2C_SEC_ADDR;
           bmi->intf = BMI2_I2C_INTF;
-              
+
           //bmi->read = (bmi2_read_fptr_t)bmi2_i2c_read;
           //bmi->write = (bmi2_write_fptr_t)bmi2_i2c_write;            					
       }
 
-      /* Assign device address to interface pointer */
+      // Assign device address to interface pointer
       bmi->intf_ptr = &dev_addr;
 
-      /* Configure delay in microseconds */
+      // Configure delay in microseconds
       //bmi->delay_us = (bmi2_delay_fptr_t)bmi2_delay_us;
 
-      /* Configure max read/write length (in bytes) ( Supported length depends on target machine) */
+      // Configure max read/write length (in bytes) ( Supported length depends on target machine)
       bmi->read_write_len = READ_WRITE_LEN;
 
-      /* Assign to NULL to load the default config file. */
+      // Assign to NULL to load the default config file.
       bmi->config_file_ptr = NULL;
 
       GEN_XSLEEP.MilliSeconds(10);
@@ -1355,7 +1349,7 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::bmi2_interface_init(struct bmi2_dev *bmi, XB
 * --------------------------------------------------------------------------------------------------------------------*/
 void DIOI2C6AXISTRACKINGBMI270::bmi2_error_codes_print_result(XBYTESIG rslt)
 {
-	
+
   switch (rslt)
     {
       case BMI2_OK                            :                                                                                                                                                                                                                                                                                 break;
@@ -1409,50 +1403,47 @@ void DIOI2C6AXISTRACKINGBMI270::bmi2_error_codes_print_result(XBYTESIG rslt)
 * --------------------------------------------------------------------------------------------------------------------*/
 XBYTESIG DIOI2C6AXISTRACKINGBMI270::bmi2_sec_init(struct bmi2_dev *dev)
 {
-  /* Variable to define error */
+  // Variable to define error
   XBYTESIG rslt;
 
-  /* Variable to assign chip id */
+  // Variable to assign chip id
   XBYTE chip_id = 0;
 
-  /* Structure to define the default values for axes re-mapping */
+  // Structure to define the default values for axes re-mapping
   struct bmi2_axes_remap axes_remap = { BMI2_MAP_X_AXIS, BMI2_MAP_Y_AXIS,BMI2_MAP_Z_AXIS, BMI2_POS_SIGN, BMI2_POS_SIGN, BMI2_POS_SIGN };
 
-  /* Null-pointer check */
+  // Null-pointer check
   rslt = null_ptr_check(dev);
   if(rslt == BMI2_OK)
   {
-      /* Perform soft-reset to bring all register values to their
-        * default values
-        */
+      // Perform soft-reset to bring all register values to their
+      // default values
       rslt = bmi2_soft_reset(dev);
 
       if(rslt == BMI2_OK)
       {
-          /* Read chip-id of the BMI2 sensor */
+          // Read chip-id of the BMI2 sensor
           rslt = bmi2_get_regs(BMI2_CHIP_ID_ADDR, &chip_id, 1, dev);
 
           if(rslt == BMI2_OK)
           {
-              /* Validate chip-id */
+              // Validate chip-id
               if(chip_id == dev->chip_id)
               {
-                  /* Assign resolution to the structure */
+                  // Assign resolution to the structure
                   dev->resolution = 16;
 
-                  /* Set manual enable flag */
+                  // Set manual enable flag
                   dev->aux_man_en = 1;
 
-                  /* Set the default values for axis
-                    *  re-mapping in the device structure
-                    */
+                  // Set the default values for axis
+                  // re-mapping in the device structure
                   dev->remap = axes_remap;
               }
               else
               {
-                  /* Storing the chip-id value read from
-                    * the register to identify the sensor
-                    */
+                  // Storing the chip-id value read from
+                  // the register to identify the sensor
                   dev->chip_id = chip_id;
                   rslt = BMI2_E_DEV_NOT_FOUND;
               }
@@ -1486,7 +1477,7 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::bmi2_get_regs(XBYTE reg_addr, XBYTE *data, X
 
   // Variable to define loop 
   XWORD index = 0;
-    
+
   XBYTE temp_buf[200]; 
 
   // Null-pointer check 
@@ -1495,7 +1486,7 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::bmi2_get_regs(XBYTE reg_addr, XBYTE *data, X
     {
       // Variable to define temporary length 
       XWORD temp_len = len + dev->dummy_byte;        
-        
+
       if(temp_len > 200)
         return BMI2_E_NULL_PTR;
 
@@ -1520,7 +1511,7 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::bmi2_get_regs(XBYTE reg_addr, XBYTE *data, X
 
       if(dev->intf_rslt == BMI2_INTF_RET_SUCCESS)
       {
-          /* Read the data from the position next to dummy byte */
+          // Read the data from the position next to dummy byte
           while (index < len)
           {
               data[index] = temp_buf[index + dev->dummy_byte];
@@ -1536,7 +1527,7 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::bmi2_get_regs(XBYTE reg_addr, XBYTE *data, X
   {
       rslt = BMI2_E_NULL_PTR;
   }
-    
+
   return rslt;
 }
 
@@ -1557,14 +1548,14 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::bmi2_get_regs(XBYTE reg_addr, XBYTE *data, X
 * --------------------------------------------------------------------------------------------------------------------*/
 XBYTESIG DIOI2C6AXISTRACKINGBMI270::bmi2_set_regs(XBYTE reg_addr, const XBYTE *data, XWORD len, struct bmi2_dev *dev)
 {
-    /* Variable to define error */
+    // Variable to define error
     XBYTESIG rslt;
 
-    /* Null-pointer check */
+    // Null-pointer check
     rslt = null_ptr_check(dev);
     if((rslt == BMI2_OK) && (data != NULL))
     {
-        /* Configuring reg_addr for SPI Interface */
+        // Configuring reg_addr for SPI Interface
         if(dev->intf == BMI2_SPI_INTF)
         {
             reg_addr = (reg_addr & BMI2_SPI_WR_MASK);
@@ -1573,20 +1564,20 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::bmi2_set_regs(XBYTE reg_addr, const XBYTE *d
         //dev->intf_rslt = dev->write(reg_addr, data, len, dev->intf_ptr);
         dev->intf_rslt = bmi2_i2c_write(reg_addr, data, len, dev->intf_ptr);
 
-        /* Delay for Low power mode of the sensor is 450 us */
+        // Delay for Low power mode of the sensor is 450 us
         if(dev->aps_status == BMI2_ENABLE)
         {
             //dev->delay_us(450, dev->intf_ptr);
            bmi2_delay_us(450, dev->intf_ptr);
         }
-        /* Delay for Normal mode of the sensor is 2 us */
+        // Delay for Normal mode of the sensor is 2 us
         else
         {
             //dev->delay_us(2, dev->intf_ptr);
             bmi2_delay_us(2, dev->intf_ptr);
         }
 
-        /* updating the advance power saver flag */
+        // updating the advance power saver flag
         if(reg_addr == BMI2_PWR_CONF_ADDR)
         {
             if(*data & BMI2_ADV_POW_EN_MASK)
@@ -1626,30 +1617,29 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::bmi2_set_regs(XBYTE reg_addr, const XBYTE *d
 * --------------------------------------------------------------------------------------------------------------------*/
 XBYTESIG DIOI2C6AXISTRACKINGBMI270::bmi2_soft_reset(struct bmi2_dev *dev)
 {
-    /* Variable to define error */
+    // Variable to define error
     XBYTESIG rslt;
 
-    /* Variable to define soft reset value */
+    // Variable to define soft reset value
     XBYTE data = BMI2_SOFT_RESET_CMD;
 
-    /* Variable to read the dummy byte */
+    // Variable to read the dummy byte
     XBYTE dummy_read = 0;
 
-    /* Null-pointer check */
+    // Null-pointer check
     rslt = null_ptr_check(dev);
     if(rslt == BMI2_OK)
     {
-        /* Reset bmi2 device */
+        // Reset bmi2 device
         rslt = bmi2_set_regs(BMI2_CMD_REG_ADDR, &data, 1, dev);
         //dev->delay_us(2000, dev->intf_ptr);
         bmi2_delay_us(2000, dev->intf_ptr);
 
-        /* set APS flag as after soft reset the sensor is on advance power save mode */
+        // set APS flag as after soft reset the sensor is on advance power save mode
         dev->aps_status = BMI2_ENABLE;
 
-        /* Performing a dummy read to bring interface back to SPI from
-         * I2C after a soft-reset
-         */
+        // Performing a dummy read to bring interface back to SPI from
+        // I2C after a soft-reset
         if((rslt == BMI2_OK) && (dev->intf == BMI2_SPI_INTF))
         {
             rslt = bmi2_get_regs(BMI2_CHIP_ID_ADDR, &dummy_read, 1, dev);
@@ -1657,11 +1647,11 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::bmi2_soft_reset(struct bmi2_dev *dev)
 
         if(rslt == BMI2_OK)
         {
-            /* Write the configuration file */
+            // Write the configuration file
             rslt = bmi2_write_config_file(dev);
         }
 
-        /* Reset the sensor status flag in the device structure */
+        // Reset the sensor status flag in the device structure
         if(rslt == BMI2_OK)
         {
             dev->sens_en_stat = 0;
@@ -1687,14 +1677,14 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::bmi2_soft_reset(struct bmi2_dev *dev)
 * --------------------------------------------------------------------------------------------------------------------*/
 XBYTESIG DIOI2C6AXISTRACKINGBMI270::bmi2_get_config_file_version(XBYTE *config_major, XBYTE *config_minor, struct bmi2_dev *dev)
 {
-    /* Variable to define error */
+    // Variable to define error
     XBYTESIG rslt;
 
-    /* NULL pointer check */
+    // NULL pointer check
     rslt = null_ptr_check(dev);
     if((rslt == BMI2_OK) && (config_major != NULL) && (config_minor != NULL))
     {
-        /* Extract the config file identification from the dmr page and get the major and minor version */
+        // Extract the config file identification from the dmr page and get the major and minor version
         rslt = extract_config_file(config_major, config_minor, dev);
     }
     else
@@ -1720,13 +1710,13 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::bmi2_get_config_file_version(XBYTE *config_m
 * --------------------------------------------------------------------------------------------------------------------*/
 XBYTESIG DIOI2C6AXISTRACKINGBMI270::bmi2_set_adv_power_save(XBYTE enable, struct bmi2_dev *dev)
 {
-    /* Variable to define error */
+    // Variable to define error
     XBYTESIG rslt;
 
-    /* Variable to store data */
+    // Variable to store data
     XBYTE reg_data = 0;
 
-    /* Null-pointer check */
+    // Null-pointer check
     rslt = null_ptr_check(dev);
     if(rslt == BMI2_OK)
     {
@@ -1738,7 +1728,7 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::bmi2_set_adv_power_save(XBYTE enable, struct
 
             if(rslt != BMI2_OK)
             {
-                /* Return error if enable/disable APS fails */
+                // Return error if enable/disable APS fails
                 rslt = BMI2_E_SET_APS_FAIL;
             }
 
@@ -1767,13 +1757,13 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::bmi2_set_adv_power_save(XBYTE enable, struct
 * --------------------------------------------------------------------------------------------------------------------*/
 XBYTESIG DIOI2C6AXISTRACKINGBMI270::bmi2_get_adv_power_save(XBYTE *aps_status, struct bmi2_dev *dev)
 {
-    /* Variable to define error */
+    // Variable to define error
     XBYTESIG rslt;
 
-    /* Variable to store data */
+    // Variable to store data
     XBYTE reg_data = 0;
 
-    /* Null-pointer check */
+    // Null-pointer check
     rslt = null_ptr_check(dev);
     if((rslt == BMI2_OK) && (aps_status != NULL))
     {
@@ -1806,17 +1796,17 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::bmi2_get_adv_power_save(XBYTE *aps_status, s
 * --------------------------------------------------------------------------------------------------------------------*/
 XBYTESIG DIOI2C6AXISTRACKINGBMI270::bmi2_write_config_file(struct bmi2_dev *dev)
 {
-    /* Variable to define error */
+    // Variable to define error
     XBYTESIG rslt;
 
-    /* Variable to know the load status */
+    // Variable to know the load status
     XBYTE load_status = 0;
 
-    /* Null-pointer check */
+    // Null-pointer check
     rslt = null_ptr_check(dev);
     if((rslt == BMI2_OK) && (dev->config_size != 0))
     {
-        /* Bytes written are multiples of 2 */
+        // Bytes written are multiples of 2
         if((dev->read_write_len % 2) != 0)
         {
             dev->read_write_len = dev->read_write_len - 1;
@@ -1827,14 +1817,14 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::bmi2_write_config_file(struct bmi2_dev *dev)
             dev->read_write_len = 2;
         }
 
-        /* Write the configuration file */
+        // Write the configuration file
         rslt = write_config_file(dev);
         if(rslt == BMI2_OK)
         {
-            /* Check the configuration load status */
+            // Check the configuration load status
             rslt = bmi2_get_internal_status(&load_status, dev);
 
-            /* Return error if loading not successful */
+            // Return error if loading not successful
             if((rslt == BMI2_OK) && (!(load_status & BMI2_CONFIG_LOAD_SUCCESS)))
             {
                 rslt = BMI2_E_CONFIG_LOAD;
@@ -1864,75 +1854,74 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::bmi2_write_config_file(struct bmi2_dev *dev)
 * --------------------------------------------------------------------------------------------------------------------*/
 XBYTESIG DIOI2C6AXISTRACKINGBMI270::bmi2_set_int_pin_config(const struct bmi2_int_pin_config *int_cfg, struct bmi2_dev *dev)
 {
-    /* Variable to define error */
+    // Variable to define error
     XBYTESIG rslt;
 
-    /* Variable to define data array */
+    // Variable to define data array
     XBYTE data_array[3] = { 0 };
 
-    /* Variable to store register data */
+    // Variable to store register data
     XBYTE reg_data = 0;
 
-    /* Variable to define type of interrupt pin  */
+    // Variable to define type of interrupt pin
     XBYTE int_pin = 0;
 
-    /* Null-pointer check */
+    // Null-pointer check
     rslt = null_ptr_check(dev);
     if((rslt == BMI2_OK) && (int_cfg != NULL))
     {
-        /* Copy the pin type to a local variable */
+        // Copy the pin type to a local variable
         int_pin = int_cfg->pin_type;
         if((int_pin > BMI2_INT_NONE) && (int_pin < BMI2_INT_PIN_MAX))
         {
-            /* Get the previous configuration data */
+            // Get the previous configuration data
             rslt = bmi2_get_regs(BMI2_INT1_IO_CTRL_ADDR, data_array, 3, dev);
             if(rslt == BMI2_OK)
             {
-                /* Set interrupt pin 1 configuration */
+                // Set interrupt pin 1 configuration
                 if((int_pin == BMI2_INT1) || (int_pin == BMI2_INT_BOTH))
                 {
-                    /* Configure active low or high */
+                    // Configure active low or high
                     reg_data = BMI2_SET_BITS(data_array[0], BMI2_INT_LEVEL, int_cfg->pin_cfg[0].lvl);
 
-                    /* Configure push-pull or open drain */
+                    // Configure push-pull or open drain
                     reg_data = BMI2_SET_BITS(reg_data, BMI2_INT_OPEN_DRAIN, int_cfg->pin_cfg[0].od);
 
-                    /* Configure output enable */
+                    // Configure output enable
                     reg_data = BMI2_SET_BITS(reg_data, BMI2_INT_OUTPUT_EN, int_cfg->pin_cfg[0].output_en);
 
-                    /* Configure input enable */
+                    // Configure input enable
                     reg_data = BMI2_SET_BITS(reg_data, BMI2_INT_INPUT_EN, int_cfg->pin_cfg[0].input_en);
 
-                    /* Copy the data to be written in the respective array */
+                    // Copy the data to be written in the respective array
                     data_array[0] = reg_data;
                 }
 
-                /* Set interrupt pin 2 configuration */
+                // Set interrupt pin 2 configuration
                 if((int_pin == BMI2_INT2) || (int_pin == BMI2_INT_BOTH))
                 {
-                    /* Configure active low or high */
+                    // Configure active low or high
                     reg_data = BMI2_SET_BITS(data_array[1], BMI2_INT_LEVEL, int_cfg->pin_cfg[1].lvl);
 
-                    /* Configure push-pull or open drain */
+                    // Configure push-pull or open drain
                     reg_data = BMI2_SET_BITS(reg_data, BMI2_INT_OPEN_DRAIN, int_cfg->pin_cfg[1].od);
 
-                    /* Configure output enable */
+                    // Configure output enable
                     reg_data = BMI2_SET_BITS(reg_data, BMI2_INT_OUTPUT_EN, int_cfg->pin_cfg[1].output_en);
 
-                    /* Configure input enable */
+                    // Configure input enable
                     reg_data = BMI2_SET_BITS(reg_data, BMI2_INT_INPUT_EN, int_cfg->pin_cfg[1].input_en);
 
-                    /* Copy the data to be written in the respective array */
+                    // Copy the data to be written in the respective array
                     data_array[1] = reg_data;
                 }
 
-                /* Configure the interrupt mode */
+                // Configure the interrupt mode
                 data_array[2] = BMI2_SET_BIT_POS0(data_array[2], BMI2_INT_LATCH, int_cfg->int_latch);
 
-                /* Set the configurations simultaneously as
-                 * INT1_IO_CTRL, INT2_IO_CTRL, and INT_LATCH lie
-                 * in consecutive addresses
-                 */
+                // Set the configurations simultaneously as
+                // INT1_IO_CTRL, INT2_IO_CTRL, and INT_LATCH lie
+                // in consecutive addresses
                 rslt = bmi2_set_regs(BMI2_INT1_IO_CTRL_ADDR, data_array, 3, dev);
             }
         }
@@ -1964,59 +1953,59 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::bmi2_set_int_pin_config(const struct bmi2_in
 * --------------------------------------------------------------------------------------------------------------------*/
 XBYTESIG DIOI2C6AXISTRACKINGBMI270::bmi2_get_int_pin_config(struct bmi2_int_pin_config *int_cfg, struct bmi2_dev *dev)
 {
-    /* Variable to define error */
+    // Variable to define error
     XBYTESIG rslt;
 
-    /* Variable to define data array */
+    // Variable to define data array
     XBYTE data_array[3] = { 0 };
 
-    /* Variable to define type of interrupt pin  */
+    // Variable to define type of interrupt pin
     XBYTE int_pin = 0;
 
-    /* Null-pointer check */
+    // Null-pointer check
     rslt = null_ptr_check(dev);
     if((rslt == BMI2_OK) && (int_cfg != NULL))
     {
-        /* Copy the pin type to a local variable */
+        // Copy the pin type to a local variable
         int_pin = int_cfg->pin_type;
 
-        /* Get the previous configuration data */
+        // Get the previous configuration data
         rslt = bmi2_get_regs(BMI2_INT1_IO_CTRL_ADDR, data_array, 3, dev);
         if(rslt == BMI2_OK)
         {
-            /* Get interrupt pin 1 configuration */
+            // Get interrupt pin 1 configuration
             if((int_pin == BMI2_INT1) || (int_pin == BMI2_INT_BOTH))
             {
-                /* Get active low or high */
+                // Get active low or high
                 int_cfg->pin_cfg[0].lvl = BMI2_GET_BITS(data_array[0], BMI2_INT_LEVEL);
 
-                /* Get push-pull or open drain */
+                // Get push-pull or open drain
                 int_cfg->pin_cfg[0].od = BMI2_GET_BITS(data_array[0], BMI2_INT_OPEN_DRAIN);
 
-                /* Get output enable */
+                // Get output enable
                 int_cfg->pin_cfg[0].output_en = BMI2_GET_BITS(data_array[0], BMI2_INT_OUTPUT_EN);
 
-                /* Get input enable */
+                // Get input enable
                 int_cfg->pin_cfg[0].input_en = BMI2_GET_BITS(data_array[0], BMI2_INT_INPUT_EN);
             }
 
-            /* Get interrupt pin 2 configuration */
+            // Get interrupt pin 2 configuration
             if((int_pin == BMI2_INT2) || (int_pin == BMI2_INT_BOTH))
             {
-                /* Get active low or high */
+                // Get active low or high
                 int_cfg->pin_cfg[1].lvl = BMI2_GET_BITS(data_array[1], BMI2_INT_LEVEL);
 
-                /* Get push-pull or open drain */
+                // Get push-pull or open drain
                 int_cfg->pin_cfg[1].od = BMI2_GET_BITS(data_array[1], BMI2_INT_OPEN_DRAIN);
 
-                /* Get output enable */
+                // Get output enable
                 int_cfg->pin_cfg[1].output_en = BMI2_GET_BITS(data_array[1], BMI2_INT_OUTPUT_EN);
 
-                /* Get input enable */
+                // Get input enable
                 int_cfg->pin_cfg[1].input_en = BMI2_GET_BITS(data_array[1], BMI2_INT_INPUT_EN);
             }
 
-            /* Get interrupt mode */
+            // Get interrupt mode
             int_cfg->int_latch = BMI2_GET_BIT_POS0(data_array[2], BMI2_INT_LATCH);
         }
     }
@@ -2043,17 +2032,17 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::bmi2_get_int_pin_config(struct bmi2_int_pin_
 * --------------------------------------------------------------------------------------------------------------------*/
 XBYTESIG DIOI2C6AXISTRACKINGBMI270::bmi2_get_int_status(XWORD *int_status, struct bmi2_dev *dev)
 {
-    /* Variable to define error */
+    // Variable to define error
     XBYTESIG rslt;
 
-    /* Array to store data */
+    // Array to store data
     XBYTE data_array[2] = { 0 };
 
-    /* Null-pointer check */
+    // Null-pointer check
     rslt = null_ptr_check(dev);
     if((rslt == BMI2_OK) && (int_status != NULL))
     {
-        /* Get the interrupt status */
+        // Get the interrupt status
         rslt = bmi2_get_regs(BMI2_INT_STATUS_0_ADDR, data_array, 2, dev);
         if(rslt == BMI2_OK)
         {
@@ -2084,21 +2073,21 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::bmi2_get_int_status(XWORD *int_status, struc
 * --------------------------------------------------------------------------------------------------------------------*/
 XBYTESIG DIOI2C6AXISTRACKINGBMI270::bmi2_sensor_enable(const XBYTE *sens_list, XBYTE n_sens, struct bmi2_dev *dev)
 {
-    /* Variable to define error */
+    // Variable to define error
     XBYTESIG rslt;
 
-    /* Variable to select sensor */
+    // Variable to select sensor
     XQWORD sensor_sel = 0;
 
-    /* Null-pointer check */
+    // Null-pointer check
     rslt = null_ptr_check(dev);
     if((rslt == BMI2_OK) && (sens_list != NULL))
     {
-        /* Get the selected sensors */
+        // Get the selected sensors
         rslt = select_sensor(sens_list, n_sens, &sensor_sel);
         if(rslt == BMI2_OK)
         {
-            /* Enable the selected sensors */
+            // Enable the selected sensors
             rslt = sensor_enable(sensor_sel, dev);
         }
     }
@@ -2126,21 +2115,21 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::bmi2_sensor_enable(const XBYTE *sens_list, X
 * --------------------------------------------------------------------------------------------------------------------*/
 XBYTESIG DIOI2C6AXISTRACKINGBMI270::bmi2_sensor_disable(const XBYTE *sens_list, XBYTE n_sens, struct bmi2_dev *dev)
 {
-    /* Variable to define error */
+    // Variable to define error
     XBYTESIG rslt;
 
-    /* Variable to select sensor */
+    // Variable to select sensor
     XQWORD sensor_sel = 0;
 
-    /* Null-pointer check */
+    // Null-pointer check
     rslt = null_ptr_check(dev);
     if((rslt == BMI2_OK) && (sens_list != NULL))
     {
-        /* Get the selected sensors */
+        // Get the selected sensors
         rslt = select_sensor(sens_list, n_sens, &sensor_sel);
         if(rslt == BMI2_OK)
         {
-            /* Disable the selected sensors */
+            // Disable the selected sensors
             rslt = sensor_disable(sensor_sel, dev);
         }
     }
@@ -2168,32 +2157,30 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::bmi2_sensor_disable(const XBYTE *sens_list, 
 * --------------------------------------------------------------------------------------------------------------------*/
 XBYTESIG DIOI2C6AXISTRACKINGBMI270::bmi2_set_sensor_config(struct bmi2_sens_config *sens_cfg, XBYTE n_sens, struct bmi2_dev *dev)
 {
-    /* Variable to define error */
+    // Variable to define error
     XBYTESIG rslt;
 
-    /* Variable to define loop */
+    // Variable to define loop
     XBYTE loop;
 
-    /* Variable to get the status of advance power save */
+    // Variable to get the status of advance power save
     XBYTE aps_stat = 0;
 
-    /* Null-pointer check */
+    // Null-pointer check
     rslt = null_ptr_check(dev);
     if((rslt == BMI2_OK) && (sens_cfg != NULL))
     {
-        /* Get status of advance power save mode */
+        // Get status of advance power save mode
         aps_stat = dev->aps_status;
 
         for (loop = 0; loop < n_sens; loop++)
         {
-            /* Disable Advance power save if enabled for auxiliary
-             * and feature configurations
-             */
+            // Disable Advance power save if enabled for auxiliary
+            // and feature configurations
             if(aps_stat == BMI2_ENABLE)
             {
-                /* Disable advance power save if
-                 * enabled
-                 */
+                // Disable advance power save if
+                // enabled
                 rslt = bmi2_set_adv_power_save(BMI2_DISABLE, dev);
             }
 
@@ -2201,22 +2188,22 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::bmi2_set_sensor_config(struct bmi2_sens_conf
             {
                 switch (sens_cfg[loop].type)
                 {
-                    /* Set accelerometer configuration */
+                    // Set accelerometer configuration
                     case BMI2_ACCEL:
                         rslt = set_accel_config(&sens_cfg[loop].cfg.acc, dev);
                         break;
 
-                    /* Set gyroscope configuration */
+                    // Set gyroscope configuration
                     case BMI2_GYRO:
                         rslt = set_gyro_config(&sens_cfg[loop].cfg.gyr, dev);
                         break;
 
-                    /* Set auxiliary configuration */
+                    // Set auxiliary configuration
                     case BMI2_AUX:
                         rslt = set_aux_config(&sens_cfg[loop].cfg.aux, dev);
                         break;
 
-                    /* Set gyroscope user gain configuration */
+                    // Set gyroscope user gain configuration
                     case BMI2_GYRO_GAIN_UPDATE:
                         rslt = set_gyro_user_gain_config(&sens_cfg[loop].cfg.gyro_gain_update, dev);
                         break;
@@ -2227,16 +2214,15 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::bmi2_set_sensor_config(struct bmi2_sens_conf
                 }
             }
 
-            /* Return error if any of the set configurations fail */
+            // Return error if any of the set configurations fail
             if(rslt != BMI2_OK)
             {
                 break;
             }
         }
 
-        /* Enable Advance power save if disabled while configuring and
-         * not when already disabled
-         */
+        // Enable Advance power save if disabled while configuring and
+        // not when already disabled
         if((aps_stat == BMI2_ENABLE) && (rslt == BMI2_OK))
         {
             rslt = bmi2_set_adv_power_save(BMI2_ENABLE, dev);
@@ -2266,34 +2252,32 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::bmi2_set_sensor_config(struct bmi2_sens_conf
 * --------------------------------------------------------------------------------------------------------------------*/
 XBYTESIG DIOI2C6AXISTRACKINGBMI270::bmi2_get_sensor_config(struct bmi2_sens_config *sens_cfg, XBYTE n_sens, struct bmi2_dev *dev)
 {
-    /* Variable to define error */
+    // Variable to define error
     XBYTESIG rslt;
 
-    /* Variable to define loop */
+    // Variable to define loop
     XBYTE loop;
 
-    /* Variable to get the status of advance power save */
+    // Variable to get the status of advance power save
     XBYTE aps_stat = 0;
 
-    /* Null-pointer check */
+    // Null-pointer check
     rslt = null_ptr_check(dev);
     if((rslt == BMI2_OK) && (sens_cfg != NULL))
     {
-        /* Get status of advance power save mode */
+        // Get status of advance power save mode
         aps_stat = dev->aps_status;
         for (loop = 0; loop < n_sens; loop++)
         {
-            /* Disable Advance power save if enabled for auxiliary
-             * and feature configurations
-             */
+            // Disable Advance power save if enabled for auxiliary
+            // and feature configurations
             if((sens_cfg[loop].type >= BMI2_MAIN_SENS_MAX_NUM) || (sens_cfg[loop].type == BMI2_AUX))
             {
 
                 if(aps_stat == BMI2_ENABLE)
                 {
-                    /* Disable advance power save if
-                     * enabled
-                     */
+                    // Disable advance power save if
+                    // enabled
                     rslt = bmi2_set_adv_power_save(BMI2_DISABLE, dev);
                 }
             }
@@ -2302,22 +2286,22 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::bmi2_get_sensor_config(struct bmi2_sens_conf
             {
                 switch (sens_cfg[loop].type)
                 {
-                    /* Get accelerometer configuration */
+                    // Get accelerometer configuration
                     case BMI2_ACCEL:
                         rslt = get_accel_config(&sens_cfg[loop].cfg.acc, dev);
                         break;
 
-                    /* Get gyroscope configuration */
+                    // Get gyroscope configuration
                     case BMI2_GYRO:
                         rslt = get_gyro_config(&sens_cfg[loop].cfg.gyr, dev);
                         break;
 
-                    /* Get auxiliary configuration */
+                    // Get auxiliary configuration
                     case BMI2_AUX:
                         rslt = get_aux_config(&sens_cfg[loop].cfg.aux, dev);
                         break;
 
-                    /* Get gyroscope user gain configuration */
+                    // Get gyroscope user gain configuration
                     case BMI2_GYRO_GAIN_UPDATE:
                         rslt = get_gyro_gain_update_config(&sens_cfg[loop].cfg.gyro_gain_update, dev);
                         break;
@@ -2328,16 +2312,15 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::bmi2_get_sensor_config(struct bmi2_sens_conf
                 }
             }
 
-            /* Return error if any of the get configurations fail */
+            // Return error if any of the get configurations fail
             if(rslt != BMI2_OK)
             {
                 break;
             }
         }
 
-        /* Enable Advance power save if disabled while configuring and
-         * not when already disabled
-         */
+        // Enable Advance power save if disabled while configuring and
+        // not when already disabled
         if((aps_stat == BMI2_ENABLE) && (rslt == BMI2_OK))
         {
             rslt = bmi2_set_adv_power_save(BMI2_ENABLE, dev);
@@ -2367,33 +2350,31 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::bmi2_get_sensor_config(struct bmi2_sens_conf
 * --------------------------------------------------------------------------------------------------------------------*/
 XBYTESIG DIOI2C6AXISTRACKINGBMI270::bmi2_get_sensor_data(struct bmi2_sensor_data *sensor_data, XBYTE n_sens, struct bmi2_dev *dev)
 {
-    /* Variable to define error */
+    // Variable to define error
     XBYTESIG rslt;
 
-    /* Variable to define loop */
+    // Variable to define loop
     XBYTE loop;
 
-    /* Variable to get the status of advance power save */
+    // Variable to get the status of advance power save
     XBYTE aps_stat = 0;
 
-    /* Null-pointer check */
+    // Null-pointer check
     rslt = null_ptr_check(dev);
     if((rslt == BMI2_OK) && (sensor_data != NULL))
     {
-        /* Get status of advance power save mode */
+        // Get status of advance power save mode
         aps_stat = dev->aps_status;
         for (loop = 0; loop < n_sens; loop++)
         {
-            /* Disable Advance power save if enabled for feature
-             * configurations
-             */
+            // Disable Advance power save if enabled for feature
+            // configurations
             if(sensor_data[loop].type >= BMI2_MAIN_SENS_MAX_NUM)
             {
                 if(aps_stat == BMI2_ENABLE)
                 {
-                    /* Disable advance power save if
-                     * enabled
-                     */
+                    // Disable advance power save if
+                    // enabled
                     rslt = bmi2_set_adv_power_save(BMI2_DISABLE, dev);
                 }
             }
@@ -2404,29 +2385,29 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::bmi2_get_sensor_data(struct bmi2_sensor_data
                 {
                     case BMI2_ACCEL:
 
-                        /* Get accelerometer data */
+                        // Get accelerometer data
                         rslt = get_accel_sensor_data(&sensor_data[loop].sens_data.acc, BMI2_ACC_X_LSB_ADDR, dev);
                         break;
                     case BMI2_GYRO:
 
-                        /* Get gyroscope data */
+                        // Get gyroscope data
                         rslt = get_gyro_sensor_data(&sensor_data[loop].sens_data.gyr, BMI2_GYR_X_LSB_ADDR, dev);
                         break;
                     case BMI2_AUX:
 
-                        /* Get auxiliary sensor data in data mode */
+                        // Get auxiliary sensor data in data mode
                         rslt = read_aux_data_mode(sensor_data[loop].sens_data.aux_data, dev);
                         break;
 
                     case BMI2_GYRO_CROSS_SENSE:
 
-                        /* Get Gyroscope cross sense value of z axis */
+                        // Get Gyroscope cross sense value of z axis
                         rslt = get_gyro_cross_sense(&sensor_data[loop].sens_data.correction_factor_zx, dev);
                         break;
 
                     case BMI2_GYRO_GAIN_UPDATE:
 
-                        /* Get saturation status of gyroscope user gain update  */
+                        // Get saturation status of gyroscope user gain update
                         rslt = get_gyro_gain_update_status(&sensor_data[loop].sens_data.gyro_user_gain_status, dev);
                         break;
                     default:
@@ -2434,16 +2415,15 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::bmi2_get_sensor_data(struct bmi2_sensor_data
                         break;
                 }
 
-                /* Return error if any of the get sensor data fails */
+                // Return error if any of the get sensor data fails
                 if(rslt != BMI2_OK)
                 {
                     break;
                 }
             }
 
-            /* Enable Advance power save if disabled while
-             * configuring and not when already disabled
-             */
+            // Enable Advance power save if disabled while
+            // configuring and not when already disabled
             if((aps_stat == BMI2_ENABLE) && (rslt == BMI2_OK))
             {
                 rslt = bmi2_set_adv_power_save(BMI2_ENABLE, dev);
@@ -2478,10 +2458,10 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::bmi2_set_fifo_config(XWORD config, XBYTE ena
     XBYTE data[2] = { 0 };
     XBYTE max_burst_len = 0;
 
-    /* Variable to store data of FIFO configuration register 0 */
+    // Variable to store data of FIFO configuration register 0
     XBYTE fifo_config_0 = (XBYTE)(config & BMI2_FIFO_CONFIG_0_MASK);
 
-    /* Variable to store data of FIFO configuration register 1 */
+    // Variable to store data of FIFO configuration register 1
     XBYTE fifo_config_1 = (XBYTE)((config & BMI2_FIFO_CONFIG_1_MASK) >> 8);
 
     rslt = null_ptr_check(dev);
@@ -2490,7 +2470,7 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::bmi2_set_fifo_config(XWORD config, XBYTE ena
         rslt = bmi2_get_regs(BMI2_FIFO_CONFIG_0_ADDR, data, BMI2_FIFO_CONFIG_LENGTH, dev);
         if(rslt == BMI2_OK)
         {
-            /* Get data to set FIFO configuration register 0 */
+            // Get data to set FIFO configuration register 0
             if(fifo_config_0 > 0)
             {
                 if(enable == BMI2_ENABLE)
@@ -2503,17 +2483,16 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::bmi2_set_fifo_config(XWORD config, XBYTE ena
                 }
             }
 
-            /* Get data to set FIFO configuration register 1 */
+            // Get data to set FIFO configuration register 1
             if(enable == BMI2_ENABLE)
             {
                 data[1] = data[1] | fifo_config_1;
                 if(dev->variant_feature & BMI2_CRT_RTOSK_ENABLE)
                 {
 
-                    /* Burst length is needed for CRT
-                     *  FIFO enable will reset the default values
-                     *  So configure the max burst length again.
-                     */
+                    // Burst length is needed for CRT
+                    // FIFO enable will reset the default values
+                    // So configure the max burst length again.
                     rslt = get_maxburst_len(&max_burst_len, dev);
                     if(rslt == BMI2_OK && max_burst_len == 0)
                     {
@@ -2526,7 +2505,7 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::bmi2_set_fifo_config(XWORD config, XBYTE ena
                 data[1] = data[1] & (~fifo_config_1);
             }
 
-            /* Set the FIFO configurations */
+            // Set the FIFO configurations
             if(rslt == BMI2_OK)
             {
                 rslt = bmi2_set_regs(BMI2_FIFO_CONFIG_0_ADDR, data, 2, dev);
@@ -2552,17 +2531,17 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::bmi2_set_fifo_config(XWORD config, XBYTE ena
 * --------------------------------------------------------------------------------------------------------------------*/
 XBYTESIG DIOI2C6AXISTRACKINGBMI270::bmi2_get_fifo_config(XWORD *fifo_config, struct bmi2_dev *dev)
 {
-    /* Variable to define error */
+    // Variable to define error
     XBYTESIG rslt;
 
-    /* Array to store data */
+    // Array to store data
     XBYTE data[2] = { 0 };
 
-    /* Null-pointer check */
+    // Null-pointer check
     rslt = null_ptr_check(dev);
     if((rslt == BMI2_OK) && (fifo_config != NULL))
     {
-        /* Get the FIFO configuration value */
+        // Get the FIFO configuration value
         rslt = bmi2_get_regs(BMI2_FIFO_CONFIG_0_ADDR, data, BMI2_FIFO_CONFIG_LENGTH, dev);
         if(rslt == BMI2_OK)
         {
@@ -2593,36 +2572,36 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::bmi2_get_fifo_config(XWORD *fifo_config, str
 * --------------------------------------------------------------------------------------------------------------------*/
 XBYTESIG DIOI2C6AXISTRACKINGBMI270::bmi2_read_fifo_data(struct bmi2_fifo_frame *fifo, struct bmi2_dev *dev)
 {
-    /* Variable to define error */
+    // Variable to define error
     XBYTESIG rslt;
 
-    /* Array to store FIFO configuration data */
+    // Array to store FIFO configuration data
     XBYTE config_data[2] = { 0 };
 
-    /* Variable to define FIFO address */
+    // Variable to define FIFO address
     XBYTE addr = BMI2_FIFO_DATA_ADDR;
 
-    /* Null-pointer check */
+    // Null-pointer check
     rslt = null_ptr_check(dev);
     if((rslt == BMI2_OK) && (fifo != NULL))
     {
-        /* Clear the FIFO data structure */
+        // Clear the FIFO data structure
         reset_fifo_frame_structure(fifo, dev);
 
-        /* Read FIFO data */
+        // Read FIFO data
         rslt = bmi2_get_regs(addr, fifo->data, fifo->length, dev);
 
         if(rslt == BMI2_OK)
         {
 
-            /* Get the set FIFO frame configurations */
+            // Get the set FIFO frame configurations
             rslt = bmi2_get_regs(BMI2_FIFO_CONFIG_0_ADDR, config_data, 2, dev);
             if(rslt == BMI2_OK)
             {
-                /* Get FIFO header status */
+                // Get FIFO header status
                 fifo->header_enable = (XBYTE)((config_data[1]) & (BMI2_FIFO_HEADER_EN >> 8));
 
-                /* Get sensor enable status, of which the data is to be read */
+                // Get sensor enable status, of which the data is to be read
                 fifo->data_enable =
                     (XWORD)(((config_data[0]) | ((XWORD) config_data[1] << 8)) & BMI2_FIFO_ALL_EN);
             }
@@ -2657,55 +2636,55 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::bmi2_read_fifo_data(struct bmi2_fifo_frame *
 * --------------------------------------------------------------------------------------------------------------------*/
 XBYTESIG DIOI2C6AXISTRACKINGBMI270::bmi2_extract_accel(struct bmi2_sens_axes_data* accel_data, XWORD* accel_length, struct bmi2_fifo_frame* fifo, const struct bmi2_dev* dev)
 {
-    /* Variable to define error */
+    // Variable to define error
     XBYTESIG rslt;
 
-    /* Variable to index the bytes */
+    // Variable to index the bytes
     XWORD data_index = 0;
 
-    /* Variable to index accelerometer frames */
+    // Variable to index accelerometer frames
     XWORD accel_index = 0;
 
-    /* Variable to store the number of bytes to be read */
+    // Variable to store the number of bytes to be read
     XWORD data_read_length = 0;
 
-    /* Variable to define the data enable byte */
+    // Variable to define the data enable byte
     XBYTE data_enable = 0;
 
-    /* Null-pointer check */
+    // Null-pointer check
     rslt = null_ptr_check(dev);
     if((rslt == BMI2_OK) && (accel_data != NULL) && (accel_length != NULL) && (fifo != NULL))
     {
-        /* Parsing the FIFO data in header-less mode */
+        // Parsing the FIFO data in header-less mode
         if(fifo->header_enable == 0)
         {
 
-            /* Get the number of accelerometer bytes to be read */
+            // Get the number of accelerometer bytes to be read
             rslt = parse_fifo_accel_len(&data_index, &data_read_length, accel_length, fifo);
 
-            /* Convert word to byte since all sensor enables are in a byte */
+            // Convert word to byte since all sensor enables are in a byte
             data_enable = (XBYTE)(fifo->data_enable >> 8);
             for (; (data_index < data_read_length) && (rslt != BMI2_W_FIFO_EMPTY);)
             {
-                /* Unpack frame to get the accelerometer data */
+                // Unpack frame to get the accelerometer data
                 rslt = unpack_accel_frame(accel_data, &data_index, &accel_index, data_enable, fifo, dev);
 
                 if(rslt != BMI2_W_FIFO_EMPTY)
                 {
-                    /* Check for the availability of next two bytes of FIFO data */
+                    // Check for the availability of next two bytes of FIFO data
                     rslt = check_empty_fifo(&data_index, fifo);
                 }
             }
 
-            /* Update number of accelerometer frames to be read */
+            // Update number of accelerometer frames to be read
             (*accel_length) = accel_index;
 
-            /* Update the accelerometer byte index */
+            // Update the accelerometer byte index
             fifo->acc_byte_start_idx = data_index;
         }
         else
         {
-            /* Parsing the FIFO data in header mode */
+            // Parsing the FIFO data in header mode
             rslt = extract_accel_header_mode(accel_data, accel_length, fifo, dev);
         }
     }
@@ -2734,53 +2713,53 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::bmi2_extract_accel(struct bmi2_sens_axes_dat
 * --------------------------------------------------------------------------------------------------------------------*/
 XBYTESIG DIOI2C6AXISTRACKINGBMI270::bmi2_extract_gyro(struct bmi2_sens_axes_data *gyro_data, XWORD *gyro_length, struct bmi2_fifo_frame *fifo, const struct bmi2_dev *dev)
 {
-    /* Variable to define error */
+    // Variable to define error
     XBYTESIG rslt;
 
-    /* Variable to index the bytes */
+    // Variable to index the bytes
     XWORD data_index = 0;
 
-    /* Variable to index gyroscope frames */
+    // Variable to index gyroscope frames
     XWORD gyro_index = 0;
 
-    /* Variable to store the number of bytes to be read */
+    // Variable to store the number of bytes to be read
     XWORD data_read_length = 0;
 
-    /* Variable to define the data enable byte */
+    // Variable to define the data enable byte
     XBYTE data_enable = 0;
 
-    /* Null-pointer check */
+    // Null-pointer check
     rslt = null_ptr_check(dev);
     if((rslt == BMI2_OK) && (gyro_data != NULL) && (gyro_length != NULL) && (fifo != NULL))
     {
-        /* Parsing the FIFO data in header-less mode */
+        // Parsing the FIFO data in header-less mode
         if(fifo->header_enable == 0)
         {
-            /* Get the number of gyro bytes to be read */
+            // Get the number of gyro bytes to be read
             rslt = parse_fifo_gyro_len(&data_index, &data_read_length, gyro_length, fifo);
 
-            /* Convert word to byte since all sensor enables are in a byte */
+            // Convert word to byte since all sensor enables are in a byte
             data_enable = (XBYTE)(fifo->data_enable >> 8);
             for (; (data_index < data_read_length) && (rslt != BMI2_W_FIFO_EMPTY);)
             {
-                /* Unpack frame to get gyroscope data */
+                // Unpack frame to get gyroscope data
                 rslt = unpack_gyro_frame(gyro_data, &data_index, &gyro_index, data_enable, fifo, dev);
                 if(rslt != BMI2_W_FIFO_EMPTY)
                 {
-                    /* Check for the availability of next two bytes of FIFO data */
+                    // Check for the availability of next two bytes of FIFO data
                     rslt = check_empty_fifo(&data_index, fifo);
                 }
             }
 
-            /* Update number of gyroscope frames to be read */
+            // Update number of gyroscope frames to be read
             (*gyro_length) = gyro_index;
 
-            /* Update the gyroscope byte index */
+            // Update the gyroscope byte index
             fifo->acc_byte_start_idx = data_index;
         }
         else
         {
-            /* Parsing the FIFO data in header mode */
+            // Parsing the FIFO data in header mode
             rslt = extract_gyro_header_mode(gyro_data, gyro_length, fifo, dev);
         }
     }
@@ -2809,56 +2788,54 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::bmi2_extract_gyro(struct bmi2_sens_axes_data
 * --------------------------------------------------------------------------------------------------------------------*/
 XBYTESIG DIOI2C6AXISTRACKINGBMI270::bmi2_extract_aux(struct bmi2_aux_fifo_data *aux, XWORD *aux_length, struct bmi2_fifo_frame *fifo, const struct bmi2_dev *dev)
 {
-    /* Variable to define error */
+    // Variable to define error
     XBYTESIG rslt;
 
-    /* Variable to index the bytes */
+    // Variable to index the bytes
     XWORD data_index = 0;
 
-    /* Variable to index auxiliary frames */
+    // Variable to index auxiliary frames
     XWORD aux_index = 0;
 
-    /* Variable to store the number of bytes to be read */
+    // Variable to store the number of bytes to be read
     XWORD data_read_length = 0;
 
-    /* Variable to define the data enable byte */
+    // Variable to define the data enable byte
     XBYTE data_enable = 0;
 
-    /* Null-pointer check */
+    // Null-pointer check
     rslt = null_ptr_check(dev);
     if((rslt == BMI2_OK) && (aux != NULL) && (aux_length != NULL) && (fifo != NULL))
     {
-        /* Parsing the FIFO data in header-less mode */
+        // Parsing the FIFO data in header-less mode
         if(fifo->header_enable == 0)
         {
             rslt = parse_fifo_aux_len(&data_index, &data_read_length, aux_length, fifo);
 
-            /* Convert word to byte since all sensor enables are in
-             * a byte
-             */
+            // Convert word to byte since all sensor enables are in
+            // a byte
             data_enable = (XBYTE)(fifo->data_enable >> 8);
             for (; (data_index < data_read_length) && (rslt != BMI2_W_FIFO_EMPTY);)
             {
-                /* Unpack frame to get auxiliary data */
+                // Unpack frame to get auxiliary data
                 rslt = unpack_aux_frame(aux, &data_index, &aux_index, data_enable, fifo, dev);
                 if(rslt != BMI2_W_FIFO_EMPTY)
                 {
-                    /* Check for the availability of next
-                     * two bytes of FIFO data
-                     */
+                    // Check for the availability of next
+                    // two bytes of FIFO data
                     rslt = check_empty_fifo(&data_index, fifo);
                 }
             }
 
-            /* Update number of auxiliary frames to be read */
+            // Update number of auxiliary frames to be read
             *aux_length = aux_index;
 
-            /* Update the auxiliary byte index */
+            // Update the auxiliary byte index
             fifo->aux_byte_start_idx = data_index;
         }
         else
         {
-            /* Parsing the FIFO data in header mode */
+            // Parsing the FIFO data in header mode
             rslt = extract_aux_header_mode(aux, aux_length, fifo, dev);
         }
     }
@@ -2885,14 +2862,14 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::bmi2_extract_aux(struct bmi2_aux_fifo_data *
 * --------------------------------------------------------------------------------------------------------------------*/
 XBYTESIG DIOI2C6AXISTRACKINGBMI270::bmi2_set_command_register(XBYTE command, struct bmi2_dev *dev)
 {
-    /* Variable to define error */
+    // Variable to define error
     XBYTESIG rslt;
 
-    /* Null-pointer check */
+    // Null-pointer check
     rslt = null_ptr_check(dev);
     if(rslt == BMI2_OK)
     {
-        /* Set the command in the command register */
+        // Set the command in the command register
         rslt = bmi2_set_regs(BMI2_CMD_REG_ADDR, &command, 1, dev);
     }
 
@@ -2914,17 +2891,17 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::bmi2_set_command_register(XBYTE command, str
 * --------------------------------------------------------------------------------------------------------------------*/
 XBYTESIG DIOI2C6AXISTRACKINGBMI270::bmi2_set_fifo_self_wake_up(XBYTE fifo_self_wake_up, struct bmi2_dev *dev)
 {
-    /* Variable to define error */
+    // Variable to define error
     XBYTESIG rslt;
 
-    /* Variable to store data */
+    // Variable to store data
     XBYTE data = 0;
 
-    /* Null-pointer check */
+    // Null-pointer check
     rslt = null_ptr_check(dev);
     if(rslt == BMI2_OK)
     {
-        /* Set FIFO self wake-up */
+        // Set FIFO self wake-up
         rslt = bmi2_get_regs(BMI2_PWR_CONF_ADDR, &data, 1, dev);
         if(rslt == BMI2_OK)
         {
@@ -2951,17 +2928,17 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::bmi2_set_fifo_self_wake_up(XBYTE fifo_self_w
 * --------------------------------------------------------------------------------------------------------------------*/
 XBYTESIG DIOI2C6AXISTRACKINGBMI270::bmi2_get_fifo_self_wake_up(XBYTE *fifo_self_wake_up, struct bmi2_dev *dev)
 {
-    /* Variable to define error */
+    // Variable to define error
     XBYTESIG rslt;
 
-    /* Variable to store data */
+    // Variable to store data
     XBYTE data = 0;
 
-    /* Null-pointer check */
+    // Null-pointer check
     rslt = null_ptr_check(dev);
     if((rslt == BMI2_OK) && (fifo_self_wake_up != NULL))
     {
-        /* Get the status of FIFO self wake-up */
+        // Get the status of FIFO self wake-up
         rslt = bmi2_get_regs(BMI2_PWR_CONF_ADDR, &data, 1, dev);
         if(rslt == BMI2_OK)
         {
@@ -2991,23 +2968,23 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::bmi2_get_fifo_self_wake_up(XBYTE *fifo_self_
 * --------------------------------------------------------------------------------------------------------------------*/
 XBYTESIG DIOI2C6AXISTRACKINGBMI270::bmi2_set_fifo_wm(XWORD fifo_wm, struct bmi2_dev *dev)
 {
-    /* Variable to define error */
+    // Variable to define error
     XBYTESIG rslt;
 
-    /* Array to store data */
+    // Array to store data
     XBYTE data[2] = { 0 };
 
-    /* Null-pointer check */
+    // Null-pointer check
     rslt = null_ptr_check(dev);
     if(rslt == BMI2_OK)
     {
-        /* Get LSB value of FIFO water-mark */
+        // Get LSB value of FIFO water-mark
         data[0] = BMI2_GET_LSB(fifo_wm);
 
-        /* Get MSB value of FIFO water-mark */
+        // Get MSB value of FIFO water-mark
         data[1] = BMI2_GET_MSB(fifo_wm);
 
-        /* Set the FIFO water-mark level */
+        // Set the FIFO water-mark level
         rslt = bmi2_set_regs(BMI2_FIFO_WTM_0_ADDR, data, 2, dev);
     }
 
@@ -3029,17 +3006,17 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::bmi2_set_fifo_wm(XWORD fifo_wm, struct bmi2_
 * --------------------------------------------------------------------------------------------------------------------*/
 XBYTESIG DIOI2C6AXISTRACKINGBMI270::bmi2_get_fifo_wm(XWORD *fifo_wm, struct bmi2_dev *dev)
 {
-    /* Variable to define error */
+    // Variable to define error
     XBYTESIG rslt;
 
-    /* Array to to store data */
+    // Array to to store data
     XBYTE data[2] = { 0 };
 
-    /* Null-pointer check */
+    // Null-pointer check
     rslt = null_ptr_check(dev);
     if((rslt == BMI2_OK) && (fifo_wm != NULL))
     {
-        /* Read the FIFO water mark level */
+        // Read the FIFO water mark level
         rslt = bmi2_get_regs(BMI2_FIFO_WTM_0_ADDR, data, BMI2_FIFO_WM_LENGTH, dev);
         if(rslt == BMI2_OK)
         {
@@ -3070,13 +3047,13 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::bmi2_get_fifo_wm(XWORD *fifo_wm, struct bmi2
 * --------------------------------------------------------------------------------------------------------------------*/
 XBYTESIG DIOI2C6AXISTRACKINGBMI270::bmi2_set_fifo_filter_data(XBYTE sens_sel, XBYTE fifo_filter_data, struct bmi2_dev *dev)
 {
-    /* Variable to define error */
+    // Variable to define error
     XBYTESIG rslt;
 
-    /* Variable to store data */
+    // Variable to store data
     XBYTE data = 0;
 
-    /* Null-pointer check */
+    // Null-pointer check
     rslt = null_ptr_check(dev);
     if(rslt == BMI2_OK)
     {
@@ -3084,10 +3061,10 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::bmi2_set_fifo_filter_data(XBYTE sens_sel, XB
         {
             case BMI2_ACCEL:
 
-                /* Validate filter mode */
+                // Validate filter mode
                 if(fifo_filter_data <= BMI2_MAX_VALUE_FIFO_FILTER)
                 {
-                    /* Set the accelerometer FIFO filter data */
+                    // Set the accelerometer FIFO filter data
                     rslt = bmi2_get_regs(BMI2_FIFO_DOWNS_ADDR, &data, 1, dev);
                     if(rslt == BMI2_OK)
                     {
@@ -3103,10 +3080,10 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::bmi2_set_fifo_filter_data(XBYTE sens_sel, XB
                 break;
             case BMI2_GYRO:
 
-                /* Validate filter mode */
+                // Validate filter mode
                 if(fifo_filter_data <= BMI2_MAX_VALUE_FIFO_FILTER)
                 {
-                    /* Set the gyroscope FIFO filter data */
+                    // Set the gyroscope FIFO filter data
                     rslt = bmi2_get_regs(BMI2_FIFO_DOWNS_ADDR, &data, 1, dev);
                     if(rslt == BMI2_OK)
                     {
@@ -3145,13 +3122,13 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::bmi2_set_fifo_filter_data(XBYTE sens_sel, XB
 * --------------------------------------------------------------------------------------------------------------------*/
 XBYTESIG DIOI2C6AXISTRACKINGBMI270::bmi2_get_fifo_filter_data(XBYTE sens_sel, XBYTE *fifo_filter_data, struct bmi2_dev *dev)
 {
-    /* Variable to define error */
+    // Variable to define error
     XBYTESIG rslt;
 
-    /* Variable to store FIFO filter mode */
+    // Variable to store FIFO filter mode
     XBYTE data = 0;
 
-    /* Null-pointer check */
+    // Null-pointer check
     rslt = null_ptr_check(dev);
     if((rslt == BMI2_OK) && (fifo_filter_data != NULL))
     {
@@ -3159,7 +3136,7 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::bmi2_get_fifo_filter_data(XBYTE sens_sel, XB
         {
             case BMI2_ACCEL:
 
-                /* Read the accelerometer FIFO filter data */
+                // Read the accelerometer FIFO filter data
                 rslt = bmi2_get_regs(BMI2_FIFO_DOWNS_ADDR, &data, 1, dev);
                 if(rslt == BMI2_OK)
                 {
@@ -3169,7 +3146,7 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::bmi2_get_fifo_filter_data(XBYTE sens_sel, XB
                 break;
             case BMI2_GYRO:
 
-                /* Read the gyroscope FIFO filter data */
+                // Read the gyroscope FIFO filter data
                 rslt = bmi2_get_regs(BMI2_FIFO_DOWNS_ADDR, &data, 1, dev);
                 if(rslt == BMI2_OK)
                 {
@@ -3206,13 +3183,13 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::bmi2_get_fifo_filter_data(XBYTE sens_sel, XB
 * --------------------------------------------------------------------------------------------------------------------*/
 XBYTESIG DIOI2C6AXISTRACKINGBMI270::bmi2_set_fifo_down_sample(XBYTE sens_sel, XBYTE fifo_down_samp, struct bmi2_dev *dev)
 {
-    /* Variable to define error */
+    // Variable to define error
     XBYTESIG rslt;
 
-    /* Variable to store sampling rate */
+    // Variable to store sampling rate
     XBYTE data = 0;
 
-    /* Null-pointer check */
+    // Null-pointer check
     rslt = null_ptr_check(dev);
     if(rslt == BMI2_OK)
     {
@@ -3220,7 +3197,7 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::bmi2_set_fifo_down_sample(XBYTE sens_sel, XB
         {
             case BMI2_ACCEL:
 
-                /* Set the accelerometer FIFO down sampling rate */
+                // Set the accelerometer FIFO down sampling rate
                 rslt = bmi2_get_regs(BMI2_FIFO_DOWNS_ADDR, &data, 1, dev);
                 if(rslt == BMI2_OK)
                 {
@@ -3231,7 +3208,7 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::bmi2_set_fifo_down_sample(XBYTE sens_sel, XB
                 break;
             case BMI2_GYRO:
 
-                /* Set the gyroscope FIFO down sampling rate */
+                // Set the gyroscope FIFO down sampling rate
                 rslt = bmi2_get_regs(BMI2_FIFO_DOWNS_ADDR, &data, 1, dev);
                 if(rslt == BMI2_OK)
                 {
@@ -3265,13 +3242,13 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::bmi2_set_fifo_down_sample(XBYTE sens_sel, XB
 * --------------------------------------------------------------------------------------------------------------------*/
 XBYTESIG DIOI2C6AXISTRACKINGBMI270::bmi2_get_fifo_down_sample(XBYTE sens_sel, XBYTE *fifo_down_samp, struct bmi2_dev *dev)
 {
-    /* Variable to define error */
+    // Variable to define error
     XBYTESIG rslt;
 
-    /* Variable to store sampling rate */
+    // Variable to store sampling rate
     XBYTE data = 0;
 
-    /* Null-pointer check */
+    // Null-pointer check
     rslt = null_ptr_check(dev);
     if((rslt == BMI2_OK) && (fifo_down_samp != NULL))
     {
@@ -3279,7 +3256,7 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::bmi2_get_fifo_down_sample(XBYTE sens_sel, XB
         {
             case BMI2_ACCEL:
 
-                /* Read the accelerometer FIFO down data sampling rate */
+                // Read the accelerometer FIFO down data sampling rate
                 rslt = bmi2_get_regs(BMI2_FIFO_DOWNS_ADDR, &data, 1, dev);
                 if(rslt == BMI2_OK)
                 {
@@ -3289,7 +3266,7 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::bmi2_get_fifo_down_sample(XBYTE sens_sel, XB
                 break;
             case BMI2_GYRO:
 
-                /* Read the gyroscope FIFO down data sampling rate */
+                // Read the gyroscope FIFO down data sampling rate
                 rslt = bmi2_get_regs(BMI2_FIFO_DOWNS_ADDR, &data, 1, dev);
                 if(rslt == BMI2_OK)
                 {
@@ -3325,30 +3302,30 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::bmi2_get_fifo_down_sample(XBYTE sens_sel, XB
 * --------------------------------------------------------------------------------------------------------------------*/
 XBYTESIG DIOI2C6AXISTRACKINGBMI270::bmi2_get_fifo_length(XWORD *fifo_length, struct bmi2_dev *dev)
 {
-    /* Variable to define error */
+    // Variable to define error
     XBYTESIG rslt;
 
-    /* Variable to define byte index */
+    // Variable to define byte index
     XBYTE index = 0;
 
-    /* Array to store FIFO data length */
+    // Array to store FIFO data length
     XBYTE data[BMI2_FIFO_DATA_LENGTH] = { 0 };
 
-    /* Null-pointer check */
+    // Null-pointer check
     rslt = null_ptr_check(dev);
     if((rslt == BMI2_OK) && (fifo_length != NULL))
     {
-        /* Read FIFO length */
+        // Read FIFO length
         rslt = bmi2_get_regs(BMI2_FIFO_LENGTH_0_ADDR, data, BMI2_FIFO_DATA_LENGTH, dev);
         if(rslt == BMI2_OK)
         {
-            /* Get the MSB byte index */
+            // Get the MSB byte index
             index = BMI2_FIFO_LENGTH_MSB_BYTE;
 
-            /* Get the MSB byte of FIFO length */
+            // Get the MSB byte of FIFO length
             data[index] = BMI2_GET_BIT_POS0(data[index], BMI2_FIFO_BYTE_COUNTER_MSB);
 
-            /* Get total FIFO length */
+            // Get total FIFO length
             (*fifo_length) = ((data[index] << 8) | data[index - 1]);
         }
     }
@@ -3378,46 +3355,44 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::bmi2_get_fifo_length(XWORD *fifo_length, str
 * --------------------------------------------------------------------------------------------------------------------*/
 XBYTESIG DIOI2C6AXISTRACKINGBMI270::bmi2_read_aux_man_mode(XBYTE reg_addr, XBYTE *aux_data, XWORD len, struct bmi2_dev *dev)
 {
-    /* Variable to define error */
+    // Variable to define error
     XBYTESIG rslt;
 
-    /* Variable to store burst length */
+    // Variable to store burst length
     XBYTE burst_len = 0;
 
-    /* Variable to define APS status */
+    // Variable to define APS status
     XBYTE aps_stat = 0;
 
-    /* Null-pointer check */
+    // Null-pointer check
     rslt = null_ptr_check(dev);
     if((rslt == BMI2_OK) && (aux_data != NULL))
     {
-        /* Validate if manual mode */
+        // Validate if manual mode
         if(dev->aux_man_en)
         {
-            /* Get status of advance power save mode */
+            // Get status of advance power save mode
             aps_stat = dev->aps_status;
             if(aps_stat == BMI2_ENABLE)
             {
-                /* Disable APS if enabled */
+                // Disable APS if enabled
                 rslt = bmi2_set_adv_power_save(BMI2_DISABLE, dev);
             }
 
             if(rslt == BMI2_OK)
             {
-                /* Map the register value set to that of burst
-                 * length
-                 */
+                // Map the register value set to that of burst
+                // length
                 rslt = map_read_len(&burst_len, dev);
                 if(rslt == BMI2_OK)
                 {
-                    /* Read auxiliary data */
+                    // Read auxiliary data
                     rslt = read_aux_data(reg_addr, aux_data, len, burst_len, dev);
                 }
             }
 
-            /* Enable Advance power save if disabled for reading
-             * data and not when already disabled
-             */
+            // Enable Advance power save if disabled for reading
+            // data and not when already disabled
             if((rslt == BMI2_OK) && (aps_stat == BMI2_ENABLE))
             {
                 rslt = bmi2_set_adv_power_save(BMI2_ENABLE, dev);
@@ -3454,31 +3429,31 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::bmi2_read_aux_man_mode(XBYTE reg_addr, XBYTE
 * --------------------------------------------------------------------------------------------------------------------*/
 XBYTESIG DIOI2C6AXISTRACKINGBMI270::bmi2_write_aux_man_mode(XBYTE reg_addr, const XBYTE *aux_data, XWORD len, struct bmi2_dev *dev)
 {
-    /* Variable to define error */
+    // Variable to define error
     XBYTESIG rslt;
 
-    /* Variable to define loop */
+    // Variable to define loop
     XBYTE loop = 0;
 
-    /* Variable to define APS status */
+    // Variable to define APS status
     XBYTE aps_stat = 0;
 
-    /* Null-pointer check */
+    // Null-pointer check
     rslt = null_ptr_check(dev);
     if((rslt == BMI2_OK) && (aux_data != NULL))
     {
-        /* Validate if manual mode */
+        // Validate if manual mode
         if(dev->aux_man_en)
         {
-            /* Get status of advance power save mode */
+            // Get status of advance power save mode
             aps_stat = dev->aps_status;
             if(aps_stat == BMI2_ENABLE)
             {
-                /* Disable APS if enabled */
+                // Disable APS if enabled
                 rslt = bmi2_set_adv_power_save(BMI2_DISABLE, dev);
             }
 
-            /* Byte write data in the corresponding address */
+            // Byte write data in the corresponding address
             if(rslt == BMI2_OK)
             {
                 for (; ((loop < len) && (rslt == BMI2_OK)); loop++)
@@ -3489,9 +3464,8 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::bmi2_write_aux_man_mode(XBYTE reg_addr, cons
                 }
             }
 
-            /* Enable Advance power save if disabled for writing
-             * data and not when already disabled
-             */
+            // Enable Advance power save if disabled for writing
+            // data and not when already disabled
             if((rslt == BMI2_OK) && (aps_stat == BMI2_ENABLE))
             {
                 rslt = bmi2_set_adv_power_save(BMI2_ENABLE, dev);
@@ -3528,41 +3502,39 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::bmi2_write_aux_man_mode(XBYTE reg_addr, cons
 * --------------------------------------------------------------------------------------------------------------------*/
 XBYTESIG DIOI2C6AXISTRACKINGBMI270::bmi2_write_aux_interleaved(XBYTE reg_addr, const XBYTE *aux_data, XWORD len, struct bmi2_dev *dev)
 {
-    /* Variable to define error */
+    // Variable to define error
     XBYTESIG rslt;
 
-    /* Variable to define loop */
+    // Variable to define loop
     XBYTE loop = 1;
 
-    /* Variable to define APS status */
+    // Variable to define APS status
     XBYTE aps_stat = 0;
 
-    /* Null-pointer check */
+    // Null-pointer check
     rslt = null_ptr_check(dev);
     if((rslt == BMI2_OK) && (aux_data != NULL))
     {
-        /* Validate if manual mode */
+        // Validate if manual mode
         if(dev->aux_man_en)
         {
-            /* Get status of advance power save mode */
+            // Get status of advance power save mode
             aps_stat = dev->aps_status;
             if(aps_stat == BMI2_ENABLE)
             {
-                /* Disable APS if enabled */
+                // Disable APS if enabled
                 rslt = bmi2_set_adv_power_save(BMI2_DISABLE, dev);
             }
 
             if(rslt == BMI2_OK)
             {
-                /* Write the start register address extracted
-                 * from the interleaved data
-                 */
+                // Write the start register address extracted
+                // from the interleaved data
                 rslt = write_aux_data(reg_addr, aux_data[0], dev);
 
-                /* Extract the remaining address and data from
-                 * the interleaved data and write it in the
-                 * corresponding addresses byte by byte
-                 */
+                // Extract the remaining address and data from
+                // the interleaved data and write it in the
+                // corresponding addresses byte by byte
                 for (; ((loop < len) && (rslt == BMI2_OK)); loop += 2)
                 {
                     rslt = write_aux_data(aux_data[loop], aux_data[loop + 1], dev);
@@ -3570,9 +3542,8 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::bmi2_write_aux_interleaved(XBYTE reg_addr, c
                     bmi2_delay_us(1000, dev->intf_ptr);
                 }
 
-                /* Enable Advance power save if disabled for
-                 * writing data and not when already disabled
-                 */
+                // Enable Advance power save if disabled for
+                // writing data and not when already disabled
                 if((rslt == BMI2_OK) && (aps_stat == BMI2_ENABLE))
                 {
                     rslt = bmi2_set_adv_power_save(BMI2_ENABLE, dev);
@@ -3607,10 +3578,10 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::bmi2_write_aux_interleaved(XBYTE reg_addr, c
 * --------------------------------------------------------------------------------------------------------------------*/
 XBYTESIG DIOI2C6AXISTRACKINGBMI270::bmi2_get_status(XBYTE *status, struct bmi2_dev *dev)
 {
-    /* Variable to define error */
+    // Variable to define error
     XBYTESIG rslt;
 
-    /* Null-pointer check */
+    // Null-pointer check
     rslt = null_ptr_check(dev);
     if((rslt == BMI2_OK) && (status != NULL))
     {
@@ -3639,28 +3610,28 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::bmi2_get_status(XBYTE *status, struct bmi2_d
 * --------------------------------------------------------------------------------------------------------------------*/
 XBYTESIG DIOI2C6AXISTRACKINGBMI270::bmi2_set_ois_interface(XBYTE enable, struct bmi2_dev *dev)
 {
-    /* Variable to define error */
+    // Variable to define error
     XBYTESIG rslt;
 
-    /* Variable to store data */
+    // Variable to store data
     XBYTE reg_data = 0;
 
-    /* Null-pointer check */
+    // Null-pointer check
     rslt = null_ptr_check(dev);
     if(rslt == BMI2_OK)
     {
         rslt = bmi2_get_regs(BMI2_IF_CONF_ADDR, &reg_data, 1, dev);
         if(rslt == BMI2_OK)
         {
-            /* Enable/Disable OIS interface */
+            // Enable/Disable OIS interface
             reg_data = BMI2_SET_BITS(reg_data, BMI2_OIS_IF_EN, enable);
             if(enable)
             {
-                /* Disable auxiliary interface if OIS is enabled */
+                // Disable auxiliary interface if OIS is enabled
                 reg_data = BMI2_SET_BIT_VAL0(reg_data, BMI2_AUX_IF_EN);
             }
 
-            /* Set the OIS interface configurations */
+            // Set the OIS interface configurations
             rslt = bmi2_set_regs(BMI2_IF_CONF_ADDR, &reg_data, 1, dev);
         }
     }
@@ -3668,10 +3639,7 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::bmi2_set_ois_interface(XBYTE enable, struct 
     return rslt;
 }
 
-/*!
- * @brief This API can be used to write sync commands like ODR, sync period,
- * frequency and phase, resolution ratio, sync time and delay time.
- */
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         XBYTESIG DIOI2C6AXISTRACKINGBMI270::bmi2_write_sync_commands(const XBYTE *command, XBYTE n_comm, struct bmi2_dev *dev)
@@ -3687,10 +3655,10 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::bmi2_set_ois_interface(XBYTE enable, struct 
 * --------------------------------------------------------------------------------------------------------------------*/
 XBYTESIG DIOI2C6AXISTRACKINGBMI270::bmi2_write_sync_commands(const XBYTE *command, XBYTE n_comm, struct bmi2_dev *dev)
 {
-    /* Variable to define error */
+    // Variable to define error
     XBYTESIG rslt;
 
-    /* Null-pointer check */
+    // Null-pointer check
     rslt = null_ptr_check(dev);
     if((rslt == BMI2_OK) && (command != NULL))
     {
@@ -3704,10 +3672,7 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::bmi2_write_sync_commands(const XBYTE *comman
     return rslt;
 }
 
-/*!
- * @brief This API performs self-test to check the proper functionality of the
- * accelerometer sensor.
- */
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         XBYTESIG DIOI2C6AXISTRACKINGBMI270::bmi2_perform_accel_self_test(struct bmi2_dev *dev)
@@ -3721,101 +3686,98 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::bmi2_write_sync_commands(const XBYTE *comman
 * --------------------------------------------------------------------------------------------------------------------*/
 XBYTESIG DIOI2C6AXISTRACKINGBMI270::bmi2_perform_accel_self_test(struct bmi2_dev *dev)
 {
-    /* Variable to define error */
+    // Variable to define error
     XBYTESIG rslt;
 
-    /* Variable to store self-test result */
+    // Variable to store self-test result
     XBYTESIG st_rslt = 0;
 
-    /* Structure to define positive accelerometer axes */
+    // Structure to define positive accelerometer axes
     struct bmi2_sens_axes_data positive = { 0, 0, 0, 0 };
 
-    /* Structure to define negative accelerometer axes */
+    // Structure to define negative accelerometer axes
     struct bmi2_sens_axes_data negative = { 0, 0, 0, 0 };
 
-    /* Structure for difference of accelerometer values in g */
+    // Structure for difference of accelerometer values in g
     struct bmi2_selftest_delta_limit accel_data_diff = { 0, 0, 0 };
 
-    /* Structure for difference of accelerometer values in mg */
+    // Structure for difference of accelerometer values in mg
     struct bmi2_selftest_delta_limit accel_data_diff_mg = { 0, 0, 0 };
 
-    /* Initialize the polarity of self-test as positive */
+    // Initialize the polarity of self-test as positive
     XBYTESIG sign = BMI2_ENABLE;
 
-    /* Null-pointer check */
+    // Null-pointer check
     rslt = null_ptr_check(dev);
     if(rslt == BMI2_OK)
     {
-        /* Sets the configuration required before enabling self-test */
+        // Sets the configuration required before enabling self-test
         rslt = pre_self_test_config(dev);
 
-        /* Wait for greater than 2 milliseconds */
+        // Wait for greater than 2 milliseconds
         //dev->delay_us(3000, dev->intf_ptr);
         bmi2_delay_us(3000, dev->intf_ptr);
-        
+
         if(rslt == BMI2_OK)
         {
             do
             {
-                /* Select positive first, then negative polarity
-                 * after enabling self-test
-                 */
+                // Select positive first, then negative polarity
+                // after enabling self-test
                 rslt = self_test_config((XBYTE) sign, dev);
                 if(rslt == BMI2_OK)
                 {
-                    /* Wait for greater than 50 milli-sec */
+                    // Wait for greater than 50 milli-sec
                     //dev->delay_us(51000, dev->intf_ptr);
                   bmi2_delay_us(51000, dev->intf_ptr);                        
 
-                    /* If polarity is positive */
+                    // If polarity is positive
                     if(sign == BMI2_ENABLE)
                     {
-                        /* Read and store positive acceleration value */
+                        // Read and store positive acceleration value
                         rslt = read_accel_xyz(&positive, dev);
                     }
-                    /* If polarity is negative */
+                    // If polarity is negative
                     else if(sign == BMI2_DISABLE)
                     {
-                        /* Read and store negative acceleration value */
+                        // Read and store negative acceleration value
                         rslt = read_accel_xyz(&negative, dev);
                     }
                 }
                 else
                 {
-                    /* Break if error */
+                    // Break if error
                     break;
                 }
 
-                /* Break if error */
+                // Break if error
                 if(rslt != BMI2_OK)
                 {
                     break;
                 }
 
-                /* Turn the polarity of self-test negative */
+                // Turn the polarity of self-test negative
                 sign--;
             } while (sign >= 0);
             if(rslt == BMI2_OK)
             {
-                /* Subtract -ve acceleration values from that of +ve values */
+                // Subtract -ve acceleration values from that of +ve values
                 accel_data_diff.x = (positive.x) - (negative.x);
                 accel_data_diff.y = (positive.y) - (negative.y);
                 accel_data_diff.z = (positive.z) - (negative.z);
 
-                /* Convert differences of acceleration values
-                 * from 'g' to 'mg'
-                 */
+                // Convert differences of acceleration values
+                // from 'g' to 'mg'
                 convert_lsb_g(&accel_data_diff, &accel_data_diff_mg, dev);
 
-                /* Validate self-test for acceleration values
-                 * in mg and get the self-test result
-                 */
+                // Validate self-test for acceleration values
+                // in mg and get the self-test result
                 st_rslt = validate_self_test(&accel_data_diff_mg);
 
-                /* Trigger a soft reset after performing self-test */
+                // Trigger a soft reset after performing self-test
                 rslt = bmi2_soft_reset(dev);
 
-                /* Return the self-test result */
+                // Return the self-test result
                 if(rslt == BMI2_OK)
                 {
                     rslt = st_rslt;
@@ -3827,9 +3789,7 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::bmi2_perform_accel_self_test(struct bmi2_dev
     return rslt;
 }
 
-/*!
- * @brief This API maps/unmaps feature interrupts to that of interrupt pins.
- */
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         XBYTESIG DIOI2C6AXISTRACKINGBMI270::bmi2_map_feat_int(XBYTE type, enum bmi2_hw_int_pin hw_int_pin, struct bmi2_dev *dev)
@@ -3845,36 +3805,36 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::bmi2_perform_accel_self_test(struct bmi2_dev
 * --------------------------------------------------------------------------------------------------------------------*/
 XBYTESIG DIOI2C6AXISTRACKINGBMI270::bmi2_map_feat_int(XBYTE type, enum bmi2_hw_int_pin hw_int_pin, struct bmi2_dev *dev)
 {
-    /* Variable to define error */
+    // Variable to define error
     XBYTESIG rslt;
 
-    /* Variable to define the value of feature interrupts */
+    // Variable to define the value of feature interrupts
     XBYTE feat_int = 0;
 
-    /* Array to store the interrupt mask bits */
+    // Array to store the interrupt mask bits
     XBYTE data_array[2] = { 0 };
 
-    /* Structure to define map the interrupts */
+    // Structure to define map the interrupts
     struct bmi2_map_int map_int = { 0 };
 
-    /* Null-pointer check */
+    // Null-pointer check
     rslt = null_ptr_check(dev);
     if(rslt == BMI2_OK)
     {
-        /* Read interrupt map1 and map2 and register */
+        // Read interrupt map1 and map2 and register
         rslt = bmi2_get_regs(BMI2_INT1_MAP_FEAT_ADDR, data_array, 2, dev);
 
         if(rslt == BMI2_OK)
         {
-            /* Get the value of the feature interrupt to be mapped */
+            // Get the value of the feature interrupt to be mapped
             extract_feat_int_map(&map_int, type, dev);
 
             feat_int = map_int.sens_map_int;
 
-            /* Map the interrupts */
+            // Map the interrupts
             rslt = map_feat_int(data_array, hw_int_pin, feat_int);
 
-            /* Map the interrupts to INT1 and INT2 map register */
+            // Map the interrupts to INT1 and INT2 map register
             if(rslt == BMI2_OK)
             {
                 rslt = bmi2_set_regs(BMI2_INT1_MAP_FEAT_ADDR, &data_array[0], 1, dev);
@@ -3893,9 +3853,7 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::bmi2_map_feat_int(XBYTE type, enum bmi2_hw_i
     return rslt;
 }
 
-/*!
- * @brief This API maps/un-maps data interrupts to that of interrupt pins.
- */
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         XBYTESIG DIOI2C6AXISTRACKINGBMI270::bmi2_map_data_int(XBYTE data_int, enum bmi2_hw_int_pin int_pin, struct bmi2_dev *dev)
@@ -3911,19 +3869,19 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::bmi2_map_feat_int(XBYTE type, enum bmi2_hw_i
 * --------------------------------------------------------------------------------------------------------------------*/
 XBYTESIG DIOI2C6AXISTRACKINGBMI270::bmi2_map_data_int(XBYTE data_int, enum bmi2_hw_int_pin int_pin, struct bmi2_dev *dev)
 {
-    /* Variable to define error */
+    // Variable to define error
     XBYTESIG rslt;
 
-    /* Variable to mask interrupt pin 1 - lower nibble */
+    // Variable to mask interrupt pin 1 - lower nibble
     XBYTE int1_mask = data_int;
 
-    /* Variable to mask interrupt pin 2 - higher nibble */
+    // Variable to mask interrupt pin 2 - higher nibble
     XBYTE int2_mask = (XBYTE)(data_int << 4);
 
-    /* Variable to store register data */
+    // Variable to store register data
     XBYTE reg_data = 0;
 
-    /* Read interrupt map1 and map2 and register */
+    // Read interrupt map1 and map2 and register
     rslt = bmi2_get_regs(BMI2_INT_MAP_DATA_ADDR, &reg_data, 1, dev);
     if(rslt == BMI2_OK)
     {
@@ -3933,42 +3891,38 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::bmi2_map_data_int(XBYTE data_int, enum bmi2_
             {
                 case BMI2_INT_NONE:
 
-                    /* Un-Map the corresponding data
-                     * interrupt to both interrupt pin 1 and 2
-                     */
+                    // Un-Map the corresponding data
+                    // interrupt to both interrupt pin 1 and 2
                     reg_data &= ~(int1_mask | int2_mask);
                     break;
                 case BMI2_INT1:
 
-                    /* Map the corresponding data interrupt to
-                     * interrupt pin 1
-                     */
+                    // Map the corresponding data interrupt to
+                    // interrupt pin 1
                     reg_data |= int1_mask;
                     break;
                 case BMI2_INT2:
 
-                    /* Map the corresponding data interrupt to
-                     * interrupt pin 2
-                     */
+                    // Map the corresponding data interrupt to
+                    // interrupt pin 2
                     reg_data |= int2_mask;
                     break;
                 case BMI2_INT_BOTH:
 
-                    /* Map the corresponding data
-                     * interrupt to both interrupt pin 1 and 2
-                     */
+                    // Map the corresponding data
+                    // interrupt to both interrupt pin 1 and 2
                     reg_data |= (int1_mask | int2_mask);
                     break;
                 default:
                     break;
             }
 
-            /* Set the interrupts in the map register */
+            // Set the interrupts in the map register
             rslt = bmi2_set_regs(BMI2_INT_MAP_DATA_ADDR, &reg_data, 1, dev);
         }
         else
         {
-            /* Return error if invalid pin selection */
+            // Return error if invalid pin selection
             rslt = BMI2_E_INVALID_INT_PIN;
         }
     }
@@ -3976,10 +3930,7 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::bmi2_map_data_int(XBYTE data_int, enum bmi2_
     return rslt;
 }
 
-/*!
- * @brief This API gets the re-mapped x, y and z axes from the sensor and
- * updates the values in the device structure.
- */
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         XBYTESIG DIOI2C6AXISTRACKINGBMI270::bmi2_get_remap_axes(struct bmi2_remap *remapped_axis, struct bmi2_dev *dev)
@@ -3994,40 +3945,39 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::bmi2_map_data_int(XBYTE data_int, enum bmi2_
 * --------------------------------------------------------------------------------------------------------------------*/
 XBYTESIG DIOI2C6AXISTRACKINGBMI270::bmi2_get_remap_axes(struct bmi2_remap *remapped_axis, struct bmi2_dev *dev)
 {
-    /* Variable to define error */
+    // Variable to define error
     XBYTESIG rslt;
 
-    /* Initialize the local structure for axis re-mapping */
+    // Initialize the local structure for axis re-mapping
     struct bmi2_axes_remap remap = { 0, 0, 0, 0, 0, 0 };
 
-    /* Null-pointer check */
+    // Null-pointer check
     rslt = null_ptr_check(dev);
     if((rslt == BMI2_OK) && (remapped_axis != NULL))
     {
-        /* Get the re-mapped axes from the sensor */
+        // Get the re-mapped axes from the sensor
         rslt = get_remap_axes(&remap, dev);
         if(rslt == BMI2_OK)
         {
-            /* Store the re-mapped x-axis value in device structure
-             * and its user-value in the interface structure
-             */
+            // Store the re-mapped x-axis value in device structure
+            // and its user-value in the interface structure
             switch (remap.x_axis)
             {
                 case BMI2_MAP_X_AXIS:
 
-                    /* If mapped to x-axis */
+                    // If mapped to x-axis
                     dev->remap.x_axis = BMI2_MAP_X_AXIS;
                     remapped_axis->x = BMI2_X;
                     break;
                 case BMI2_MAP_Y_AXIS:
 
-                    /* If mapped to y-axis */
+                    // If mapped to y-axis
                     dev->remap.x_axis = BMI2_MAP_Y_AXIS;
                     remapped_axis->x = BMI2_Y;
                     break;
                 case BMI2_MAP_Z_AXIS:
 
-                    /* If mapped to z-axis */
+                    // If mapped to z-axis
                     dev->remap.x_axis = BMI2_MAP_Z_AXIS;
                     remapped_axis->x = BMI2_Z;
                     break;
@@ -4035,12 +3985,11 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::bmi2_get_remap_axes(struct bmi2_remap *remap
                     break;
             }
 
-            /* Store the re-mapped x-axis sign in device structure
-             * and its user-value in the interface structure
-             */
+            // Store the re-mapped x-axis sign in device structure
+            // and its user-value in the interface structure
             if(remap.x_axis_sign)
             {
-                /* If x-axis is mapped to -ve sign */
+                // If x-axis is mapped to -ve sign
                 dev->remap.x_axis_sign = BMI2_NEG_SIGN;
                 remapped_axis->x |= BMI2_AXIS_SIGN;
             }
@@ -4049,26 +3998,25 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::bmi2_get_remap_axes(struct bmi2_remap *remap
                 dev->remap.x_axis_sign = BMI2_POS_SIGN;
             }
 
-            /* Store the re-mapped y-axis value in device structure
-             *  and its user-value in the interface structure
-             */
+            // Store the re-mapped y-axis value in device structure
+            // and its user-value in the interface structure
             switch (remap.y_axis)
             {
                 case BMI2_MAP_X_AXIS:
 
-                    /* If mapped to x-axis */
+                    // If mapped to x-axis
                     dev->remap.y_axis = BMI2_MAP_X_AXIS;
                     remapped_axis->y = BMI2_X;
                     break;
                 case BMI2_MAP_Y_AXIS:
 
-                    /* If mapped to y-axis */
+                    // If mapped to y-axis
                     dev->remap.y_axis = BMI2_MAP_Y_AXIS;
                     remapped_axis->y = BMI2_Y;
                     break;
                 case BMI2_MAP_Z_AXIS:
 
-                    /* If mapped to z-axis */
+                    // If mapped to z-axis
                     dev->remap.y_axis = BMI2_MAP_Z_AXIS;
                     remapped_axis->y = BMI2_Z;
                     break;
@@ -4076,12 +4024,11 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::bmi2_get_remap_axes(struct bmi2_remap *remap
                     break;
             }
 
-            /* Store the re-mapped y-axis sign in device structure
-             * and its user-value in the interface structure
-             */
+            // Store the re-mapped y-axis sign in device structure
+            // and its user-value in the interface structure
             if(remap.y_axis_sign)
             {
-                /* If y-axis is mapped to -ve sign */
+                // If y-axis is mapped to -ve sign
                 dev->remap.y_axis_sign = BMI2_NEG_SIGN;
                 remapped_axis->y |= BMI2_AXIS_SIGN;
             }
@@ -4090,26 +4037,25 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::bmi2_get_remap_axes(struct bmi2_remap *remap
                 dev->remap.y_axis_sign = BMI2_POS_SIGN;
             }
 
-            /* Store the re-mapped z-axis value in device structure
-             *  and its user-value in the interface structure
-             */
+            // Store the re-mapped z-axis value in device structure
+            // and its user-value in the interface structure
             switch (remap.z_axis)
             {
                 case BMI2_MAP_X_AXIS:
 
-                    /* If mapped to x-axis */
+                    // If mapped to x-axis
                     dev->remap.z_axis = BMI2_MAP_X_AXIS;
                     remapped_axis->z = BMI2_X;
                     break;
                 case BMI2_MAP_Y_AXIS:
 
-                    /* If mapped to y-axis */
+                    // If mapped to y-axis
                     dev->remap.z_axis = BMI2_MAP_Y_AXIS;
                     remapped_axis->z = BMI2_Y;
                     break;
                 case BMI2_MAP_Z_AXIS:
 
-                    /* If mapped to z-axis */
+                    // If mapped to z-axis
                     dev->remap.z_axis = BMI2_MAP_Z_AXIS;
                     remapped_axis->z = BMI2_Z;
                     break;
@@ -4117,12 +4063,11 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::bmi2_get_remap_axes(struct bmi2_remap *remap
                     break;
             }
 
-            /* Store the re-mapped z-axis sign in device structure
-             * and its user-value in the interface structure
-             */
+            // Store the re-mapped z-axis sign in device structure
+            // and its user-value in the interface structure
             if(remap.z_axis_sign)
             {
-                /* If z-axis is mapped to -ve sign */
+                // If z-axis is mapped to -ve sign
                 dev->remap.z_axis_sign = BMI2_NEG_SIGN;
                 remapped_axis->z |= BMI2_AXIS_SIGN;
             }
@@ -4140,10 +4085,7 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::bmi2_get_remap_axes(struct bmi2_remap *remap
     return rslt;
 }
 
-/*!
- * @brief This API sets the re-mapped x, y and z axes to the sensor and
- * updates the them in the device structure.
- */
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         XBYTESIG DIOI2C6AXISTRACKINGBMI270::bmi2_set_remap_axes(const struct bmi2_remap *remapped_axis, struct bmi2_dev *dev)
@@ -4158,59 +4100,58 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::bmi2_get_remap_axes(struct bmi2_remap *remap
 * --------------------------------------------------------------------------------------------------------------------*/
 XBYTESIG DIOI2C6AXISTRACKINGBMI270::bmi2_set_remap_axes(const struct bmi2_remap *remapped_axis, struct bmi2_dev *dev)
 {
-    /* Variable to define error */
+    // Variable to define error
     XBYTESIG rslt;
 
-    /* Variable to store all the re-mapped axes */
+    // Variable to store all the re-mapped axes
     XBYTE remap_axes = 0;
 
-    /* Variable to store the re-mapped x-axes */
+    // Variable to store the re-mapped x-axes
     XBYTE remap_x = 0;
 
-    /* Variable to store the re-mapped y-axes */
+    // Variable to store the re-mapped y-axes
     XBYTE remap_y = 0;
 
-    /* Variable to store the re-mapped z-axes */
+    // Variable to store the re-mapped z-axes
     XBYTE remap_z = 0;
 
-    /* Initialize the local structure for axis re-mapping */
+    // Initialize the local structure for axis re-mapping
     struct bmi2_axes_remap remap = { 0, 0, 0, 0, 0, 0 };
 
-    /* Null-pointer check */
+    // Null-pointer check
     rslt = null_ptr_check(dev);
     if((rslt == BMI2_OK) && (remapped_axis != NULL))
     {
-        /* Check whether all the axes are re-mapped */
+        // Check whether all the axes are re-mapped
         remap_axes = remapped_axis->x | remapped_axis->y | remapped_axis->z;
 
-        /* If all the axes are re-mapped */
+        // If all the axes are re-mapped
         if((remap_axes & BMI2_AXIS_MASK) == BMI2_AXIS_MASK)
         {
-            /* Get the re-mapped value of x, y and z axis */
+            // Get the re-mapped value of x, y and z axis
             remap_x = remapped_axis->x & BMI2_AXIS_MASK;
             remap_y = remapped_axis->y & BMI2_AXIS_MASK;
             remap_z = remapped_axis->z & BMI2_AXIS_MASK;
 
-            /* Store the value of re-mapped x-axis in both
-             * device structure and the local structure
-             */
+            // Store the value of re-mapped x-axis in both
+            // device structure and the local structure
             switch (remap_x)
             {
                 case BMI2_X:
 
-                    /* If mapped to x-axis */
+                    // If mapped to x-axis
                     dev->remap.x_axis = BMI2_MAP_X_AXIS;
                     remap.x_axis = BMI2_MAP_X_AXIS;
                     break;
                 case BMI2_Y:
 
-                    /* If mapped to y-axis */
+                    // If mapped to y-axis
                     dev->remap.x_axis = BMI2_MAP_Y_AXIS;
                     remap.x_axis = BMI2_MAP_Y_AXIS;
                     break;
                 case BMI2_Z:
 
-                    /* If mapped to z-axis */
+                    // If mapped to z-axis
                     dev->remap.x_axis = BMI2_MAP_Z_AXIS;
                     remap.x_axis = BMI2_MAP_Z_AXIS;
                     break;
@@ -4218,12 +4159,11 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::bmi2_set_remap_axes(const struct bmi2_remap 
                     break;
             }
 
-            /* Store the re-mapped x-axis sign in the device
-             * structure and its value in local structure
-             */
+            // Store the re-mapped x-axis sign in the device
+            // structure and its value in local structure
             if(remapped_axis->x & BMI2_AXIS_SIGN)
             {
-                /* If x-axis is mapped to -ve sign */
+                // If x-axis is mapped to -ve sign
                 dev->remap.x_axis_sign = BMI2_NEG_SIGN;
                 remap.x_axis_sign = BMI2_MAP_NEGATIVE;
             }
@@ -4233,26 +4173,25 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::bmi2_set_remap_axes(const struct bmi2_remap 
                 remap.x_axis_sign = BMI2_MAP_POSITIVE;
             }
 
-            /* Store the value of re-mapped y-axis in both
-             * device structure and the local structure
-             */
+            // Store the value of re-mapped y-axis in both
+            // device structure and the local structure
             switch (remap_y)
             {
                 case BMI2_X:
 
-                    /* If mapped to x-axis */
+                    // If mapped to x-axis
                     dev->remap.y_axis = BMI2_MAP_X_AXIS;
                     remap.y_axis = BMI2_MAP_X_AXIS;
                     break;
                 case BMI2_Y:
 
-                    /* If mapped to y-axis */
+                    // If mapped to y-axis
                     dev->remap.y_axis = BMI2_MAP_Y_AXIS;
                     remap.y_axis = BMI2_MAP_Y_AXIS;
                     break;
                 case BMI2_Z:
 
-                    /* If mapped to z-axis */
+                    // If mapped to z-axis
                     dev->remap.y_axis = BMI2_MAP_Z_AXIS;
                     remap.y_axis = BMI2_MAP_Z_AXIS;
                     break;
@@ -4260,12 +4199,11 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::bmi2_set_remap_axes(const struct bmi2_remap 
                     break;
             }
 
-            /* Store the re-mapped y-axis sign in the device
-             * structure and its value in local structure
-             */
+            // Store the re-mapped y-axis sign in the device
+            // structure and its value in local structure
             if(remapped_axis->y & BMI2_AXIS_SIGN)
             {
-                /* If y-axis is mapped to -ve sign */
+                // If y-axis is mapped to -ve sign
                 dev->remap.y_axis_sign = BMI2_NEG_SIGN;
                 remap.y_axis_sign = BMI2_MAP_NEGATIVE;
             }
@@ -4275,26 +4213,25 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::bmi2_set_remap_axes(const struct bmi2_remap 
                 remap.y_axis_sign = BMI2_MAP_POSITIVE;
             }
 
-            /* Store the value of re-mapped z-axis in both
-             * device structure and the local structure
-             */
+            // Store the value of re-mapped z-axis in both
+            // device structure and the local structure
             switch (remap_z)
             {
                 case BMI2_X:
 
-                    /* If mapped to x-axis */
+                    // If mapped to x-axis
                     dev->remap.z_axis = BMI2_MAP_X_AXIS;
                     remap.z_axis = BMI2_MAP_X_AXIS;
                     break;
                 case BMI2_Y:
 
-                    /* If mapped to y-axis */
+                    // If mapped to y-axis
                     dev->remap.z_axis = BMI2_MAP_Y_AXIS;
                     remap.z_axis = BMI2_MAP_Y_AXIS;
                     break;
                 case BMI2_Z:
 
-                    /* If mapped to z-axis */
+                    // If mapped to z-axis
                     dev->remap.z_axis = BMI2_MAP_Z_AXIS;
                     remap.z_axis = BMI2_MAP_Z_AXIS;
                     break;
@@ -4302,12 +4239,11 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::bmi2_set_remap_axes(const struct bmi2_remap 
                     break;
             }
 
-            /* Store the re-mapped z-axis sign in the device
-             * structure and its value in local structure
-             */
+            // Store the re-mapped z-axis sign in the device
+            // structure and its value in local structure
             if(remapped_axis->z & BMI2_AXIS_SIGN)
             {
-                /* If z-axis is mapped to -ve sign */
+                // If z-axis is mapped to -ve sign
                 dev->remap.z_axis_sign = BMI2_NEG_SIGN;
                 remap.z_axis_sign = BMI2_MAP_NEGATIVE;
             }
@@ -4317,7 +4253,7 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::bmi2_set_remap_axes(const struct bmi2_remap 
                 remap.z_axis_sign = BMI2_MAP_POSITIVE;
             }
 
-            /* Set the re-mapped axes in the sensor */
+            // Set the re-mapped axes in the sensor
             rslt = set_remap_axes(&remap, dev);
         }
         else
@@ -4333,10 +4269,7 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::bmi2_set_remap_axes(const struct bmi2_remap 
     return rslt;
 }
 
-/*!
- * @brief This API enables/disables gyroscope offset compensation. It adds the
- * offsets defined in the offset register with gyroscope data.
- */
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         XBYTESIG DIOI2C6AXISTRACKINGBMI270::bmi2_set_gyro_offset_comp(XBYTE enable, struct bmi2_dev *dev)
@@ -4351,23 +4284,23 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::bmi2_set_remap_axes(const struct bmi2_remap 
 * --------------------------------------------------------------------------------------------------------------------*/
 XBYTESIG DIOI2C6AXISTRACKINGBMI270::bmi2_set_gyro_offset_comp(XBYTE enable, struct bmi2_dev *dev)
 {
-    /* Variable to define error */
+    // Variable to define error
     XBYTESIG rslt;
 
-    /* Variable to define register data */
+    // Variable to define register data
     XBYTE reg_data = 0;
 
-    /* Null-pointer check */
+    // Null-pointer check
     rslt = null_ptr_check(dev);
     if(rslt == BMI2_OK)
     {
-        /* Get the status of gyroscope offset enable */
+        // Get the status of gyroscope offset enable
         rslt = bmi2_get_regs(BMI2_GYR_OFF_COMP_6_ADDR, &reg_data, 1, dev);
         if(rslt == BMI2_OK)
         {
             reg_data = BMI2_SET_BITS(reg_data, BMI2_GYR_OFF_COMP_EN, enable);
 
-            /* Enable/Disable gyroscope offset compensation */
+            // Enable/Disable gyroscope offset compensation
             rslt = bmi2_set_regs(BMI2_GYR_OFF_COMP_6_ADDR, &reg_data, 1, dev);
         }
     }
@@ -4379,10 +4312,7 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::bmi2_set_gyro_offset_comp(XBYTE enable, stru
     return rslt;
 }
 
-/*!
- * @brief This API reads the gyroscope bias values for each axis which is used
- * for gyroscope offset compensation.
- */
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         XBYTESIG DIOI2C6AXISTRACKINGBMI270::bmi2_read_gyro_offset_comp_axes(struct bmi2_sens_axes_data *gyr_off_comp_axes, struct bmi2_dev *dev)
@@ -4397,41 +4327,40 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::bmi2_set_gyro_offset_comp(XBYTE enable, stru
 * --------------------------------------------------------------------------------------------------------------------*/
 XBYTESIG DIOI2C6AXISTRACKINGBMI270::bmi2_read_gyro_offset_comp_axes(struct bmi2_sens_axes_data *gyr_off_comp_axes, struct bmi2_dev *dev)
 {
-    /* Variable to define error */
+    // Variable to define error
     XBYTESIG rslt;
 
-    /* Variable to define register data */
+    // Variable to define register data
     XBYTE reg_data[4] = { 0 };
 
-    /* Variable to store LSB value of offset compensation for x-axis */
+    // Variable to store LSB value of offset compensation for x-axis
     XBYTE gyr_off_lsb_x;
 
-    /* Variable to store LSB value of offset compensation for y-axis */
+    // Variable to store LSB value of offset compensation for y-axis
     XBYTE gyr_off_lsb_y;
 
-    /* Variable to store LSB value of offset compensation for z-axis */
+    // Variable to store LSB value of offset compensation for z-axis
     XBYTE gyr_off_lsb_z;
 
-    /* Variable to store MSB value of offset compensation for x-axis */
+    // Variable to store MSB value of offset compensation for x-axis
     XBYTE gyr_off_msb_x;
 
-    /* Variable to store MSB value of offset compensation for y-axis */
+    // Variable to store MSB value of offset compensation for y-axis
     XBYTE gyr_off_msb_y;
 
-    /* Variable to store MSB value of offset compensation for z-axis */
+    // Variable to store MSB value of offset compensation for z-axis
     XBYTE gyr_off_msb_z;
 
-    /* Null-pointer check */
+    // Null-pointer check
     rslt = null_ptr_check(dev);
     if((rslt == BMI2_OK) && (gyr_off_comp_axes != NULL))
     {
-        /* Get the gyroscope compensated offset values */
+        // Get the gyroscope compensated offset values
         rslt = bmi2_get_regs(BMI2_GYR_OFF_COMP_3_ADDR, reg_data, 4, dev);
         if(rslt == BMI2_OK)
         {
-            /* Get LSB and MSB values of offset compensation for
-             * x, y and z axis
-             */
+            // Get LSB and MSB values of offset compensation for
+            // x, y and z axis
             gyr_off_lsb_x = reg_data[0];
             gyr_off_lsb_y = reg_data[1];
             gyr_off_lsb_z = reg_data[2];
@@ -4439,13 +4368,13 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::bmi2_read_gyro_offset_comp_axes(struct bmi2_
             gyr_off_msb_y = reg_data[3] & BMI2_GYR_OFF_COMP_MSB_Y_MASK;
             gyr_off_msb_z = reg_data[3] & BMI2_GYR_OFF_COMP_MSB_Z_MASK;
 
-            /* Gyroscope offset compensation value for x-axis */
+            // Gyroscope offset compensation value for x-axis
             gyr_off_comp_axes->x = (XWORDSIG)(((XWORD) gyr_off_msb_x << 8) | gyr_off_lsb_x);
 
-            /* Gyroscope offset compensation value for y-axis */
+            // Gyroscope offset compensation value for y-axis
             gyr_off_comp_axes->y = (XWORDSIG)(((XWORD) gyr_off_msb_y << 6) | gyr_off_lsb_y);
 
-            /* Gyroscope offset compensation value for z-axis */
+            // Gyroscope offset compensation value for z-axis
             gyr_off_comp_axes->z = (XWORDSIG)(((XWORD) gyr_off_msb_z << 4) | gyr_off_lsb_z);
         }
     }
@@ -4457,10 +4386,7 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::bmi2_read_gyro_offset_comp_axes(struct bmi2_
     return rslt;
 }
 
-/*!
- * @brief This API writes the gyroscope bias values for each axis which is used
- * for gyroscope offset compensation.
- */
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         XBYTESIG DIOI2C6AXISTRACKINGBMI270::bmi2_write_gyro_offset_comp_axes(const struct bmi2_sens_axes_data *gyr_off_comp_axes, struct bmi2_dev *dev)
@@ -4475,57 +4401,57 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::bmi2_read_gyro_offset_comp_axes(struct bmi2_
 * --------------------------------------------------------------------------------------------------------------------*/
 XBYTESIG DIOI2C6AXISTRACKINGBMI270::bmi2_write_gyro_offset_comp_axes(const struct bmi2_sens_axes_data *gyr_off_comp_axes, struct bmi2_dev *dev)
 {
-    /* Variable to define error */
+    // Variable to define error
     XBYTESIG rslt;
 
-    /* Variable to define register data */
+    // Variable to define register data
     XBYTE reg_data[4] = { 0 };
 
-    /* Variable to store MSB value of offset compensation for x-axis */
+    // Variable to store MSB value of offset compensation for x-axis
     XBYTE gyr_off_msb_x;
 
-    /* Variable to store MSB value of offset compensation for y-axis */
+    // Variable to store MSB value of offset compensation for y-axis
     XBYTE gyr_off_msb_y;
 
-    /* Variable to store MSB value of offset compensation for z-axis */
+    // Variable to store MSB value of offset compensation for z-axis
     XBYTE gyr_off_msb_z;
 
-    /* Null-pointer check */
+    // Null-pointer check
     rslt = null_ptr_check(dev);
     if((rslt == BMI2_OK) && (gyr_off_comp_axes != NULL))
     {
-        /* Get the MSB values of gyroscope compensated offset values */
+        // Get the MSB values of gyroscope compensated offset values
         rslt = bmi2_get_regs(BMI2_GYR_OFF_COMP_6_ADDR, &reg_data[3], 1, dev);
         if(rslt == BMI2_OK)
         {
-            /* Get MSB value of x-axis from user-input */
+            // Get MSB value of x-axis from user-input
             gyr_off_msb_x = (XBYTE)((gyr_off_comp_axes->x & BMI2_GYR_OFF_COMP_MSB_MASK) >> 8);
 
-            /* Get MSB value of y-axis from user-input */
+            // Get MSB value of y-axis from user-input
             gyr_off_msb_y = (XBYTE)((gyr_off_comp_axes->y & BMI2_GYR_OFF_COMP_MSB_MASK) >> 8);
 
-            /* Get MSB value of z-axis from user-input */
+            // Get MSB value of z-axis from user-input
             gyr_off_msb_z = (XBYTE)((gyr_off_comp_axes->z & BMI2_GYR_OFF_COMP_MSB_MASK) >> 8);
 
-            /* Get LSB value of x-axis from user-input */
+            // Get LSB value of x-axis from user-input
             reg_data[0] = (XBYTE)(gyr_off_comp_axes->x & BMI2_GYR_OFF_COMP_LSB_MASK);
 
-            /* Get LSB value of y-axis from user-input */
+            // Get LSB value of y-axis from user-input
             reg_data[1] = (XBYTE)(gyr_off_comp_axes->y & BMI2_GYR_OFF_COMP_LSB_MASK);
 
-            /* Get LSB value of z-axis from user-input */
+            // Get LSB value of z-axis from user-input
             reg_data[2] = (XBYTE)(gyr_off_comp_axes->z & BMI2_GYR_OFF_COMP_LSB_MASK);
 
-            /* Get MSB value of x-axis to be set */
+            // Get MSB value of x-axis to be set
             reg_data[3] = BMI2_SET_BIT_POS0(reg_data[3], BMI2_GYR_OFF_COMP_MSB_X, gyr_off_msb_x);
 
-            /* Get MSB value of y-axis to be set */
+            // Get MSB value of y-axis to be set
             reg_data[3] = BMI2_SET_BITS(reg_data[3], BMI2_GYR_OFF_COMP_MSB_Y, gyr_off_msb_y);
 
-            /* Get MSB value of z-axis to be set */
+            // Get MSB value of z-axis to be set
             reg_data[3] = BMI2_SET_BITS(reg_data[3], BMI2_GYR_OFF_COMP_MSB_Z, gyr_off_msb_z);
 
-            /* Set the offset compensation values of axes */
+            // Set the offset compensation values of axes
             rslt = bmi2_set_regs(BMI2_GYR_OFF_COMP_3_ADDR, reg_data, 4, dev);
         }
     }
@@ -4537,10 +4463,7 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::bmi2_write_gyro_offset_comp_axes(const struc
     return rslt;
 }
 
-/*!
- * @brief This API updates the cross sensitivity coefficient between gyroscope's
- * X and Z axes.
- */
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         XBYTESIG DIOI2C6AXISTRACKINGBMI270::bmi2_get_gyro_cross_sense(struct bmi2_dev *dev)
@@ -4554,26 +4477,25 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::bmi2_write_gyro_offset_comp_axes(const struc
 * --------------------------------------------------------------------------------------------------------------------*/
 XBYTESIG DIOI2C6AXISTRACKINGBMI270::bmi2_get_gyro_cross_sense(struct bmi2_dev *dev)
 {
-    /* Variable to define error */
+    // Variable to define error
     XBYTESIG rslt = BMI2_OK;
     struct bmi2_sensor_data data;
 
-    /* Check if the feature is supported by this variant */
+    // Check if the feature is supported by this variant
     if(dev->variant_feature & BMI2_GYRO_CROSS_SENS_ENABLE)
     {
         rslt = null_ptr_check(dev);
         if(rslt == BMI2_OK)
         {
-            /* Select the feature whose data is to be acquired */
+            // Select the feature whose data is to be acquired
             data.type = BMI2_GYRO_CROSS_SENSE;
 
-            /* Get the respective data */
+            // Get the respective data
             rslt = bmi2_get_sensor_data(&data, 1, dev);
             if(rslt == BMI2_OK)
             {
-                /* Update the gyroscope cross sense value of z axis
-                 * in the device structure
-                 */
+                // Update the gyroscope cross sense value of z axis
+                // in the device structure
                 dev->gyr_cross_sens_zx = data.sens_data.correction_factor_zx;
             }
         }
@@ -4586,9 +4508,7 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::bmi2_get_gyro_cross_sense(struct bmi2_dev *d
     return rslt;
 }
 
-/*!
- * @brief This API gets Error bits and message indicating internal status.
- */
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         XBYTESIG DIOI2C6AXISTRACKINGBMI270::bmi2_get_internal_status(XBYTE *int_stat, struct bmi2_dev *dev)
@@ -4603,17 +4523,17 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::bmi2_get_gyro_cross_sense(struct bmi2_dev *d
 * --------------------------------------------------------------------------------------------------------------------*/
 XBYTESIG DIOI2C6AXISTRACKINGBMI270::bmi2_get_internal_status(XBYTE *int_stat, struct bmi2_dev *dev)
 {
-    /* Variable to define error */
+    // Variable to define error
     XBYTESIG rslt;
 
-    /* Null-pointer check */
+    // Null-pointer check
     rslt = null_ptr_check(dev);
     if((rslt == BMI2_OK) && (int_stat != NULL))
     {
-        /* Delay to read the internal status */
+        // Delay to read the internal status
         bmi2_delay_us(20000, dev->intf_ptr);              
 
-        /* Get the error bits and message */
+        // Get the error bits and message
         rslt = bmi2_get_regs(BMI2_INTERNAL_STATUS_ADDR, int_stat, 1, dev);
     }
     else
@@ -4625,13 +4545,9 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::bmi2_get_internal_status(XBYTE *int_stat, st
 }
 
 
-/* Suppressing doxygen warnings triggered for same static function names present across various sensor variant
- * directories */
+// Suppressing doxygen warnings triggered for same static function names present across various sensor variant
+// directories
 
-/*!
- * @brief This API verifies and allows only the correct position to do Fast Offset Compensation for
- * accelerometer & gyro.
- */
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         XBYTESIG DIOI2C6AXISTRACKINGBMI270::verify_foc_position(XBYTE sens_list, const struct bmi2_accel_foc_g_value *accel_g_axis, struct bmi2_dev *dev)
@@ -4655,7 +4571,7 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::verify_foc_position(XBYTE sens_list, const s
     rslt = null_ptr_check(dev);
     if(rslt == BMI2_OK)
     {
-        /* Enable sensor */
+        // Enable sensor
         rslt = bmi2_sensor_enable(&sens_list, 1, dev);
     }
 
@@ -4668,7 +4584,7 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::verify_foc_position(XBYTE sens_list, const s
             if(sens_list == BMI2_ACCEL)
             {
 
-                /* Taking modulus to make negative values as positive */
+                // Taking modulus to make negative values as positive
                 if((accel_g_axis->x == 1) && (accel_g_axis->sign == 1))
                 {
                     temp_foc_data.x = temp_foc_data.x * -1;
@@ -4683,7 +4599,7 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::verify_foc_position(XBYTE sens_list, const s
                 }
             }
 
-            /* Typecasting into 16bit */
+            // Typecasting into 16bit
             avg_foc_data.x = (XWORDSIG)(temp_foc_data.x);
             avg_foc_data.y = (XWORDSIG)(temp_foc_data.y);
             avg_foc_data.z = (XWORDSIG)(temp_foc_data.z);
@@ -4696,9 +4612,6 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::verify_foc_position(XBYTE sens_list, const s
 }
 
 
-/*!
- * @brief This API performs Fast Offset Compensation for accelerometer.
- */
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         XBYTESIG DIOI2C6AXISTRACKINGBMI270::bmi2_perform_accel_foc(const struct bmi2_accel_foc_g_value *accel_g_value, struct bmi2_dev *dev)
@@ -4713,23 +4626,23 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::verify_foc_position(XBYTE sens_list, const s
 * --------------------------------------------------------------------------------------------------------------------*/
 XBYTESIG DIOI2C6AXISTRACKINGBMI270::bmi2_perform_accel_foc(const struct bmi2_accel_foc_g_value *accel_g_value, struct bmi2_dev *dev)
 {
-    /* Variable to define error */
+    // Variable to define error
     XBYTESIG rslt;
 
-    /* Structure to define the accelerometer configurations */
+    // Structure to define the accelerometer configurations
     struct bmi2_accel_config acc_cfg = { 0, 0, 0, 0 };
 
-    /* Variable to store status of advance power save */
+    // Variable to store status of advance power save
     XBYTE aps = 0;
 
-    /* Variable to store status of accelerometer enable */
+    // Variable to store status of accelerometer enable
     XBYTE acc_en = 0;
 
-    /* Null-pointer check */
+    // Null-pointer check
     rslt = null_ptr_check(dev);
     if((rslt == BMI2_OK) && (accel_g_value != NULL))
     {
-        /* Check for input validity */
+        // Check for input validity
         if((((BMI2_ABS(accel_g_value->x)) + (BMI2_ABS(accel_g_value->y)) + (BMI2_ABS(accel_g_value->z))) == 1) &&
             ((accel_g_value->sign == 1) || (accel_g_value->sign == 0)))
         {
@@ -4737,25 +4650,24 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::bmi2_perform_accel_foc(const struct bmi2_acc
             if(rslt == BMI2_OK)
             {
 
-                /* Save accelerometer configurations, accelerometer
-                 * enable status and advance power save status
-                 */
+                // Save accelerometer configurations, accelerometer
+                // enable status and advance power save status
                 rslt = save_accel_foc_config(&acc_cfg, &aps, &acc_en, dev);
             }
 
-            /* Set configurations for FOC */
+            // Set configurations for FOC
             if(rslt == BMI2_OK)
             {
                 rslt = set_accel_foc_config(dev);
             }
 
-            /* Perform accelerometer FOC */
+            // Perform accelerometer FOC
             if(rslt == BMI2_OK)
             {
                 rslt = perform_accel_foc(accel_g_value, &acc_cfg, dev);
             }
 
-            /* Restore the saved configurations */
+            // Restore the saved configurations
             if(rslt == BMI2_OK)
             {
                 rslt = restore_accel_foc_config(&acc_cfg, aps, acc_en, dev);
@@ -4774,9 +4686,7 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::bmi2_perform_accel_foc(const struct bmi2_acc
     return rslt;
 }
 
-/*!
- * @brief This API performs Fast Offset Compensation for gyroscope.
- */
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         XBYTESIG DIOI2C6AXISTRACKINGBMI270::bmi2_perform_gyro_foc(struct bmi2_dev *dev)
@@ -4790,70 +4700,69 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::bmi2_perform_accel_foc(const struct bmi2_acc
 * --------------------------------------------------------------------------------------------------------------------*/
 XBYTESIG DIOI2C6AXISTRACKINGBMI270::bmi2_perform_gyro_foc(struct bmi2_dev *dev)
 {
-    /* Variable to define error */
+    // Variable to define error
     XBYTESIG rslt;
 
-    /* Structure to define the gyroscope configurations */
+    // Structure to define the gyroscope configurations
     struct bmi2_gyro_config gyr_cfg = { 0, 0, 0, 0, 0, 0 };
 
-    /* Variable to store status of advance power save */
+    // Variable to store status of advance power save
     XBYTE aps = 0;
 
-    /* Variable to store status of gyroscope enable */
+    // Variable to store status of gyroscope enable
     XBYTE gyr_en = 0;
 
-    /* Array of structure to store gyroscope data */
+    // Array of structure to store gyroscope data
     struct bmi2_sens_axes_data gyr_value[128];
 
-    /* Structure to store gyroscope data temporarily */
+    // Structure to store gyroscope data temporarily
     struct bmi2_foc_temp_value temp = { 0, 0, 0 };
 
-    /* Variable to store status read from the status register */
+    // Variable to store status read from the status register
     XBYTE reg_status = 0;
 
-    /* Variable to define count */
+    // Variable to define count
     XBYTE loop = 0;
 
-    /* Structure to store the offset values to be stored in the register */
+    // Structure to store the offset values to be stored in the register
     struct bmi2_sens_axes_data gyro_offset = { 0, 0, 0, 0 };
 
-    /* Null-pointer check */
+    // Null-pointer check
     rslt = null_ptr_check(dev);
     if(rslt == BMI2_OK)
     {
-        /* Argument2 is not applicable for gyro */
+        // Argument2 is not applicable for gyro
         rslt = verify_foc_position(BMI2_GYRO, 0, dev);
         if(rslt == BMI2_OK)
         {
-            /* Save gyroscope configurations, gyroscope enable
-             * status and advance power save status
-             */
+            // Save gyroscope configurations, gyroscope enable
+            // status and advance power save status
             rslt = save_gyro_config(&gyr_cfg, &aps, &gyr_en, dev);
 
-            /* Set configurations for gyroscope FOC */
+            // Set configurations for gyroscope FOC
             if(rslt == BMI2_OK)
             {
                 rslt = set_gyro_foc_config(dev);
             }
 
-            /* Perform FOC */
+            // Perform FOC
             if(rslt == BMI2_OK)
             {
                 for (loop = 0; loop < 128; loop++)
                 {
-                    /* Giving a delay of more than 40ms since ODR is configured as 25Hz */
+                    // Giving a delay of more than 40ms since ODR is configured as 25Hz
                     bmi2_delay_us(50000, dev->intf_ptr);                    
 
-                    /* Get gyroscope data ready interrupt status */
+                    // Get gyroscope data ready interrupt status
                     rslt = bmi2_get_status(&reg_status, dev);
 
-                    /* Read 128 samples of gyroscope data on data ready interrupt */
+                    // Read 128 samples of gyroscope data on data ready interrupt
                     if((rslt == BMI2_OK) && (reg_status & BMI2_DRDY_GYR))
                     {
                         rslt = read_gyro_xyz(&gyr_value[loop], dev);
                         if(rslt == BMI2_OK)
                         {
-                            /* Store the data in a temporary structure */
+                            // Store the data in a temporary structure
                             temp.x = temp.x + (XDWORDSIG)gyr_value[loop].x;
                             temp.y = temp.y + (XDWORDSIG)gyr_value[loop].y;
                             temp.z = temp.z + (XDWORDSIG)gyr_value[loop].z;
@@ -4873,36 +4782,33 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::bmi2_perform_gyro_foc(struct bmi2_dev *dev)
 
                 if(rslt == BMI2_OK)
                 {
-                    /* Take average of x, y and z data for lesser
-                     * noise. It is same as offset data since lsb/dps
-                     * is same for both data and offset register
-                     */
+                    // Take average of x, y and z data for lesser
+                    // noise. It is same as offset data since lsb/dps
+                    // is same for both data and offset register
                     gyro_offset.x = (XWORDSIG)(temp.x / 128);
                     gyro_offset.y = (XWORDSIG)(temp.y / 128);
                     gyro_offset.z = (XWORDSIG)(temp.z / 128);
 
-                    /* Saturate gyroscope data since the offset
-                     * registers are of 10 bit value where as the
-                     * gyroscope data is of 16 bit value
-                     */
+                    // Saturate gyroscope data since the offset
+                    // registers are of 10 bit value where as the
+                    // gyroscope data is of 16 bit value
                     saturate_gyro_data(&gyro_offset);
 
-                    /* Invert the gyroscope offset  data */
+                    // Invert the gyroscope offset  data
                     invert_gyro_offset(&gyro_offset);
 
-                    /* Write offset data in the gyroscope offset
-                     * compensation register
-                     */
+                    // Write offset data in the gyroscope offset
+                    // compensation register
                     rslt = bmi2_write_gyro_offset_comp_axes(&gyro_offset, dev);
                 }
 
-                /* Enable gyroscope offset compensation */
+                // Enable gyroscope offset compensation
                 if(rslt == BMI2_OK)
                 {
                     rslt = bmi2_set_gyro_offset_comp(BMI2_ENABLE, dev);
                 }
 
-                /* Restore the saved gyroscope configurations */
+                // Restore the saved gyroscope configurations
                 if(rslt == BMI2_OK)
                 {
                     rslt = restore_gyro_config(&gyr_cfg, aps, gyr_en, dev);
@@ -4914,10 +4820,7 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::bmi2_perform_gyro_foc(struct bmi2_dev *dev)
     return rslt;
 }
 
-/*!
- * @brief This API is used to get the feature configuration from the
- * selected page.
- */
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         XBYTESIG DIOI2C6AXISTRACKINGBMI270::bmi2_get_feat_config(XBYTE sw_page, XBYTE *feat_config, struct bmi2_dev *dev)
@@ -4933,19 +4836,19 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::bmi2_perform_gyro_foc(struct bmi2_dev *dev)
 * --------------------------------------------------------------------------------------------------------------------*/
 XBYTESIG DIOI2C6AXISTRACKINGBMI270::bmi2_get_feat_config(XBYTE sw_page, XBYTE *feat_config, struct bmi2_dev *dev)
 {
-    /* Variable to define error */
+    // Variable to define error
     XBYTESIG rslt;
 
-    /* Variable to define bytes remaining to read */
+    // Variable to define bytes remaining to read
     XBYTE bytes_remain = BMI2_FEAT_SIZE_IN_BYTES;
 
-    /* Variable to define the read-write length */
+    // Variable to define the read-write length
     XBYTE read_write_len = 0;
 
-    /* Variable to define the feature configuration address */
+    // Variable to define the feature configuration address
     XBYTE addr = BMI2_FEATURES_REG_ADDR;
 
-    /* Variable to define index */
+    // Variable to define index
     XBYTE index = 0;
 
     if((feat_config == NULL) || (dev == NULL))
@@ -4954,16 +4857,16 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::bmi2_get_feat_config(XBYTE sw_page, XBYTE *f
     }
     else
     {
-        /* Check whether the page is valid */
+        // Check whether the page is valid
         if(sw_page < dev->page_max)
         {
-            /* Switch page */
+            // Switch page
             rslt = bmi2_set_regs(BMI2_FEAT_PAGE_ADDR, &sw_page, 1, dev);
 
-            /* If user length is less than feature length */
+            // If user length is less than feature length
             if((rslt == BMI2_OK) && (dev->read_write_len < BMI2_FEAT_SIZE_IN_BYTES))
             {
-                /* Read-write should be even */
+                // Read-write should be even
                 if((dev->read_write_len % 2) != 0)
                 {
                     dev->read_write_len--;
@@ -4973,28 +4876,28 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::bmi2_get_feat_config(XBYTE sw_page, XBYTE *f
                 {
                     if(bytes_remain >= dev->read_write_len)
                     {
-                        /* Read from the page */
+                        // Read from the page
                         rslt = bmi2_get_regs(addr, &feat_config[index], dev->read_write_len, dev);
 
-                        /* Update index */
+                        // Update index
                         index += (XBYTE) dev->read_write_len;
 
-                        /* Update address */
+                        // Update address
                         addr += (XBYTE) dev->read_write_len;
 
-                        /* Update read-write length */
+                        // Update read-write length
                         read_write_len += (XBYTE) dev->read_write_len;
                     }
                     else
                     {
-                        /* Read from the page */
+                        // Read from the page
                         rslt = bmi2_get_regs(addr, (XBYTE *) (feat_config + index), (XWORD) bytes_remain, dev);
 
-                        /* Update read-write length */
+                        // Update read-write length
                         read_write_len += bytes_remain;
                     }
 
-                    /* Remaining bytes */
+                    // Remaining bytes
                     bytes_remain = BMI2_FEAT_SIZE_IN_BYTES - read_write_len;
 
                     if(rslt != BMI2_OK)
@@ -5005,7 +4908,7 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::bmi2_get_feat_config(XBYTE sw_page, XBYTE *f
             }
             else if(rslt == BMI2_OK)
             {
-                /* Get configuration from the page */
+                // Get configuration from the page
                 rslt = bmi2_get_regs(BMI2_FEATURES_REG_ADDR, feat_config, BMI2_FEAT_SIZE_IN_BYTES, dev);
             }
         }
@@ -5018,10 +4921,7 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::bmi2_get_feat_config(XBYTE sw_page, XBYTE *f
     return rslt;
 }
 
-/*!
- * @brief This API is used to extract the input feature configuration
- * details from the look-up table.
- */
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         XBYTE DIOI2C6AXISTRACKINGBMI270::bmi2_extract_input_feat_config(struct bmi2_feature_config *feat_config, XBYTE type, const struct bmi2_dev *dev)
@@ -5037,13 +4937,13 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::bmi2_get_feat_config(XBYTE sw_page, XBYTE *f
 * --------------------------------------------------------------------------------------------------------------------*/
 XBYTE DIOI2C6AXISTRACKINGBMI270::bmi2_extract_input_feat_config(struct bmi2_feature_config *feat_config, XBYTE type, const struct bmi2_dev *dev)
 {
-    /* Variable to define loop */
+    // Variable to define loop
     XBYTE loop = 0;
 
-    /* Variable to set flag */
+    // Variable to set flag
     XBYTE feat_found = BMI2_FALSE;
 
-    /* Search for the input feature from the input configuration array */
+    // Search for the input feature from the input configuration array
     while (loop < dev->input_sens)
     {
         if(dev->feat_config[loop].type == type)
@@ -5056,7 +4956,7 @@ XBYTE DIOI2C6AXISTRACKINGBMI270::bmi2_extract_input_feat_config(struct bmi2_feat
         loop++;
     }
 
-    /* Return flag */
+    // Return flag
     return feat_found;
 }
 
@@ -5064,12 +4964,9 @@ XBYTE DIOI2C6AXISTRACKINGBMI270::bmi2_extract_input_feat_config(struct bmi2_feat
 /// @cond
 
 
-/* Suppressing doxygen warnings triggered for same static function names present across various sensor variant
- * directories */
+// Suppressing doxygen warnings triggered for same static function names present across various sensor variant
+// directories
 
-/*!
- * @brief This internal API writes the configuration file.
- */
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         XBYTESIG DIOI2C6AXISTRACKINGBMI270::write_config_file(struct bmi2_dev *dev)
@@ -5083,35 +4980,35 @@ XBYTE DIOI2C6AXISTRACKINGBMI270::bmi2_extract_input_feat_config(struct bmi2_feat
 * --------------------------------------------------------------------------------------------------------------------*/
 XBYTESIG DIOI2C6AXISTRACKINGBMI270::write_config_file(struct bmi2_dev *dev)
 {
-    /* Variable to define error */
+    // Variable to define error
     XBYTESIG rslt;
 
-    /* Variable to update the configuration file index */
+    // Variable to update the configuration file index
     XWORD index = 0;
 
-    /* config file size */
+    // config file size
     XWORD config_size = dev->config_size;
 
-    /* Variable to get the remainder */
+    // Variable to get the remainder
     XBYTE remain = (XBYTE)(config_size % dev->read_write_len);
 
-    /* Variable to get the balance bytes */
+    // Variable to get the balance bytes
     XWORD bal_byte = 0;
 
-    /* Variable to define temporary read/write length */
+    // Variable to define temporary read/write length
     XWORD read_write_len = 0;
 
-    /* Disable advanced power save mode */
+    // Disable advanced power save mode
     rslt = bmi2_set_adv_power_save(BMI2_DISABLE, dev);
     if(rslt == BMI2_OK)
     {
-        /* Disable loading of the configuration */
+        // Disable loading of the configuration
         rslt = set_config_load(BMI2_DISABLE, dev);
         if(rslt == BMI2_OK)
         {
             if(!remain)
             {
-                /* Write the configuration file */
+                // Write the configuration file
                 for (index = 0; (index < config_size) && (rslt == BMI2_OK); index += dev->read_write_len)
                 {
                     rslt = upload_file((dev->config_file_ptr + index), index, dev->read_write_len, dev);
@@ -5119,10 +5016,10 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::write_config_file(struct bmi2_dev *dev)
             }
             else
             {
-                /* Get the balance bytes */
+                // Get the balance bytes
                 bal_byte = (XWORD) config_size - (XWORD) remain;
 
-                /* Write the configuration file for the balancem bytes */
+                // Write the configuration file for the balancem bytes
                 for (index = 0; (index < bal_byte) && (rslt == BMI2_OK); index += dev->read_write_len)
                 {
                     rslt = upload_file((dev->config_file_ptr + index), index, dev->read_write_len, dev);
@@ -5130,13 +5027,13 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::write_config_file(struct bmi2_dev *dev)
 
                 if(rslt == BMI2_OK)
                 {
-                    /* Update length in a temporary variable */
+                    // Update length in a temporary variable
                     read_write_len = dev->read_write_len;
 
-                    /* Write the remaining bytes in 2 bytes length */
+                    // Write the remaining bytes in 2 bytes length
                     dev->read_write_len = 2;
 
-                    /* Write the configuration file for the remaining bytes */
+                    // Write the configuration file for the remaining bytes
                     for (index = bal_byte;
                          (index < config_size) && (rslt == BMI2_OK);
                          index += dev->read_write_len)
@@ -5144,22 +5041,22 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::write_config_file(struct bmi2_dev *dev)
                         rslt = upload_file((dev->config_file_ptr + index), index, dev->read_write_len, dev);
                     }
 
-                    /* Restore the user set length back from the temporary variable */
+                    // Restore the user set length back from the temporary variable
                     dev->read_write_len = read_write_len;
                 }
             }
 
             if(rslt == BMI2_OK)
             {
-                /* Enable loading of the configuration */
+                // Enable loading of the configuration
                 rslt = set_config_load(BMI2_ENABLE, dev);
 
-                /* Wait till ASIC is initialized */
+                // Wait till ASIC is initialized
                 bmi2_delay_us(150000, dev->intf_ptr);
-                
+
                 if(rslt == BMI2_OK)
                 {
-                    /* Enable advanced power save mode */
+                    // Enable advanced power save mode
                     rslt = bmi2_set_adv_power_save(BMI2_ENABLE, dev);
                 }
             }
@@ -5169,10 +5066,7 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::write_config_file(struct bmi2_dev *dev)
     return rslt;
 }
 
-/*!
- * @brief This internal API enables/disables the loading of the configuration
- * file.
- */
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         XBYTESIG DIOI2C6AXISTRACKINGBMI270::set_config_load(XBYTE enable, struct bmi2_dev *dev)
@@ -5187,10 +5081,10 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::write_config_file(struct bmi2_dev *dev)
 * --------------------------------------------------------------------------------------------------------------------*/
 XBYTESIG DIOI2C6AXISTRACKINGBMI270::set_config_load(XBYTE enable, struct bmi2_dev *dev)
 {
-    /* Variable to define error */
+    // Variable to define error
     XBYTESIG rslt;
 
-    /* Variable to store data */
+    // Variable to store data
     XBYTE reg_data = 0;
 
     rslt = bmi2_get_regs(BMI2_INIT_CTRL_ADDR, &reg_data, 1, dev);
@@ -5203,9 +5097,7 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::set_config_load(XBYTE enable, struct bmi2_de
     return rslt;
 }
 
-/*!
- * @brief This internal API loads the configuration file.
- */
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         XBYTESIG DIOI2C6AXISTRACKINGBMI270::upload_file(const XBYTE *config_data, XWORD index, XWORD write_len, struct bmi2_dev *dev)
@@ -5222,25 +5114,25 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::set_config_load(XBYTE enable, struct bmi2_de
 * --------------------------------------------------------------------------------------------------------------------*/
 XBYTESIG DIOI2C6AXISTRACKINGBMI270::upload_file(const XBYTE *config_data, XWORD index, XWORD write_len, struct bmi2_dev *dev)
 {
-    /* Variable to define error */
+    // Variable to define error
     XBYTESIG rslt;
 
-    /* Array to store address */
+    // Array to store address
     XBYTE addr_array[2] = { 0 };
 
     if(config_data != NULL)
     {
-        /* Store 0 to 3 bits of address in first byte */
+        // Store 0 to 3 bits of address in first byte
         addr_array[0] = (XBYTE)((index / 2) & 0x0F);
 
-        /* Store 4 to 11 bits of address in the second byte */
+        // Store 4 to 11 bits of address in the second byte
         addr_array[1] = (XBYTE)((index / 2) >> 4);
 
-        /* Write the 2 bytes of address in consecutive locations */
+        // Write the 2 bytes of address in consecutive locations
         rslt = bmi2_set_regs(BMI2_INIT_ADDR_0, addr_array, 2, dev);
         if(rslt == BMI2_OK)
         {
-            /* Burst write configuration file data corresponding to user set length */
+            // Burst write configuration file data corresponding to user set length
             rslt = bmi2_set_regs(BMI2_INIT_DATA_ADDR, (XBYTE *)config_data, write_len, dev);
         }
     }
@@ -5252,10 +5144,7 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::upload_file(const XBYTE *config_data, XWORD 
     return rslt;
 }
 
-/*!
- * @brief This internal API validates bandwidth and performance mode of the
- * accelerometer set by the user.
- */
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         XBYTESIG DIOI2C6AXISTRACKINGBMI270::validate_bw_perf_mode(XBYTE *bandwidth, XBYTE *perf_mode, struct bmi2_dev *dev)
@@ -5271,22 +5160,22 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::upload_file(const XBYTE *config_data, XWORD 
 * --------------------------------------------------------------------------------------------------------------------*/
 XBYTESIG DIOI2C6AXISTRACKINGBMI270::validate_bw_perf_mode(XBYTE *bandwidth, XBYTE *perf_mode, struct bmi2_dev *dev)
 {
-    /* Variable to define error */
+    // Variable to define error
     XBYTESIG rslt;
 
-    /* Validate and auto-correct performance mode */
+    // Validate and auto-correct performance mode
     rslt = check_boundary_val(perf_mode, BMI2_POWER_OPT_MODE, BMI2_PERF_OPT_MODE, dev);
     if(rslt == BMI2_OK)
     {
-        /* Validate and auto-correct bandwidth parameter */
+        // Validate and auto-correct bandwidth parameter
         if(*perf_mode == BMI2_PERF_OPT_MODE)
         {
-            /* Validate for continuous filter mode */
+            // Validate for continuous filter mode
             rslt = check_boundary_val(bandwidth, BMI2_ACC_OSR4_AVG1, BMI2_ACC_CIC_AVG8, dev);
         }
         else
         {
-            /* Validate for CIC averaging mode */
+            // Validate for CIC averaging mode
             rslt = check_boundary_val(bandwidth, BMI2_ACC_OSR4_AVG1, BMI2_ACC_RES_AVG128, dev);
         }
     }
@@ -5294,30 +5183,31 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::validate_bw_perf_mode(XBYTE *bandwidth, XBYT
     return rslt;
 }
 
-/*!
- * @brief This internal API validates ODR and range of the accelerometer set by
- * the user.
- */
+
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @fn         XBYTESIG DIOI2C6AXISTRACKINGBMI270::validate_odr_range(XBYTE *odr, XBYTE *range, struct bmi2_dev *dev)
+* @brief      This internal API validates ODR and range of the accelerometer set by the user.
+* @ingroup    DATAIO
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
  XBYTESIG DIOI2C6AXISTRACKINGBMI270::validate_odr_range(XBYTE *odr, XBYTE *range, struct bmi2_dev *dev)
 {
-    /* Variable to define error */
+    // Variable to define error
     XBYTESIG rslt;
 
-    /* Validate and auto correct ODR */
+    // Validate and auto correct ODR
     rslt = check_boundary_val(odr, BMI2_ACC_ODR_0_78HZ, BMI2_ACC_ODR_1600HZ, dev);
     if(rslt == BMI2_OK)
     {
-        /* Validate and auto correct Range */
+        // Validate and auto correct Range
         rslt = check_boundary_val(range, BMI2_ACC_RANGE_2G, BMI2_ACC_RANGE_16G, dev);
     }
 
     return rslt;
 }
 
-/*!
- * @brief This internal API validates bandwidth, performance mode, low power/
- * high performance mode, ODR, and range set by the user.
- */
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         XBYTESIG DIOI2C6AXISTRACKINGBMI270::validate_gyro_config(struct bmi2_gyro_config *config, struct bmi2_dev *dev)
@@ -5332,30 +5222,30 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::validate_bw_perf_mode(XBYTE *bandwidth, XBYT
 * --------------------------------------------------------------------------------------------------------------------*/
 XBYTESIG DIOI2C6AXISTRACKINGBMI270::validate_gyro_config(struct bmi2_gyro_config *config, struct bmi2_dev *dev)
 {
-    /* Variable to define error */
+    // Variable to define error
     XBYTESIG rslt;
 
-    /* Validate and auto-correct performance mode */
+    // Validate and auto-correct performance mode
     rslt = check_boundary_val(&config->filter_perf, BMI2_POWER_OPT_MODE, BMI2_PERF_OPT_MODE, dev);
     if(rslt == BMI2_OK)
     {
-        /* Validate and auto-correct bandwidth parameter */
+        // Validate and auto-correct bandwidth parameter
         rslt = check_boundary_val(&config->bwp, BMI2_GYR_OSR4_MODE, BMI2_GYR_CIC_MODE, dev);
         if(rslt == BMI2_OK)
         {
-            /* Validate and auto-correct low power/high-performance parameter */
+            // Validate and auto-correct low power/high-performance parameter
             rslt = check_boundary_val(&config->noise_perf, BMI2_POWER_OPT_MODE, BMI2_PERF_OPT_MODE, dev);
             if(rslt == BMI2_OK)
             {
-                /* Validate and auto-correct ODR parameter */
+                // Validate and auto-correct ODR parameter
                 rslt = check_boundary_val(&config->odr, BMI2_GYR_ODR_25HZ, BMI2_GYR_ODR_3200HZ, dev);
                 if(rslt == BMI2_OK)
                 {
-                    /* Validate and auto-correct OIS range */
+                    // Validate and auto-correct OIS range
                     rslt = check_boundary_val(&config->ois_range, BMI2_GYR_OIS_250, BMI2_GYR_OIS_2000, dev);
                     if(rslt == BMI2_OK)
                     {
-                        /* Validate and auto-correct range parameter */
+                        // Validate and auto-correct range parameter
                         rslt = check_boundary_val(&config->range, BMI2_GYR_RANGE_2000, BMI2_GYR_RANGE_125, dev);
                     }
                 }
@@ -5366,10 +5256,7 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::validate_gyro_config(struct bmi2_gyro_config
     return rslt;
 }
 
-/*!
- * @brief This internal API shows the error status when illegal sensor
- * configuration is set.
- */
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         XBYTESIG DIOI2C6AXISTRACKINGBMI270::cfg_error_status(struct bmi2_dev *dev)
@@ -5383,13 +5270,13 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::validate_gyro_config(struct bmi2_gyro_config
 * --------------------------------------------------------------------------------------------------------------------*/
 XBYTESIG DIOI2C6AXISTRACKINGBMI270::cfg_error_status(struct bmi2_dev *dev)
 {
-    /* Variable to define error */
+    // Variable to define error
     XBYTESIG rslt;
 
-    /* Variable to store data */
+    // Variable to store data
     XBYTE reg_data;
 
-    /* Get error status of the set sensor configuration */
+    // Get error status of the set sensor configuration
     rslt = bmi2_get_regs(BMI2_EVENT_ADDR, &reg_data, 1, dev);
     if(rslt == BMI2_OK)
     {
@@ -5416,14 +5303,7 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::cfg_error_status(struct bmi2_dev *dev)
     return rslt;
 }
 
-/*!
- * @brief This internal API:
- * 1) Enables/Disables auxiliary interface.
- * 2) Sets auxiliary interface configurations like I2C address, manual/auto
- * mode enable, manual burst read length, AUX burst read length and AUX read
- * address.
- * 3)It maps/un-maps data interrupts to that of hardware interrupt line.
- */
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         XBYTESIG DIOI2C6AXISTRACKINGBMI270::set_aux_config(struct bmi2_aux_config *config, struct bmi2_dev *dev)
@@ -5438,22 +5318,22 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::cfg_error_status(struct bmi2_dev *dev)
 * --------------------------------------------------------------------------------------------------------------------*/
 XBYTESIG DIOI2C6AXISTRACKINGBMI270::set_aux_config(struct bmi2_aux_config *config, struct bmi2_dev *dev)
 {
-    /* Variable to define error */
+    // Variable to define error
     XBYTESIG rslt;
 
-    /* Validate auxiliary configurations */
+    // Validate auxiliary configurations
     rslt = validate_aux_config(config, dev);
     if(rslt == BMI2_OK)
     {
-        /* Enable/Disable auxiliary interface */
+        // Enable/Disable auxiliary interface
         rslt = set_aux_interface(config, dev);
         if(rslt == BMI2_OK)
         {
-            /* Set the auxiliary interface configurations */
+            // Set the auxiliary interface configurations
             rslt = config_aux_interface(config, dev);
             if(rslt == BMI2_OK)
             {
-                /* Set read out offset and ODR */
+                // Set read out offset and ODR
                 rslt = config_aux(config, dev);
             }
         }
@@ -5462,10 +5342,7 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::set_aux_config(struct bmi2_aux_config *confi
     return rslt;
 }
 
-/*!
- * @brief This internal API sets gyroscope user-gain configurations like gain
- * update value for x, y and z-axis.
- */
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         XBYTESIG DIOI2C6AXISTRACKINGBMI270::set_gyro_user_gain_config(const struct bmi2_gyro_user_gain_config *config, struct bmi2_dev *dev)
@@ -5480,70 +5357,70 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::set_aux_config(struct bmi2_aux_config *confi
 * --------------------------------------------------------------------------------------------------------------------*/
 XBYTESIG DIOI2C6AXISTRACKINGBMI270::set_gyro_user_gain_config(const struct bmi2_gyro_user_gain_config *config, struct bmi2_dev *dev)
 {
-    /* Variable to define error */
+    // Variable to define error
     XBYTESIG rslt;
 
-    /* Array to define the feature configuration */
+    // Array to define the feature configuration
     XBYTE feat_config[BMI2_FEAT_SIZE_IN_BYTES] = { 0 };
 
-    /* Variable to define the array offset */
+    // Variable to define the array offset
     XBYTE idx = 0;
 
-    /* Variable to define index */
+    // Variable to define index
     XBYTE index = 0;
 
-    /* Variable to set flag */
+    // Variable to set flag
     XBYTE feat_found;
 
-    /* Initialize feature configuration for user-gain */
+    // Initialize feature configuration for user-gain
     struct bmi2_feature_config user_gain_config = { 0, 0, 0 };
 
-    /* Copy the feature configuration address to a local pointer */
+    // Copy the feature configuration address to a local pointer
     XWORD *data_p = (XWORD *) (void *)feat_config;
 
-    /* Search for user-gain feature and extract its configuration details */
+    // Search for user-gain feature and extract its configuration details
     feat_found = bmi2_extract_input_feat_config(&user_gain_config, BMI2_GYRO_GAIN_UPDATE, dev);
     if(feat_found)
     {
-        /* Get the configuration from the page where user-gain feature resides */
+        // Get the configuration from the page where user-gain feature resides
         rslt = bmi2_get_feat_config(user_gain_config.page, feat_config, dev);
         if(rslt == BMI2_OK)
         {
-            /* Define the offset in bytes for user-gain select */
+            // Define the offset in bytes for user-gain select
             idx = user_gain_config.start_addr;
 
-            /* Get offset in words since all the features are set in words length */
+            // Get offset in words since all the features are set in words length
             idx = idx / 2;
 
-            /* Set ratio_x */
+            // Set ratio_x
             *(data_p + idx) = BMI2_SET_BIT_POS0(*(data_p + idx), BMI2_GYR_USER_GAIN_RATIO_X, config->ratio_x);
 
-            /* Increment offset by 1 word to set ratio_y */
+            // Increment offset by 1 word to set ratio_y
             idx++;
 
-            /* Set ratio_y */
+            // Set ratio_y
             *(data_p + idx) = BMI2_SET_BIT_POS0(*(data_p + idx), BMI2_GYR_USER_GAIN_RATIO_Y, config->ratio_y);
 
-            /* Increment offset by 1 word to set ratio_z */
+            // Increment offset by 1 word to set ratio_z
             idx++;
 
-            /* Set ratio_z */
+            // Set ratio_z
             *(data_p + idx) = BMI2_SET_BIT_POS0(*(data_p + idx), BMI2_GYR_USER_GAIN_RATIO_Z, config->ratio_z);
 
-            /* Increment offset by 1 more word to get the total length in words */
+            // Increment offset by 1 more word to get the total length in words
             idx++;
 
-            /* Get total length in bytes to copy from local pointer to the array */
+            // Get total length in bytes to copy from local pointer to the array
             idx = (XBYTE)(idx * 2) - user_gain_config.start_addr;
 
-            /* Copy the bytes to be set back to the array */
+            // Copy the bytes to be set back to the array
             for (index = 0; index < idx; index++)
             {
                 feat_config[user_gain_config.start_addr +
                             index] = *((XBYTE *) data_p + user_gain_config.start_addr + index);
             }
 
-            /* Set the configuration back to the page */
+            // Set the configuration back to the page
             rslt = bmi2_set_regs(BMI2_FEATURES_REG_ADDR, feat_config, BMI2_FEAT_SIZE_IN_BYTES, dev);
         }
     }
@@ -5555,9 +5432,7 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::set_gyro_user_gain_config(const struct bmi2_
     return rslt;
 }
 
-/*!
- * @brief This internal API enables/disables auxiliary interface.
- */
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         XBYTESIG DIOI2C6AXISTRACKINGBMI270::set_aux_interface(const struct bmi2_aux_config *config, struct bmi2_dev *dev)
@@ -5572,10 +5447,10 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::set_gyro_user_gain_config(const struct bmi2_
 * --------------------------------------------------------------------------------------------------------------------*/
 XBYTESIG DIOI2C6AXISTRACKINGBMI270::set_aux_interface(const struct bmi2_aux_config *config, struct bmi2_dev *dev)
 {
-    /* Variable to define error */
+    // Variable to define error
     XBYTESIG rslt;
 
-    /* Variable to store data */
+    // Variable to store data
     XBYTE reg_data;
 
     rslt = bmi2_get_regs(BMI2_IF_CONF_ADDR, &reg_data, 1, dev);
@@ -5583,20 +5458,14 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::set_aux_interface(const struct bmi2_aux_conf
     {
         reg_data = BMI2_SET_BITS(reg_data, BMI2_AUX_IF_EN, config->aux_en);
 
-        /* Enable/Disable auxiliary interface */
+        // Enable/Disable auxiliary interface
         rslt = bmi2_set_regs(BMI2_IF_CONF_ADDR, &reg_data, 1, dev);
     }
 
     return rslt;
 }
 
-/*!
- * @brief This internal API sets auxiliary configurations like manual/auto mode
- * FCU write command enable and read burst length for both data and manual mode.
- *
- * @note Auxiliary sensor should not be busy when configuring aux_i2c_addr,
- * man_rd_burst_len, aux_rd_burst_len and aux_rd_addr.
- */
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         XBYTESIG DIOI2C6AXISTRACKINGBMI270::config_aux_interface(const struct bmi2_aux_config *config, struct bmi2_dev *dev)
@@ -5611,77 +5480,77 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::set_aux_interface(const struct bmi2_aux_conf
 * --------------------------------------------------------------------------------------------------------------------*/
 XBYTESIG DIOI2C6AXISTRACKINGBMI270::config_aux_interface(const struct bmi2_aux_config *config, struct bmi2_dev *dev)
 {
-    /* Variable to define error */
+    // Variable to define error
     XBYTESIG rslt;
 
-    /* Variable to store data */
+    // Variable to store data
     XBYTE reg_data[2] = { 0 };
 
-    /* Variable to store status */
+    // Variable to store status
     XBYTE status = 0;
 
-    /* Variable to define count */
+    // Variable to define count
     XBYTE count = 0;
 
     rslt = bmi2_get_regs(BMI2_AUX_DEV_ID_ADDR, reg_data, 2, dev);
     if(rslt == BMI2_OK)
     {
-        /* Set I2C address for AUX sensor */
+        // Set I2C address for AUX sensor
         reg_data[0] = BMI2_SET_BITS(reg_data[0], BMI2_AUX_SET_I2C_ADDR, config->i2c_device_addr);
 
-        /* Set the AUX IF to either manual or auto mode */
+        // Set the AUX IF to either manual or auto mode
         reg_data[1] = BMI2_SET_BITS(reg_data[1], BMI2_AUX_MAN_MODE_EN, config->manual_en);
 
-        /* Enables FCU write command on AUX IF for auxiliary sensors that need a trigger */
+        // Enables FCU write command on AUX IF for auxiliary sensors that need a trigger
         reg_data[1] = BMI2_SET_BITS(reg_data[1], BMI2_AUX_FCU_WR_EN, config->fcu_write_en);
 
-        /* Set the burst read length for manual mode */
+        // Set the burst read length for manual mode
         reg_data[1] = BMI2_SET_BITS(reg_data[1], BMI2_AUX_MAN_READ_BURST, config->man_rd_burst);
 
-        /* Set the burst read length for data mode */
+        // Set the burst read length for data mode
         reg_data[1] = BMI2_SET_BIT_POS0(reg_data[1], BMI2_AUX_READ_BURST, config->aux_rd_burst);
         for (;;)
         {
-            /* Check if auxiliary sensor is busy */
+            // Check if auxiliary sensor is busy
             rslt = bmi2_get_status(&status, dev);
             if((rslt == BMI2_OK) && (!(status & BMI2_AUX_BUSY)))
             {
-                /* Set the configurations if AUX is not busy */
+                // Set the configurations if AUX is not busy
                 rslt = bmi2_set_regs(BMI2_AUX_DEV_ID_ADDR, reg_data, 2, dev);
                 bmi2_delay_us(1000, dev->intf_ptr);
-                
+
                 if(rslt == BMI2_OK)
                 {
-                    /* If data mode */
+                    // If data mode
                     if(!config->manual_en)
                     {
-                        /* Disable manual enable flag in device structure */
+                        // Disable manual enable flag in device structure
                         dev->aux_man_en = 0;
 
-                        /* Set the read address of the AUX sensor */
+                        // Set the read address of the AUX sensor
                         rslt = bmi2_set_regs(BMI2_AUX_RD_ADDR, (XBYTE *) &config->read_addr, 1, dev);
                         bmi2_delay_us(1000, dev->intf_ptr);
-                        
+
                     }
                     else
                     {
-                        /* Enable manual enable flag in device structure */
+                        // Enable manual enable flag in device structure
                         dev->aux_man_en = 1;
 
-                        /* Update manual read burst length in device structure */
+                        // Update manual read burst length in device structure
                         dev->aux_man_rd_burst_len = config->man_rd_burst;
                     }
                 }
 
-                /* Break after setting the register */
+                // Break after setting the register
                 break;
             }
 
-            /* Increment count after every 10 seconds */
+            // Increment count after every 10 seconds
             bmi2_delay_us(10000, dev->intf_ptr);
             count++;
 
-            /* Break after 2 seconds if AUX still busy - since slowest ODR is 0.78Hz*/
+            // Break after 2 seconds if AUX still busy - since slowest ODR is 0.78Hz
             if(count > 20)
             {
                 rslt = BMI2_E_AUX_BUSY;
@@ -5693,10 +5562,7 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::config_aux_interface(const struct bmi2_aux_c
     return rslt;
 }
 
-/*!
- * @brief This internal API triggers read out offset and sets ODR of the
- * auxiliary sensor.
- */
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         XBYTESIG DIOI2C6AXISTRACKINGBMI270::config_aux(const struct bmi2_aux_config *config, struct bmi2_dev *dev)
@@ -5711,22 +5577,22 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::config_aux_interface(const struct bmi2_aux_c
 * --------------------------------------------------------------------------------------------------------------------*/
 XBYTESIG DIOI2C6AXISTRACKINGBMI270::config_aux(const struct bmi2_aux_config *config, struct bmi2_dev *dev)
 {
-    /* Variable to define error */
+    // Variable to define error
     XBYTESIG rslt;
 
-    /* Variable to store data */
+    // Variable to store data
     XBYTE reg_data;
 
     rslt = bmi2_get_regs(BMI2_AUX_CONF_ADDR, &reg_data, 1, dev);
     if(rslt == BMI2_OK)
     {
-        /* Trigger read out offset */
+        // Trigger read out offset
         reg_data = BMI2_SET_BITS(reg_data, BMI2_AUX_OFFSET_READ_OUT, config->offset);
 
-        /* Set ODR */
+        // Set ODR
         reg_data = BMI2_SET_BIT_POS0(reg_data, BMI2_AUX_ODR_EN, config->odr);
 
-        /* Set auxiliary configuration register */
+        // Set auxiliary configuration register
         rslt = bmi2_set_regs(BMI2_AUX_CONF_ADDR, &reg_data, 1, dev);
         bmi2_delay_us(1000, dev->intf_ptr);
     }
@@ -5734,10 +5600,7 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::config_aux(const struct bmi2_aux_config *con
     return rslt;
 }
 
-/*!
- * @brief This internal API checks the busy status of auxiliary sensor and sets
- * the auxiliary register addresses when not busy.
- */
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         XBYTESIG DIOI2C6AXISTRACKINGBMI270::set_if_aux_not_busy(XBYTE reg_addr, XBYTE reg_data, struct bmi2_dev *dev)
@@ -5753,35 +5616,35 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::config_aux(const struct bmi2_aux_config *con
 * --------------------------------------------------------------------------------------------------------------------*/
 XBYTESIG DIOI2C6AXISTRACKINGBMI270::set_if_aux_not_busy(XBYTE reg_addr, XBYTE reg_data, struct bmi2_dev *dev)
 {
-    /* Variable to define error */
+    // Variable to define error
     XBYTESIG rslt;
 
-    /* Variable to get status of AUX_BUSY */
+    // Variable to get status of AUX_BUSY
     XBYTE status = 0;
 
-    /* Variable to define count for time-out */
+    // Variable to define count for time-out
     XBYTE count = 0;
 
     for (;;)
     {
-        /* Check if AUX is busy */
+        // Check if AUX is busy
         rslt = bmi2_get_status(&status, dev);
 
-        /* Set the registers if not busy */
+        // Set the registers if not busy
         if((rslt == BMI2_OK) && (!(status & BMI2_AUX_BUSY)))
         {
             rslt = bmi2_set_regs(reg_addr, &reg_data, 1, dev);
             bmi2_delay_us(1000, dev->intf_ptr);
 
-            /* Break after setting the register */
+            // Break after setting the register
             break;
         }
 
-        /* Increment count after every 10 seconds */
+        // Increment count after every 10 seconds
         bmi2_delay_us(10000, dev->intf_ptr);
         count++;
 
-        /* Break after 2 seconds if AUX still busy - since slowest ODR is 0.78Hz*/
+        // Break after 2 seconds if AUX still busy - since slowest ODR is 0.78Hz
         if(count > 20)
         {
             rslt = BMI2_E_AUX_BUSY;
@@ -5792,9 +5655,7 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::set_if_aux_not_busy(XBYTE reg_addr, XBYTE re
     return rslt;
 }
 
-/*!
- * @brief This internal API validates auxiliary configuration set by the user.
- */
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         XBYTESIG DIOI2C6AXISTRACKINGBMI270::validate_aux_config(struct bmi2_aux_config *config, struct bmi2_dev *dev)
@@ -5809,19 +5670,16 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::set_if_aux_not_busy(XBYTE reg_addr, XBYTE re
 * --------------------------------------------------------------------------------------------------------------------*/
 XBYTESIG DIOI2C6AXISTRACKINGBMI270::validate_aux_config(struct bmi2_aux_config *config, struct bmi2_dev *dev)
 {
-    /* Variable to define error */
+    // Variable to define error
     XBYTESIG rslt;
 
-    /* Validate ODR for auxiliary sensor */
+    // Validate ODR for auxiliary sensor
     rslt = check_boundary_val(&config->odr, BMI2_AUX_ODR_0_78HZ, BMI2_AUX_ODR_800HZ, dev);
 
     return rslt;
 }
 
-/*!
- * @brief This internal API gets accelerometer configurations like ODR,
- * bandwidth, performance mode and g-range.
- */
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         XBYTESIG DIOI2C6AXISTRACKINGBMI270::get_accel_config(struct bmi2_accel_config *config, struct bmi2_dev *dev)
@@ -5836,30 +5694,30 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::validate_aux_config(struct bmi2_aux_config *
 * --------------------------------------------------------------------------------------------------------------------*/
 XBYTESIG DIOI2C6AXISTRACKINGBMI270::get_accel_config(struct bmi2_accel_config *config, struct bmi2_dev *dev)
 {
-    /* Variable to define error */
+    // Variable to define error
     XBYTESIG rslt;
 
-    /* Array to store data */
+    // Array to store data
     XBYTE data_array[2] = { 0 };
 
-    /* Null-pointer check */
+    // Null-pointer check
     rslt = null_ptr_check(dev);
     if((rslt == BMI2_OK) && (config != NULL))
     {
-        /* Read the sensor configuration details */
+        // Read the sensor configuration details
         rslt = bmi2_get_regs(BMI2_ACC_CONF_ADDR, data_array, 2, dev);
         if(rslt == BMI2_OK)
         {
-            /* Get accelerometer performance mode */
+            // Get accelerometer performance mode
             config->filter_perf = BMI2_GET_BITS(data_array[0], BMI2_ACC_FILTER_PERF_MODE);
 
-            /* Get accelerometer bandwidth */
+            // Get accelerometer bandwidth
             config->bwp = BMI2_GET_BITS(data_array[0], BMI2_ACC_BW_PARAM);
 
-            /* Get accelerometer ODR */
+            // Get accelerometer ODR
             config->odr = BMI2_GET_BIT_POS0(data_array[0], BMI2_ACC_ODR);
 
-            /* Get accelerometer range */
+            // Get accelerometer range
             config->range = BMI2_GET_BIT_POS0(data_array[1], BMI2_ACC_RANGE);
         }
     }
@@ -5871,10 +5729,7 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::get_accel_config(struct bmi2_accel_config *c
     return rslt;
 }
 
-/*!
- * @brief This internal API gets gyroscope configurations like ODR, bandwidth,
- * low power/high performance mode, performance mode and range.
- */
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         XBYTESIG DIOI2C6AXISTRACKINGBMI270::get_gyro_config(struct bmi2_gyro_config *config, struct bmi2_dev *dev)
@@ -5889,36 +5744,36 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::get_accel_config(struct bmi2_accel_config *c
 * --------------------------------------------------------------------------------------------------------------------*/
 XBYTESIG DIOI2C6AXISTRACKINGBMI270::get_gyro_config(struct bmi2_gyro_config *config, struct bmi2_dev *dev)
 {
-    /* Variable to define error */
+    // Variable to define error
     XBYTESIG rslt;
 
-    /* Array to store data */
+    // Array to store data
     XBYTE data_array[2] = { 0 };
 
-    /* Null-pointer check */
+    // Null-pointer check
     rslt = null_ptr_check(dev);
     if((rslt == BMI2_OK) && (config != NULL))
     {
-        /* Read the sensor configuration details */
+        // Read the sensor configuration details
         rslt = bmi2_get_regs(BMI2_GYR_CONF_ADDR, data_array, 2, dev);
         if(rslt == BMI2_OK)
         {
-            /* Get gyroscope performance mode */
+            // Get gyroscope performance mode
             config->filter_perf = BMI2_GET_BITS(data_array[0], BMI2_GYR_FILTER_PERF_MODE);
 
-            /* Get gyroscope noise performance mode */
+            // Get gyroscope noise performance mode
             config->noise_perf = BMI2_GET_BITS(data_array[0], BMI2_GYR_NOISE_PERF_MODE);
 
-            /* Get gyroscope bandwidth */
+            // Get gyroscope bandwidth
             config->bwp = BMI2_GET_BITS(data_array[0], BMI2_GYR_BW_PARAM);
 
-            /* Get gyroscope ODR */
+            // Get gyroscope ODR
             config->odr = BMI2_GET_BIT_POS0(data_array[0], BMI2_GYR_ODR);
 
-            /* Get gyroscope OIS range */
+            // Get gyroscope OIS range
             config->ois_range = BMI2_GET_BITS(data_array[1], BMI2_GYR_OIS_RANGE);
 
-            /* Get gyroscope range */
+            // Get gyroscope range
             config->range = BMI2_GET_BIT_POS0(data_array[1], BMI2_GYR_RANGE);
         }
     }
@@ -5930,14 +5785,7 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::get_gyro_config(struct bmi2_gyro_config *con
     return rslt;
 }
 
-/*!
- * @brief This internal API:
- * 1) Gets the status of auxiliary interface enable.
- * 2) Gets auxiliary interface configurations like I2C address, manual/auto
- * mode enable, manual burst read length, AUX burst read length and AUX read
- * address.
- * 3) Gets ODR and offset.
- */
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         XBYTESIG DIOI2C6AXISTRACKINGBMI270::get_aux_config(struct bmi2_aux_config *config, struct bmi2_dev *dev)
@@ -5952,22 +5800,22 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::get_gyro_config(struct bmi2_gyro_config *con
 * --------------------------------------------------------------------------------------------------------------------*/
 XBYTESIG DIOI2C6AXISTRACKINGBMI270::get_aux_config(struct bmi2_aux_config *config, struct bmi2_dev *dev)
 {
-    /* Variable to define error */
+    // Variable to define error
     XBYTESIG rslt;
 
-    /* Null-pointer check */
+    // Null-pointer check
     rslt = null_ptr_check(dev);
     if((rslt == BMI2_OK) && (config != NULL))
     {
-        /* Get enable status of auxiliary interface */
+        // Get enable status of auxiliary interface
         rslt = get_aux_interface(config, dev);
         if(rslt == BMI2_OK)
         {
-            /* Get the auxiliary interface configurations */
+            // Get the auxiliary interface configurations
             rslt = get_aux_interface_config(config, dev);
             if(rslt == BMI2_OK)
             {
-                /* Get read out offset and ODR */
+                // Get read out offset and ODR
                 rslt = get_aux_cfg(config, dev);
             }
         }
@@ -5980,10 +5828,7 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::get_aux_config(struct bmi2_aux_config *confi
     return rslt;
 }
 
-/*!
- * @brief This internal API gets gyroscope user-gain configurations like gain
- * update value for x, y and z-axis.
- */
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         XBYTESIG DIOI2C6AXISTRACKINGBMI270::get_gyro_gain_update_config(struct bmi2_gyro_user_gain_config *config, struct bmi2_dev *dev)
@@ -5998,63 +5843,63 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::get_aux_config(struct bmi2_aux_config *confi
 * --------------------------------------------------------------------------------------------------------------------*/
 XBYTESIG DIOI2C6AXISTRACKINGBMI270::get_gyro_gain_update_config(struct bmi2_gyro_user_gain_config *config, struct bmi2_dev *dev)
 {
-    /* Variable to define error */
+    // Variable to define error
     XBYTESIG rslt;
 
-    /* Array to define the feature configuration */
+    // Array to define the feature configuration
     XBYTE feat_config[BMI2_FEAT_SIZE_IN_BYTES] = { 0 };
 
-    /* Variable to define the array offset */
+    // Variable to define the array offset
     XBYTE idx = 0;
 
-    /* Variable to define LSB */
+    // Variable to define LSB
     XWORD lsb = 0;
 
-    /* Variable to define MSB */
+    // Variable to define MSB
     XWORD msb = 0;
 
-    /* Variable to define a word */
+    // Variable to define a word
     XWORD lsb_msb = 0;
 
-    /* Variable to set flag */
+    // Variable to set flag
     XBYTE feat_found;
 
-    /* Initialize feature configuration for user-gain */
+    // Initialize feature configuration for user-gain
     struct bmi2_feature_config user_gain_config = { 0, 0, 0 };
 
-    /* Search for user-gain feature and extract its configuration details */
+    // Search for user-gain feature and extract its configuration details
     feat_found = bmi2_extract_input_feat_config(&user_gain_config, BMI2_GYRO_GAIN_UPDATE, dev);
     if(feat_found)
     {
-        /* Get the configuration from the page where user-gain feature resides */
+        // Get the configuration from the page where user-gain feature resides
         rslt = bmi2_get_feat_config(user_gain_config.page, feat_config, dev);
         if(rslt == BMI2_OK)
         {
-            /* Define the offset in bytes for user-gain select */
+            // Define the offset in bytes for user-gain select
             idx = user_gain_config.start_addr;
 
-            /* Get word to calculate ratio_x */
+            // Get word to calculate ratio_x
             lsb = (XWORD) feat_config[idx++];
             msb = ((XWORD) feat_config[idx++] << 8);
             lsb_msb = lsb | msb;
 
-            /* Get ratio_x */
+            // Get ratio_x
             config->ratio_x = lsb_msb & BMI2_GYR_USER_GAIN_RATIO_X_MASK;
 
-            /* Get word to calculate ratio_y */
+            // Get word to calculate ratio_y
             lsb = (XWORD) feat_config[idx++];
             msb = ((XWORD) feat_config[idx++] << 8);
             lsb_msb = lsb | msb;
 
-            /* Get ratio_y */
+            // Get ratio_y
             config->ratio_y = lsb_msb & BMI2_GYR_USER_GAIN_RATIO_Y_MASK;
 
-            /* Get word to calculate ratio_z */
+            // Get word to calculate ratio_z
             lsb = (XWORD) feat_config[idx++];
             msb = ((XWORD) feat_config[idx++] << 8);
             lsb_msb = lsb | msb;
 
-            /* Get ratio_z */
+            // Get ratio_z
             config->ratio_z = lsb_msb & BMI2_GYR_USER_GAIN_RATIO_Z_MASK;
         }
     }
@@ -6066,9 +5911,7 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::get_gyro_gain_update_config(struct bmi2_gyro
     return rslt;
 }
 
-/*!
- * @brief This internal API gets the enable status of auxiliary interface.
- */
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         XBYTESIG DIOI2C6AXISTRACKINGBMI270::get_aux_interface(struct bmi2_aux_config *config, struct bmi2_dev *dev)
@@ -6083,13 +5926,13 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::get_gyro_gain_update_config(struct bmi2_gyro
 * --------------------------------------------------------------------------------------------------------------------*/
 XBYTESIG DIOI2C6AXISTRACKINGBMI270::get_aux_interface(struct bmi2_aux_config *config, struct bmi2_dev *dev)
 {
-    /* Variable to define error */
+    // Variable to define error
     XBYTESIG rslt;
 
-    /* Variable to store data */
+    // Variable to store data
     XBYTE reg_data;
 
-    /* Get the enable status of auxiliary interface */
+    // Get the enable status of auxiliary interface
     rslt = bmi2_get_regs(BMI2_IF_CONF_ADDR, &reg_data, 1, dev);
     if(rslt == BMI2_OK)
     {
@@ -6099,10 +5942,7 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::get_aux_interface(struct bmi2_aux_config *co
     return rslt;
 }
 
-/*!
- * @brief This internal API gets auxiliary configurations like manual/auto mode
- * FCU write command enable and read burst length for both data and manual mode.
- */
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         XBYTESIG DIOI2C6AXISTRACKINGBMI270::get_aux_interface_config(struct bmi2_aux_config *config, struct bmi2_dev *dev)
@@ -6117,31 +5957,31 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::get_aux_interface(struct bmi2_aux_config *co
 * --------------------------------------------------------------------------------------------------------------------*/
 XBYTESIG DIOI2C6AXISTRACKINGBMI270::get_aux_interface_config(struct bmi2_aux_config *config, struct bmi2_dev *dev)
 {
-    /* Variable to define error */
+    // Variable to define error
     XBYTESIG rslt;
 
-    /* Variable to store data */
+    // Variable to store data
     XBYTE reg_data[2] = { 0 };
 
     rslt = bmi2_get_regs(BMI2_AUX_DEV_ID_ADDR, reg_data, 2, dev);
     if(rslt == BMI2_OK)
     {
-        /* Get I2C address for auxiliary sensor */
+        // Get I2C address for auxiliary sensor
         config->i2c_device_addr = BMI2_GET_BITS(reg_data[0], BMI2_AUX_SET_I2C_ADDR);
 
-        /* Get the AUX IF to either manual or auto mode */
+        // Get the AUX IF to either manual or auto mode
         config->manual_en = BMI2_GET_BITS(reg_data[1], BMI2_AUX_MAN_MODE_EN);
 
-        /* Enables FCU write command on AUX IF for auxiliary sensors that need a trigger */
+        // Enables FCU write command on AUX IF for auxiliary sensors that need a trigger
         config->fcu_write_en = BMI2_GET_BITS(reg_data[1], BMI2_AUX_FCU_WR_EN);
 
-        /* Get the burst read length for manual mode */
+        // Get the burst read length for manual mode
         config->man_rd_burst = BMI2_GET_BITS(reg_data[1], BMI2_AUX_MAN_READ_BURST);
 
-        /* Get the burst read length for data mode */
+        // Get the burst read length for data mode
         config->aux_rd_burst = BMI2_GET_BIT_POS0(reg_data[1], BMI2_AUX_READ_BURST);
 
-        /* If data mode, get the read address of the auxiliary sensor from where data is to be read */
+        // If data mode, get the read address of the auxiliary sensor from where data is to be read
         if(!config->manual_en)
         {
             rslt = bmi2_get_regs(BMI2_AUX_RD_ADDR, &config->read_addr, 1, dev);
@@ -6151,10 +5991,7 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::get_aux_interface_config(struct bmi2_aux_con
     return rslt;
 }
 
-/*!
- * @brief This internal API gets read out offset and ODR of the auxiliary
- * sensor.
- */
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         XBYTESIG DIOI2C6AXISTRACKINGBMI270::get_aux_cfg(struct bmi2_aux_config *config, struct bmi2_dev *dev)
@@ -6169,29 +6006,26 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::get_aux_interface_config(struct bmi2_aux_con
 * --------------------------------------------------------------------------------------------------------------------*/
 XBYTESIG DIOI2C6AXISTRACKINGBMI270::get_aux_cfg(struct bmi2_aux_config *config, struct bmi2_dev *dev)
 {
-    /* Variable to define error */
+    // Variable to define error
     XBYTESIG rslt;
 
-    /* Variable to store data */
+    // Variable to store data
     XBYTE reg_data;
 
     rslt = bmi2_get_regs(BMI2_AUX_CONF_ADDR, &reg_data, 1, dev);
     if(rslt == BMI2_OK)
     {
-        /* Get read out offset */
+        // Get read out offset
         config->offset = BMI2_GET_BITS(reg_data, BMI2_AUX_OFFSET_READ_OUT);
 
-        /* Get ODR */
+        // Get ODR
         config->odr = BMI2_GET_BIT_POS0(reg_data, BMI2_AUX_ODR_EN);
     }
 
     return rslt;
 }
 
-/*!
- * @brief This internal API maps/un-maps feature interrupts to that of interrupt
- * pins.
- */
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         XBYTESIG DIOI2C6AXISTRACKINGBMI270::map_feat_int(XBYTE *reg_data_array, enum bmi2_hw_int_pin int_pin, XBYTE int_mask)
@@ -6207,42 +6041,42 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::get_aux_cfg(struct bmi2_aux_config *config, 
 * --------------------------------------------------------------------------------------------------------------------*/
 XBYTESIG DIOI2C6AXISTRACKINGBMI270::map_feat_int(XBYTE *reg_data_array, enum bmi2_hw_int_pin int_pin, XBYTE int_mask)
 {
-    /* Variable to define error */
+    // Variable to define error
     XBYTESIG rslt = BMI2_OK;
 
-    /* Check for NULL error */
+    // Check for NULL error
     if(reg_data_array != NULL)
     {
-        /* Check validity on interrupt pin selection */
+        // Check validity on interrupt pin selection
         if(int_pin < BMI2_INT_PIN_MAX)
         {
             switch (int_pin)
             {
                 case BMI2_INT_NONE:
 
-                    /* Un-Map the corresponding feature interrupt to interrupt pin 1 and 2 */
+                    // Un-Map the corresponding feature interrupt to interrupt pin 1 and 2
                     reg_data_array[0] &= ~(int_mask);
                     reg_data_array[1] &= ~(int_mask);
                     break;
                 case BMI2_INT1:
 
-                    /* Map the corresponding feature interrupt to interrupt pin 1 */
+                    // Map the corresponding feature interrupt to interrupt pin 1
                     reg_data_array[0] |= int_mask;
 
-                    /* Un-map the corresponding feature interrupt to interrupt pin 2 */
+                    // Un-map the corresponding feature interrupt to interrupt pin 2
                     reg_data_array[1] &= ~(int_mask);
                     break;
                 case BMI2_INT2:
 
-                    /* Map the corresponding feature interrupt to interrupt pin 2 */
+                    // Map the corresponding feature interrupt to interrupt pin 2
                     reg_data_array[1] |= int_mask;
 
-                    /* Un-map the corresponding feature interrupt to interrupt pin 1 */
+                    // Un-map the corresponding feature interrupt to interrupt pin 1
                     reg_data_array[0] &= ~(int_mask);
                     break;
                 case BMI2_INT_BOTH:
 
-                    /* Map the corresponding feature interrupt to interrupt pin 1 and 2 */
+                    // Map the corresponding feature interrupt to interrupt pin 1 and 2
                     reg_data_array[0] |= int_mask;
                     reg_data_array[1] |= int_mask;
                     break;
@@ -6252,7 +6086,7 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::map_feat_int(XBYTE *reg_data_array, enum bmi
         }
         else
         {
-            /* Return error if invalid pin selection */
+            // Return error if invalid pin selection
             rslt = BMI2_E_INVALID_INT_PIN;
         }
     }
@@ -6264,9 +6098,7 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::map_feat_int(XBYTE *reg_data_array, enum bmi
     return rslt;
 }
 
-/*!
- * @brief This internal API gets the accelerometer data from the register.
- */
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         XBYTESIG DIOI2C6AXISTRACKINGBMI270::get_accel_sensor_data(struct bmi2_sens_axes_data *data, XBYTE reg_addr, struct bmi2_dev *dev)
@@ -6282,29 +6114,27 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::map_feat_int(XBYTE *reg_data_array, enum bmi
 * --------------------------------------------------------------------------------------------------------------------*/
 XBYTESIG DIOI2C6AXISTRACKINGBMI270::get_accel_sensor_data(struct bmi2_sens_axes_data *data, XBYTE reg_addr, struct bmi2_dev *dev)
 {
-    /* Variable to define error */
+    // Variable to define error
     XBYTESIG rslt;
 
-    /* Array to define data stored in register */
+    // Array to define data stored in register
     XBYTE reg_data[BMI2_ACC_GYR_NUM_BYTES] = { 0 };
 
-    /* Read the sensor data */
+    // Read the sensor data
     rslt = bmi2_get_regs(reg_addr, reg_data, BMI2_ACC_GYR_NUM_BYTES, dev);
     if(rslt == BMI2_OK)
     {
-        /* Get accelerometer data from the register */
+        // Get accelerometer data from the register
         get_acc_gyr_data(data, reg_data);
 
-        /* Get the re-mapped accelerometer data */
+        // Get the re-mapped accelerometer data
         get_remapped_data(data, dev);
     }
 
     return rslt;
 }
 
-/*!
- * @brief This internal API gets the gyroscope data from the register.
- */
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         XBYTESIG DIOI2C6AXISTRACKINGBMI270::get_gyro_sensor_data(struct bmi2_sens_axes_data *data, XBYTE reg_addr, struct bmi2_dev *dev)
@@ -6320,23 +6150,23 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::get_accel_sensor_data(struct bmi2_sens_axes_
 * --------------------------------------------------------------------------------------------------------------------*/
 XBYTESIG DIOI2C6AXISTRACKINGBMI270::get_gyro_sensor_data(struct bmi2_sens_axes_data *data, XBYTE reg_addr, struct bmi2_dev *dev)
 {
-    /* Variable to define error */
+    // Variable to define error
     XBYTESIG rslt;
 
-    /* Array to define data stored in register */
+    // Array to define data stored in register
     XBYTE reg_data[BMI2_ACC_GYR_NUM_BYTES] = { 0 };
 
-    /* Read the sensor data */
+    // Read the sensor data
     rslt = bmi2_get_regs(reg_addr, reg_data, BMI2_ACC_GYR_NUM_BYTES, dev);
     if(rslt == BMI2_OK)
     {
-        /* Get gyroscope data from the register */
+        // Get gyroscope data from the register
         get_acc_gyr_data(data, reg_data);
 
-        /* Get the compensated gyroscope data */
+        // Get the compensated gyroscope data
         comp_gyro_cross_axis_sensitivity(data, dev);
 
-        /* Get the re-mapped gyroscope data */
+        // Get the re-mapped gyroscope data
         get_remapped_data(data, dev);
 
     }
@@ -6344,9 +6174,7 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::get_gyro_sensor_data(struct bmi2_sens_axes_d
     return rslt;
 }
 
-/*!
- * @brief This internal API gets the accelerometer/gyroscope data.
- */
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         void DIOI2C6AXISTRACKINGBMI270::get_acc_gyr_data(struct bmi2_sens_axes_data *data, const XBYTE *reg_data)
@@ -6359,40 +6187,38 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::get_gyro_sensor_data(struct bmi2_sens_axes_d
 * --------------------------------------------------------------------------------------------------------------------*/
 void DIOI2C6AXISTRACKINGBMI270::get_acc_gyr_data(struct bmi2_sens_axes_data *data, const XBYTE *reg_data)
 {
-    /* Variables to store msb value */
+    // Variables to store msb value
     XBYTE msb;
 
-    /* Variables to store lsb value */
+    // Variables to store lsb value
     XBYTE lsb;
 
-    /* Variables to store both msb and lsb value */
+    // Variables to store both msb and lsb value
     XWORD msb_lsb;
 
-    /* Variables to define index */
+    // Variables to define index
     XBYTE index = 0;
 
-    /* Read x-axis data */
+    // Read x-axis data
     lsb = reg_data[index++];
     msb = reg_data[index++];
     msb_lsb = ((XWORD) msb << 8) | (XWORD) lsb;
     data->x = (XWORDSIG) msb_lsb;
 
-    /* Read y-axis data */
+    // Read y-axis data
     lsb = reg_data[index++];
     msb = reg_data[index++];
     msb_lsb = ((XWORD) msb << 8) | (XWORD) lsb;
     data->y = (XWORDSIG) msb_lsb;
 
-    /* Read z-axis data */
+    // Read z-axis data
     lsb = reg_data[index++];
     msb = reg_data[index++];
     msb_lsb = ((XWORD) msb << 8) | (XWORD) lsb;
     data->z = (XWORDSIG) msb_lsb;
 }
 
-/*!
- * @brief This internal API gets the re-mapped accelerometer/gyroscope data.
- */
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         void DIOI2C6AXISTRACKINGBMI270::get_remapped_data(struct bmi2_sens_axes_data *data, const struct bmi2_dev *dev)
@@ -6405,17 +6231,17 @@ void DIOI2C6AXISTRACKINGBMI270::get_acc_gyr_data(struct bmi2_sens_axes_data *dat
 * --------------------------------------------------------------------------------------------------------------------*/
 void DIOI2C6AXISTRACKINGBMI270::get_remapped_data(struct bmi2_sens_axes_data *data, const struct bmi2_dev *dev)
 {
-    /* Array to defined the re-mapped sensor data */
+    // Array to defined the re-mapped sensor data
     XWORDSIG remap_data[3] = { 0 };
     XWORDSIG pos_multiplier = INT16_C(1);
     XWORDSIG neg_multiplier = INT16_C(-1);
 
-    /* Fill the array with the un-mapped sensor data */
+    // Fill the array with the un-mapped sensor data
     remap_data[0] = data->x;
     remap_data[1] = data->y;
     remap_data[2] = data->z;
 
-    /* Get the re-mapped x axis data */
+    // Get the re-mapped x axis data
     if(dev->remap.x_axis_sign == BMI2_POS_SIGN)
     {
         data->x = (XWORDSIG)(remap_data[dev->remap.x_axis] * pos_multiplier);
@@ -6425,7 +6251,7 @@ void DIOI2C6AXISTRACKINGBMI270::get_remapped_data(struct bmi2_sens_axes_data *da
         data->x = (XWORDSIG)(remap_data[dev->remap.x_axis] * neg_multiplier);
     }
 
-    /* Get the re-mapped y axis data */
+    // Get the re-mapped y axis data
     if(dev->remap.y_axis_sign == BMI2_POS_SIGN)
     {
         data->y = (XWORDSIG)(remap_data[dev->remap.y_axis] * pos_multiplier);
@@ -6435,7 +6261,7 @@ void DIOI2C6AXISTRACKINGBMI270::get_remapped_data(struct bmi2_sens_axes_data *da
         data->y = (XWORDSIG)(remap_data[dev->remap.y_axis] * neg_multiplier);
     }
 
-    /* Get the re-mapped z axis data */
+    // Get the re-mapped z axis data
     if(dev->remap.z_axis_sign == BMI2_POS_SIGN)
     {
         data->z = (XWORDSIG)(remap_data[dev->remap.z_axis] * pos_multiplier);
@@ -6446,10 +6272,7 @@ void DIOI2C6AXISTRACKINGBMI270::get_remapped_data(struct bmi2_sens_axes_data *da
     }
 }
 
-/*!
- * @brief This internal API reads the user-defined bytes of data from the given
- * register address of auxiliary sensor in manual mode.
- */
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         XBYTESIG DIOI2C6AXISTRACKINGBMI270::read_aux_data(XBYTE reg_addr, XBYTE *aux_data, XWORD len, XBYTE burst_len, struct bmi2_dev *dev)
@@ -6467,36 +6290,36 @@ void DIOI2C6AXISTRACKINGBMI270::get_remapped_data(struct bmi2_sens_axes_data *da
 * --------------------------------------------------------------------------------------------------------------------*/
 XBYTESIG DIOI2C6AXISTRACKINGBMI270::read_aux_data(XBYTE reg_addr, XBYTE *aux_data, XWORD len, XBYTE burst_len, struct bmi2_dev *dev)
 {
-    /* Variable to define error */
+    // Variable to define error
     XBYTESIG rslt = BMI2_OK;
 
-    /* Array to store the register data */
+    // Array to store the register data
     XBYTE reg_data[15] = { 0 };
 
-    /* Variable to define number of bytes to read */
+    // Variable to define number of bytes to read
     XWORD read_length = 0;
 
-    /* Variable to define loop */
+    // Variable to define loop
     XBYTE loop = 0;
 
-    /* Variable to define counts to get the correct array index */
+    // Variable to define counts to get the correct array index
     XBYTE count = 0;
 
-    /* Variable to define index for the array */
+    // Variable to define index for the array
     XBYTE idx = 0;
 
     while (len > 0)
     {
-        /* Set the read address if AUX is not busy */
+        // Set the read address if AUX is not busy
         rslt = set_if_aux_not_busy(BMI2_AUX_RD_ADDR, reg_addr, dev);
         if(rslt == BMI2_OK)
         {
-            /* Read data from bmi2 data register */
+            // Read data from bmi2 data register
             rslt = bmi2_get_regs(BMI2_AUX_X_LSB_ADDR, reg_data, (XWORD) burst_len, dev);
             bmi2_delay_us(1000, dev->intf_ptr);
             if(rslt == BMI2_OK)
             {
-                /* Get number of bytes to be read */
+                // Get number of bytes to be read
                 if(len < burst_len)
                 {
                     read_length = (XBYTE) len;
@@ -6506,7 +6329,7 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::read_aux_data(XBYTE reg_addr, XBYTE *aux_dat
                     read_length = burst_len;
                 }
 
-                /* Update array index and store the data */
+                // Update array index and store the data
                 for (loop = 0; loop < read_length; loop++)
                 {
                     idx = loop + count;
@@ -6515,25 +6338,20 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::read_aux_data(XBYTE reg_addr, XBYTE *aux_dat
             }
         }
 
-        /* Update address for the next read */
+        // Update address for the next read
         reg_addr += burst_len;
 
-        /* Update count for the array index */
+        // Update count for the array index
         count += burst_len;
 
-        /* Update no of bytes left to read */
+        // Update no of bytes left to read
         len -= read_length;
     }
 
     return rslt;
 }
 
-/*!
- * @brief This internal API writes AUX write address and the user-defined bytes
- * of data to the AUX sensor in manual mode.
- *
- * @note Change of BMI2_AUX_WR_ADDR is only allowed if AUX is not busy.
- */
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         XBYTESIG DIOI2C6AXISTRACKINGBMI270::write_aux_data(XBYTE reg_addr, XBYTE reg_data, struct bmi2_dev *dev)
@@ -6549,24 +6367,21 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::read_aux_data(XBYTE reg_addr, XBYTE *aux_dat
 * --------------------------------------------------------------------------------------------------------------------*/
 XBYTESIG DIOI2C6AXISTRACKINGBMI270::write_aux_data(XBYTE reg_addr, XBYTE reg_data, struct bmi2_dev *dev)
 {
-    /* Variable to define error */
+    // Variable to define error
     XBYTESIG rslt;
 
-    /* Write data to be written to the AUX sensor in bmi2 register */
+    // Write data to be written to the AUX sensor in bmi2 register
     rslt = bmi2_set_regs(BMI2_AUX_WR_DATA_ADDR, &reg_data, 1, dev);
     if(rslt == BMI2_OK)
     {
-        /* Write the AUX address where data is to be stored when AUX is not busy */
+        // Write the AUX address where data is to be stored when AUX is not busy
         rslt = set_if_aux_not_busy(BMI2_AUX_WR_ADDR, reg_addr, dev);
     }
 
     return rslt;
 }
 
-/*!
- * @brief This internal API reads the user-defined bytes of data from the given
- * register address of auxiliary sensor in data mode.
- */
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         XBYTESIG DIOI2C6AXISTRACKINGBMI270::read_aux_data_mode(XBYTE *aux_data, struct bmi2_dev *dev)
@@ -6581,26 +6396,26 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::write_aux_data(XBYTE reg_addr, XBYTE reg_dat
 * --------------------------------------------------------------------------------------------------------------------*/
 XBYTESIG DIOI2C6AXISTRACKINGBMI270::read_aux_data_mode(XBYTE *aux_data, struct bmi2_dev *dev)
 {
-    /* Variable to define error */
+    // Variable to define error
     XBYTESIG rslt;
 
-    /* Variables to define loop */
+    // Variables to define loop
     XBYTE count = 0;
 
-    /* Variables to define index */
+    // Variables to define index
     XBYTE index = 0;
 
-    /* Array to define data stored in register */
+    // Array to define data stored in register
     XBYTE reg_data[BMI2_AUX_NUM_BYTES] = { 0 };
 
-    /* Check if data mode */
+    // Check if data mode
     if(!dev->aux_man_en)
     {
-        /* Read the auxiliary sensor data */
+        // Read the auxiliary sensor data
         rslt = bmi2_get_regs(BMI2_AUX_X_LSB_ADDR, reg_data, BMI2_AUX_NUM_BYTES, dev);
         if(rslt == BMI2_OK)
         {
-            /* Get the 8 bytes of auxiliary data */
+            // Get the 8 bytes of auxiliary data
             do
             {
                 *(aux_data + count++) = *(reg_data + index++);
@@ -6615,10 +6430,7 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::read_aux_data_mode(XBYTE *aux_data, struct b
     return rslt;
 }
 
-/*!
- * @brief This internal API maps the actual burst read length with that of the
- * register value set by user.
- */
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         XBYTESIG DIOI2C6AXISTRACKINGBMI270::map_read_len(XBYTE *len, const struct bmi2_dev *dev)
@@ -6633,10 +6445,10 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::read_aux_data_mode(XBYTE *aux_data, struct b
 * --------------------------------------------------------------------------------------------------------------------*/
 XBYTESIG DIOI2C6AXISTRACKINGBMI270::map_read_len(XBYTE *len, const struct bmi2_dev *dev)
 {
-    /* Variable to define error */
+    // Variable to define error
     XBYTESIG rslt = BMI2_OK;
 
-    /* Get the burst read length against the values set by the user */
+    // Get the burst read length against the values set by the user
     switch (dev->aux_man_rd_burst_len)
     {
         case BMI2_AUX_READ_LEN_0:
@@ -6659,10 +6471,7 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::map_read_len(XBYTE *len, const struct bmi2_d
     return rslt;
 }
 
-/*!
- * @brief This internal API computes the number of bytes of accelerometer FIFO
- * data which is to be parsed in header-less mode.
- */
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         XBYTESIG DIOI2C6AXISTRACKINGBMI270::parse_fifo_accel_len(XWORD *start_idx, XWORD *len, const XWORD *acc_count, const struct bmi2_fifo_frame *fifo)
@@ -6679,48 +6488,47 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::map_read_len(XBYTE *len, const struct bmi2_d
 * --------------------------------------------------------------------------------------------------------------------*/
 XBYTESIG DIOI2C6AXISTRACKINGBMI270::parse_fifo_accel_len(XWORD *start_idx, XWORD *len, const XWORD *acc_count, const struct bmi2_fifo_frame *fifo)
 {
-    /* Variable to define error */
+    // Variable to define error
     XBYTESIG rslt = BMI2_OK;
 
-    /* Data start index */
+    // Data start index
     (*start_idx) = fifo->acc_byte_start_idx;
 
-    /* If only accelerometer is enabled */
+    // If only accelerometer is enabled
     if(fifo->data_enable == BMI2_FIFO_ACC_EN)
     {
-        /* Number of bytes to be read */
+        // Number of bytes to be read
         (*len) = (XWORD)((*acc_count) * BMI2_FIFO_ACC_LENGTH);
     }
-    /* If only accelerometer and auxiliary are enabled */
+    // If only accelerometer and auxiliary are enabled
     else if(fifo->data_enable == (BMI2_FIFO_ACC_EN | BMI2_FIFO_AUX_EN))
     {
-        /* Number of bytes to be read */
+        // Number of bytes to be read
         (*len) = (XWORD)((*acc_count) * BMI2_FIFO_ACC_AUX_LENGTH);
     }
-    /* If only accelerometer and gyroscope are enabled */
+    // If only accelerometer and gyroscope are enabled
     else if(fifo->data_enable == (BMI2_FIFO_ACC_EN | BMI2_FIFO_GYR_EN))
     {
-        /* Number of bytes to be read */
+        // Number of bytes to be read
         (*len) = (XWORD)((*acc_count) * BMI2_FIFO_ACC_GYR_LENGTH);
     }
-    /* If only accelerometer, gyroscope and auxiliary are enabled */
+    // If only accelerometer, gyroscope and auxiliary are enabled
     else if(fifo->data_enable == (BMI2_FIFO_ACC_EN | BMI2_FIFO_GYR_EN | BMI2_FIFO_AUX_EN))
     {
-        /* Number of bytes to be read */
+        // Number of bytes to be read
         (*len) = (XWORD)((*acc_count) * BMI2_FIFO_ALL_LENGTH);
     }
     else
     {
-        /* Move the data index to the last byte to mark completion when
-         * no sensors or sensors apart from accelerometer are enabled
-         */
+        // Move the data index to the last byte to mark completion when
+        // no sensors or sensors apart from accelerometer are enabled
         (*start_idx) = fifo->length;
 
-        /* FIFO is empty */
+        // FIFO is empty
         rslt = BMI2_W_FIFO_EMPTY;
     }
 
-    /* If more data is requested than available */
+    // If more data is requested than available
     if((*len) > fifo->length)
     {
         (*len) = fifo->length;
@@ -6729,10 +6537,7 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::parse_fifo_accel_len(XWORD *start_idx, XWORD
     return rslt;
 }
 
-/*!
- * @brief This internal API is used to parse the accelerometer data from the
- * FIFO in header mode.
- */
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         XBYTESIG DIOI2C6AXISTRACKINGBMI270::extract_accel_header_mode(struct bmi2_sens_axes_data *acc, XWORD *accel_length, struct bmi2_fifo_frame *fifo, const struct bmi2_dev *dev)
@@ -6749,80 +6554,80 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::parse_fifo_accel_len(XWORD *start_idx, XWORD
 * --------------------------------------------------------------------------------------------------------------------*/
 XBYTESIG DIOI2C6AXISTRACKINGBMI270::extract_accel_header_mode(struct bmi2_sens_axes_data *acc, XWORD *accel_length, struct bmi2_fifo_frame *fifo, const struct bmi2_dev *dev)
 {
-    /* Variable to define error */
+    // Variable to define error
     XBYTESIG rslt = BMI2_OK;
 
-    /* Variable to define header frame */
+    // Variable to define header frame
     XBYTE frame_header = 0;
 
-    /* Variable to index the data bytes */
+    // Variable to index the data bytes
     XWORD data_index;
 
-    /* Variable to index accelerometer frames */
+    // Variable to index accelerometer frames
     XWORD accel_index = 0;
 
-    /* Variable to indicate accelerometer frames read */
+    // Variable to indicate accelerometer frames read
     XWORD frame_to_read = *accel_length;
 
     for (data_index = fifo->acc_byte_start_idx; data_index < fifo->length;)
     {
-        /* Get frame header byte */
+        // Get frame header byte
         frame_header = fifo->data[data_index] & BMI2_FIFO_TAG_INTR_MASK;
 
-        /* Parse virtual header if S4S is enabled */
+        // Parse virtual header if S4S is enabled
         parse_if_virtual_header(&frame_header, &data_index, fifo);
 
-        /* Index shifted to next byte where data starts */
+        // Index shifted to next byte where data starts
         data_index++;
         switch (frame_header)
         {
-            /* If header defines accelerometer frame */
+            // If header defines accelerometer frame
             case BMI2_FIFO_HEADER_ACC_FRM:
             case BMI2_FIFO_HEADER_AUX_ACC_FRM:
             case BMI2_FIFO_HEADER_GYR_ACC_FRM:
             case BMI2_FIFO_HEADER_ALL_FRM:
 
-                /* Unpack from normal frames */
+                // Unpack from normal frames
                 rslt = unpack_accel_frame(acc, &data_index, &accel_index, frame_header, fifo, dev);
                 break;
 
-            /* If header defines only gyroscope frame */
+            // If header defines only gyroscope frame
             case BMI2_FIFO_HEADER_GYR_FRM:
                 rslt = move_next_frame(&data_index, fifo->gyr_frm_len, fifo);
                 break;
 
-            /* If header defines only auxiliary frame */
+            // If header defines only auxiliary frame
             case BMI2_FIFO_HEADER_AUX_FRM:
                 rslt = move_next_frame(&data_index, fifo->aux_frm_len, fifo);
                 break;
 
-            /* If header defines only auxiliary and gyroscope frame */
+            // If header defines only auxiliary and gyroscope frame
             case BMI2_FIFO_HEADER_AUX_GYR_FRM:
                 rslt = move_next_frame(&data_index, fifo->aux_gyr_frm_len, fifo);
                 break;
 
-            /* If header defines sensor time frame */
+            // If header defines sensor time frame
             case BMI2_FIFO_HEADER_SENS_TIME_FRM:
                 rslt = unpack_sensortime_frame(&data_index, fifo);
                 break;
 
-            /* If header defines skip frame */
+            // If header defines skip frame
             case BMI2_FIFO_HEADER_SKIP_FRM:
                 rslt = unpack_skipped_frame(&data_index, fifo);
                 break;
 
-            /* If header defines Input configuration frame */
+            // If header defines Input configuration frame
             case BMI2_FIFO_HEADER_INPUT_CFG_FRM:
                 rslt = move_next_frame(&data_index, BMI2_FIFO_INPUT_CFG_LENGTH, fifo);
                 break;
 
-            /* If header defines invalid frame or end of valid data */
+            // If header defines invalid frame or end of valid data
             case BMI2_FIFO_HEAD_OVER_READ_MSB:
 
-                /* Move the data index to the last byte to mark completion */
+                // Move the data index to the last byte to mark completion
                 data_index = fifo->length;
 
-                /* FIFO is empty */
+                // FIFO is empty
                 rslt = BMI2_W_FIFO_EMPTY;
                 break;
             case BMI2_FIFO_VIRT_ACT_RECOG_FRM:
@@ -6830,35 +6635,31 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::extract_accel_header_mode(struct bmi2_sens_a
                 break;
             default:
 
-                /* Move the data index to the last byte in case of invalid values */
+                // Move the data index to the last byte in case of invalid values
                 data_index = fifo->length;
 
-                /* FIFO is empty */
+                // FIFO is empty
                 rslt = BMI2_W_FIFO_EMPTY;
                 break;
         }
 
-        /* Break if Number of frames to be read is complete or FIFO is mpty */
+        // Break if Number of frames to be read is complete or FIFO is mpty
         if((frame_to_read == accel_index) || (rslt == BMI2_W_FIFO_EMPTY))
         {
             break;
         }
     }
 
-    /* Update the accelerometer frame index */
+    // Update the accelerometer frame index
     (*accel_length) = accel_index;
 
-    /* Update the accelerometer byte index */
+    // Update the accelerometer byte index
     fifo->acc_byte_start_idx = data_index;
 
     return rslt;
 }
 
-/*!
- * @brief This internal API is used to parse the accelerometer data from the
- * FIFO data in both header and header-less mode. It updates the current data
- * byte to be parsed.
- */
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         XBYTESIG DIOI2C6AXISTRACKINGBMI270::unpack_accel_frame(struct bmi2_sens_axes_data *acc, XWORD *idx, XWORD *acc_idx, XBYTE frame, const struct bmi2_fifo_frame *fifo, const struct bmi2_dev *dev)
@@ -6877,185 +6678,185 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::extract_accel_header_mode(struct bmi2_sens_a
 * --------------------------------------------------------------------------------------------------------------------*/
 XBYTESIG DIOI2C6AXISTRACKINGBMI270::unpack_accel_frame(struct bmi2_sens_axes_data *acc, XWORD *idx, XWORD *acc_idx, XBYTE frame, const struct bmi2_fifo_frame *fifo, const struct bmi2_dev *dev)
 {
-    /* Variable to define error */
+    // Variable to define error
     XBYTESIG rslt = BMI2_OK;
 
     switch (frame)
     {
-        /* If frame contains only accelerometer data */
+        // If frame contains only accelerometer data
         case BMI2_FIFO_HEADER_ACC_FRM:
         case BMI2_FIFO_HEAD_LESS_ACC_FRM:
 
-            /* Partially read, then skip the data */
+            // Partially read, then skip the data
             if(((*idx) + fifo->acc_frm_len) > fifo->length)
             {
-                /* Update the data index as complete*/
+                // Update the data index as complete
                 (*idx) = fifo->length;
 
-                /* FIFO is empty */
+                // FIFO is empty
                 rslt = BMI2_W_FIFO_EMPTY;
                 break;
             }
 
-            /* Get the accelerometer data */
+            // Get the accelerometer data
             unpack_accel_data(&acc[(*acc_idx)], *idx, fifo, dev);
 
-            /* Update data index */
+            // Update data index
             (*idx) = (*idx) + BMI2_FIFO_ACC_LENGTH;
 
-            /* Get virtual sensor time if S4S is enabled */
+            // Get virtual sensor time if S4S is enabled
             if(dev->sens_en_stat & BMI2_EXT_SENS_SEL)
             {
                 unpack_virt_sensor_time(&acc[(*acc_idx)], idx, fifo);
             }
 
-            /* Update accelerometer frame index */
+            // Update accelerometer frame index
             (*acc_idx)++;
 
-            /* More frames could be read */
+            // More frames could be read
             rslt = BMI2_W_PARTIAL_READ;
             break;
 
-        /* If frame contains accelerometer and gyroscope data */
+        // If frame contains accelerometer and gyroscope data
         case BMI2_FIFO_HEADER_GYR_ACC_FRM:
         case BMI2_FIFO_HEAD_LESS_GYR_ACC_FRM:
 
-            /* Partially read, then skip the data */
+            // Partially read, then skip the data
             if(((*idx) + fifo->acc_gyr_frm_len) > fifo->length)
             {
-                /* Move the data index to the last byte */
+                // Move the data index to the last byte
                 (*idx) = fifo->length;
 
-                /* FIFO is empty */
+                // FIFO is empty
                 rslt = BMI2_W_FIFO_EMPTY;
                 break;
             }
 
-            /* Get the accelerometer data */
+            // Get the accelerometer data
             unpack_accel_data(&acc[(*acc_idx)], ((*idx) + BMI2_FIFO_GYR_LENGTH), fifo, dev);
 
-            /* Update data index */
+            // Update data index
             (*idx) = (*idx) + BMI2_FIFO_ACC_GYR_LENGTH;
 
-            /* Get virtual sensor time if S4S is enabled */
+            // Get virtual sensor time if S4S is enabled
             if(dev->sens_en_stat & BMI2_EXT_SENS_SEL)
             {
                 unpack_virt_sensor_time(&acc[(*acc_idx)], idx, fifo);
             }
 
-            /* Update accelerometer frame index */
+            // Update accelerometer frame index
             (*acc_idx)++;
 
-            /* More frames could be read */
+            // More frames could be read
             rslt = BMI2_W_PARTIAL_READ;
             break;
 
-        /* If frame contains accelerometer and auxiliary data */
+        // If frame contains accelerometer and auxiliary data
         case BMI2_FIFO_HEADER_AUX_ACC_FRM:
         case BMI2_FIFO_HEAD_LESS_AUX_ACC_FRM:
 
-            /* Partially read, then skip the data */
+            // Partially read, then skip the data
             if(((*idx) + fifo->acc_aux_frm_len) > fifo->length)
             {
-                /* Move the data index to the last byte */
+                // Move the data index to the last byte
                 (*idx) = fifo->length;
 
-                /* FIFO is empty */
+                // FIFO is empty
                 rslt = BMI2_W_FIFO_EMPTY;
                 break;
             }
 
-            /* Get the accelerometer data */
+            // Get the accelerometer data
             unpack_accel_data(&acc[(*acc_idx)], ((*idx) + BMI2_FIFO_AUX_LENGTH), fifo, dev);
 
-            /* Update data index */
+            // Update data index
             (*idx) = (*idx) + BMI2_FIFO_ACC_AUX_LENGTH;
 
-            /* Get virtual sensor time if S4S is enabled */
+            // Get virtual sensor time if S4S is enabled
             if(dev->sens_en_stat & BMI2_EXT_SENS_SEL)
             {
                 unpack_virt_sensor_time(&acc[(*acc_idx)], idx, fifo);
             }
 
-            /* Update accelerometer frame index */
+            // Update accelerometer frame index
             (*acc_idx)++;
 
-            /* More frames could be read */
+            // More frames could be read
             rslt = BMI2_W_PARTIAL_READ;
             break;
 
-        /* If frame contains accelerometer, gyroscope and auxiliary data */
+        // If frame contains accelerometer, gyroscope and auxiliary data
         case BMI2_FIFO_HEADER_ALL_FRM:
         case BMI2_FIFO_HEAD_LESS_ALL_FRM:
 
-            /* Partially read, then skip the data*/
+            // Partially read, then skip the data
             if((*idx + fifo->all_frm_len) > fifo->length)
             {
-                /* Move the data index to the last byte */
+                // Move the data index to the last byte
                 (*idx) = fifo->length;
 
-                /* FIFO is empty */
+                // FIFO is empty
                 rslt = BMI2_W_FIFO_EMPTY;
                 break;
             }
 
-            /* Get the accelerometer data */
+            // Get the accelerometer data
             unpack_accel_data(&acc[(*acc_idx)], ((*idx) + BMI2_FIFO_GYR_AUX_LENGTH), fifo, dev);
 
-            /* Update data index */
+            // Update data index
             (*idx) = (*idx) + BMI2_FIFO_ALL_LENGTH;
 
-            /* Get virtual sensor time if S4S is enabled */
+            // Get virtual sensor time if S4S is enabled
             if(dev->sens_en_stat & BMI2_EXT_SENS_SEL)
             {
                 unpack_virt_sensor_time(&acc[(*acc_idx)], idx, fifo);
             }
 
-            /* Update accelerometer frame index */
+            // Update accelerometer frame index
             (*acc_idx)++;
 
-            /* More frames could be read */
+            // More frames could be read
             rslt = BMI2_W_PARTIAL_READ;
             break;
 
-        /* If frame contains gyroscope and auxiliary data */
+        // If frame contains gyroscope and auxiliary data
         case BMI2_FIFO_HEADER_AUX_GYR_FRM:
         case BMI2_FIFO_HEAD_LESS_GYR_AUX_FRM:
 
-            /* Update data index */
+            // Update data index
             (*idx) = (*idx) + fifo->aux_gyr_frm_len;
 
-            /* More frames could be read */
+            // More frames could be read
             rslt = BMI2_W_PARTIAL_READ;
             break;
 
-        /* If frame contains only auxiliary data */
+        // If frame contains only auxiliary data
         case BMI2_FIFO_HEADER_AUX_FRM:
         case BMI2_FIFO_HEAD_LESS_AUX_FRM:
 
-            /* Update data index */
+            // Update data index
             (*idx) = (*idx) + fifo->aux_frm_len;
 
-            /* More frames could be read */
+            // More frames could be read
             rslt = BMI2_W_PARTIAL_READ;
             break;
 
-        /* If frame contains only gyroscope data */
+        // If frame contains only gyroscope data
         case BMI2_FIFO_HEADER_GYR_FRM:
         case BMI2_FIFO_HEAD_LESS_GYR_FRM:
 
-            /* Update data index */
+            // Update data index
             (*idx) = (*idx) + fifo->gyr_frm_len;
 
-            /* More frames could be read */
+            // More frames could be read
             rslt = BMI2_W_PARTIAL_READ;
             break;
         default:
 
-            /* Move the data index to the last byte in case of invalid values */
+            // Move the data index to the last byte in case of invalid values
             (*idx) = fifo->length;
 
-            /* FIFO is empty */
+            // FIFO is empty
             rslt = BMI2_W_FIFO_EMPTY;
             break;
     }
@@ -7063,10 +6864,7 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::unpack_accel_frame(struct bmi2_sens_axes_dat
     return rslt;
 }
 
-/*!
- * @brief This internal API is used to parse accelerometer data from the
- * FIFO data.
- */
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         void DIOI2C6AXISTRACKINGBMI270::unpack_accel_data(struct bmi2_sens_axes_data *acc, XWORD data_start_index, const struct bmi2_fifo_frame *fifo, const struct bmi2_dev *dev)
@@ -7081,35 +6879,32 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::unpack_accel_frame(struct bmi2_sens_axes_dat
 * --------------------------------------------------------------------------------------------------------------------*/
 void DIOI2C6AXISTRACKINGBMI270::unpack_accel_data(struct bmi2_sens_axes_data *acc, XWORD data_start_index, const struct bmi2_fifo_frame *fifo, const struct bmi2_dev *dev)
 {
-    /* Variables to store LSB value */
+    // Variables to store LSB value
     XWORD data_lsb;
 
-    /* Variables to store MSB value */
+    // Variables to store MSB value
     XWORD data_msb;
 
-    /* Accelerometer raw x data */
+    // Accelerometer raw x data
     data_lsb = fifo->data[data_start_index++];
     data_msb = fifo->data[data_start_index++];
     acc->x = (XWORDSIG)((data_msb << 8) | data_lsb);
 
-    /* Accelerometer raw y data */
+    // Accelerometer raw y data
     data_lsb = fifo->data[data_start_index++];
     data_msb = fifo->data[data_start_index++];
     acc->y = (XWORDSIG)((data_msb << 8) | data_lsb);
 
-    /* Accelerometer raw z data */
+    // Accelerometer raw z data
     data_lsb = fifo->data[data_start_index++];
     data_msb = fifo->data[data_start_index++];
     acc->z = (XWORDSIG)((data_msb << 8) | data_lsb);
 
-    /* Get the re-mapped accelerometer data */
+    // Get the re-mapped accelerometer data
     get_remapped_data(acc, dev);
 }
 
-/*!
- * @brief This internal API computes the number of bytes of gyroscope FIFO data
- * which is to be parsed in header-less mode.
- */
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         XBYTESIG DIOI2C6AXISTRACKINGBMI270::parse_fifo_gyro_len(XWORD *start_idx, XWORD(*len), const XWORD *gyr_count, const struct bmi2_fifo_frame *fifo)
@@ -7126,48 +6921,47 @@ void DIOI2C6AXISTRACKINGBMI270::unpack_accel_data(struct bmi2_sens_axes_data *ac
 * --------------------------------------------------------------------------------------------------------------------*/
 XBYTESIG DIOI2C6AXISTRACKINGBMI270::parse_fifo_gyro_len(XWORD *start_idx, XWORD(*len), const XWORD *gyr_count, const struct bmi2_fifo_frame *fifo)
 {
-    /* Variable to define error */
+    // Variable to define error
     XBYTESIG rslt = BMI2_OK;
 
-    /* Data start index */
+    // Data start index
     (*start_idx) = fifo->gyr_byte_start_idx;
 
-    /* If only gyroscope is enabled */
+    // If only gyroscope is enabled
     if(fifo->data_enable == BMI2_FIFO_GYR_EN)
     {
-        /* Number of bytes to be read */
+        // Number of bytes to be read
         (*len) = (XWORD)((*gyr_count) * BMI2_FIFO_GYR_LENGTH);
     }
-    /* If only gyroscope and auxiliary are enabled */
+    // If only gyroscope and auxiliary are enabled
     else if(fifo->data_enable == (BMI2_FIFO_GYR_EN | BMI2_FIFO_AUX_EN))
     {
-        /* Number of bytes to be read */
+        // Number of bytes to be read
         (*len) = (XWORD)((*gyr_count) * BMI2_FIFO_GYR_AUX_LENGTH);
     }
-    /* If only accelerometer and gyroscope are enabled */
+    // If only accelerometer and gyroscope are enabled
     else if(fifo->data_enable == (BMI2_FIFO_ACC_EN | BMI2_FIFO_GYR_EN))
     {
-        /* Number of bytes to be read */
+        // Number of bytes to be read
         (*len) = (XWORD)((*gyr_count) * BMI2_FIFO_ACC_GYR_LENGTH);
     }
-    /* If only accelerometer, gyroscope and auxiliary are enabled */
+    // If only accelerometer, gyroscope and auxiliary are enabled
     else if(fifo->data_enable == (BMI2_FIFO_GYR_EN | BMI2_FIFO_AUX_EN | BMI2_FIFO_ACC_EN))
     {
-        /* Number of bytes to be read */
+        // Number of bytes to be read
         (*len) = (XWORD)((*gyr_count) * BMI2_FIFO_ALL_LENGTH);
     }
     else
     {
-        /* Move the data index to the last byte to mark completion when
-         * no sensors or sensors apart from gyroscope are enabled
-         */
+        // Move the data index to the last byte to mark completion when
+        // no sensors or sensors apart from gyroscope are enabled
         (*start_idx) = fifo->length;
 
-        /* FIFO is empty */
+        // FIFO is empty
         rslt = BMI2_W_FIFO_EMPTY;
     }
 
-    /* If more data is requested than available */
+    // If more data is requested than available
     if(((*len)) > fifo->length)
     {
         (*len) = fifo->length;
@@ -7176,10 +6970,7 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::parse_fifo_gyro_len(XWORD *start_idx, XWORD(
     return rslt;
 }
 
-/*!
- *  @brief This internal API is used to parse the gyroscope data from the
- *  FIFO data in header mode.
- */
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         XBYTESIG DIOI2C6AXISTRACKINGBMI270::extract_gyro_header_mode(struct bmi2_sens_axes_data *gyr, XWORD *gyro_length, struct bmi2_fifo_frame *fifo, const struct bmi2_dev *dev)
@@ -7196,80 +6987,80 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::parse_fifo_gyro_len(XWORD *start_idx, XWORD(
 * --------------------------------------------------------------------------------------------------------------------*/
 XBYTESIG DIOI2C6AXISTRACKINGBMI270::extract_gyro_header_mode(struct bmi2_sens_axes_data *gyr, XWORD *gyro_length, struct bmi2_fifo_frame *fifo, const struct bmi2_dev *dev)
 {
-    /* Variable to define error */
+    // Variable to define error
     XBYTESIG rslt = BMI2_OK;
 
-    /* Variable to define header frame */
+    // Variable to define header frame
     XBYTE frame_header = 0;
 
-    /* Variable to index the data bytes */
+    // Variable to index the data bytes
     XWORD data_index;
 
-    /* Variable to index gyroscope frames */
+    // Variable to index gyroscope frames
     XWORD gyro_index = 0;
 
-    /* Variable to indicate gyroscope frames read */
+    // Variable to indicate gyroscope frames read
     XWORD frame_to_read = (*gyro_length);
 
     for (data_index = fifo->gyr_byte_start_idx; data_index < fifo->length;)
     {
-        /* Get frame header byte */
+        // Get frame header byte
         frame_header = fifo->data[data_index] & BMI2_FIFO_TAG_INTR_MASK;
 
-        /* Parse virtual header if S4S is enabled */
+        // Parse virtual header if S4S is enabled
         parse_if_virtual_header(&frame_header, &data_index, fifo);
 
-        /* Index shifted to next byte where data starts */
+        // Index shifted to next byte where data starts
         data_index++;
         switch (frame_header)
         {
-            /* If header defines gyroscope frame */
+            // If header defines gyroscope frame
             case BMI2_FIFO_HEADER_GYR_FRM:
             case BMI2_FIFO_HEADER_GYR_ACC_FRM:
             case BMI2_FIFO_HEADER_AUX_GYR_FRM:
             case BMI2_FIFO_HEADER_ALL_FRM:
 
-                /* Unpack from normal frames */
+                // Unpack from normal frames
                 rslt = unpack_gyro_frame(gyr, &data_index, &gyro_index, frame_header, fifo, dev);
                 break;
 
-            /* If header defines only accelerometer frame */
+            // If header defines only accelerometer frame
             case BMI2_FIFO_HEADER_ACC_FRM:
                 rslt = move_next_frame(&data_index, fifo->acc_frm_len, fifo);
                 break;
 
-            /* If header defines only auxiliary frame */
+            // If header defines only auxiliary frame
             case BMI2_FIFO_HEADER_AUX_FRM:
                 rslt = move_next_frame(&data_index, fifo->aux_frm_len, fifo);
                 break;
 
-            /* If header defines only auxiliary and accelerometer frame */
+            // If header defines only auxiliary and accelerometer frame
             case BMI2_FIFO_HEADER_AUX_ACC_FRM:
                 rslt = move_next_frame(&data_index, fifo->acc_aux_frm_len, fifo);
                 break;
 
-            /* If header defines sensor time frame */
+            // If header defines sensor time frame
             case BMI2_FIFO_HEADER_SENS_TIME_FRM:
                 rslt = unpack_sensortime_frame(&data_index, fifo);
                 break;
 
-            /* If header defines skip frame */
+            // If header defines skip frame
             case BMI2_FIFO_HEADER_SKIP_FRM:
                 rslt = unpack_skipped_frame(&data_index, fifo);
                 break;
 
-            /* If header defines Input configuration frame */
+            // If header defines Input configuration frame
             case BMI2_FIFO_HEADER_INPUT_CFG_FRM:
                 rslt = move_next_frame(&data_index, BMI2_FIFO_INPUT_CFG_LENGTH, fifo);
                 break;
 
-            /* If header defines invalid frame or end of valid data */
+            // If header defines invalid frame or end of valid data
             case BMI2_FIFO_HEAD_OVER_READ_MSB:
 
-                /* Move the data index to the last byte */
+                // Move the data index to the last byte
                 data_index = fifo->length;
 
-                /* FIFO is empty */
+                // FIFO is empty
                 rslt = BMI2_W_FIFO_EMPTY;
                 break;
             case BMI2_FIFO_VIRT_ACT_RECOG_FRM:
@@ -7277,35 +7068,31 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::extract_gyro_header_mode(struct bmi2_sens_ax
                 break;
             default:
 
-                /* Move the data index to the last byte in case of invalid values */
+                // Move the data index to the last byte in case of invalid values
                 data_index = fifo->length;
 
-                /* FIFO is empty */
+                // FIFO is empty
                 rslt = BMI2_W_FIFO_EMPTY;
                 break;
         }
 
-        /* Break if number of frames to be read is complete or FIFO is empty */
+        // Break if number of frames to be read is complete or FIFO is empty
         if((frame_to_read == gyro_index) || (rslt == BMI2_W_FIFO_EMPTY))
         {
             break;
         }
     }
 
-    /* Update the gyroscope frame index */
+    // Update the gyroscope frame index
     (*gyro_length) = gyro_index;
 
-    /* Update the gyroscope byte index */
+    // Update the gyroscope byte index
     fifo->gyr_byte_start_idx = data_index;
 
     return rslt;
 }
 
-/*!
- * @brief This internal API is used to parse the gyroscope data from the FIFO
- * data in both header and header-less mode. It updates the current data byte to
- * be parsed.
- */
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         XBYTESIG DIOI2C6AXISTRACKINGBMI270::unpack_gyro_frame(struct bmi2_sens_axes_data *gyr, XWORD *idx, XWORD *gyr_idx, XBYTE frame, const struct bmi2_fifo_frame *fifo, const struct bmi2_dev *dev)
@@ -7324,185 +7111,185 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::extract_gyro_header_mode(struct bmi2_sens_ax
 * --------------------------------------------------------------------------------------------------------------------*/
 XBYTESIG DIOI2C6AXISTRACKINGBMI270::unpack_gyro_frame(struct bmi2_sens_axes_data *gyr, XWORD *idx, XWORD *gyr_idx, XBYTE frame, const struct bmi2_fifo_frame *fifo, const struct bmi2_dev *dev)
 {
-    /* Variable to define error */
+    // Variable to define error
     XBYTESIG rslt = BMI2_OK;
 
     switch (frame)
     {
-        /* If frame contains only gyroscope data */
+        // If frame contains only gyroscope data
         case BMI2_FIFO_HEADER_GYR_FRM:
         case BMI2_FIFO_HEAD_LESS_GYR_FRM:
 
-            /* Partially read, then skip the data */
+            // Partially read, then skip the data
             if(((*idx) + fifo->gyr_frm_len) > fifo->length)
             {
-                /* Update the data index as complete*/
+                // Update the data index as complete
                 (*idx) = fifo->length;
 
-                /* FIFO is empty */
+                // FIFO is empty
                 rslt = BMI2_W_FIFO_EMPTY;
                 break;
             }
 
-            /* Get the gyroscope data */
+            // Get the gyroscope data
             unpack_gyro_data(&gyr[(*gyr_idx)], *idx, fifo, dev);
 
-            /* Update data index */
+            // Update data index
             (*idx) = (*idx) + BMI2_FIFO_GYR_LENGTH;
 
-            /* Get virtual sensor time if S4S is enabled */
+            // Get virtual sensor time if S4S is enabled
             if(dev->sens_en_stat & BMI2_EXT_SENS_SEL)
             {
                 unpack_virt_sensor_time(&gyr[(*gyr_idx)], idx, fifo);
             }
 
-            /* Update gyroscope frame index */
+            // Update gyroscope frame index
             (*gyr_idx)++;
 
-            /* More frames could be read */
+            // More frames could be read
             rslt = BMI2_W_PARTIAL_READ;
             break;
 
-        /* If frame contains accelerometer and gyroscope data */
+        // If frame contains accelerometer and gyroscope data
         case BMI2_FIFO_HEADER_GYR_ACC_FRM:
         case BMI2_FIFO_HEAD_LESS_GYR_ACC_FRM:
 
-            /* Partially read, then skip the data */
+            // Partially read, then skip the data
             if(((*idx) + fifo->acc_gyr_frm_len) > fifo->length)
             {
-                /* Move the data index to the last byte */
+                // Move the data index to the last byte
                 (*idx) = fifo->length;
 
-                /* FIFO is empty */
+                // FIFO is empty
                 rslt = BMI2_W_FIFO_EMPTY;
                 break;
             }
 
-            /* Get the gyroscope data */
+            // Get the gyroscope data
             unpack_gyro_data(&gyr[(*gyr_idx)], (*idx), fifo, dev);
 
-            /* Update data index */
+            // Update data index
             (*idx) = (*idx) + BMI2_FIFO_ACC_GYR_LENGTH;
 
-            /* Get virtual sensor time if S4S is enabled */
+            // Get virtual sensor time if S4S is enabled
             if(dev->sens_en_stat & BMI2_EXT_SENS_SEL)
             {
                 unpack_virt_sensor_time(&gyr[(*gyr_idx)], idx, fifo);
             }
 
-            /* Update gyroscope frame index */
+            // Update gyroscope frame index
             (*gyr_idx)++;
 
-            /* More frames could be read */
+            // More frames could be read
             rslt = BMI2_W_PARTIAL_READ;
             break;
 
-        /* If frame contains gyroscope and auxiliary data */
+        // If frame contains gyroscope and auxiliary data
         case BMI2_FIFO_HEADER_AUX_GYR_FRM:
         case BMI2_FIFO_HEAD_LESS_GYR_AUX_FRM:
 
-            /* Partially read, then skip the data */
+            // Partially read, then skip the data
             if(((*idx) + fifo->aux_gyr_frm_len) > fifo->length)
             {
-                /* Move the data index to the last byte */
+                // Move the data index to the last byte
                 (*idx) = fifo->length;
 
-                /* FIFO is empty */
+                // FIFO is empty
                 rslt = BMI2_W_FIFO_EMPTY;
                 break;
             }
 
-            /* Get the gyroscope data */
+            // Get the gyroscope data
             unpack_gyro_data(&gyr[(*gyr_idx)], ((*idx) + BMI2_FIFO_AUX_LENGTH), fifo, dev);
 
-            /* Update data index */
+            // Update data index
             (*idx) = (*idx) + BMI2_FIFO_GYR_AUX_LENGTH;
 
-            /* Get virtual sensor time if S4S is enabled */
+            // Get virtual sensor time if S4S is enabled
             if(dev->sens_en_stat & BMI2_EXT_SENS_SEL)
             {
                 unpack_virt_sensor_time(&gyr[(*gyr_idx)], idx, fifo);
             }
 
-            /* Update gyroscope frame index */
+            // Update gyroscope frame index
             (*gyr_idx)++;
 
-            /* More frames could be read */
+            // More frames could be read
             rslt = BMI2_W_PARTIAL_READ;
             break;
 
-        /* If frame contains accelerometer, gyroscope and auxiliary data */
+        // If frame contains accelerometer, gyroscope and auxiliary data
         case BMI2_FIFO_HEADER_ALL_FRM:
         case BMI2_FIFO_HEAD_LESS_ALL_FRM:
 
-            /* Partially read, then skip the data*/
+            // Partially read, then skip the data
             if((*idx + fifo->all_frm_len) > fifo->length)
             {
-                /* Move the data index to the last byte */
+                // Move the data index to the last byte
                 (*idx) = fifo->length;
 
-                /* FIFO is empty */
+                // FIFO is empty
                 rslt = BMI2_W_FIFO_EMPTY;
                 break;
             }
 
-            /* Get the gyroscope data */
+            // Get the gyroscope data
             unpack_gyro_data(&gyr[(*gyr_idx)], ((*idx) + BMI2_FIFO_AUX_LENGTH), fifo, dev);
 
-            /* Update data index */
+            // Update data index
             (*idx) = (*idx) + BMI2_FIFO_ALL_LENGTH;
 
-            /* Get virtual sensor time if S4S is enabled */
+            // Get virtual sensor time if S4S is enabled
             if(dev->sens_en_stat & BMI2_EXT_SENS_SEL)
             {
                 unpack_virt_sensor_time(&gyr[(*gyr_idx)], idx, fifo);
             }
 
-            /* Update gyroscope frame index */
+            // Update gyroscope frame index
             (*gyr_idx)++;
 
-            /* More frames could be read */
+            // More frames could be read
             rslt = BMI2_W_PARTIAL_READ;
             break;
 
-        /* If frame contains accelerometer and auxiliary data */
+        // If frame contains accelerometer and auxiliary data
         case BMI2_FIFO_HEADER_AUX_ACC_FRM:
         case BMI2_FIFO_HEAD_LESS_AUX_ACC_FRM:
 
-            /* Update data index */
+            // Update data index
             (*idx) = (*idx) + fifo->acc_aux_frm_len;
 
-            /* More frames could be read */
+            // More frames could be read
             rslt = BMI2_W_PARTIAL_READ;
             break;
 
-        /* If frame contains only auxiliary data */
+        // If frame contains only auxiliary data
         case BMI2_FIFO_HEADER_AUX_FRM:
         case BMI2_FIFO_HEAD_LESS_AUX_FRM:
 
-            /* Update data index */
+            // Update data index
             (*idx) = (*idx) + fifo->aux_frm_len;
 
-            /* More frames could be read */
+            // More frames could be read
             rslt = BMI2_W_PARTIAL_READ;
             break;
 
-        /* If frame contains only accelerometer data */
+        // If frame contains only accelerometer data
         case BMI2_FIFO_HEADER_ACC_FRM:
         case BMI2_FIFO_HEAD_LESS_ACC_FRM:
 
-            /* Update data index */
+            // Update data index
             (*idx) = (*idx) + fifo->acc_frm_len;
 
-            /* More frames could be read */
+            // More frames could be read
             rslt = BMI2_W_PARTIAL_READ;
             break;
         default:
 
-            /* Move the data index to the last byte in case of invalid values */
+            // Move the data index to the last byte in case of invalid values
             (*idx) = fifo->length;
 
-            /* FIFO is empty */
+            // FIFO is empty
             rslt = BMI2_W_FIFO_EMPTY;
             break;
     }
@@ -7510,9 +7297,7 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::unpack_gyro_frame(struct bmi2_sens_axes_data
     return rslt;
 }
 
-/*!
- * @brief This internal API is used to parse gyroscope data from the FIFO data.
- */
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         void DIOI2C6AXISTRACKINGBMI270::unpack_gyro_data(struct bmi2_sens_axes_data *gyr, XWORD data_start_index, const struct bmi2_fifo_frame *fifo, const struct bmi2_dev *dev)
@@ -7527,38 +7312,35 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::unpack_gyro_frame(struct bmi2_sens_axes_data
 * --------------------------------------------------------------------------------------------------------------------*/
 void DIOI2C6AXISTRACKINGBMI270::unpack_gyro_data(struct bmi2_sens_axes_data *gyr, XWORD data_start_index, const struct bmi2_fifo_frame *fifo, const struct bmi2_dev *dev)
 {
-    /* Variables to store LSB value */
+    // Variables to store LSB value
     XWORD data_lsb;
 
-    /* Variables to store MSB value */
+    // Variables to store MSB value
     XWORD data_msb;
 
-    /* Gyroscope raw x data */
+    // Gyroscope raw x data
     data_lsb = fifo->data[data_start_index++];
     data_msb = fifo->data[data_start_index++];
     gyr->x = (XWORDSIG)((data_msb << 8) | data_lsb);
 
-    /* Gyroscope raw y data */
+    // Gyroscope raw y data
     data_lsb = fifo->data[data_start_index++];
     data_msb = fifo->data[data_start_index++];
     gyr->y = (XWORDSIG)((data_msb << 8) | data_lsb);
 
-    /* Gyroscope raw z data */
+    // Gyroscope raw z data
     data_lsb = fifo->data[data_start_index++];
     data_msb = fifo->data[data_start_index++];
     gyr->z = (XWORDSIG)((data_msb << 8) | data_lsb);
 
-    /* Get the compensated gyroscope data */
+    // Get the compensated gyroscope data
     comp_gyro_cross_axis_sensitivity(gyr, dev);
 
-    /* Get the re-mapped gyroscope data */
+    // Get the re-mapped gyroscope data
     get_remapped_data(gyr, dev);
 }
 
-/*!
- * @brief This API computes the number of bytes of auxiliary FIFO data which is
- * to be parsed in header-less mode.
- */
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         XBYTESIG DIOI2C6AXISTRACKINGBMI270::parse_fifo_aux_len(XWORD *start_idx, XWORD(*len), const XWORD *aux_count, const struct bmi2_fifo_frame *fifo)
@@ -7575,48 +7357,47 @@ void DIOI2C6AXISTRACKINGBMI270::unpack_gyro_data(struct bmi2_sens_axes_data *gyr
 * --------------------------------------------------------------------------------------------------------------------*/
 XBYTESIG DIOI2C6AXISTRACKINGBMI270::parse_fifo_aux_len(XWORD *start_idx, XWORD(*len), const XWORD *aux_count, const struct bmi2_fifo_frame *fifo)
 {
-    /* Variable to define error */
+    // Variable to define error
     XBYTESIG rslt = BMI2_OK;
 
-    /* Data start index */
+    // Data start index
     *start_idx = fifo->aux_byte_start_idx;
 
-    /* If only auxiliary is enabled */
+    // If only auxiliary is enabled
     if(fifo->data_enable == BMI2_FIFO_AUX_EN)
     {
-        /* Number of bytes to be read */
+        // Number of bytes to be read
         (*len) = (XWORD)((*aux_count) * BMI2_FIFO_AUX_LENGTH);
     }
-    /* If only accelerometer and auxiliary are enabled */
+    // If only accelerometer and auxiliary are enabled
     else if(fifo->data_enable == (BMI2_FIFO_AUX_EN | BMI2_FIFO_ACC_EN))
     {
-        /* Number of bytes to be read */
+        // Number of bytes to be read
         (*len) = (XWORD)((*aux_count) * BMI2_FIFO_ACC_AUX_LENGTH);
     }
-    /* If only accelerometer and gyroscope are enabled */
+    // If only accelerometer and gyroscope are enabled
     else if(fifo->data_enable == (BMI2_FIFO_AUX_EN | BMI2_FIFO_GYR_EN))
     {
-        /* Number of bytes to be read */
+        // Number of bytes to be read
         (*len) = (XWORD)((*aux_count) * BMI2_FIFO_GYR_AUX_LENGTH);
     }
-    /* If only accelerometer, gyroscope and auxiliary are enabled */
+    // If only accelerometer, gyroscope and auxiliary are enabled
     else if(fifo->data_enable == (BMI2_FIFO_AUX_EN | BMI2_FIFO_GYR_EN | BMI2_FIFO_ACC_EN))
     {
-        /* Number of bytes to be read */
+        // Number of bytes to be read
         (*len) = (XWORD)((*aux_count) * BMI2_FIFO_ALL_LENGTH);
     }
     else
     {
-        /* Move the data index to the last byte to mark completion when
-         * no sensors or sensors apart from gyroscope are enabled
-         */
+        // Move the data index to the last byte to mark completion when
+        // no sensors or sensors apart from gyroscope are enabled
         (*start_idx) = fifo->length;
 
-        /* FIFO is empty */
+        // FIFO is empty
         rslt = BMI2_W_FIFO_EMPTY;
     }
 
-    /* If more data is requested than available */
+    // If more data is requested than available
     if(((*len)) > fifo->length)
     {
         (*len) = fifo->length;
@@ -7625,10 +7406,7 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::parse_fifo_aux_len(XWORD *start_idx, XWORD(*
     return rslt;
 }
 
-/*!
- * @brief This API is used to parse the auxiliary data from the FIFO data in
- * header mode.
- */
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         XBYTESIG DIOI2C6AXISTRACKINGBMI270::extract_aux_header_mode(struct bmi2_aux_fifo_data *aux, XWORD *aux_len, struct bmi2_fifo_frame *fifo, const struct bmi2_dev *dev)
@@ -7645,80 +7423,80 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::parse_fifo_aux_len(XWORD *start_idx, XWORD(*
 * --------------------------------------------------------------------------------------------------------------------*/
 XBYTESIG DIOI2C6AXISTRACKINGBMI270::extract_aux_header_mode(struct bmi2_aux_fifo_data *aux, XWORD *aux_len, struct bmi2_fifo_frame *fifo, const struct bmi2_dev *dev)
 {
-    /* Variable to define error */
+    // Variable to define error
     XBYTESIG rslt = BMI2_OK;
 
-    /* Variable to define header frame */
+    // Variable to define header frame
     XBYTE frame_header = 0;
 
-    /* Variable to index the data bytes */
+    // Variable to index the data bytes
     XWORD data_index;
 
-    /* Variable to index gyroscope frames */
+    // Variable to index gyroscope frames
     XWORD aux_index = 0;
 
-    /* Variable to indicate auxiliary frames read */
+    // Variable to indicate auxiliary frames read
     XWORD frame_to_read = *aux_len;
 
     for (data_index = fifo->aux_byte_start_idx; data_index < fifo->length;)
     {
-        /* Get frame header byte */
+        // Get frame header byte
         frame_header = fifo->data[data_index] & BMI2_FIFO_TAG_INTR_MASK;
 
-        /* Parse virtual header if S4S is enabled */
+        // Parse virtual header if S4S is enabled
         parse_if_virtual_header(&frame_header, &data_index, fifo);
 
-        /* Index shifted to next byte where data starts */
+        // Index shifted to next byte where data starts
         data_index++;
         switch (frame_header)
         {
-            /* If header defines auxiliary frame */
+            // If header defines auxiliary frame
             case BMI2_FIFO_HEADER_AUX_FRM:
             case BMI2_FIFO_HEADER_AUX_ACC_FRM:
             case BMI2_FIFO_HEADER_AUX_GYR_FRM:
             case BMI2_FIFO_HEADER_ALL_FRM:
 
-                /* Unpack from normal frames */
+                // Unpack from normal frames
                 rslt = unpack_aux_frame(aux, &data_index, &aux_index, frame_header, fifo, dev);
                 break;
 
-            /* If header defines only accelerometer frame */
+            // If header defines only accelerometer frame
             case BMI2_FIFO_HEADER_ACC_FRM:
                 rslt = move_next_frame(&data_index, fifo->acc_frm_len, fifo);
                 break;
 
-            /* If header defines only gyroscope frame */
+            // If header defines only gyroscope frame
             case BMI2_FIFO_HEADER_GYR_FRM:
                 rslt = move_next_frame(&data_index, fifo->gyr_frm_len, fifo);
                 break;
 
-            /* If header defines only gyroscope and accelerometer frame */
+            // If header defines only gyroscope and accelerometer frame
             case BMI2_FIFO_HEADER_GYR_ACC_FRM:
                 rslt = move_next_frame(&data_index, fifo->acc_gyr_frm_len, fifo);
                 break;
 
-            /* If header defines sensor time frame */
+            // If header defines sensor time frame
             case BMI2_FIFO_HEADER_SENS_TIME_FRM:
                 rslt = unpack_sensortime_frame(&data_index, fifo);
                 break;
 
-            /* If header defines skip frame */
+            // If header defines skip frame
             case BMI2_FIFO_HEADER_SKIP_FRM:
                 rslt = unpack_skipped_frame(&data_index, fifo);
                 break;
 
-            /* If header defines Input configuration frame */
+            // If header defines Input configuration frame
             case BMI2_FIFO_HEADER_INPUT_CFG_FRM:
                 rslt = move_next_frame(&data_index, BMI2_FIFO_INPUT_CFG_LENGTH, fifo);
                 break;
 
-            /* If header defines invalid frame or end of valid data */
+            // If header defines invalid frame or end of valid data
             case BMI2_FIFO_HEAD_OVER_READ_MSB:
 
-                /* Move the data index to the last byte */
+                // Move the data index to the last byte
                 data_index = fifo->length;
 
-                /* FIFO is empty */
+                // FIFO is empty
                 rslt = BMI2_W_FIFO_EMPTY;
                 break;
             case BMI2_FIFO_VIRT_ACT_RECOG_FRM:
@@ -7726,39 +7504,33 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::extract_aux_header_mode(struct bmi2_aux_fifo
                 break;
             default:
 
-                /* Move the data index to the last byte in case
-                 * of invalid values
-                 */
+                // Move the data index to the last byte in case
+                // of invalid values
                 data_index = fifo->length;
 
-                /* FIFO is empty */
+                // FIFO is empty
                 rslt = BMI2_W_FIFO_EMPTY;
                 break;
         }
 
-        /* Break if number of frames to be read is complete or FIFO is
-         * empty
-         */
+        // Break if number of frames to be read is complete or FIFO is
+        // empty
         if((frame_to_read == aux_index) || (rslt == BMI2_W_FIFO_EMPTY))
         {
             break;
         }
     }
 
-    /* Update the gyroscope frame index */
+    // Update the gyroscope frame index
     (*aux_len) = aux_index;
 
-    /* Update the gyroscope byte index */
+    // Update the gyroscope byte index
     fifo->aux_byte_start_idx = data_index;
 
     return rslt;
 }
 
-/*!
- * @brief This API is used to parse the auxiliary frame from the FIFO data in
- * both header mode and header-less mode and update the data_index value which
- * is used to store the index of the current data byte which is parsed.
- */
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         XBYTESIG DIOI2C6AXISTRACKINGBMI270::unpack_aux_frame(struct bmi2_aux_fifo_data *aux, XWORD *idx, XWORD *aux_idx, XBYTE frame, const struct bmi2_fifo_frame *fifo, const struct bmi2_dev *dev)
@@ -7777,187 +7549,186 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::extract_aux_header_mode(struct bmi2_aux_fifo
 * --------------------------------------------------------------------------------------------------------------------*/
 XBYTESIG DIOI2C6AXISTRACKINGBMI270::unpack_aux_frame(struct bmi2_aux_fifo_data *aux, XWORD *idx, XWORD *aux_idx, XBYTE frame, const struct bmi2_fifo_frame *fifo, const struct bmi2_dev *dev)
 {
-    /* Variable to define error */
+    // Variable to define error
     XBYTESIG rslt = BMI2_OK;
 
     switch (frame)
     {
-        /* If frame contains only auxiliary data */
+        // If frame contains only auxiliary data
         case BMI2_FIFO_HEADER_AUX_FRM:
         case BMI2_FIFO_HEAD_LESS_AUX_FRM:
 
-            /* Partially read, then skip the data */
+            // Partially read, then skip the data
             if(((*idx) + fifo->aux_frm_len) > fifo->length)
             {
-                /* Update the data index as complete*/
+                // Update the data index as complete
                 (*idx) = fifo->length;
 
-                /* FIFO is empty */
+                // FIFO is empty
                 rslt = BMI2_W_FIFO_EMPTY;
                 break;
             }
 
-            /* Get the auxiliary data */
+            // Get the auxiliary data
             unpack_aux_data(&aux[(*aux_idx)], (*idx), fifo);
 
-            /* Update data index */
+            // Update data index
             (*idx) = (*idx) + BMI2_FIFO_AUX_LENGTH;
 
-            /* Get virtual sensor time if S4S is enabled */
+            // Get virtual sensor time if S4S is enabled
             if(dev->sens_en_stat & BMI2_EXT_SENS_SEL)
             {
                 unpack_virt_aux_sensor_time(&aux[(*aux_idx)], idx, fifo);
             }
 
-            /* Update auxiliary frame index */
+            // Update auxiliary frame index
             (*aux_idx)++;
 
-            /* More frames could be read */
+            // More frames could be read
             rslt = BMI2_W_PARTIAL_READ;
             break;
 
-        /* If frame contains accelerometer and auxiliary data */
+        // If frame contains accelerometer and auxiliary data
         case BMI2_FIFO_HEADER_AUX_ACC_FRM:
         case BMI2_FIFO_HEAD_LESS_AUX_ACC_FRM:
 
-            /* Partially read, then skip the data */
+            // Partially read, then skip the data
             if(((*idx) + fifo->acc_aux_frm_len) > fifo->length)
             {
-                /* Move the data index to the last byte */
+                // Move the data index to the last byte
                 (*idx) = fifo->length;
 
-                /* FIFO is empty */
+                // FIFO is empty
                 rslt = BMI2_W_FIFO_EMPTY;
                 break;
             }
 
-            /* Get the auxiliary data */
+            // Get the auxiliary data
             unpack_aux_data(&aux[(*aux_idx)], (*idx), fifo);
 
-            /* Update data index */
+            // Update data index
             (*idx) = (*idx) + BMI2_FIFO_ACC_AUX_LENGTH;
 
-            /* Get virtual sensor time if S4S is enabled */
+            // Get virtual sensor time if S4S is enabled
             if(dev->sens_en_stat & BMI2_EXT_SENS_SEL)
             {
                 unpack_virt_aux_sensor_time(&aux[(*aux_idx)], idx, fifo);
             }
 
-            /* Update auxiliary frame index */
+            // Update auxiliary frame index
             (*aux_idx)++;
 
-            /* More frames could be read */
+            // More frames could be read
             rslt = BMI2_W_PARTIAL_READ;
             break;
 
-        /* If frame contains gyroscope and auxiliary data */
+        // If frame contains gyroscope and auxiliary data
         case BMI2_FIFO_HEADER_AUX_GYR_FRM:
         case BMI2_FIFO_HEAD_LESS_GYR_AUX_FRM:
 
-            /* Partially read, then skip the data */
+            // Partially read, then skip the data
             if(((*idx) + fifo->aux_gyr_frm_len) > fifo->length)
             {
-                /* Move the data index to the last byte */
+                // Move the data index to the last byte
                 (*idx) = fifo->length;
 
-                /* FIFO is empty */
+                // FIFO is empty
                 rslt = BMI2_W_FIFO_EMPTY;
                 break;
             }
 
-            /* Get the auxiliary data */
+            // Get the auxiliary data
             unpack_aux_data(&aux[(*aux_idx)], (*idx), fifo);
 
-            /* Update data index */
+            // Update data index
             (*idx) = (*idx) + BMI2_FIFO_GYR_AUX_LENGTH;
 
-            /* Get virtual sensor time if S4S is enabled */
+            // Get virtual sensor time if S4S is enabled
             if(dev->sens_en_stat & BMI2_EXT_SENS_SEL)
             {
                 unpack_virt_aux_sensor_time(&aux[(*aux_idx)], idx, fifo);
             }
 
-            /* Update auxiliary frame index */
+            // Update auxiliary frame index
             (*aux_idx)++;
 
-            /* More frames could be read */
+            // More frames could be read
             rslt = BMI2_W_PARTIAL_READ;
             break;
 
-        /* If frame contains accelerometer, gyroscope and auxiliary data */
+        // If frame contains accelerometer, gyroscope and auxiliary data
         case BMI2_FIFO_HEADER_ALL_FRM:
         case BMI2_FIFO_HEAD_LESS_ALL_FRM:
 
-            /* Partially read, then skip the data */
+            // Partially read, then skip the data
             if((*idx + fifo->all_frm_len) > fifo->length)
             {
-                /* Move the data index to the last byte */
+                // Move the data index to the last byte
                 (*idx) = fifo->length;
 
-                /* FIFO is empty */
+                // FIFO is empty
                 rslt = BMI2_W_FIFO_EMPTY;
                 break;
             }
 
-            /* Get the auxiliary data */
+            // Get the auxiliary data
             unpack_aux_data(&aux[(*aux_idx)], (*idx), fifo);
 
-            /* Update data index */
+            // Update data index
             (*idx) = (*idx) + BMI2_FIFO_ALL_LENGTH;
 
-            /* Get virtual sensor time if S4S is enabled */
+            // Get virtual sensor time if S4S is enabled
             if(dev->sens_en_stat & BMI2_EXT_SENS_SEL)
             {
                 unpack_virt_aux_sensor_time(&aux[(*aux_idx)], idx, fifo);
             }
 
-            /* Update auxiliary frame index */
+            // Update auxiliary frame index
             (*aux_idx)++;
 
-            /* More frames could be read */
+            // More frames could be read
             rslt = BMI2_W_PARTIAL_READ;
             break;
 
-        /* If frame contains only accelerometer data */
+        // If frame contains only accelerometer data
         case BMI2_FIFO_HEADER_ACC_FRM:
         case BMI2_FIFO_HEAD_LESS_ACC_FRM:
 
-            /* Update data index */
+            // Update data index
             (*idx) = (*idx) + fifo->acc_frm_len;
 
-            /* More frames could be read */
+            // More frames could be read
             rslt = BMI2_W_PARTIAL_READ;
             break;
 
-        /* If frame contains only gyroscope data */
+        // If frame contains only gyroscope data
         case BMI2_FIFO_HEADER_GYR_FRM:
         case BMI2_FIFO_HEAD_LESS_GYR_FRM:
 
-            /* Update data index */
+            // Update data index
             (*idx) = (*idx) + fifo->gyr_frm_len;
 
-            /* More frames could be read */
+            // More frames could be read
             rslt = BMI2_W_PARTIAL_READ;
             break;
 
-        /* If frame contains accelerometer and gyroscope data */
+        // If frame contains accelerometer and gyroscope data
         case BMI2_FIFO_HEADER_GYR_ACC_FRM:
         case BMI2_FIFO_HEAD_LESS_GYR_ACC_FRM:
 
-            /* Update data index */
+            // Update data index
             (*idx) = (*idx) + fifo->acc_gyr_frm_len;
 
-            /* More frames could be read */
+            // More frames could be read
             rslt = BMI2_W_PARTIAL_READ;
             break;
         default:
 
-            /* Move the data index to the last byte in case of
-             * invalid values
-             */
+            // Move the data index to the last byte in case of
+            // invalid values
             (*idx) = fifo->length;
 
-            /* FIFO is empty */
+            // FIFO is empty
             rslt = BMI2_W_FIFO_EMPTY;
             break;
     }
@@ -7965,9 +7736,7 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::unpack_aux_frame(struct bmi2_aux_fifo_data *
     return rslt;
 }
 
-/*!
- * @brief This internal API is used to parse auxiliary data from the FIFO data.
- */
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         void DIOI2C6AXISTRACKINGBMI270::unpack_aux_data(struct bmi2_aux_fifo_data *aux, XWORD data_start_index, const struct bmi2_fifo_frame *fifo)
@@ -7981,19 +7750,17 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::unpack_aux_frame(struct bmi2_aux_fifo_data *
 * --------------------------------------------------------------------------------------------------------------------*/
 void DIOI2C6AXISTRACKINGBMI270::unpack_aux_data(struct bmi2_aux_fifo_data *aux, XWORD data_start_index, const struct bmi2_fifo_frame *fifo)
 {
-    /* Variables to store index */
+    // Variables to store index
     XWORD idx = 0;
 
-    /* Get auxiliary data */
+    // Get auxiliary data
     for (; idx < 8; idx++)
     {
         aux->data[idx] = fifo->data[data_start_index++];
     }
 }
 
-/*!
- * @brief This internal API parses virtual frame header from the FIFO data.
- */
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         void DIOI2C6AXISTRACKINGBMI270::parse_if_virtual_header(XBYTE *frame_header, XWORD *data_index, const struct bmi2_fifo_frame *fifo)
@@ -8007,54 +7774,55 @@ void DIOI2C6AXISTRACKINGBMI270::unpack_aux_data(struct bmi2_aux_fifo_data *aux, 
 * --------------------------------------------------------------------------------------------------------------------*/
 void DIOI2C6AXISTRACKINGBMI270::parse_if_virtual_header(XBYTE *frame_header, XWORD *data_index, const struct bmi2_fifo_frame *fifo)
 {
-    /* Variable to extract virtual header byte */
+    // Variable to extract virtual header byte
     XBYTE virtual_header_mode;
 
-    /* Extract virtual header mode from the frame header */
+    // Extract virtual header mode from the frame header
     virtual_header_mode = BMI2_GET_BITS(*frame_header, BMI2_FIFO_VIRT_FRM_MODE);
 
-    /* If the extracted header byte is a virtual header */
+    // If the extracted header byte is a virtual header
     if(virtual_header_mode == BMI2_FIFO_VIRT_FRM_MODE)
     {
-        /* If frame header is not activity recognition header */
+        // If frame header is not activity recognition header
         if(*frame_header != 0xC8)
         {
-            /* Index shifted to next byte where sensor frame is present */
+            // Index shifted to next byte where sensor frame is present
             (*data_index) = (*data_index) + 1;
 
-            /* Get the sensor frame header */
+            // Get the sensor frame header
             *frame_header = fifo->data[*data_index] & BMI2_FIFO_TAG_INTR_MASK;
         }
     }
 }
 
-/*!
- * @brief This internal API gets sensor time from the accelerometer and
- * gyroscope virtual frames and updates in the data structure.
- */
+
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @fn         void DIOI2C6AXISTRACKINGBMI270::unpack_virt_sensor_time(struct bmi2_sens_axes_data *sens, XWORD *idx, const struct bmi2_fifo_frame *fifo)
+* @brief      This internal API gets sensor time from the accelerometer and gyroscope virtual frames and updates in the data structure.
+* @ingroup    DATAIO
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
  void DIOI2C6AXISTRACKINGBMI270::unpack_virt_sensor_time(struct bmi2_sens_axes_data *sens, XWORD *idx, const struct bmi2_fifo_frame *fifo)
 {
-    /* Variables to define 3 bytes of sensor time */
+    // Variables to define 3 bytes of sensor time
     XDWORD sensor_time_byte3;
     XWORD sensor_time_byte2;
     XBYTE sensor_time_byte1;
 
-    /* Get sensor time from the FIFO data */
+    // Get sensor time from the FIFO data
     sensor_time_byte3 = (XDWORD)(fifo->data[(*idx) + BMI2_SENSOR_TIME_MSB_BYTE] << 16);
     sensor_time_byte2 = (XWORD) fifo->data[(*idx) + BMI2_SENSOR_TIME_XLSB_BYTE] << 8;
     sensor_time_byte1 = fifo->data[(*idx)];
 
-    /* Store sensor time in the sensor data structure */
+    // Store sensor time in the sensor data structure
     sens->virt_sens_time = (XDWORD)(sensor_time_byte3 | sensor_time_byte2 | sensor_time_byte1);
 
-    /* Move the data index by 3 bytes */
+    // Move the data index by 3 bytes
     (*idx) = (*idx) + BMI2_SENSOR_TIME_LENGTH;
 }
 
-/*!
- * @brief This internal API gets sensor time from the auxiliary virtual
- * frames and updates in the data structure.
- */
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         void DIOI2C6AXISTRACKINGBMI270::unpack_virt_aux_sensor_time(struct bmi2_aux_fifo_data *aux, XWORD *idx, const struct bmi2_fifo_frame *fifo)
@@ -8068,27 +7836,24 @@ void DIOI2C6AXISTRACKINGBMI270::parse_if_virtual_header(XBYTE *frame_header, XWO
 * --------------------------------------------------------------------------------------------------------------------*/
 void DIOI2C6AXISTRACKINGBMI270::unpack_virt_aux_sensor_time(struct bmi2_aux_fifo_data *aux, XWORD *idx, const struct bmi2_fifo_frame *fifo)
 {
-    /* Variables to define 3 bytes of sensor time */
+    // Variables to define 3 bytes of sensor time
     XDWORD sensor_time_byte3;
     XWORD sensor_time_byte2;
     XBYTE sensor_time_byte1;
 
-    /* Get sensor time from the FIFO data */
+    // Get sensor time from the FIFO data
     sensor_time_byte3 = (XDWORD)(fifo->data[(*idx) + BMI2_SENSOR_TIME_MSB_BYTE] << 16);
     sensor_time_byte2 = (XWORD) fifo->data[(*idx) + BMI2_SENSOR_TIME_XLSB_BYTE] << 8;
     sensor_time_byte1 = fifo->data[(*idx)];
 
-    /* Store sensor time in the sensor data structure */
+    // Store sensor time in the sensor data structure
     aux->virt_sens_time = (XDWORD)(sensor_time_byte3 | sensor_time_byte2 | sensor_time_byte1);
 
-    /* Move the data index by 3 bytes */
+    // Move the data index by 3 bytes
     (*idx) = (*idx) + BMI2_SENSOR_TIME_LENGTH;
 }
 
-/*!
- * @brief This internal API is used to reset the FIFO related configurations in
- * the FIFO frame structure for the next FIFO read.
- */
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         void DIOI2C6AXISTRACKINGBMI270::reset_fifo_frame_structure(struct bmi2_fifo_frame *fifo, const struct bmi2_dev *dev)
@@ -8101,7 +7866,7 @@ void DIOI2C6AXISTRACKINGBMI270::unpack_virt_aux_sensor_time(struct bmi2_aux_fifo
 * --------------------------------------------------------------------------------------------------------------------*/
 void DIOI2C6AXISTRACKINGBMI270::reset_fifo_frame_structure(struct bmi2_fifo_frame *fifo, const struct bmi2_dev *dev)
 {
-    /* Reset FIFO data structure */
+    // Reset FIFO data structure
     fifo->acc_byte_start_idx = 0;
     fifo->aux_byte_start_idx = 0;
     fifo->gyr_byte_start_idx = 0;
@@ -8109,7 +7874,7 @@ void DIOI2C6AXISTRACKINGBMI270::reset_fifo_frame_structure(struct bmi2_fifo_fram
     fifo->skipped_frame_count = 0;
     fifo->act_recog_byte_start_idx = 0;
 
-    /* If S4S is enabled */
+    // If S4S is enabled
     if((dev->sens_en_stat & BMI2_EXT_SENS_SEL) == BMI2_EXT_SENS_SEL)
     {
         fifo->acc_frm_len = BMI2_FIFO_VIRT_ACC_LENGTH;
@@ -8120,7 +7885,7 @@ void DIOI2C6AXISTRACKINGBMI270::reset_fifo_frame_structure(struct bmi2_fifo_fram
         fifo->aux_gyr_frm_len = BMI2_FIFO_VIRT_GYR_AUX_LENGTH;
         fifo->all_frm_len = BMI2_FIFO_VIRT_ALL_LENGTH;
 
-        /* If S4S is not enabled */
+        // If S4S is not enabled
     }
     else
     {
@@ -8134,10 +7899,7 @@ void DIOI2C6AXISTRACKINGBMI270::reset_fifo_frame_structure(struct bmi2_fifo_fram
     }
 }
 
-/*!
- * @brief This API internal checks whether the FIFO data read is an empty frame.
- * If empty frame, index is moved to the last byte.
- */
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         XBYTESIG DIOI2C6AXISTRACKINGBMI270::check_empty_fifo(XWORD *data_index, const struct bmi2_fifo_frame *fifo)
@@ -8152,13 +7914,13 @@ void DIOI2C6AXISTRACKINGBMI270::reset_fifo_frame_structure(struct bmi2_fifo_fram
 * --------------------------------------------------------------------------------------------------------------------*/
 XBYTESIG DIOI2C6AXISTRACKINGBMI270::check_empty_fifo(XWORD *data_index, const struct bmi2_fifo_frame *fifo)
 {
-    /* Variables to define error */
+    // Variables to define error
     XBYTESIG rslt = BMI2_OK;
 
-    /* Validate data index */
+    // Validate data index
     if(((*data_index) + 6) < fifo->length)
     {
-        /* Check if FIFO is empty */
+        // Check if FIFO is empty
         if(((fifo->data[(*data_index)] == BMI2_FIFO_MSB_CONFIG_CHECK) &&
              (fifo->data[(*data_index) + 1] == BMI2_FIFO_LSB_CONFIG_CHECK)) &&
             ((fifo->data[(*data_index) + 2] == BMI2_FIFO_MSB_CONFIG_CHECK) &&
@@ -8166,15 +7928,15 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::check_empty_fifo(XWORD *data_index, const st
             ((fifo->data[(*data_index) + 4] == BMI2_FIFO_MSB_CONFIG_CHECK) &&
              (fifo->data[(*data_index) + 5] == BMI2_FIFO_LSB_CONFIG_CHECK)))
         {
-            /* Move the data index to the last byte to mark completion */
+            // Move the data index to the last byte to mark completion
             (*data_index) = fifo->length;
 
-            /* FIFO is empty */
+            // FIFO is empty
             rslt = BMI2_W_FIFO_EMPTY;
         }
         else
         {
-            /* More frames could be read */
+            // More frames could be read
             rslt = BMI2_W_PARTIAL_READ;
         }
     }
@@ -8182,11 +7944,7 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::check_empty_fifo(XWORD *data_index, const st
     return rslt;
 }
 
-/*!
- * @brief This internal API is used to move the data index ahead of the
- * current_frame_length parameter when unnecessary FIFO data appears while
- * extracting the user specified data.
- */
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         XBYTESIG DIOI2C6AXISTRACKINGBMI270::move_next_frame(XWORD *data_index, XBYTE current_frame_length, const struct bmi2_fifo_frame *fifo)
@@ -8202,34 +7960,31 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::check_empty_fifo(XWORD *data_index, const st
 * --------------------------------------------------------------------------------------------------------------------*/
 XBYTESIG DIOI2C6AXISTRACKINGBMI270::move_next_frame(XWORD *data_index, XBYTE current_frame_length, const struct bmi2_fifo_frame *fifo)
 {
-    /* Variables to define error */
+    // Variables to define error
     XBYTESIG rslt = BMI2_OK;
 
-    /* Validate data index */
+    // Validate data index
     if(((*data_index) + current_frame_length) > fifo->length)
     {
-        /* Move the data index to the last byte */
+        // Move the data index to the last byte
         (*data_index) = fifo->length;
 
-        /* FIFO is empty */
+        // FIFO is empty
         rslt = BMI2_W_FIFO_EMPTY;
     }
     else
     {
-        /* Move the data index to next frame */
+        // Move the data index to next frame
         (*data_index) = (*data_index) + current_frame_length;
 
-        /* More frames could be read */
+        // More frames could be read
         rslt = BMI2_W_PARTIAL_READ;
     }
 
     return rslt;
 }
 
-/*!
- * @brief This internal API is used to parse and store the sensor time from the
- * FIFO data.
- */
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         XBYTESIG DIOI2C6AXISTRACKINGBMI270::unpack_sensortime_frame(XWORD *data_index, struct bmi2_fifo_frame *fifo)
@@ -8244,47 +7999,44 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::move_next_frame(XWORD *data_index, XBYTE cur
 * --------------------------------------------------------------------------------------------------------------------*/
 XBYTESIG DIOI2C6AXISTRACKINGBMI270::unpack_sensortime_frame(XWORD *data_index, struct bmi2_fifo_frame *fifo)
 {
-    /* Variables to define error */
+    // Variables to define error
     XBYTESIG rslt = BMI2_OK;
 
-    /* Variables to define 3 bytes of sensor time */
+    // Variables to define 3 bytes of sensor time
     XDWORD sensor_time_byte3 = 0;
     XWORD sensor_time_byte2 = 0;
     XBYTE sensor_time_byte1 = 0;
 
-    /* Validate data index */
+    // Validate data index
     if(((*data_index) + BMI2_SENSOR_TIME_LENGTH) > fifo->length)
     {
-        /* Move the data index to the last byte */
+        // Move the data index to the last byte
         (*data_index) = fifo->length;
 
-        /* FIFO is empty */
+        // FIFO is empty
         rslt = BMI2_W_FIFO_EMPTY;
     }
     else
     {
-        /* Get sensor time from the FIFO data */
+        // Get sensor time from the FIFO data
         sensor_time_byte3 = fifo->data[(*data_index) + BMI2_SENSOR_TIME_MSB_BYTE] << 16;
         sensor_time_byte2 = fifo->data[(*data_index) + BMI2_SENSOR_TIME_XLSB_BYTE] << 8;
         sensor_time_byte1 = fifo->data[(*data_index)];
 
-        /* Update sensor time in the FIFO structure */
+        // Update sensor time in the FIFO structure
         fifo->sensor_time = (XDWORD)(sensor_time_byte3 | sensor_time_byte2 | sensor_time_byte1);
 
-        /* Move the data index by 3 bytes */
+        // Move the data index by 3 bytes
         (*data_index) = (*data_index) + BMI2_SENSOR_TIME_LENGTH;
 
-        /* More frames could be read */
+        // More frames could be read
         rslt = BMI2_W_PARTIAL_READ;
     }
 
     return rslt;
 }
 
-/*!
- * @brief This internal API is used to parse and store the skipped frame count
- * from the FIFO data.
- */
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         XBYTESIG DIOI2C6AXISTRACKINGBMI270::unpack_skipped_frame(XWORD *data_index, struct bmi2_fifo_frame *fifo)
@@ -8299,37 +8051,34 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::unpack_sensortime_frame(XWORD *data_index, s
 * --------------------------------------------------------------------------------------------------------------------*/
 XBYTESIG DIOI2C6AXISTRACKINGBMI270::unpack_skipped_frame(XWORD *data_index, struct bmi2_fifo_frame *fifo)
 {
-    /* Variables to define error */
+    // Variables to define error
     XBYTESIG rslt = BMI2_OK;
 
-    /* Validate data index */
+    // Validate data index
     if((*data_index) >= fifo->length)
     {
-        /* Update the data index to the last byte */
+        // Update the data index to the last byte
         (*data_index) = fifo->length;
 
-        /* FIFO is empty */
+        // FIFO is empty
         rslt = BMI2_W_FIFO_EMPTY;
     }
     else
     {
-        /* Update skipped frame count in the FIFO structure */
+        // Update skipped frame count in the FIFO structure
         fifo->skipped_frame_count = fifo->data[(*data_index)];
 
-        /* Move the data index by 1 byte */
+        // Move the data index by 1 byte
         (*data_index) = (*data_index) + 1;
 
-        /* More frames could be read */
+        // More frames could be read
         rslt = BMI2_W_PARTIAL_READ;
     }
 
     return rslt;
 }
 
-/*!
- * @brief This internal API enables and configures the accelerometer which is
- * needed for self-test operation. It also sets the amplitude for the self-test.
- */
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         XBYTESIG DIOI2C6AXISTRACKINGBMI270::pre_self_test_config(struct bmi2_dev *dev)
@@ -8343,20 +8092,20 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::unpack_skipped_frame(XWORD *data_index, stru
 * --------------------------------------------------------------------------------------------------------------------*/
 XBYTESIG DIOI2C6AXISTRACKINGBMI270::pre_self_test_config(struct bmi2_dev *dev)
 {
-    /* Variable to define error */
+    // Variable to define error
     XBYTESIG rslt;
 
-    /* Structure to define sensor configurations */
+    // Structure to define sensor configurations
     struct bmi2_sens_config sens_cfg;
 
-    /* List the sensors to be selected */
+    // List the sensors to be selected
     XBYTE sens_sel = BMI2_ACCEL;
 
-    /* Enable accelerometer */
+    // Enable accelerometer
     rslt = bmi2_sensor_enable(&sens_sel, 1, dev);
     bmi2_delay_us(1000, dev->intf_ptr);
 
-    /* Enable self-test amplitude */
+    // Enable self-test amplitude
     if(rslt == BMI2_OK)
     {
         rslt = set_accel_self_test_amp(BMI2_ENABLE, dev);
@@ -8364,20 +8113,20 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::pre_self_test_config(struct bmi2_dev *dev)
 
     if(rslt == BMI2_OK)
     {
-        /* Select accelerometer for sensor configurations */
+        // Select accelerometer for sensor configurations
         sens_cfg.type = BMI2_ACCEL;
 
-        /* Get the default values */
+        // Get the default values
         rslt = bmi2_get_sensor_config(&sens_cfg, 1, dev);
         if(rslt == BMI2_OK)
         {
-            /* Set the configurations required for self-test */
+            // Set the configurations required for self-test
             sens_cfg.cfg.acc.odr = BMI2_ACC_ODR_1600HZ;
             sens_cfg.cfg.acc.bwp = BMI2_ACC_NORMAL_AVG4;
             sens_cfg.cfg.acc.filter_perf = BMI2_PERF_OPT_MODE;
             sens_cfg.cfg.acc.range = BMI2_ACC_RANGE_16G;
 
-            /* Set accelerometer configurations */
+            // Set accelerometer configurations
             rslt = bmi2_set_sensor_config(&sens_cfg, 1, dev);
         }
     }
@@ -8385,10 +8134,7 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::pre_self_test_config(struct bmi2_dev *dev)
     return rslt;
 }
 
-/*!
- * @brief This internal API performs the steps needed for self-test operation
- * before reading the accelerometer self-test data.
- */
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         XBYTESIG DIOI2C6AXISTRACKINGBMI270::self_test_config(XBYTE sign, struct bmi2_dev *dev)
@@ -8403,24 +8149,21 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::pre_self_test_config(struct bmi2_dev *dev)
 * --------------------------------------------------------------------------------------------------------------------*/
 XBYTESIG DIOI2C6AXISTRACKINGBMI270::self_test_config(XBYTE sign, struct bmi2_dev *dev)
 {
-    /* Variable to define error */
+    // Variable to define error
     XBYTESIG rslt;
 
-    /* Enable the accelerometer self-test feature */
+    // Enable the accelerometer self-test feature
     rslt = set_accel_self_test_enable(BMI2_ENABLE, dev);
     if(rslt == BMI2_OK)
     {
-        /* Selects the sign of accelerometer self-test excitation */
+        // Selects the sign of accelerometer self-test excitation
         rslt = set_acc_self_test_sign(sign, dev);
     }
 
     return rslt;
 }
 
-/*!
- * @brief This internal API enables or disables the accelerometer self-test
- * feature in the sensor.
- */
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         XBYTESIG DIOI2C6AXISTRACKINGBMI270::set_accel_self_test_enable(XBYTE enable, struct bmi2_dev *dev)
@@ -8435,13 +8178,13 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::self_test_config(XBYTE sign, struct bmi2_dev
 * --------------------------------------------------------------------------------------------------------------------*/
 XBYTESIG DIOI2C6AXISTRACKINGBMI270::set_accel_self_test_enable(XBYTE enable, struct bmi2_dev *dev)
 {
-    /* Variable to define error */
+    // Variable to define error
     XBYTESIG rslt;
 
-    /* Variable to define data */
+    // Variable to define data
     XBYTE data = 0;
 
-    /* Enable/Disable self-test feature */
+    // Enable/Disable self-test feature
     rslt = bmi2_get_regs(BMI2_ACC_SELF_TEST_ADDR, &data, 1, dev);
     if(rslt == BMI2_OK)
     {
@@ -8452,10 +8195,7 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::set_accel_self_test_enable(XBYTE enable, str
     return rslt;
 }
 
-/*!
- * @brief This internal API selects the sign for accelerometer self-test
- * excitation.
- */
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         XBYTESIG DIOI2C6AXISTRACKINGBMI270::set_acc_self_test_sign(XBYTE sign, struct bmi2_dev *dev)
@@ -8470,13 +8210,13 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::set_accel_self_test_enable(XBYTE enable, str
 * --------------------------------------------------------------------------------------------------------------------*/
 XBYTESIG DIOI2C6AXISTRACKINGBMI270::set_acc_self_test_sign(XBYTE sign, struct bmi2_dev *dev)
 {
-    /* Variable to define error */
+    // Variable to define error
     XBYTESIG rslt;
 
-    /* Variable to define data */
+    // Variable to define data
     XBYTE data = 0;
 
-    /* Select the sign for self-test excitation */
+    // Select the sign for self-test excitation
     rslt = bmi2_get_regs(BMI2_ACC_SELF_TEST_ADDR, &data, 1, dev);
     if(rslt == BMI2_OK)
     {
@@ -8487,10 +8227,7 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::set_acc_self_test_sign(XBYTE sign, struct bm
     return rslt;
 }
 
-/*!
- * @brief This internal API sets the amplitude of the accelerometer self-test
- * deflection in the sensor.
- */
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         XBYTESIG DIOI2C6AXISTRACKINGBMI270::set_accel_self_test_amp(XBYTE amp, struct bmi2_dev *dev)
@@ -8505,13 +8242,13 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::set_acc_self_test_sign(XBYTE sign, struct bm
 * --------------------------------------------------------------------------------------------------------------------*/
 XBYTESIG DIOI2C6AXISTRACKINGBMI270::set_accel_self_test_amp(XBYTE amp, struct bmi2_dev *dev)
 {
-    /* Variable to define error */
+    // Variable to define error
     XBYTESIG rslt;
 
-    /* Variable to define data */
+    // Variable to define data
     XBYTE data = 0;
 
-    /* Select amplitude of the self-test deflection */
+    // Select amplitude of the self-test deflection
     rslt = bmi2_get_regs(BMI2_ACC_SELF_TEST_ADDR, &data, 1, dev);
     if(rslt == BMI2_OK)
     {
@@ -8522,10 +8259,7 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::set_accel_self_test_amp(XBYTE amp, struct bm
     return rslt;
 }
 
-/*!
- * @brief This internal API reads the accelerometer data for x,y and z axis from
- * the sensor. The data units is in LSB format.
- */
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         XBYTESIG DIOI2C6AXISTRACKINGBMI270::read_accel_xyz(struct bmi2_sens_axes_data *accel, struct bmi2_dev *dev)
@@ -8540,32 +8274,32 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::set_accel_self_test_amp(XBYTE amp, struct bm
 * --------------------------------------------------------------------------------------------------------------------*/
 XBYTESIG DIOI2C6AXISTRACKINGBMI270::read_accel_xyz(struct bmi2_sens_axes_data *accel, struct bmi2_dev *dev)
 {
-    /* Variable to define error */
+    // Variable to define error
     XBYTESIG rslt;
 
-    /* Variable to define LSB */
+    // Variable to define LSB
     XWORD lsb = 0;
 
-    /* Variable to define MSB */
+    // Variable to define MSB
     XWORD msb = 0;
 
-    /* Array to define data buffer */
+    // Array to define data buffer
     XBYTE data[BMI2_ACC_GYR_NUM_BYTES] = { 0 };
 
     rslt = bmi2_get_regs(BMI2_ACC_X_LSB_ADDR, data, BMI2_ACC_GYR_NUM_BYTES, dev);
     if(rslt == BMI2_OK)
     {
-        /* Accelerometer data x axis */
+        // Accelerometer data x axis
         msb = data[1];
         lsb = data[0];
         accel->x = (XWORDSIG)((msb << 8) | lsb);
 
-        /* Accelerometer data y axis */
+        // Accelerometer data y axis
         msb = data[3];
         lsb = data[2];
         accel->y = (XWORDSIG)((msb << 8) | lsb);
 
-        /* Accelerometer data z axis */
+        // Accelerometer data z axis
         msb = data[5];
         lsb = data[4];
         accel->z = (XWORDSIG)((msb << 8) | lsb);
@@ -8574,10 +8308,7 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::read_accel_xyz(struct bmi2_sens_axes_data *a
     return rslt;
 }
 
-/*!
- * @brief This internal API reads the gyroscope data for x, y and z axis from
- * the sensor. The data units is in LSB format.
- */
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         XBYTESIG DIOI2C6AXISTRACKINGBMI270::read_gyro_xyz(struct bmi2_sens_axes_data *gyro, struct bmi2_dev *dev)
@@ -8592,32 +8323,32 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::read_accel_xyz(struct bmi2_sens_axes_data *a
 * --------------------------------------------------------------------------------------------------------------------*/
 XBYTESIG DIOI2C6AXISTRACKINGBMI270::read_gyro_xyz(struct bmi2_sens_axes_data *gyro, struct bmi2_dev *dev)
 {
-    /* Variable to define error */
+    // Variable to define error
     XBYTESIG rslt;
 
-    /* Variable to define LSB */
+    // Variable to define LSB
     XWORD lsb = 0;
 
-    /* Variable to define MSB */
+    // Variable to define MSB
     XWORD msb = 0;
 
-    /* Array to define data buffer */
+    // Array to define data buffer
     XBYTE data[BMI2_ACC_GYR_NUM_BYTES] = { 0 };
 
     rslt = bmi2_get_regs(BMI2_GYR_X_LSB_ADDR, data, BMI2_ACC_GYR_NUM_BYTES, dev);
     if(rslt == BMI2_OK)
     {
-        /* Gyroscope data x axis */
+        // Gyroscope data x axis
         msb = data[1];
         lsb = data[0];
         gyro->x = (XWORDSIG)((msb << 8) | lsb);
 
-        /* Gyroscope data y axis */
+        // Gyroscope data y axis
         msb = data[3];
         lsb = data[2];
         gyro->y = (XWORDSIG)((msb << 8) | lsb);
 
-        /* Gyroscope data z axis */
+        // Gyroscope data z axis
         msb = data[5];
         lsb = data[4];
         gyro->z = (XWORDSIG)((msb << 8) | lsb);
@@ -8626,10 +8357,7 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::read_gyro_xyz(struct bmi2_sens_axes_data *gy
     return rslt;
 }
 
-/*!
- * @brief This internal API converts LSB value of accelerometer axes to form
- * 'g' to 'mg' for self-test.
- */
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         void DIOI2C6AXISTRACKINGBMI270::convert_lsb_g(const struct bmi2_selftest_delta_limit *acc_data_diff, struct bmi2_selftest_delta_limit *acc_data_diff_mg, const struct bmi2_dev *dev)
@@ -8643,28 +8371,26 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::read_gyro_xyz(struct bmi2_sens_axes_data *gy
 * --------------------------------------------------------------------------------------------------------------------*/
 void DIOI2C6AXISTRACKINGBMI270::convert_lsb_g(const struct bmi2_selftest_delta_limit *acc_data_diff, struct bmi2_selftest_delta_limit *acc_data_diff_mg, const struct bmi2_dev *dev)
 {
-    /* Variable to define LSB/g value of axes */
+    // Variable to define LSB/g value of axes
     XDWORD lsb_per_g;
 
-    /* Range considered for self-test is +/-16g */
+    // Range considered for self-test is +/-16g
     XBYTE range = BMI2_ACC_SELF_TEST_RANGE;
 
-    /* lsb_per_g for the respective resolution and 16g range */
+    // lsb_per_g for the respective resolution and 16g range
     lsb_per_g = (XDWORD)(power(2, dev->resolution) / (2 * range));
 
-    /* Accelerometer x value in mg */
+    // Accelerometer x value in mg
     acc_data_diff_mg->x = (acc_data_diff->x / (XDWORDSIG) lsb_per_g) * 1000;
 
-    /* Accelerometer y value in mg */
+    // Accelerometer y value in mg
     acc_data_diff_mg->y = (acc_data_diff->y / (XDWORDSIG) lsb_per_g) * 1000;
 
-    /* Accelerometer z value in mg */
+    // Accelerometer z value in mg
     acc_data_diff_mg->z = (acc_data_diff->z / (XDWORDSIG) lsb_per_g) * 1000;
 }
 
-/*!
- * @brief This internal API is used to calculate the power of a value.
- */
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         XDWORDSIG DIOI2C6AXISTRACKINGBMI270::power(XWORDSIG base, XBYTE resolution)
@@ -8679,10 +8405,10 @@ void DIOI2C6AXISTRACKINGBMI270::convert_lsb_g(const struct bmi2_selftest_delta_l
 * --------------------------------------------------------------------------------------------------------------------*/
 XDWORDSIG DIOI2C6AXISTRACKINGBMI270::power(XWORDSIG base, XBYTE resolution)
 {
-    /* Initialize loop */
+    // Initialize loop
     XBYTE loop = 1;
 
-    /* Initialize variable to store the power of 2 value */
+    // Initialize variable to store the power of 2 value
     XDWORDSIG value = 1;
 
     for (; loop <= resolution; loop++)
@@ -8693,10 +8419,7 @@ XDWORDSIG DIOI2C6AXISTRACKINGBMI270::power(XWORDSIG base, XBYTE resolution)
     return value;
 }
 
-/*!
- * @brief This internal API validates the accelerometer self-test data and
- * decides the result of self-test operation.
- */
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         XBYTESIG DIOI2C6AXISTRACKINGBMI270::validate_self_test(const struct bmi2_selftest_delta_limit *accel_data_diff)
@@ -8710,30 +8433,27 @@ XDWORDSIG DIOI2C6AXISTRACKINGBMI270::power(XWORDSIG base, XBYTE resolution)
 * --------------------------------------------------------------------------------------------------------------------*/
 XBYTESIG DIOI2C6AXISTRACKINGBMI270::validate_self_test(const struct bmi2_selftest_delta_limit *accel_data_diff)
 {
-    /* Variable to define error */
+    // Variable to define error
     XBYTESIG rslt;
 
-    /* As per the data sheet, The actually measured signal differences should be significantly
-     * larger than the minimum differences for each axis in order for the self-test to pass.
-     */
+    // As per the data sheet, The actually measured signal differences should be significantly
+    // larger than the minimum differences for each axis in order for the self-test to pass.
     if((accel_data_diff->x > BMI2_ST_ACC_X_SIG_MIN_DIFF) && (accel_data_diff->y < BMI2_ST_ACC_Y_SIG_MIN_DIFF) &&
         (accel_data_diff->z > BMI2_ST_ACC_Z_SIG_MIN_DIFF))
     {
-        /* Self-test pass */
+        // Self-test pass
         rslt = BMI2_OK;
     }
     else
     {
-        /* Self-test fail*/
+        // Self-test fail
         rslt = BMI2_E_SELF_TEST_FAIL;
     }
 
     return rslt;
 }
 
-/*!
- * @brief This internal API gets the re-mapped x, y and z axes from the sensor.
- */
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         XBYTESIG DIOI2C6AXISTRACKINGBMI270::get_remap_axes(struct bmi2_axes_remap *remap, struct bmi2_dev *dev)
@@ -8748,63 +8468,63 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::validate_self_test(const struct bmi2_selftes
 * --------------------------------------------------------------------------------------------------------------------*/
 XBYTESIG DIOI2C6AXISTRACKINGBMI270::get_remap_axes(struct bmi2_axes_remap *remap, struct bmi2_dev *dev)
 {
-    /* Variable to define error */
+    // Variable to define error
     XBYTESIG rslt = BMI2_OK;
 
-    /* Array to define the feature configuration */
+    // Array to define the feature configuration
     XBYTE feat_config[BMI2_FEAT_SIZE_IN_BYTES] = { 0 };
 
-    /* Variable to define the array offset */
+    // Variable to define the array offset
     XBYTE idx = 0;
 
-    /* Variable to set flag */
+    // Variable to set flag
     XBYTE feat_found;
 
-    /* Initialize feature configuration for axis re-mapping */
+    // Initialize feature configuration for axis re-mapping
     struct bmi2_feature_config remap_config = { 0, 0, 0 };
 
-    /* Variable to get the status of advance power save */
+    // Variable to get the status of advance power save
     XBYTE aps_stat;
 
-    /* Get status of advance power save mode */
+    // Get status of advance power save mode
     aps_stat = dev->aps_status;
     if(aps_stat == BMI2_ENABLE)
     {
-        /* Disable advance power save if enabled */
+        // Disable advance power save if enabled
         rslt = bmi2_set_adv_power_save(BMI2_DISABLE, dev);
     }
 
     if(rslt == BMI2_OK)
     {
-        /* Search for axis re-mapping and extract its configuration details */
+        // Search for axis re-mapping and extract its configuration details
         feat_found = bmi2_extract_input_feat_config(&remap_config, BMI2_AXIS_MAP, dev);
         if(feat_found)
         {
             rslt = bmi2_get_feat_config(remap_config.page, feat_config, dev);
             if(rslt == BMI2_OK)
             {
-                /* Define the offset for axis re-mapping */
+                // Define the offset for axis re-mapping
                 idx = remap_config.start_addr;
 
-                /* Get the re-mapped x-axis */
+                // Get the re-mapped x-axis
                 remap->x_axis = BMI2_GET_BIT_POS0(feat_config[idx], BMI2_X_AXIS);
 
-                /* Get the re-mapped x-axis polarity */
+                // Get the re-mapped x-axis polarity
                 remap->x_axis_sign = BMI2_GET_BITS(feat_config[idx], BMI2_X_AXIS_SIGN);
 
-                /* Get the re-mapped y-axis */
+                // Get the re-mapped y-axis
                 remap->y_axis = BMI2_GET_BITS(feat_config[idx], BMI2_Y_AXIS);
 
-                /* Get the re-mapped y-axis polarity */
+                // Get the re-mapped y-axis polarity
                 remap->y_axis_sign = BMI2_GET_BITS(feat_config[idx], BMI2_Y_AXIS_SIGN);
 
-                /* Get the re-mapped z-axis */
+                // Get the re-mapped z-axis
                 remap->z_axis = BMI2_GET_BITS(feat_config[idx], BMI2_Z_AXIS);
 
-                /* Increment byte to fetch the next data */
+                // Increment byte to fetch the next data
                 idx++;
 
-                /* Get the re-mapped z-axis polarity */
+                // Get the re-mapped z-axis polarity
                 remap->z_axis_sign = BMI2_GET_BIT_POS0(feat_config[idx], BMI2_Z_AXIS_SIGN);
             }
         }
@@ -8813,9 +8533,8 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::get_remap_axes(struct bmi2_axes_remap *remap
             rslt = BMI2_E_INVALID_SENSOR;
         }
 
-        /* Enable Advance power save if disabled while configuring and
-         * not when already disabled
-         */
+        // Enable Advance power save if disabled while configuring and
+        // not when already disabled
         if((aps_stat == BMI2_ENABLE) && (rslt == BMI2_OK))
         {
             rslt = bmi2_set_adv_power_save(BMI2_ENABLE, dev);
@@ -8825,9 +8544,7 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::get_remap_axes(struct bmi2_axes_remap *remap
     return rslt;
 }
 
-/*!
- * @brief This internal API sets the re-mapped x, y and z axes in the sensor.
- */
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         XBYTESIG DIOI2C6AXISTRACKINGBMI270::set_remap_axes(const struct bmi2_axes_remap *remap, struct bmi2_dev *dev)
@@ -8842,99 +8559,98 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::get_remap_axes(struct bmi2_axes_remap *remap
 * --------------------------------------------------------------------------------------------------------------------*/
 XBYTESIG DIOI2C6AXISTRACKINGBMI270::set_remap_axes(const struct bmi2_axes_remap *remap, struct bmi2_dev *dev)
 {
-    /* Variable to define error */
+    // Variable to define error
     XBYTESIG rslt = BMI2_OK;
 
-    /* Array to define the feature configuration */
+    // Array to define the feature configuration
     XBYTE feat_config[BMI2_FEAT_SIZE_IN_BYTES] = { 0 };
 
-    /* Variable to define the array offset */
+    // Variable to define the array offset
     XBYTE idx = 0;
 
-    /* Variable to define the register address */
+    // Variable to define the register address
     XBYTE reg_addr = 0;
 
-    /* Variable to set the re-mapped x-axes in the sensor */
+    // Variable to set the re-mapped x-axes in the sensor
     XBYTE x_axis = 0;
 
-    /* Variable to set the re-mapped y-axes in the sensor */
+    // Variable to set the re-mapped y-axes in the sensor
     XBYTE y_axis = 0;
 
-    /* Variable to set the re-mapped z-axes in the sensor */
+    // Variable to set the re-mapped z-axes in the sensor
     XBYTE z_axis = 0;
 
-    /* Variable to set the re-mapped x-axes sign in the sensor */
+    // Variable to set the re-mapped x-axes sign in the sensor
     XBYTE x_axis_sign = 0;
 
-    /* Variable to set the re-mapped y-axes sign in the sensor */
+    // Variable to set the re-mapped y-axes sign in the sensor
     XBYTE y_axis_sign = 0;
 
-    /* Variable to set the re-mapped z-axes sign in the sensor */
+    // Variable to set the re-mapped z-axes sign in the sensor
     XBYTE z_axis_sign = 0;
 
-    /* Variable to set flag */
+    // Variable to set flag
     XBYTE feat_found;
 
-    /* Initialize feature configuration for axis re-mapping */
+    // Initialize feature configuration for axis re-mapping
     struct bmi2_feature_config remap_config = { 0, 0, 0 };
 
-    /* Variable to get the status of advance power save */
+    // Variable to get the status of advance power save
     XBYTE aps_stat;
 
-    /* Get status of advance power save mode */
+    // Get status of advance power save mode
     aps_stat = dev->aps_status;
     if(aps_stat == BMI2_ENABLE)
     {
-        /* Disable advance power save if enabled */
+        // Disable advance power save if enabled
         rslt = bmi2_set_adv_power_save(BMI2_DISABLE, dev);
     }
 
     if(rslt == BMI2_OK)
     {
-        /* Search for axis-re-mapping and extract its configuration details */
+        // Search for axis-re-mapping and extract its configuration details
         feat_found = bmi2_extract_input_feat_config(&remap_config, BMI2_AXIS_MAP, dev);
         if(feat_found)
         {
-            /* Get the configuration from the page where axis re-mapping feature resides */
+            // Get the configuration from the page where axis re-mapping feature resides
             rslt = bmi2_get_feat_config(remap_config.page, feat_config, dev);
             if(rslt == BMI2_OK)
             {
-                /* Define the offset in bytes */
+                // Define the offset in bytes
                 idx = remap_config.start_addr;
 
-                /* Set the value of re-mapped x-axis */
+                // Set the value of re-mapped x-axis
                 x_axis = remap->x_axis & BMI2_X_AXIS_MASK;
 
-                /* Set the value of re-mapped x-axis sign */
+                // Set the value of re-mapped x-axis sign
                 x_axis_sign = ((remap->x_axis_sign << BMI2_X_AXIS_SIGN_POS) & BMI2_X_AXIS_SIGN_MASK);
 
-                /* Set the value of re-mapped y-axis */
+                // Set the value of re-mapped y-axis
                 y_axis = ((remap->y_axis << BMI2_Y_AXIS_POS) & BMI2_Y_AXIS_MASK);
 
-                /* Set the value of re-mapped y-axis sign */
+                // Set the value of re-mapped y-axis sign
                 y_axis_sign = ((remap->y_axis_sign << BMI2_Y_AXIS_SIGN_POS) & BMI2_Y_AXIS_SIGN_MASK);
 
-                /* Set the value of re-mapped z-axis */
+                // Set the value of re-mapped z-axis
                 z_axis = ((remap->z_axis << BMI2_Z_AXIS_POS) & BMI2_Z_AXIS_MASK);
 
-                /* Set the value of re-mapped z-axis sign */
+                // Set the value of re-mapped z-axis sign
                 z_axis_sign = remap->z_axis_sign & BMI2_Z_AXIS_SIGN_MASK;
 
-                /* Arrange axes in the first byte */
+                // Arrange axes in the first byte
                 feat_config[idx] = x_axis | x_axis_sign | y_axis | y_axis_sign | z_axis;
 
-                /* Increment the index */
+                // Increment the index
                 idx++;
 
-                /* Cannot OR in the second byte since it holds
-                 * gyroscope self-offset correction bit
-                 */
+                // Cannot OR in the second byte since it holds
+                // gyroscope self-offset correction bit
                 feat_config[idx] = BMI2_SET_BIT_POS0(feat_config[idx], BMI2_Z_AXIS_SIGN, z_axis_sign);
 
-                /* Update the register address */
+                // Update the register address
                 reg_addr = BMI2_FEATURES_REG_ADDR + remap_config.start_addr;
 
-                /* Set the configuration back to the page */
+                // Set the configuration back to the page
                 rslt = bmi2_set_regs(reg_addr, &feat_config[remap_config.start_addr], 2, dev);
             }
         }
@@ -8943,9 +8659,8 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::set_remap_axes(const struct bmi2_axes_remap 
             rslt = BMI2_E_INVALID_SENSOR;
         }
 
-        /* Enable Advance power save if disabled while configuring and
-         * not when already disabled
-         */
+        // Enable Advance power save if disabled while configuring and
+        // not when already disabled
         if((aps_stat == BMI2_ENABLE) && (rslt == BMI2_OK))
         {
             rslt = bmi2_set_adv_power_save(BMI2_ENABLE, dev);
@@ -8955,10 +8670,7 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::set_remap_axes(const struct bmi2_axes_remap 
     return rslt;
 }
 
-/*!
- * @brief This internal API corrects the gyroscope cross-axis sensitivity
- * between the z and the x axis.
- */
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         void DIOI2C6AXISTRACKINGBMI270::comp_gyro_cross_axis_sensitivity(struct bmi2_sens_axes_data *gyr_data, const struct bmi2_dev *dev)
@@ -8971,13 +8683,11 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::set_remap_axes(const struct bmi2_axes_remap 
 * --------------------------------------------------------------------------------------------------------------------*/
 void DIOI2C6AXISTRACKINGBMI270::comp_gyro_cross_axis_sensitivity(struct bmi2_sens_axes_data *gyr_data, const struct bmi2_dev *dev)
 {
-    /* Get the compensated gyroscope x-axis */
+    // Get the compensated gyroscope x-axis
     gyr_data->x = gyr_data->x - (XWORDSIG)(((XDWORDSIG) dev->gyr_cross_sens_zx * (XDWORDSIG) gyr_data->z) / 512);
 }
 
-/*!
- * @brief This internal API is used to validate the boundary conditions.
- */
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         XBYTESIG DIOI2C6AXISTRACKINGBMI270::check_boundary_val(XBYTE *val, XBYTE min, XBYTE max, struct bmi2_dev *dev)
@@ -8994,23 +8704,23 @@ void DIOI2C6AXISTRACKINGBMI270::comp_gyro_cross_axis_sensitivity(struct bmi2_sen
 * --------------------------------------------------------------------------------------------------------------------*/
 XBYTESIG DIOI2C6AXISTRACKINGBMI270::check_boundary_val(XBYTE *val, XBYTE min, XBYTE max, struct bmi2_dev *dev)
 {
-    /* Variable to define error */
+    // Variable to define error
     XBYTESIG rslt = BMI2_OK;
 
     if(val != NULL)
     {
-        /* Check if value is below minimum value */
+        // Check if value is below minimum value
         if(*val < min)
         {
-            /* Auto correct the invalid value to minimum value */
+            // Auto correct the invalid value to minimum value
             *val = min;
             dev->info |= BMI2_I_MIN_VALUE;
         }
 
-        /* Check if value is above maximum value */
+        // Check if value is above maximum value
         if(*val > max)
         {
-            /* Auto correct the invalid value to maximum value */
+            // Auto correct the invalid value to maximum value
             *val = max;
             dev->info |= BMI2_I_MAX_VALUE;
         }
@@ -9023,9 +8733,7 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::check_boundary_val(XBYTE *val, XBYTE min, XB
     return rslt;
 }
 
-/*!
- * @brief This internal API saves the configurations before performing FOC.
- */
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         XBYTESIG DIOI2C6AXISTRACKINGBMI270::save_accel_foc_config(struct bmi2_accel_config *acc_cfg, XBYTE *aps, XBYTE *acc_en, struct bmi2_dev *dev)
@@ -9042,21 +8750,21 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::check_boundary_val(XBYTE *val, XBYTE min, XB
 * --------------------------------------------------------------------------------------------------------------------*/
 XBYTESIG DIOI2C6AXISTRACKINGBMI270::save_accel_foc_config(struct bmi2_accel_config *acc_cfg, XBYTE *aps, XBYTE *acc_en, struct bmi2_dev *dev)
 {
-    /* Variable to define error */
+    // Variable to define error
     XBYTESIG rslt;
 
-    /* Variable to get the status from PWR_CTRL register */
+    // Variable to get the status from PWR_CTRL register
     XBYTE pwr_ctrl_data = 0;
 
-    /* Get accelerometer configurations to be saved */
+    // Get accelerometer configurations to be saved
     rslt = get_accel_config(acc_cfg, dev);
     if(rslt == BMI2_OK)
     {
-        /* Get accelerometer enable status to be saved */
+        // Get accelerometer enable status to be saved
         rslt = bmi2_get_regs(BMI2_PWR_CTRL_ADDR, &pwr_ctrl_data, 1, dev);
         *acc_en = BMI2_GET_BITS(pwr_ctrl_data, BMI2_ACC_EN);
 
-        /* Get advance power save mode to be saved */
+        // Get advance power save mode to be saved
         if(rslt == BMI2_OK)
         {
             rslt = bmi2_get_adv_power_save(aps, dev);
@@ -9066,9 +8774,7 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::save_accel_foc_config(struct bmi2_accel_conf
     return rslt;
 }
 
-/*!
- * @brief This internal sets configurations for performing accelerometer FOC.
- */
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         XBYTESIG DIOI2C6AXISTRACKINGBMI270::set_accel_foc_config(struct bmi2_dev *dev)
@@ -9082,29 +8788,29 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::save_accel_foc_config(struct bmi2_accel_conf
 * --------------------------------------------------------------------------------------------------------------------*/
 XBYTESIG DIOI2C6AXISTRACKINGBMI270::set_accel_foc_config(struct bmi2_dev *dev)
 {
-    /* Variable to define error */
+    // Variable to define error
     XBYTESIG rslt;
 
-    /* Variable to select the sensor */
+    // Variable to select the sensor
     XBYTE sens_list = BMI2_ACCEL;
 
-    /* Variable to set the accelerometer configuration value */
+    // Variable to set the accelerometer configuration value
     XBYTE acc_conf_data = BMI2_FOC_ACC_CONF_VAL;
 
-    /* Disabling offset compensation */
+    // Disabling offset compensation
     rslt = set_accel_offset_comp(BMI2_DISABLE, dev);
     if(rslt == BMI2_OK)
     {
-        /* Set accelerometer configurations to 50Hz, continuous mode, CIC mode */
+        // Set accelerometer configurations to 50Hz, continuous mode, CIC mode
         rslt = bmi2_set_regs(BMI2_ACC_CONF_ADDR, &acc_conf_data, 1, dev);
         if(rslt == BMI2_OK)
         {
-            /* Set accelerometer to normal mode by enabling it */
+            // Set accelerometer to normal mode by enabling it
             rslt = bmi2_sensor_enable(&sens_list, 1, dev);
 
             if(rslt == BMI2_OK)
             {
-                /* Disable advance power save mode */
+                // Disable advance power save mode
                 rslt = bmi2_set_adv_power_save(BMI2_DISABLE, dev);
             }
         }
@@ -9113,9 +8819,7 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::set_accel_foc_config(struct bmi2_dev *dev)
     return rslt;
 }
 
-/*!
- * @brief This internal API performs Fast Offset Compensation for accelerometer.
- */
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         XBYTESIG DIOI2C6AXISTRACKINGBMI270::perform_accel_foc(const struct bmi2_accel_foc_g_value *accel_g_value, const struct bmi2_accel_config *acc_cfg, struct bmi2_dev *dev)
@@ -9131,37 +8835,37 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::set_accel_foc_config(struct bmi2_dev *dev)
 * --------------------------------------------------------------------------------------------------------------------*/
 XBYTESIG DIOI2C6AXISTRACKINGBMI270::perform_accel_foc(const struct bmi2_accel_foc_g_value *accel_g_value, const struct bmi2_accel_config *acc_cfg, struct bmi2_dev *dev)
 {
-    /* Variable to define error */
+    // Variable to define error
     XBYTESIG rslt = BMI2_E_INVALID_STATUS;
 
-    /* Variable to define count */
+    // Variable to define count
     XBYTE loop;
 
-    /* Variable to store status read from the status register */
+    // Variable to store status read from the status register
     XBYTE reg_status = 0;
 
-    /* Array of structure to store accelerometer data */
+    // Array of structure to store accelerometer data
     struct bmi2_sens_axes_data accel_value[128] = { { 0 } };
 
-    /* Structure to store accelerometer data temporarily */
+    // Structure to store accelerometer data temporarily
     struct bmi2_foc_temp_value temp = { 0, 0, 0 };
 
-    /* Structure to store the average of accelerometer data */
+    // Structure to store the average of accelerometer data
     struct bmi2_sens_axes_data accel_avg = { 0, 0, 0, 0 };
 
-    /* Variable to define LSB per g value */
+    // Variable to define LSB per g value
     XWORD lsb_per_g = 0;
 
-    /* Variable to define range */
+    // Variable to define range
     XBYTE range = 0;
 
-    /* Structure to store accelerometer data deviation from ideal value */
+    // Structure to store accelerometer data deviation from ideal value
     struct bmi2_offset_delta delta = { 0, 0, 0 };
 
-    /* Structure to store accelerometer offset values */
+    // Structure to store accelerometer offset values
     struct bmi2_accel_offset offset = { 0, 0, 0 };
 
-    /* Variable tries max 5 times for interrupt then generates timeout */
+    // Variable tries max 5 times for interrupt then generates timeout
     XBYTE try_cnt;
 
     for (loop = 0; loop < 128; loop++)
@@ -9169,7 +8873,7 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::perform_accel_foc(const struct bmi2_accel_fo
         try_cnt = 5;
         while (try_cnt && (!(reg_status & BMI2_DRDY_ACC)))
         {
-            /* 20ms delay for 50Hz ODR */
+            // 20ms delay for 50Hz ODR
             bmi2_delay_us(20000, dev->intf_ptr);
             rslt = bmi2_get_status(&reg_status, dev);
             try_cnt--;
@@ -9187,7 +8891,7 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::perform_accel_foc(const struct bmi2_accel_fo
 
         if(rslt == BMI2_OK)
         {
-            /* Store the data in a temporary structure */
+            // Store the data in a temporary structure
             temp.x = temp.x + (XDWORDSIG)accel_value[loop].x;
             temp.y = temp.y + (XDWORDSIG)accel_value[loop].y;
             temp.z = temp.z + (XDWORDSIG)accel_value[loop].z;
@@ -9200,31 +8904,31 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::perform_accel_foc(const struct bmi2_accel_fo
 
     if(rslt == BMI2_OK)
     {
-        /* Take average of x, y and z data for lesser noise */
+        // Take average of x, y and z data for lesser noise
         accel_avg.x = (XWORDSIG)(temp.x / 128);
         accel_avg.y = (XWORDSIG)(temp.y / 128);
         accel_avg.z = (XWORDSIG)(temp.z / 128);
 
-        /* Get the exact range value */
+        // Get the exact range value
         map_accel_range(acc_cfg->range, &range);
 
-        /* Get the smallest possible measurable acceleration level given the range and
-         * resolution */
+        // Get the smallest possible measurable acceleration level given the range and
+        // resolution
         lsb_per_g = (XWORD)(power(2, dev->resolution) / (2 * range));
 
-        /* Compensate acceleration data against gravity */
+        // Compensate acceleration data against gravity
         comp_for_gravity(lsb_per_g, accel_g_value, &accel_avg, &delta);
 
-        /* Scale according to offset register resolution */
+        // Scale according to offset register resolution
         scale_accel_offset(range, &delta, &offset);
 
-        /* Invert the accelerometer offset data */
+        // Invert the accelerometer offset data
         invert_accel_offset(&offset);
 
-        /* Write offset data in the offset compensation register */
+        // Write offset data in the offset compensation register
         rslt = write_accel_offset(&offset, dev);
 
-        /* Enable offset compensation */
+        // Enable offset compensation
         if(rslt == BMI2_OK)
         {
             rslt = set_accel_offset_comp(BMI2_ENABLE, dev);
@@ -9234,10 +8938,7 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::perform_accel_foc(const struct bmi2_accel_fo
     return rslt;
 }
 
-/*!
- * @brief This internal API enables/disables the offset compensation for
- * filtered and un-filtered accelerometer data.
- */
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         XBYTESIG DIOI2C6AXISTRACKINGBMI270::set_accel_offset_comp(XBYTE offset_en, struct bmi2_dev *dev)
@@ -9252,13 +8953,13 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::perform_accel_foc(const struct bmi2_accel_fo
 * --------------------------------------------------------------------------------------------------------------------*/
 XBYTESIG DIOI2C6AXISTRACKINGBMI270::set_accel_offset_comp(XBYTE offset_en, struct bmi2_dev *dev)
 {
-    /* Variable to define error */
+    // Variable to define error
     XBYTESIG rslt;
 
-    /* Variable to store data */
+    // Variable to store data
     XBYTE data = 0;
 
-    /* Enable/Disable offset compensation */
+    // Enable/Disable offset compensation
     rslt = bmi2_get_regs(BMI2_NV_CONF_ADDR, &data, 1, dev);
     if(rslt == BMI2_OK)
     {
@@ -9269,10 +8970,7 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::set_accel_offset_comp(XBYTE offset_en, struc
     return rslt;
 }
 
-/*!
- * @brief This internal API converts the accelerometer range value into
- * corresponding integer value.
- */
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         void DIOI2C6AXISTRACKINGBMI270::map_accel_range(XBYTE range_in, XBYTE *range_out)
@@ -9301,15 +8999,13 @@ void DIOI2C6AXISTRACKINGBMI270::map_accel_range(XBYTE range_in, XBYTE *range_out
             break;
         default:
 
-            /* By default RANGE 8G is set */
+            // By default RANGE 8G is set
             *range_out = 8;
             break;
     }
 }
 
-/*!
- * @brief This internal API compensate the accelerometer data against gravity.
- */
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         void DIOI2C6AXISTRACKINGBMI270::comp_for_gravity(XWORD lsb_per_g, const struct bmi2_accel_foc_g_value *g_val, const struct bmi2_sens_axes_data *data, struct bmi2_offset_delta *comp_data)
@@ -9324,27 +9020,21 @@ void DIOI2C6AXISTRACKINGBMI270::map_accel_range(XBYTE range_in, XBYTE *range_out
 * --------------------------------------------------------------------------------------------------------------------*/
 void DIOI2C6AXISTRACKINGBMI270::comp_for_gravity(XWORD lsb_per_g, const struct bmi2_accel_foc_g_value *g_val, const struct bmi2_sens_axes_data *data, struct bmi2_offset_delta *comp_data)
 {
-    /* Array to store the accelerometer values in LSB */
+    // Array to store the accelerometer values in LSB
     XWORDSIG accel_value_lsb[3] = { 0 };
 
-    /* Convert g-value to LSB */
+    // Convert g-value to LSB
     accel_value_lsb[BMI2_X_AXIS] = (XWORDSIG)(lsb_per_g * g_val->x);
     accel_value_lsb[BMI2_Y_AXIS] = (XWORDSIG)(lsb_per_g * g_val->y);
     accel_value_lsb[BMI2_Z_AXIS] = (XWORDSIG)(lsb_per_g * g_val->z);
 
-    /* Get the compensated values for X, Y and Z axis */
+    // Get the compensated values for X, Y and Z axis
     comp_data->x = (data->x - accel_value_lsb[BMI2_X_AXIS]);
     comp_data->y = (data->y - accel_value_lsb[BMI2_Y_AXIS]);
     comp_data->z = (data->z - accel_value_lsb[BMI2_Z_AXIS]);
 }
 
-/*!
- * @brief This internal API scales the compensated accelerometer data according
- * to the offset register resolution.
- *
- * @note The bit position is always greater than 0 since accelerometer data is
- * 16 bit wide.
- */
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         void DIOI2C6AXISTRACKINGBMI270::scale_accel_offset(XBYTE range, const struct bmi2_offset_delta *comp_data, struct bmi2_accel_offset *data)
@@ -9358,32 +9048,29 @@ void DIOI2C6AXISTRACKINGBMI270::comp_for_gravity(XWORD lsb_per_g, const struct b
 * --------------------------------------------------------------------------------------------------------------------*/
 void DIOI2C6AXISTRACKINGBMI270::scale_accel_offset(XBYTE range, const struct bmi2_offset_delta *comp_data, struct bmi2_accel_offset *data)
 {
-    /* Variable to store the position of bit having 3.9mg resolution */
+    // Variable to store the position of bit having 3.9mg resolution
     XBYTESIG bit_pos_3_9mg;
 
-    /* Variable to store the position previous of bit having 3.9mg resolution */
+    // Variable to store the position previous of bit having 3.9mg resolution
     XBYTESIG bit_pos_3_9mg_prev_bit;
 
-    /* Variable to store the round-off value */
+    // Variable to store the round-off value
     XBYTE round_off;
 
-    /* Find the bit position of 3.9mg */
+    // Find the bit position of 3.9mg
     bit_pos_3_9mg = get_bit_pos_3_9mg(range);
 
-    /* Round off, consider if the next bit is high */
+    // Round off, consider if the next bit is high
     bit_pos_3_9mg_prev_bit = bit_pos_3_9mg - 1;
     round_off = (XBYTE)(power(2, ((XBYTE) bit_pos_3_9mg_prev_bit)));
 
-    /* Scale according to offset register resolution */
+    // Scale according to offset register resolution
     data->x = (XBYTE)((comp_data->x + round_off) / power(2, ((XBYTE) bit_pos_3_9mg)));
     data->y = (XBYTE)((comp_data->y + round_off) / power(2, ((XBYTE) bit_pos_3_9mg)));
     data->z = (XBYTE)((comp_data->z + round_off) / power(2, ((XBYTE) bit_pos_3_9mg)));
 }
 
-/*!
- * @brief This internal API finds the bit position of 3.9mg according to given
- * range and resolution.
- */
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         XBYTESIG DIOI2C6AXISTRACKINGBMI270::get_bit_pos_3_9mg(XBYTE range)
@@ -9397,40 +9084,38 @@ void DIOI2C6AXISTRACKINGBMI270::scale_accel_offset(XBYTE range, const struct bmi
 * --------------------------------------------------------------------------------------------------------------------*/
 XBYTESIG DIOI2C6AXISTRACKINGBMI270::get_bit_pos_3_9mg(XBYTE range)
 {
-    /* Variable to store the bit position of 3.9mg resolution */
+    // Variable to store the bit position of 3.9mg resolution
     XBYTESIG bit_pos_3_9mg;
 
-    /* Variable to shift the bits according to the resolution  */
+    // Variable to shift the bits according to the resolution
     XDWORD divisor = 1;
 
-    /* Scaling factor to get the bit position of 3.9 mg resolution */
+    // Scaling factor to get the bit position of 3.9 mg resolution
     XWORDSIG scale_factor = -1;
 
-    /* Variable to store temporary value */
+    // Variable to store temporary value
     XWORD temp;
 
-    /* Shift left by the times of resolution */
+    // Shift left by the times of resolution
     divisor = divisor << 16;
 
-    /* Get the bit position to be shifted */
+    // Get the bit position to be shifted
     temp = (XWORD)(divisor / (range * 256));
 
-    /* Get the scaling factor until bit position is shifted to last bit */
+    // Get the scaling factor until bit position is shifted to last bit
     while (temp != 1)
     {
         scale_factor++;
         temp = temp >> 1;
     }
 
-    /* Scaling factor is the bit position of 3.9 mg resolution */
+    // Scaling factor is the bit position of 3.9 mg resolution
     bit_pos_3_9mg = (XBYTESIG) scale_factor;
 
     return bit_pos_3_9mg;
 }
 
-/*!
- * @brief This internal API inverts the accelerometer offset data.
- */
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         void DIOI2C6AXISTRACKINGBMI270::invert_accel_offset(struct bmi2_accel_offset *offset_data)
@@ -9442,16 +9127,13 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::get_bit_pos_3_9mg(XBYTE range)
 * --------------------------------------------------------------------------------------------------------------------*/
 void DIOI2C6AXISTRACKINGBMI270::invert_accel_offset(struct bmi2_accel_offset *offset_data)
 {
-    /* Get the offset data */
+    // Get the offset data
     offset_data->x = (XBYTE)((offset_data->x) * (-1));
     offset_data->y = (XBYTE)((offset_data->y) * (-1));
     offset_data->z = (XBYTE)((offset_data->z) * (-1));
 }
 
-/*!
- * @brief This internal API writes the offset data in the offset compensation
- * register.
- */
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         XBYTESIG DIOI2C6AXISTRACKINGBMI270::write_accel_offset(const struct bmi2_accel_offset *offset, struct bmi2_dev *dev)
@@ -9466,26 +9148,23 @@ void DIOI2C6AXISTRACKINGBMI270::invert_accel_offset(struct bmi2_accel_offset *of
 * --------------------------------------------------------------------------------------------------------------------*/
 XBYTESIG DIOI2C6AXISTRACKINGBMI270::write_accel_offset(const struct bmi2_accel_offset *offset, struct bmi2_dev *dev)
 {
-    /* Variable to define error */
+    // Variable to define error
     XBYTESIG rslt;
 
-    /* Array to store the offset data */
+    // Array to store the offset data
     XBYTE data_array[3] = { 0 };
 
     data_array[0] = offset->x;
     data_array[1] = offset->y;
     data_array[2] = offset->z;
 
-    /* Offset values are written in the offset register */
+    // Offset values are written in the offset register
     rslt = bmi2_set_regs(BMI2_ACC_OFF_COMP_0_ADDR, data_array, 3, dev);
 
     return rslt;
 }
 
-/*!
- * @brief This internal API restores the configurations saved before performing
- * accelerometer FOC.
- */
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         XBYTESIG DIOI2C6AXISTRACKINGBMI270::restore_accel_foc_config(struct bmi2_accel_config *acc_cfg, XBYTE aps, XBYTE acc_en, struct bmi2_dev *dev)
@@ -9502,24 +9181,24 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::write_accel_offset(const struct bmi2_accel_o
 * --------------------------------------------------------------------------------------------------------------------*/
 XBYTESIG DIOI2C6AXISTRACKINGBMI270::restore_accel_foc_config(struct bmi2_accel_config *acc_cfg, XBYTE aps, XBYTE acc_en, struct bmi2_dev *dev)
 {
-    /* Variable to define error */
+    // Variable to define error
     XBYTESIG rslt;
 
-    /* Variable to get the status from PWR_CTRL register */
+    // Variable to get the status from PWR_CTRL register
     XBYTE pwr_ctrl_data = 0;
 
-    /* Restore the saved accelerometer configurations */
+    // Restore the saved accelerometer configurations
     rslt = set_accel_config(acc_cfg, dev);
     if(rslt == BMI2_OK)
     {
-        /* Restore the saved accelerometer enable status */
+        // Restore the saved accelerometer enable status
         rslt = bmi2_get_regs(BMI2_PWR_CTRL_ADDR, &pwr_ctrl_data, 1, dev);
         if(rslt == BMI2_OK)
         {
             pwr_ctrl_data = BMI2_SET_BITS(pwr_ctrl_data, BMI2_ACC_EN, acc_en);
             rslt = bmi2_set_regs(BMI2_PWR_CTRL_ADDR, &pwr_ctrl_data, 1, dev);
 
-            /* Restore the saved advance power save */
+            // Restore the saved advance power save
             if(rslt == BMI2_OK)
             {
                 rslt = bmi2_set_adv_power_save(aps, dev);
@@ -9530,10 +9209,7 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::restore_accel_foc_config(struct bmi2_accel_c
     return rslt;
 }
 
-/*!
- * @brief This internal API sets accelerometer configurations like ODR,
- * bandwidth, performance mode and g-range.
- */
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         XBYTESIG DIOI2C6AXISTRACKINGBMI270::set_accel_config(struct bmi2_accel_config *config, struct bmi2_dev *dev)
@@ -9548,49 +9224,47 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::restore_accel_foc_config(struct bmi2_accel_c
 * --------------------------------------------------------------------------------------------------------------------*/
 XBYTESIG DIOI2C6AXISTRACKINGBMI270::set_accel_config(struct bmi2_accel_config *config, struct bmi2_dev *dev)
 {
-    /* Variable to define error */
+    // Variable to define error
     XBYTESIG rslt;
 
-    /* Variable to store data */
+    // Variable to store data
     XBYTE reg_data;
 
-    /* Array to store the default value of accelerometer configuration
-     * reserved registers
-     */
+    // Array to store the default value of accelerometer configuration
+    // reserved registers
     XBYTE data_array[2] = { 0 };
 
-    /* Validate bandwidth and performance mode */
+    // Validate bandwidth and performance mode
     rslt = validate_bw_perf_mode(&config->bwp, &config->filter_perf, dev);
     if(rslt == BMI2_OK)
     {
-        /* Validate ODR and range */
+        // Validate ODR and range
         rslt = validate_odr_range(&config->odr, &config->range, dev);
         if(rslt == BMI2_OK)
         {
-            /* Set accelerometer performance mode */
+            // Set accelerometer performance mode
             reg_data = BMI2_SET_BITS(data_array[0], BMI2_ACC_FILTER_PERF_MODE, config->filter_perf);
 
-            /* Set accelerometer bandwidth */
+            // Set accelerometer bandwidth
             reg_data = BMI2_SET_BITS(reg_data, BMI2_ACC_BW_PARAM, config->bwp);
 
-            /* Set accelerometer ODR */
+            // Set accelerometer ODR
             reg_data = BMI2_SET_BIT_POS0(reg_data, BMI2_ACC_ODR, config->odr);
 
-            /* Copy the register data to the array */
+            // Copy the register data to the array
             data_array[0] = reg_data;
 
-            /* Set accelerometer range */
+            // Set accelerometer range
             reg_data = BMI2_SET_BIT_POS0(data_array[1], BMI2_ACC_RANGE, config->range);
 
-            /* Copy the register data to the array */
+            // Copy the register data to the array
             data_array[1] = reg_data;
 
-            /* Write accelerometer configuration to ACC_CONFand
-             * ACC_RANGE registers simultaneously as they lie in consecutive places
-             */
+            // Write accelerometer configuration to ACC_CONFand
+            // ACC_RANGE registers simultaneously as they lie in consecutive places
             rslt = bmi2_set_regs(BMI2_ACC_CONF_ADDR, data_array, 2, dev);
 
-            /* Get error status to check for invalid configurations */
+            // Get error status to check for invalid configurations
             if(rslt == BMI2_OK)
             {
                 rslt = cfg_error_status(dev);
@@ -9601,11 +9275,7 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::set_accel_config(struct bmi2_accel_config *c
     return rslt;
 }
 
-/*!
- * @brief This internal API sets gyroscope configurations like ODR, bandwidth,
- * low power/high performance mode, performance mode and range. It also
- * maps/un-maps data interrupts to that of hardware interrupt line.
- */
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         XBYTESIG DIOI2C6AXISTRACKINGBMI270::set_gyro_config(struct bmi2_gyro_config *config, struct bmi2_dev *dev)
@@ -9620,49 +9290,48 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::set_accel_config(struct bmi2_accel_config *c
 * --------------------------------------------------------------------------------------------------------------------*/
 XBYTESIG DIOI2C6AXISTRACKINGBMI270::set_gyro_config(struct bmi2_gyro_config *config, struct bmi2_dev *dev)
 {
-    /* Variable to define error */
+    // Variable to define error
     XBYTESIG rslt;
 
-    /* Variable to store data */
+    // Variable to store data
     XBYTE reg_data;
 
-    /* Array to store the default value of gyroscope configuration reserved registers  */
+    // Array to store the default value of gyroscope configuration reserved registers
     XBYTE data_array[2] = { 0 };
 
-    /* Validate gyroscope configurations */
+    // Validate gyroscope configurations
     rslt = validate_gyro_config(config, dev);
     if(rslt == BMI2_OK)
     {
-        /* Set gyroscope performance mode */
+        // Set gyroscope performance mode
         reg_data = BMI2_SET_BITS(data_array[0], BMI2_GYR_FILTER_PERF_MODE, config->filter_perf);
 
-        /* Set gyroscope noise performance mode */
+        // Set gyroscope noise performance mode
         reg_data = BMI2_SET_BITS(reg_data, BMI2_GYR_NOISE_PERF_MODE, config->noise_perf);
 
-        /* Set gyroscope bandwidth */
+        // Set gyroscope bandwidth
         reg_data = BMI2_SET_BITS(reg_data, BMI2_GYR_BW_PARAM, config->bwp);
 
-        /* Set gyroscope ODR */
+        // Set gyroscope ODR
         reg_data = BMI2_SET_BIT_POS0(reg_data, BMI2_GYR_ODR, config->odr);
 
-        /* Copy the register data to the array */
+        // Copy the register data to the array
         data_array[0] = reg_data;
 
-        /* Set gyroscope OIS range */
+        // Set gyroscope OIS range
         reg_data = BMI2_SET_BITS(data_array[1], BMI2_GYR_OIS_RANGE, config->ois_range);
 
-        /* Set gyroscope range */
+        // Set gyroscope range
         reg_data = BMI2_SET_BIT_POS0(reg_data, BMI2_GYR_RANGE, config->range);
 
-        /* Copy the register data to the array */
+        // Copy the register data to the array
         data_array[1] = reg_data;
 
-        /* Write accelerometer configuration to GYR_CONF and GYR_RANGE
-         * registers simultaneously as they lie in consecutive places
-         */
+        // Write accelerometer configuration to GYR_CONF and GYR_RANGE
+        // registers simultaneously as they lie in consecutive places
         rslt = bmi2_set_regs(BMI2_GYR_CONF_ADDR, data_array, 2, dev);
 
-        /* Get error status to check for invalid configurations */
+        // Get error status to check for invalid configurations
         if(rslt == BMI2_OK)
         {
             rslt = cfg_error_status(dev);
@@ -9672,10 +9341,7 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::set_gyro_config(struct bmi2_gyro_config *con
     return rslt;
 }
 
-/*!
- * @brief This internal API saves the configurations before performing gyroscope
- * FOC.
- */
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         XBYTESIG DIOI2C6AXISTRACKINGBMI270::save_gyro_config(struct bmi2_gyro_config *gyr_cfg, XBYTE *aps, XBYTE *gyr_en, struct bmi2_dev *dev)
@@ -9692,21 +9358,21 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::set_gyro_config(struct bmi2_gyro_config *con
 * --------------------------------------------------------------------------------------------------------------------*/
 XBYTESIG DIOI2C6AXISTRACKINGBMI270::save_gyro_config(struct bmi2_gyro_config *gyr_cfg, XBYTE *aps, XBYTE *gyr_en, struct bmi2_dev *dev)
 {
-    /* Variable to define error */
+    // Variable to define error
     XBYTESIG rslt;
 
-    /* Variable to get the status from PWR_CTRL register */
+    // Variable to get the status from PWR_CTRL register
     XBYTE pwr_ctrl_data = 0;
 
-    /* Get gyroscope configurations to be saved */
+    // Get gyroscope configurations to be saved
     rslt = get_gyro_config(gyr_cfg, dev);
     if(rslt == BMI2_OK)
     {
-        /* Get gyroscope enable status to be saved */
+        // Get gyroscope enable status to be saved
         rslt = bmi2_get_regs(BMI2_PWR_CTRL_ADDR, &pwr_ctrl_data, 1, dev);
         *gyr_en = BMI2_GET_BITS(pwr_ctrl_data, BMI2_GYR_EN);
 
-        /* Get advance power save mode to be saved */
+        // Get advance power save mode to be saved
         if(rslt == BMI2_OK)
         {
             rslt = bmi2_get_adv_power_save(aps, dev);
@@ -9716,9 +9382,7 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::save_gyro_config(struct bmi2_gyro_config *gy
     return rslt;
 }
 
-/*!
- * @brief This internal sets configurations for performing gyroscope FOC.
- */
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         XBYTESIG DIOI2C6AXISTRACKINGBMI270::set_gyro_foc_config(struct bmi2_dev *dev)
@@ -9734,30 +9398,28 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::set_gyro_foc_config(struct bmi2_dev *dev)
 {
     XBYTESIG rslt;
 
-    /* Variable to select the sensor */
+    // Variable to select the sensor
     XBYTE sens_list = BMI2_GYRO;
 
-    /* Array to set the gyroscope configuration value (ODR, Performance mode
-     * and bandwidth) and gyroscope range
-     */
+    // Array to set the gyroscope configuration value (ODR, Performance mode
+    // and bandwidth) and gyroscope range
     XBYTE gyr_conf_data[2] = { BMI2_FOC_GYR_CONF_VAL, BMI2_GYR_RANGE_2000 };
 
-    /* Disabling gyroscope offset compensation */
+    // Disabling gyroscope offset compensation
     rslt = bmi2_set_gyro_offset_comp(BMI2_DISABLE, dev);
     if(rslt == BMI2_OK)
     {
-        /* Set gyroscope configurations to 25Hz, continuous mode,
-         * CIC mode, and 2000 dps range
-         */
+        // Set gyroscope configurations to 25Hz, continuous mode,
+        // CIC mode, and 2000 dps range
         rslt = bmi2_set_regs(BMI2_GYR_CONF_ADDR, gyr_conf_data, 2, dev);
         if(rslt == BMI2_OK)
         {
-            /* Set gyroscope to normal mode by enabling it */
+            // Set gyroscope to normal mode by enabling it
             rslt = bmi2_sensor_enable(&sens_list, 1, dev);
 
             if(rslt == BMI2_OK)
             {
-                /* Disable advance power save mode */
+                // Disable advance power save mode
                 rslt = bmi2_set_adv_power_save(BMI2_DISABLE, dev);
             }
         }
@@ -9766,9 +9428,7 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::set_gyro_foc_config(struct bmi2_dev *dev)
     return rslt;
 }
 
-/*!
- * @brief This internal API inverts the gyroscope offset data.
- */
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         void DIOI2C6AXISTRACKINGBMI270::invert_gyro_offset(struct bmi2_sens_axes_data *offset_data)
@@ -9780,16 +9440,13 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::set_gyro_foc_config(struct bmi2_dev *dev)
 * --------------------------------------------------------------------------------------------------------------------*/
 void DIOI2C6AXISTRACKINGBMI270::invert_gyro_offset(struct bmi2_sens_axes_data *offset_data)
 {
-    /* Invert the values */
+    // Invert the values
     offset_data->x = (XWORDSIG)((offset_data->x) * (-1));
     offset_data->y = (XWORDSIG)((offset_data->y) * (-1));
     offset_data->z = (XWORDSIG)((offset_data->z) * (-1));
 }
 
-/*!
- * @brief This internal API restores the gyroscope configurations saved
- * before performing FOC.
- */
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         XBYTESIG DIOI2C6AXISTRACKINGBMI270::restore_gyro_config(struct bmi2_gyro_config *gyr_cfg, XBYTE aps, XBYTE gyr_en, struct bmi2_dev *dev)
@@ -9809,18 +9466,18 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::restore_gyro_config(struct bmi2_gyro_config 
     XBYTESIG rslt;
     XBYTE pwr_ctrl_data = 0;
 
-    /* Restore the saved gyroscope configurations */
+    // Restore the saved gyroscope configurations
     rslt = set_gyro_config(gyr_cfg, dev);
     if(rslt == BMI2_OK)
     {
-        /* Restore the saved gyroscope enable status */
+        // Restore the saved gyroscope enable status
         rslt = bmi2_get_regs(BMI2_PWR_CTRL_ADDR, &pwr_ctrl_data, 1, dev);
         if(rslt == BMI2_OK)
         {
             pwr_ctrl_data = BMI2_SET_BITS(pwr_ctrl_data, BMI2_GYR_EN, gyr_en);
             rslt = bmi2_set_regs(BMI2_PWR_CTRL_ADDR, &pwr_ctrl_data, 1, dev);
 
-            /* Restore the saved advance power save */
+            // Restore the saved advance power save
             if(rslt == BMI2_OK)
             {
                 rslt = bmi2_set_adv_power_save(aps, dev);
@@ -9831,10 +9488,7 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::restore_gyro_config(struct bmi2_gyro_config 
     return rslt;
 }
 
-/*!
- * @brief This internal API saturates the gyroscope data value before writing to
- * to 10 bit offset register.
- */
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         void DIOI2C6AXISTRACKINGBMI270::saturate_gyro_data(struct bmi2_sens_axes_data *gyr_off)
@@ -9877,10 +9531,7 @@ void DIOI2C6AXISTRACKINGBMI270::saturate_gyro_data(struct bmi2_sens_axes_data *g
     }
 }
 
-/*!
- * @brief This internal API is used to validate the device structure pointer for
- * null conditions.
- */
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         XBYTESIG DIOI2C6AXISTRACKINGBMI270::null_ptr_check(const struct bmi2_dev *dev)
@@ -9896,18 +9547,17 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::null_ptr_check(const struct bmi2_dev *dev)
 {
     XBYTESIG rslt = BMI2_OK;
 
-    if(dev == NULL /*|| (dev->read == NULL) || (dev->write == NULL) || (dev->delay_us == NULL)*/)
+    // || (dev->read == NULL) || (dev->write == NULL) || (dev->delay_us == NULL)
+    if(dev == NULL )
     {
-        /* Device structure pointer is not valid */
+        // Device structure pointer is not valid
         rslt = BMI2_E_NULL_PTR;
     }
 
     return rslt;
 }
 
-/*!
- * @brief This internal API is to get the status of st_status from gry_crt_conf register
- */
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         XBYTESIG DIOI2C6AXISTRACKINGBMI270::get_st_running(XBYTE *st_status, struct bmi2_dev *dev)
@@ -9928,7 +9578,7 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::get_st_running(XBYTE *st_status, struct bmi2
     rslt = null_ptr_check(dev);
     if(rslt == BMI2_OK)
     {
-        /* Get the status of crt running */
+        // Get the status of crt running
         rslt = bmi2_get_regs(BMI2_GYR_CRT_CONF_ADDR, &reg_data, 1, dev);
         if(rslt == BMI2_OK)
         {
@@ -9943,9 +9593,7 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::get_st_running(XBYTE *st_status, struct bmi2
     return rslt;
 }
 
-/*!
- * @brief This API enables/disables the CRT running.
- */
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         XBYTESIG DIOI2C6AXISTRACKINGBMI270::set_st_running(XBYTE st_status, struct bmi2_dev *dev)
@@ -9977,9 +9625,7 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::set_st_running(XBYTE st_status, struct bmi2_
     return rslt;
 }
 
-/*!
- * @brief This API gets the status of rdy for dl bit.
- */
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         XBYTESIG DIOI2C6AXISTRACKINGBMI270::get_rdy_for_dl(XBYTE *rdy_for_dl, struct bmi2_dev *dev)
@@ -10000,7 +9646,7 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::get_rdy_for_dl(XBYTE *rdy_for_dl, struct bmi
     rslt = null_ptr_check(dev);
     if(rslt == BMI2_OK)
     {
-        /* Get the status of rdy_fo_dl */
+        // Get the status of rdy_fo_dl
         rslt = bmi2_get_regs(BMI2_GYR_CRT_CONF_ADDR, &reg_data, 1, dev);
         if(rslt == BMI2_OK)
         {
@@ -10015,9 +9661,7 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::get_rdy_for_dl(XBYTE *rdy_for_dl, struct bmi
     return rslt;
 }
 
-/*!
- * @brief This API does the crt process if max burst length is not zero.
- */
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         XBYTESIG DIOI2C6AXISTRACKINGBMI270::process_crt_download(XBYTE last_byte_flag, struct bmi2_dev *dev)
@@ -10042,7 +9686,7 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::process_crt_download(XBYTE last_byte_flag, s
         rslt = get_rdy_for_dl(&rdy_for_dl, dev);
     }
 
-    /* Trigger next CRT command */
+    // Trigger next CRT command
     if(rslt == BMI2_OK)
     {
         rslt = bmi2_set_regs(BMI2_CMD_REG_ADDR, &cmd, 1, dev);
@@ -10056,9 +9700,7 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::process_crt_download(XBYTE last_byte_flag, s
     return rslt;
 }
 
-/*!
- * @brief This API to write the 2kb size of crt configuration
- */
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         XBYTESIG DIOI2C6AXISTRACKINGBMI270::write_crt_config_file(XWORD write_len, XWORD config_file_size, XWORD start_index, struct bmi2_dev *dev)
@@ -10084,7 +9726,7 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::write_crt_config_file(XWORD write_len, XWORD
     if(!remain)
     {
 
-        /* Write the configuration file */
+        // Write the configuration file
         for (index = start_index;
              (index < (start_index + config_file_size)) && (rslt == BMI2_OK);
              index += write_len)
@@ -10103,10 +9745,10 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::write_crt_config_file(XWORD write_len, XWORD
     }
     else
     {
-        /* Get the balance bytes */
+        // Get the balance bytes
         balance_byte = (XWORD)start_index + (XWORD)config_file_size - (XWORD)remain;
 
-        /* Write the configuration file for the balance bytes */
+        // Write the configuration file for the balance bytes
         for (index = start_index; (index < balance_byte) && (rslt == BMI2_OK); index += write_len)
         {
             rslt = upload_file((dev->config_file_ptr + index), index, write_len, dev);
@@ -10118,11 +9760,11 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::write_crt_config_file(XWORD write_len, XWORD
 
         if(rslt == BMI2_OK)
         {
-            /* Write the remaining bytes in 2 bytes length */
+            // Write the remaining bytes in 2 bytes length
             write_len = 2;
             rslt = set_maxburst_len(write_len, dev);
 
-            /* Write the configuration file for the remaining bytes */
+            // Write the configuration file for the remaining bytes
             for (index = balance_byte;
                  (index < (start_index + config_file_size)) && (rslt == BMI2_OK);
                  index += write_len)
@@ -10144,9 +9786,7 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::write_crt_config_file(XWORD write_len, XWORD
     return rslt;
 }
 
-/*!
- * @brief This API is to wait till the rdy for dl bit toggles after every pack of bytes.
- */
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         XBYTESIG DIOI2C6AXISTRACKINGBMI270::wait_rdy_for_dl_toggle(XBYTE retry_complete, XBYTE download_ready, struct bmi2_dev *dev)
@@ -10194,9 +9834,7 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::wait_rdy_for_dl_toggle(XBYTE retry_complete,
     return rslt;
 }
 
-/*!
- * @brief This API is to wait till crt status complete.
- */
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         XBYTESIG DIOI2C6AXISTRACKINGBMI270::wait_st_running(XBYTE retry_complete, struct bmi2_dev *dev)
@@ -10233,9 +9871,7 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::wait_st_running(XBYTE retry_complete, struct
     return rslt;
 }
 
-/*!
- * @brief This api is used to perform gyroscope self-test.
- */
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         XBYTESIG DIOI2C6AXISTRACKINGBMI270::bmi2_do_gyro_st(struct bmi2_dev *dev)
@@ -10256,9 +9892,7 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::bmi2_do_gyro_st(struct bmi2_dev *dev)
     return rslt;
 }
 
-/*!
- * @brief This API is to run the CRT process for both max burst length 0 and non zero condition.
- */
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         XBYTESIG DIOI2C6AXISTRACKINGBMI270::bmi2_do_crt(struct bmi2_dev *dev)
@@ -10279,9 +9913,7 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::bmi2_do_crt(struct bmi2_dev *dev)
     return rslt;
 }
 
-/*!
- * @brief This API is to run the crt process for both max burst length 0 and non zero condition.
- */
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         XBYTESIG DIOI2C6AXISTRACKINGBMI270::do_gtrigger_test(XBYTE gyro_st_crt, struct bmi2_dev *dev)
@@ -10304,36 +9936,36 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::do_gtrigger_test(XBYTE gyro_st_crt, struct b
     XBYTE cmd = BMI2_G_TRIGGER_CMD;
     struct bmi2_gyro_self_test_status gyro_st_result = { 0 };
 
-    /* Variable to get the status of advance power save */
+    // Variable to get the status of advance power save
     XBYTE aps_stat = 0;
 
     rslt = null_ptr_check(dev);
     if(rslt == BMI2_OK)
     {
-        /* Check if the variant supports this feature */
+        // Check if the variant supports this feature
         if(dev->variant_feature & BMI2_CRT_RTOSK_ENABLE)
         {
-            /* Get status of advance power save mode */
+            // Get status of advance power save mode
             aps_stat = dev->aps_status;
             if(aps_stat == BMI2_ENABLE)
             {
-                /* Disable advance power save if enabled */
+                // Disable advance power save if enabled
                 rslt = bmi2_set_adv_power_save(BMI2_DISABLE, dev);
             }
 
-            /* Get max burst length */
+            // Get max burst length
             if(rslt == BMI2_OK)
             {
                 rslt = get_maxburst_len(&max_burst_length, dev);
             }
 
-            /* Checking for CRT running status */
+            // Checking for CRT running status
             if(rslt == BMI2_OK)
             {
                 rslt = get_st_running(&st_status, dev);
             }
 
-            /* CRT is not running  and Max burst length is zero */
+            // CRT is not running  and Max burst length is zero
             if(st_status == 0)
             {
                 if(rslt == BMI2_OK)
@@ -10341,29 +9973,29 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::do_gtrigger_test(XBYTE gyro_st_crt, struct b
                     rslt = set_st_running(BMI2_ENABLE, dev);
                 }
 
-                /* Preparing the setup */
+                // Preparing the setup
                 if(rslt == BMI2_OK)
                 {
                     rslt = crt_prepare_setup(dev);
                 }
 
-                /* Enable the gyro self-test, CRT */
+                // Enable the gyro self-test, CRT
                 if(rslt == BMI2_OK)
                 {
                     rslt = select_self_test(gyro_st_crt, dev);
                 }
 
-                /* Check if FIFO is unchanged by checking the max burst length */
+                // Check if FIFO is unchanged by checking the max burst length
                 if((rslt == BMI2_OK) && (max_burst_length == 0))
                 {
-                    /* Trigger CRT */
+                    // Trigger CRT
                     rslt = bmi2_set_regs(BMI2_CMD_REG_ADDR, &cmd, 1, dev);
                     if(rslt == BMI2_OK)
                     {
-                        /* Wait until st_status = 0 or time out is 2 seconds */
+                        // Wait until st_status = 0 or time out is 2 seconds
                         rslt = wait_st_running(BMI2_CRT_WAIT_RUNNING_RETRY_EXECUTION, dev);
 
-                        /* CRT Running wait & check is successful */
+                        // CRT Running wait & check is successful
                         if(rslt == BMI2_OK)
                         {
                             rslt = crt_gyro_st_update_result(dev);
@@ -10372,7 +10004,7 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::do_gtrigger_test(XBYTE gyro_st_crt, struct b
                 }
                 else
                 {
-                    /* FIFO may be used */
+                    // FIFO may be used
                     if(rslt == BMI2_OK)
                     {
                         if(dev->read_write_len < 2)
@@ -10385,7 +10017,7 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::do_gtrigger_test(XBYTE gyro_st_crt, struct b
                             dev->read_write_len = BMI2_CRT_MAX_BURST_WORD_LENGTH * 2;
                         }
 
-                        /* Reset the max burst length to default value */
+                        // Reset the max burst length to default value
                         rslt = set_maxburst_len(dev->read_write_len, dev);
                     }
 
@@ -10394,13 +10026,13 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::do_gtrigger_test(XBYTE gyro_st_crt, struct b
                         rslt = get_rdy_for_dl(&download_ready, dev);
                     }
 
-                    /* Trigger CRT  */
+                    // Trigger CRT
                     if(rslt == BMI2_OK)
                     {
                         rslt = bmi2_set_regs(BMI2_CMD_REG_ADDR, &cmd, 1, dev);
                     }
 
-                    /* Wait till either ready for download toggle or crt running = 0 */
+                    // Wait till either ready for download toggle or crt running = 0
                     if(rslt == BMI2_OK)
                     {
                         rslt = wait_rdy_for_dl_toggle(BMI2_CRT_READY_FOR_DOWNLOAD_RETRY, download_ready, dev);
@@ -10434,9 +10066,8 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::do_gtrigger_test(XBYTE gyro_st_crt, struct b
                 }
             }
 
-            /* Enable Advance power save if disabled while configuring and
-             * not when already disabled
-             */
+            // Enable Advance power save if disabled while configuring and
+            // not when already disabled
             if((aps_stat == BMI2_ENABLE) && (rslt == BMI2_OK))
             {
                 rslt = bmi2_set_adv_power_save(BMI2_ENABLE, dev);
@@ -10447,9 +10078,7 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::do_gtrigger_test(XBYTE gyro_st_crt, struct b
     return rslt;
 }
 
-/*!
- * @brief This API to set up environment for processing the crt.
- */
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         XBYTESIG DIOI2C6AXISTRACKINGBMI270::crt_prepare_setup(struct bmi2_dev *dev)
@@ -10465,18 +10094,18 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::crt_prepare_setup(struct bmi2_dev *dev)
 {
     XBYTESIG rslt;
 
-    /* Variable to select the sensor */
+    // Variable to select the sensor
     XBYTE sens_list = BMI2_GYRO;
 
     rslt = null_ptr_check(dev);
 
     if(rslt == BMI2_OK)
     {
-        /* Disable gyroscope */
+        // Disable gyroscope
         rslt = bmi2_sensor_disable(&sens_list, 1, dev);
     }
 
-    /* Disable FIFO for all sensors */
+    // Disable FIFO for all sensors
     if(rslt == BMI2_OK)
     {
         rslt = bmi2_set_fifo_config(BMI2_FIFO_ALL_EN, BMI2_DISABLE, dev);
@@ -10484,14 +10113,14 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::crt_prepare_setup(struct bmi2_dev *dev)
 
     if(rslt == BMI2_OK)
     {
-        /* Enable accelerometer */
+        // Enable accelerometer
         sens_list = BMI2_ACCEL;
         rslt = bmi2_sensor_enable(&sens_list, 1, dev);
     }
 
     if(rslt == BMI2_OK)
     {
-        /* Disable Abort after 1 msec */
+        // Disable Abort after 1 msec
         bmi2_delay_us(1000, dev->intf_ptr);
         rslt = abort_bmi2(BMI2_DISABLE, dev);
     }
@@ -10499,9 +10128,7 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::crt_prepare_setup(struct bmi2_dev *dev)
     return rslt;
 }
 
-/*!
- * @brief This API is to update the CRT or gyro self-test final result.
- */
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         XBYTESIG DIOI2C6AXISTRACKINGBMI270::crt_gyro_st_update_result(struct bmi2_dev *dev)
@@ -10520,7 +10147,7 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::crt_gyro_st_update_result(struct bmi2_dev *d
 
     rslt = null_ptr_check(dev);
 
-    /* CRT status has to be read from the config register map */
+    // CRT status has to be read from the config register map
     if(rslt == BMI2_OK)
     {
         rslt = get_gyro_gain_update_status(&user_gain_stat, dev);
@@ -10532,13 +10159,13 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::crt_gyro_st_update_result(struct bmi2_dev *d
         {
             case BMI2_G_TRIGGER_NO_ERROR:
 
-                /* CRT is successful - Reset the Max Burst Length */
+                // CRT is successful - Reset the Max Burst Length
                 rslt = set_maxburst_len(0, dev);
                 break;
 
             case BMI2_G_TRIGGER_DL_ERROR:
 
-                /* CRT is Download Error - Keep non zero value for Max Burst Length */
+                // CRT is Download Error - Keep non zero value for Max Burst Length
                 rslt = set_maxburst_len(dev->read_write_len, dev);
                 if(rslt == BMI2_OK)
                 {
@@ -10548,9 +10175,8 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::crt_gyro_st_update_result(struct bmi2_dev *d
                 break;
             case BMI2_G_TRIGGER_ABORT_ERROR:
 
-                /* Command is aborted either by host via the block bit or due to motion
-                 * detection. Keep non zero value for Max Burst Length
-                 */
+                // Command is aborted either by host via the block bit or due to motion
+                // detection. Keep non zero value for Max Burst Length
                 rslt = set_maxburst_len(dev->read_write_len, dev);
                 if(rslt == BMI2_OK)
                 {
@@ -10561,7 +10187,7 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::crt_gyro_st_update_result(struct bmi2_dev *d
 
             case BMI2_G_TRIGGER_PRECON_ERROR:
 
-                /* Pre-condition to start the feature was not completed. */
+                // Pre-condition to start the feature was not completed.
                 rslt = BMI2_E_PRECON_ERROR;
                 break;
 
@@ -10575,9 +10201,14 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::crt_gyro_st_update_result(struct bmi2_dev *d
     return rslt;
 }
 
-/*!
- * @brief This internal API gets the max burst length.
- */
+
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @fn         XBYTESIG DIOI2C6AXISTRACKINGBMI270::get_maxburst_len(XBYTE *max_burst_len, struct bmi2_dev *dev)
+* @brief      This internal API gets the max burst length.
+* @ingroup    DATAIO
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
  XBYTESIG DIOI2C6AXISTRACKINGBMI270::get_maxburst_len(XBYTE *max_burst_len, struct bmi2_dev *dev)
 {
     XBYTESIG rslt = BMI2_OK;
@@ -10594,27 +10225,27 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::crt_gyro_st_update_result(struct bmi2_dev *d
         return BMI2_OK;
     }
 
-    /* Get status of advance power save mode */
+    // Get status of advance power save mode
     aps_stat = dev->aps_status;
     if(aps_stat == BMI2_ENABLE)
     {
-        /* Disable advance power save if enabled */
+        // Disable advance power save if enabled
         rslt = bmi2_set_adv_power_save(BMI2_DISABLE, dev);
     }
 
     if(rslt == BMI2_OK)
     {
-        /* Search for max burst length */
+        // Search for max burst length
         feat_found = bmi2_extract_input_feat_config(&maxburst_length_bytes, BMI2_MAX_BURST_LEN, dev);
         if(feat_found)
         {
             rslt = bmi2_get_feat_config(maxburst_length_bytes.page, feat_config, dev);
             if(rslt == BMI2_OK)
             {
-                /* Define the offset for max burst length */
+                // Define the offset for max burst length
                 idx = maxburst_length_bytes.start_addr;
 
-                /* Get the max burst length */
+                // Get the max burst length
                 *max_burst_len = feat_config[idx];
             }
         }
@@ -10623,9 +10254,8 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::crt_gyro_st_update_result(struct bmi2_dev *d
             rslt = BMI2_E_INVALID_SENSOR;
         }
 
-        /* Enable Advance power save if disabled while configuring and
-         * not when already disabled
-         */
+        // Enable Advance power save if disabled while configuring and
+        // not when already disabled
         if((aps_stat == BMI2_ENABLE) && (rslt == BMI2_OK))
         {
             rslt = bmi2_set_adv_power_save(BMI2_ENABLE, dev);
@@ -10635,9 +10265,7 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::crt_gyro_st_update_result(struct bmi2_dev *d
     return rslt;
 }
 
-/*!
- * @brief This internal API sets the max burst length.
- */
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         XBYTESIG DIOI2C6AXISTRACKINGBMI270::set_maxburst_len(const XWORD write_len_byte, struct bmi2_dev *dev)
@@ -10662,13 +10290,13 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::set_maxburst_len(const XWORD write_len_byte,
     XBYTE aps_stat;
     XWORD burst_len = write_len_byte / 2;
 
-    /* for variant that support crt outside fifo, do not modify the max burst len */
+    // for variant that support crt outside fifo, do not modify the max burst len
     if((dev->variant_feature & BMI2_CRT_IN_FIFO_NOT_REQ) != 0)
     {
         return BMI2_OK;
     }
 
-    /* Max burst length is only 1 byte */
+    // Max burst length is only 1 byte
     if(burst_len > BMI2_CRT_MAX_BURST_WORD_LENGTH)
     {
         max_burst_len = UINT8_C(0xFF);
@@ -10678,36 +10306,35 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::set_maxburst_len(const XWORD write_len_byte,
         max_burst_len = (XBYTE)burst_len;
     }
 
-    /* Get status of advance power save mode */
+    // Get status of advance power save mode
     aps_stat = dev->aps_status;
     if(aps_stat == BMI2_ENABLE)
     {
-        /* Disable advance power save if enabled */
+        // Disable advance power save if enabled
         rslt = bmi2_set_adv_power_save(BMI2_DISABLE, dev);
     }
 
     if(rslt == BMI2_OK)
     {
-        /* Search for axis-re-mapping and extract its configuration details */
+        // Search for axis-re-mapping and extract its configuration details
         feat_found = bmi2_extract_input_feat_config(&maxburst_length_bytes, BMI2_MAX_BURST_LEN, dev);
         if(feat_found)
         {
-            /* Get the configuration from the page where axis
-             * re-mapping feature resides
-             */
+            // Get the configuration from the page where axis
+            // re-mapping feature resides
             rslt = bmi2_get_feat_config(maxburst_length_bytes.page, feat_config, dev);
             if(rslt == BMI2_OK)
             {
-                /* Define the offset in bytes */
+                // Define the offset in bytes
                 idx = maxburst_length_bytes.start_addr;
 
-                /* update Max burst length */
+                // update Max burst length
                 feat_config[idx] = max_burst_len;
 
-                /* Update the register address */
+                // Update the register address
                 reg_addr = BMI2_FEATURES_REG_ADDR + maxburst_length_bytes.start_addr;
 
-                /* Set the configuration back to the page */
+                // Set the configuration back to the page
                 rslt = bmi2_set_regs(reg_addr, &feat_config[maxburst_length_bytes.start_addr], 2, dev);
             }
         }
@@ -10716,9 +10343,8 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::set_maxburst_len(const XWORD write_len_byte,
             rslt = BMI2_E_INVALID_SENSOR;
         }
 
-        /* Enable Advance power save if disabled while configuring and
-         * not when already disabled
-         */
+        // Enable Advance power save if disabled while configuring and
+        // not when already disabled
         if((aps_stat == BMI2_ENABLE) && (rslt == BMI2_OK))
         {
             rslt = bmi2_set_adv_power_save(BMI2_ENABLE, dev);
@@ -10728,9 +10354,7 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::set_maxburst_len(const XWORD write_len_byte,
     return rslt;
 }
 
-/*!
- * @brief This api is used to trigger the preparation for system for NVM programming.
- */
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         XBYTESIG DIOI2C6AXISTRACKINGBMI270::set_nvm_prep_prog(XBYTE nvm_prep, struct bmi2_dev *dev)
@@ -10745,43 +10369,42 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::set_maxburst_len(const XWORD write_len_byte,
 * --------------------------------------------------------------------------------------------------------------------*/
 XBYTESIG DIOI2C6AXISTRACKINGBMI270::set_nvm_prep_prog(XBYTE nvm_prep, struct bmi2_dev *dev)
 {
-    /* Variable to define error */
+    // Variable to define error
     XBYTESIG rslt = BMI2_OK;
 
-    /* Array to define the feature configuration */
+    // Array to define the feature configuration
     XBYTE feat_config[BMI2_FEAT_SIZE_IN_BYTES] = { 0 };
 
-    /* Variable to define the array offset */
+    // Variable to define the array offset
     XBYTE idx = 0;
 
-    /* Variable to set flag */
+    // Variable to set flag
     XBYTE feat_found;
     XBYTE reg_addr = 0;
 
-    /* Initialize feature configuration for nvm preparation*/
+    // Initialize feature configuration for nvm preparation
     struct bmi2_feature_config nvm_config = { 0, 0, 0 };
 
-    /* Search for bmi2 gyro self offset correction feature as nvm program preparation feature is
-     * present in the same Word and extract its configuration details
-     */
+    // Search for bmi2 gyro self offset correction feature as nvm program preparation feature is
+    // present in the same Word and extract its configuration details
     feat_found = bmi2_extract_input_feat_config(&nvm_config, BMI2_NVM_PROG_PREP, dev);
     if(feat_found)
     {
-        /* Get the configuration from the page where nvm preparation feature enable feature
-         * resides */
+        // Get the configuration from the page where nvm preparation feature enable feature
+        // resides
         rslt = bmi2_get_feat_config(nvm_config.page, feat_config, dev);
         if(rslt == BMI2_OK)
         {
-            /* Define the offset for nvm preparation feature enable */
+            // Define the offset for nvm preparation feature enable
             idx = nvm_config.start_addr;
 
-            /* update nvm_prog_prep  enable bit */
+            // update nvm_prog_prep  enable bit
             feat_config[idx] = BMI2_SET_BITS(feat_config[idx], BMI2_NVM_PREP_FEATURE_EN, nvm_prep);
 
-            /* Update the register address */
+            // Update the register address
             reg_addr = BMI2_FEATURES_REG_ADDR + nvm_config.start_addr - 1;
 
-            /* Set the configuration back to the page */
+            // Set the configuration back to the page
             rslt = bmi2_set_regs(reg_addr, &feat_config[nvm_config.start_addr - 1], 2, dev);
         }
     }
@@ -10793,9 +10416,7 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::set_nvm_prep_prog(XBYTE nvm_prep, struct bmi
     return rslt;
 }
 
-/*!
- * @brief This api is used to enable the CRT.
- */
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         XBYTESIG DIOI2C6AXISTRACKINGBMI270::select_self_test(XBYTE gyro_st_crt, struct bmi2_dev *dev)
@@ -10821,25 +10442,25 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::select_self_test(XBYTE gyro_st_crt, struct b
 
     struct bmi2_feature_config gyro_self_test_crt_config = { 0, 0, 0 };
 
-    /* Search for bmi2 crt gyro self-test feature and extract its configuration details */
+    // Search for bmi2 crt gyro self-test feature and extract its configuration details
     feat_found = bmi2_extract_input_feat_config(&gyro_self_test_crt_config, BMI2_CRT_GYRO_SELF_TEST, dev);
     if(feat_found)
     {
-        /* Get the configuration from the page where gyro self-test and crt enable feature
-         * resides */
+        // Get the configuration from the page where gyro self-test and crt enable feature
+        // resides
         rslt = bmi2_get_feat_config(gyro_self_test_crt_config.page, feat_config, dev);
         if(rslt == BMI2_OK)
         {
-            /* Define the offset in bytes */
+            // Define the offset in bytes
             idx = gyro_self_test_crt_config.start_addr;
 
-            /* update the gyro self-test crt enable bit */
+            // update the gyro self-test crt enable bit
             feat_config[idx] = BMI2_SET_BIT_POS0(feat_config[idx], BMI2_GYRO_SELF_TEST_CRT_EN, gyro_st_crt);
 
-            /* Update the register address */
+            // Update the register address
             reg_addr = BMI2_FEATURES_REG_ADDR + (gyro_self_test_crt_config.start_addr - 1);
 
-            /* Set the configuration back to the page */
+            // Set the configuration back to the page
             rslt = bmi2_set_regs(reg_addr, &feat_config[gyro_self_test_crt_config.start_addr - 1], 2, dev);
         }
     }
@@ -10851,9 +10472,7 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::select_self_test(XBYTE gyro_st_crt, struct b
     return rslt;
 }
 
-/*!
- * @brief This api is used to abort ongoing crt or gyro self-test.
- */
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         XBYTESIG DIOI2C6AXISTRACKINGBMI270::bmi2_abort_crt_gyro_st(struct bmi2_dev *dev)
@@ -10872,21 +10491,21 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::bmi2_abort_crt_gyro_st(struct bmi2_dev *dev)
     XBYTE st_running = 0;
     XBYTE cmd = BMI2_G_TRIGGER_CMD;
 
-    /* Get status of advance power save mode */
+    // Get status of advance power save mode
     aps_stat = dev->aps_status;
     if(aps_stat == BMI2_ENABLE)
     {
-        /* Disable advance power save if enabled */
+        // Disable advance power save if enabled
         rslt = bmi2_set_adv_power_save(BMI2_DISABLE, dev);
     }
 
-    /* Checking for ST running status */
+    // Checking for ST running status
     if(rslt == BMI2_OK)
     {
         rslt = get_st_running(&st_running, dev);
         if(rslt == BMI2_OK)
         {
-            /* ST is not running  */
+            // ST is not running
             if(st_running == 0)
             {
                 rslt = BMI2_E_ST_NOT_RUNING;
@@ -10899,7 +10518,7 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::bmi2_abort_crt_gyro_st(struct bmi2_dev *dev)
         rslt = abort_bmi2(BMI2_ENABLE, dev);
     }
 
-    /* send the g trigger command */
+    // send the g trigger command
     if(rslt == BMI2_OK)
     {
         rslt = bmi2_set_regs(BMI2_CMD_REG_ADDR, &cmd, 1, dev);
@@ -10907,11 +10526,11 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::bmi2_abort_crt_gyro_st(struct bmi2_dev *dev)
 
     if(rslt == BMI2_OK)
     {
-        /* wait until st_status = 0 or time out is 2 seconds */
+        // wait until st_status = 0 or time out is 2 seconds
         rslt = wait_st_running(BMI2_CRT_WAIT_RUNNING_RETRY_EXECUTION, dev);
     }
 
-    /* Check G trigger status for error */
+    // Check G trigger status for error
     if(rslt == BMI2_OK)
     {
         rslt = crt_gyro_st_update_result(dev);
@@ -10925,9 +10544,8 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::bmi2_abort_crt_gyro_st(struct bmi2_dev *dev)
         }
     }
 
-    /* Enable Advance power save if disabled while configuring and
-     * not when already disabled
-     */
+    // Enable Advance power save if disabled while configuring and
+    // not when already disabled
     if((aps_stat == BMI2_ENABLE) && (rslt == BMI2_OK))
     {
         rslt = bmi2_set_adv_power_save(BMI2_ENABLE, dev);
@@ -10936,9 +10554,7 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::bmi2_abort_crt_gyro_st(struct bmi2_dev *dev)
     return rslt;
 }
 
-/*!
- * @brief This api is used to enable/disable abort.
- */
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         XBYTESIG DIOI2C6AXISTRACKINGBMI270::abort_bmi2(XBYTE abort_enable, struct bmi2_dev *dev)
@@ -10953,40 +10569,40 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::bmi2_abort_crt_gyro_st(struct bmi2_dev *dev)
 * --------------------------------------------------------------------------------------------------------------------*/
 XBYTESIG DIOI2C6AXISTRACKINGBMI270::abort_bmi2(XBYTE abort_enable, struct bmi2_dev *dev)
 {
-    /* Variable to define error */
+    // Variable to define error
     XBYTESIG rslt;
 
-    /* Array to define the feature configuration */
+    // Array to define the feature configuration
     XBYTE feat_config[BMI2_FEAT_SIZE_IN_BYTES] = { 0 };
 
-    /* Variable to define the array offset */
+    // Variable to define the array offset
     XBYTE idx = 0;
 
-    /* Variable to set flag */
+    // Variable to set flag
     XBYTE feat_found;
     XBYTE reg_addr = 0;
 
-    /* Initialize feature configuration for blocking a feature */
+    // Initialize feature configuration for blocking a feature
     struct bmi2_feature_config block_config = { 0, 0, 0 };
 
-    /* Search for bmi2 Abort feature and extract its configuration details */
+    // Search for bmi2 Abort feature and extract its configuration details
     feat_found = bmi2_extract_input_feat_config(&block_config, BMI2_ABORT_CRT_GYRO_SELF_TEST, dev);
     if(feat_found)
     {
-        /* Get the configuration from the page where abort(block) feature resides */
+        // Get the configuration from the page where abort(block) feature resides
         rslt = bmi2_get_feat_config(block_config.page, feat_config, dev);
         if(rslt == BMI2_OK)
         {
-            /* Define the offset in bytes */
+            // Define the offset in bytes
             idx = block_config.start_addr;
 
-            /* update the gyro self-test crt abort enable bit */
+            // update the gyro self-test crt abort enable bit
             feat_config[idx] = BMI2_SET_BITS(feat_config[idx], BMI2_ABORT_FEATURE_EN, abort_enable);
 
-            /* Update the register address */
+            // Update the register address
             reg_addr = BMI2_FEATURES_REG_ADDR + (block_config.start_addr - 1);
 
-            /* Set the configuration back to the page */
+            // Set the configuration back to the page
             rslt = bmi2_set_regs(reg_addr, &feat_config[block_config.start_addr - 1], 2, dev);
         }
     }
@@ -10998,10 +10614,7 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::abort_bmi2(XBYTE abort_enable, struct bmi2_d
     return rslt;
 }
 
-/*!
- * @brief This api is use to wait till  gyro self-test is completed and update the status of gyro
- * self-test.
- */
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         XBYTESIG DIOI2C6AXISTRACKINGBMI270::gyro_self_test_completed(struct bmi2_gyro_self_test_status *gyro_st_result, struct bmi2_dev *dev)
@@ -11038,9 +10651,7 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::gyro_self_test_completed(struct bmi2_gyro_se
     return rslt;
 }
 
-/*!
- * @brief This api validates accel foc position as per the range
- */
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         XBYTESIG DIOI2C6AXISTRACKINGBMI270::validate_foc_position(XBYTE sens_list, const struct bmi2_accel_foc_g_value *accel_g_axis, struct bmi2_sens_axes_data avg_foc_data, struct bmi2_dev *dev)
@@ -11094,9 +10705,7 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::validate_foc_position(XBYTE sens_list, const
     return rslt;
 }
 
-/*!
- * @brief This api validates depends on accel foc access input
- */
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         XBYTESIG DIOI2C6AXISTRACKINGBMI270::validate_foc_accel_axis(XWORDSIG avg_foc_data, struct bmi2_dev *dev)
@@ -11119,25 +10728,25 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::validate_foc_accel_axis(XWORDSIG avg_foc_dat
     rslt = bmi2_get_sensor_config(&sens_cfg, 1, dev);
     range = sens_cfg.cfg.acc.range;
 
-    /* reference LSB value of 16G */
+    // reference LSB value of 16G
     if((range == BMI2_ACC_RANGE_2G) && (avg_foc_data > BMI2_ACC_2G_MIN_NOISE_LIMIT) &&
         (avg_foc_data < BMI2_ACC_2G_MAX_NOISE_LIMIT))
     {
         rslt = BMI2_OK;
     }
-    /* reference LSB value of 16G */
+    // reference LSB value of 16G
     else if((range == BMI2_ACC_RANGE_4G) && (avg_foc_data > BMI2_ACC_4G_MIN_NOISE_LIMIT) &&
              (avg_foc_data < BMI2_ACC_4G_MAX_NOISE_LIMIT))
     {
         rslt = BMI2_OK;
     }
-    /* reference LSB value of 16G */
+    // reference LSB value of 16G
     else if((range == BMI2_ACC_RANGE_8G) && (avg_foc_data > BMI2_ACC_8G_MIN_NOISE_LIMIT) &&
              (avg_foc_data < BMI2_ACC_8G_MAX_NOISE_LIMIT))
     {
         rslt = BMI2_OK;
     }
-    /* reference LSB value of 16G */
+    // reference LSB value of 16G
     else if((range == BMI2_ACC_RANGE_16G) && (avg_foc_data > BMI2_ACC_16G_MIN_NOISE_LIMIT) &&
              (avg_foc_data < BMI2_ACC_16G_MAX_NOISE_LIMIT))
     {
@@ -11163,27 +10772,26 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::validate_foc_accel_axis(XWORDSIG avg_foc_dat
 * @return     XBYTESIG : Requested value.
 * 
 * --------------------------------------------------------------------------------------------------------------------*/
-/*! @brief This api is used for programming the non volatile memory(nvm) */
 XBYTESIG DIOI2C6AXISTRACKINGBMI270::bmi2_nvm_prog(struct bmi2_dev *dev)
 {
     XBYTESIG rslt = BMI2_OK;
 
-    /* Variable to get the status of advance power save */
+    // Variable to get the status of advance power save
     XBYTE aps_stat;
     XBYTE status;
     XBYTE cmd_rdy;
     XBYTE reg_data;
     XBYTE write_timeout = 100;
 
-    /* Get status of advance power save mode */
+    // Get status of advance power save mode
     aps_stat = dev->aps_status;
     if(aps_stat == BMI2_ENABLE)
     {
-        /* Disable advance power save if enabled */
+        // Disable advance power save if enabled
         rslt = bmi2_set_adv_power_save(BMI2_DISABLE, dev);
     }
 
-    /* Check the Write status and proceed only if there is no ongoing write cycle */
+    // Check the Write status and proceed only if there is no ongoing write cycle
     if(rslt == BMI2_OK)
     {
         rslt = bmi2_get_status(&status, dev);
@@ -11196,18 +10804,18 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::bmi2_nvm_prog(struct bmi2_dev *dev)
             {
                 bmi2_delay_us(40000, dev->intf_ptr);
 
-                /* Set the NVM_CONF.nvm_prog_en bit in order to enable the NVM
-                 * programming */
+                // Set the NVM_CONF.nvm_prog_en bit in order to enable the NVM
+                // programming
                 reg_data = BMI2_NVM_UNLOCK_ENABLE;
                 rslt = bmi2_set_regs(BMI2_NVM_CONF_ADDR, &reg_data, 1, dev);
                 if(rslt == BMI2_OK)
                 {
-                    /* Send NVM prog command to command register */
+                    // Send NVM prog command to command register
                     reg_data = BMI2_NVM_PROG_CMD;
                     rslt = bmi2_set_regs(BMI2_CMD_REG_ADDR, &reg_data, 1, dev);
                 }
 
-                /* Wait till write operation is completed */
+                // Wait till write operation is completed
                 if(rslt == BMI2_OK)
                 {
                     while (write_timeout--)
@@ -11217,14 +10825,14 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::bmi2_nvm_prog(struct bmi2_dev *dev)
                         {
                             cmd_rdy = BMI2_GET_BITS(status, BMI2_CMD_RDY);
 
-                            /* Nvm is complete once cmd_rdy is 1, break if 1 */
+                            // Nvm is complete once cmd_rdy is 1, break if 1
                             if(cmd_rdy)
                             {
                                 break;
                             }
 
-                            /* Wait till cmd_rdy becomes 1 indicating
-                             * nvm process completes */
+                            // Wait till cmd_rdy becomes 1 indicating
+                            // nvm process completes
                             bmi2_delay_us(20000, dev->intf_ptr);
                         }
                     }
@@ -11244,11 +10852,11 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::bmi2_nvm_prog(struct bmi2_dev *dev)
 
     if(rslt == BMI2_OK)
     {
-        /* perform soft reset */
+        // perform soft reset
         rslt = bmi2_soft_reset(dev);
     }
 
-    /* Enable Advance power save if disabled while configuring and not when already disabled */
+    // Enable Advance power save if disabled while configuring and not when already disabled
     if((aps_stat == BMI2_ENABLE) && (rslt == BMI2_OK))
     {
         rslt = bmi2_set_adv_power_save(BMI2_ENABLE, dev);
@@ -11257,10 +10865,7 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::bmi2_nvm_prog(struct bmi2_dev *dev)
     return rslt;
 }
 
-/*!
- * @brief This API reads and provides average for 128 samples of sensor data for foc operation
- * gyro.
- */
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         XBYTESIG DIOI2C6AXISTRACKINGBMI270::get_average_of_sensor_data(XBYTE sens_list, struct bmi2_foc_temp_value *temp_foc_data, struct bmi2_dev *dev)
@@ -11293,7 +10898,7 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::get_average_of_sensor_data(XBYTE sens_list, 
         sensor_drdy = BMI2_DRDY_GYR;
     }
 
-    /* Read sensor values before FOC */
+    // Read sensor values before FOC
     while (sample_count < BMI2_FOC_SAMPLE_LIMIT)
     {
         datardy_try_cnt = 5;
@@ -11345,10 +10950,7 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::get_average_of_sensor_data(XBYTE sens_list, 
     return rslt;
 }
 
-/*!
- * @brief This internal API extract the identification feature from the DMR page
- * and retrieve the config file major and minor version.
- */
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         XBYTESIG DIOI2C6AXISTRACKINGBMI270::extract_config_file(XBYTE *config_major, XBYTE *config_minor, struct bmi2_dev *dev)
@@ -11364,70 +10966,69 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::get_average_of_sensor_data(XBYTE sens_list, 
 * --------------------------------------------------------------------------------------------------------------------*/
 XBYTESIG DIOI2C6AXISTRACKINGBMI270::extract_config_file(XBYTE *config_major, XBYTE *config_minor, struct bmi2_dev *dev)
 {
-    /* Variable to define the result */
+    // Variable to define the result
     XBYTESIG rslt = BMI2_OK;
 
-    /* Variable to define the array offset */
+    // Variable to define the array offset
     XBYTE idx = 0;
 
-    /* Variable to define LSB */
+    // Variable to define LSB
     XWORD lsb = 0;
 
-    /* Variable to define MSB */
+    // Variable to define MSB
     XWORD msb = 0;
 
-    /* Variable to define a word */
+    // Variable to define a word
     XWORD lsb_msb = 0;
 
-    /* Variable to set flag */
+    // Variable to set flag
     XBYTE feat_found;
 
-    /* Variable to define advance power save mode status */
+    // Variable to define advance power save mode status
     XBYTE aps_stat;
 
-    /* Array to define the feature configuration */
+    // Array to define the feature configuration
     XBYTE feat_config[BMI2_FEAT_SIZE_IN_BYTES] = { 0 };
 
-    /* Initialize feature configuration for config file identification */
+    // Initialize feature configuration for config file identification
     struct bmi2_feature_config config_id = { 0, 0, 0 };
 
-    /* Check the power mode status */
+    // Check the power mode status
     aps_stat = dev->aps_status;
     if(aps_stat == BMI2_ENABLE)
     {
-        /* Disable advance power save if enabled */
+        // Disable advance power save if enabled
         rslt = bmi2_set_adv_power_save(BMI2_DISABLE, dev);
     }
 
     if(rslt == BMI2_OK)
     {
-        /* Search for config file identification feature and extract its configuration
-         * details */
+        // Search for config file identification feature and extract its configuration
+        // details
         feat_found = bmi2_extract_input_feat_config(&config_id, BMI2_CONFIG_ID, dev);
         if(feat_found)
         {
-            /* Get the configuration from the page where config file identification
-             * feature resides */
+            // Get the configuration from the page where config file identification
+            // feature resides
             rslt = bmi2_get_feat_config(config_id.page, feat_config, dev);
             if(rslt == BMI2_OK)
             {
-                /* Define the offset for config file identification */
+                // Define the offset for config file identification
                 idx = config_id.start_addr;
 
-                /* Get word to calculate config file identification */
+                // Get word to calculate config file identification
                 lsb = (XWORD) feat_config[idx++];
                 msb = ((XWORD) feat_config[idx++] << 8);
                 lsb_msb = lsb | msb;
 
-                /* Get major and minor version */
+                // Get major and minor version
                 *config_major = BMI2_GET_BITS(lsb_msb, BMI2_CONFIG_MAJOR);
                 *config_minor = BMI2_GET_BIT_POS0(lsb, BMI2_CONFIG_MINOR);
             }
         }
 
-        /* Enable Advance power save if disabled while configuring and
-         * not when already disabled
-         */
+        // Enable Advance power save if disabled while configuring and
+        // not when already disabled
         if((aps_stat == BMI2_ENABLE) && (rslt == BMI2_OK))
         {
             rslt = bmi2_set_adv_power_save(BMI2_ENABLE, dev);
@@ -11441,9 +11042,7 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::extract_config_file(XBYTE *config_major, XBY
     return rslt;
 }
 
-/*!
- *@brief This internal API is used to map the interrupts to the sensor.
- */
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         void DIOI2C6AXISTRACKINGBMI270::extract_feat_int_map(struct bmi2_map_int *map_int, XBYTE type, const struct bmi2_dev *dev)
@@ -11457,10 +11056,10 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::extract_config_file(XBYTE *config_major, XBY
 * --------------------------------------------------------------------------------------------------------------------*/
 void DIOI2C6AXISTRACKINGBMI270::extract_feat_int_map(struct bmi2_map_int *map_int, XBYTE type, const struct bmi2_dev *dev)
 {
-    /* Variable to define loop */
+    // Variable to define loop
     XBYTE loop = 0;
 
-    /* Search for the interrupts from the input configuration array */
+    // Search for the interrupts from the input configuration array
     while (loop < dev->sens_int_map)
     {
         if(dev->map_int[loop].type == type)
@@ -11473,10 +11072,7 @@ void DIOI2C6AXISTRACKINGBMI270::extract_feat_int_map(struct bmi2_map_int *map_in
     }
 }
 
-/*!
- * @brief This internal API gets the saturation status for the gyroscope user
- * gain update.
- */
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         XBYTESIG DIOI2C6AXISTRACKINGBMI270::get_gyro_gain_update_status(struct bmi2_gyr_user_gain_status *user_gain_stat, struct bmi2_dev *dev)
@@ -11491,44 +11087,43 @@ void DIOI2C6AXISTRACKINGBMI270::extract_feat_int_map(struct bmi2_map_int *map_in
 * --------------------------------------------------------------------------------------------------------------------*/
 XBYTESIG DIOI2C6AXISTRACKINGBMI270::get_gyro_gain_update_status(struct bmi2_gyr_user_gain_status *user_gain_stat, struct bmi2_dev *dev)
 {
-    /* Variable to define error */
+    // Variable to define error
     XBYTESIG rslt;
 
-    /* Array to define the feature configuration */
+    // Array to define the feature configuration
     XBYTE feat_config[BMI2_FEAT_SIZE_IN_BYTES] = { 0 };
 
-    /* Variables to define index */
+    // Variables to define index
     XBYTE idx = 0;
 
-    /* Variable to set flag */
+    // Variable to set flag
     XBYTE feat_found;
 
-    /* Initialize feature output for gyroscope user gain status */
+    // Initialize feature output for gyroscope user gain status
     struct bmi2_feature_config user_gain_cfg = { 0, 0, 0 };
 
-    /* Search for gyroscope user gain status output feature and extract its
-     * configuration details
-     */
+    // Search for gyroscope user gain status output feature and extract its
+    // configuration details
     feat_found = extract_output_feat_config(&user_gain_cfg, BMI2_GYRO_GAIN_UPDATE, dev);
     if(feat_found)
     {
-        /* Get the feature output configuration for gyroscope user gain  status */
+        // Get the feature output configuration for gyroscope user gain  status
         rslt = bmi2_get_feat_config(user_gain_cfg.page, feat_config, dev);
         if(rslt == BMI2_OK)
         {
-            /* Define the offset in bytes for gyroscope user gain status */
+            // Define the offset in bytes for gyroscope user gain status
             idx = user_gain_cfg.start_addr;
 
-            /* Get the saturation status for x-axis */
+            // Get the saturation status for x-axis
             user_gain_stat->sat_x = BMI2_GET_BIT_POS0(feat_config[idx], BMI2_GYR_USER_GAIN_SAT_STAT_X);
 
-            /* Get the saturation status for y-axis */
+            // Get the saturation status for y-axis
             user_gain_stat->sat_y = BMI2_GET_BITS(feat_config[idx], BMI2_GYR_USER_GAIN_SAT_STAT_Y);
 
-            /* Get the saturation status for z-axis */
+            // Get the saturation status for z-axis
             user_gain_stat->sat_z = BMI2_GET_BITS(feat_config[idx], BMI2_GYR_USER_GAIN_SAT_STAT_Z);
 
-            /* Get g trigger status */
+            // Get g trigger status
             user_gain_stat->g_trigger_status = BMI2_GET_BITS(feat_config[idx], BMI2_G_TRIGGER_STAT);
         }
     }
@@ -11540,10 +11135,7 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::get_gyro_gain_update_status(struct bmi2_gyr_
     return rslt;
 }
 
-/*!
- * @brief This internal API is used to extract the output feature configuration
- * details from the look-up table.
- */
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         XBYTE DIOI2C6AXISTRACKINGBMI270::extract_output_feat_config(struct bmi2_feature_config *feat_output, XBYTE type, const struct bmi2_dev *dev)
@@ -11559,13 +11151,13 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::get_gyro_gain_update_status(struct bmi2_gyr_
 * --------------------------------------------------------------------------------------------------------------------*/
 XBYTE DIOI2C6AXISTRACKINGBMI270::extract_output_feat_config(struct bmi2_feature_config *feat_output, XBYTE type, const struct bmi2_dev *dev)
 {
-    /* Variable to define loop */
+    // Variable to define loop
     XBYTE loop = 0;
 
-    /* Variable to set flag */
+    // Variable to set flag
     XBYTE feat_found = BMI2_FALSE;
 
-    /* Search for the output feature from the output configuration array */
+    // Search for the output feature from the output configuration array
     while (loop < dev->out_sens)
     {
         if(dev->feat_output[loop].type == type)
@@ -11578,14 +11170,11 @@ XBYTE DIOI2C6AXISTRACKINGBMI270::extract_output_feat_config(struct bmi2_feature_
         loop++;
     }
 
-    /* Return flag */
+    // Return flag
     return feat_found;
 }
 
-/*!
- * @brief This internal API gets the cross sensitivity coefficient between
- * gyroscope's X and Z axes.
- */
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         XBYTESIG DIOI2C6AXISTRACKINGBMI270::get_gyro_cross_sense(XWORDSIG *cross_sense, struct bmi2_dev *dev)
@@ -11600,30 +11189,30 @@ XBYTE DIOI2C6AXISTRACKINGBMI270::extract_output_feat_config(struct bmi2_feature_
 * --------------------------------------------------------------------------------------------------------------------*/
 XBYTESIG DIOI2C6AXISTRACKINGBMI270::get_gyro_cross_sense(XWORDSIG *cross_sense, struct bmi2_dev *dev)
 {
-    /* Variable to define error */
+    // Variable to define error
     XBYTESIG rslt;
 
-    /* Array to define the feature configuration */
+    // Array to define the feature configuration
     XBYTE feat_config[BMI2_FEAT_SIZE_IN_BYTES] = { 0 };
 
-    /* Variable to define index */
+    // Variable to define index
     XBYTE idx = 0;
 
-    /* Variable to set flag */
+    // Variable to set flag
     XBYTE feat_found;
 
     XBYTE corr_fact_zx;
 
-    /* Initialize feature output for gyroscope cross sensitivity */
+    // Initialize feature output for gyroscope cross sensitivity
     struct bmi2_feature_config cross_sense_out_config = { 0, 0, 0 };
 
     if(dev->variant_feature & BMI2_MAXIMUM_FIFO_VARIANT)
     {
-        /* For maximum_fifo variant fetch the correction factor from GPIO0 */
+        // For maximum_fifo variant fetch the correction factor from GPIO0
         rslt = bmi2_get_regs(BMI2_GYR_CAS_GPIO0_ADDR, &corr_fact_zx, 1, dev);
         if(rslt == BMI2_OK)
         {
-            /* Get the gyroscope cross sensitivity coefficient */
+            // Get the gyroscope cross sensitivity coefficient
             if(corr_fact_zx & BMI2_GYRO_CROSS_AXES_SENSE_SIGN_BIT_MASK)
             {
                 *cross_sense = (XWORDSIG)(((XWORDSIG)corr_fact_zx) - 128);
@@ -11636,22 +11225,22 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::get_gyro_cross_sense(XWORDSIG *cross_sense, 
     }
     else
     {
-        /* Search for gyroscope cross sensitivity feature and extract its configuration details */
+        // Search for gyroscope cross sensitivity feature and extract its configuration details
         feat_found = extract_output_feat_config(&cross_sense_out_config, BMI2_GYRO_CROSS_SENSE, dev);
         if(feat_found)
         {
-            /* Get the feature output configuration for gyroscope cross sensitivity
-             * feature */
+            // Get the feature output configuration for gyroscope cross sensitivity
+            // feature
             rslt = bmi2_get_feat_config(cross_sense_out_config.page, feat_config, dev);
             if(rslt == BMI2_OK)
             {
-                /* Define the offset in bytes for gyroscope cross sensitivity output */
+                // Define the offset in bytes for gyroscope cross sensitivity output
                 idx = cross_sense_out_config.start_addr;
 
-                /* discard the MSB as GYR_CAS is of only 7 bit */
+                // discard the MSB as GYR_CAS is of only 7 bit
                 feat_config[idx] = feat_config[idx] & BMI2_GYRO_CROSS_AXES_SENSE_MASK;
 
-                /* Get the gyroscope cross sensitivity coefficient */
+                // Get the gyroscope cross sensitivity coefficient
                 if(feat_config[idx] & BMI2_GYRO_CROSS_AXES_SENSE_SIGN_BIT_MASK)
                 {
                     *cross_sense = (XWORDSIG)(((XWORDSIG)feat_config[idx]) - 128);
@@ -11671,10 +11260,14 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::get_gyro_cross_sense(XWORDSIG *cross_sense, 
     return rslt;
 }
 
-/*!
- * @brief This internal API selects the sensor/features to be enabled or
- * disabled.
- */
+
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @fn         //XBYTESIG DIOI2C6AXISTRACKINGBMI270::select_sensor(const XBYTE *sens_list, XBYTE n_sens, XQWORD *sensor_sel)
+* @brief      This internal API selects the sensor/features to be enabled or disabled.
+* @ingroup    DATAIO
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
 //XBYTESIG DIOI2C6AXISTRACKINGBMI270::select_sensor(const XBYTE *sens_list, XBYTE n_sens, XQWORD *sensor_sel)
 //{
 //    /* Variable to define error */
@@ -11708,9 +11301,13 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::get_gyro_cross_sense(XWORDSIG *cross_sense, 
 //    return rslt;
 //}
 
-/*!
- * @brief This internal API enables the selected sensor/features.
- */
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @fn         //XBYTESIG DIOI2C6AXISTRACKINGBMI270::sensor_enable(XQWORD sensor_sel, struct bmi2_dev *dev)
+* @brief      This internal API enables the selected sensor/features.
+* @ingroup    DATAIO
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
 //XBYTESIG DIOI2C6AXISTRACKINGBMI270::sensor_enable(XQWORD sensor_sel, struct bmi2_dev *dev)
 //{
 //    /* Variable to define error */
@@ -11756,9 +11353,13 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::get_gyro_cross_sense(XWORDSIG *cross_sense, 
 //    return rslt;
 //}
 
-/*!
- * @brief This internal API disables the selected sensors/features.
- */
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @fn         //XBYTESIG DIOI2C6AXISTRACKINGBMI270::sensor_disable(XQWORD sensor_sel, struct bmi2_dev *dev)
+* @brief      This internal API disables the selected sensors/features.
+* @ingroup    DATAIO
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
 //XBYTESIG DIOI2C6AXISTRACKINGBMI270::sensor_disable(XQWORD sensor_sel, struct bmi2_dev *dev)
 //{
 //    /* Variable to define error */
@@ -11819,23 +11420,23 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::get_gyro_cross_sense(XWORDSIG *cross_sense, 
 
 XBYTESIG DIOI2C6AXISTRACKINGBMI270::bmi270_init(struct bmi2_dev *dev)
 {
-    /* Variable to define error */
+    // Variable to define error
     XBYTESIG rslt;
 
-    /* Null-pointer check */
+    // Null-pointer check
     rslt = null_ptr_check(dev);
     if(rslt == BMI2_OK)
     {
-        /* Assign chip id of BMI270 */
+        // Assign chip id of BMI270
         dev->chip_id = DIOI2C6AXISTRACKINGBMI270_CHIP_ID;
 
-        /* get the size of config array */
+        // get the size of config array
         dev->config_size = sizeof(bmi270_config_file);
 
-        /* Enable the variant specific features if any */
+        // Enable the variant specific features if any
         dev->variant_feature = BMI2_GYRO_CROSS_SENS_ENABLE | BMI2_CRT_RTOSK_ENABLE;
 
-        /* An extra dummy byte is read during SPI read */
+        // An extra dummy byte is read during SPI read
         if(dev->intf == BMI2_SPI_INTF)
         {
             dev->dummy_byte = 1;
@@ -11845,55 +11446,47 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::bmi270_init(struct bmi2_dev *dev)
             dev->dummy_byte = 0;
         }
 
-        /* If configuration file pointer is not assigned any address */
+        // If configuration file pointer is not assigned any address
         if(!dev->config_file_ptr)
         {
-            /* Give the address of the configuration file array to
-             * the device pointer
-             */
+            // Give the address of the configuration file array to
+            // the device pointer
             dev->config_file_ptr = bmi270_config_file;
         }
 
-        /* Initialize BMI2 sensor */
+        // Initialize BMI2 sensor
         rslt = bmi2_sec_init(dev);
         if(rslt == BMI2_OK)
         {
-            /* Assign the offsets of the feature input
-             * configuration to the device structure
-             */
+            // Assign the offsets of the feature input
+            // configuration to the device structure
             dev->feat_config = bmi270_feat_in;
 
-            /* Assign the offsets of the feature output to
-             * the device structure
-             */
+            // Assign the offsets of the feature output to
+            // the device structure
             dev->feat_output = bmi270_feat_out;
 
-            /* Assign the maximum number of pages to the
-             * device structure
-             */
+            // Assign the maximum number of pages to the
+            // device structure
             dev->page_max = DIOI2C6AXISTRACKINGBMI270_MAX_PAGE_NUM;
 
-            /* Assign maximum number of input sensors/
-             * features to device structure
-             */
+            // Assign maximum number of input sensors
+            // features to device structure
             dev->input_sens = DIOI2C6AXISTRACKINGBMI270_MAX_FEAT_IN;
 
-            /* Assign maximum number of output sensors/
-             * features to device structure
-             */
+            // Assign maximum number of output sensors
+            // features to device structure
             dev->out_sens = DIOI2C6AXISTRACKINGBMI270_MAX_FEAT_OUT;
 
-            /* Assign the offsets of the feature interrupt
-             * to the device structure
-             */
+            // Assign the offsets of the feature interrupt
+            // to the device structure
             dev->map_int = bmi270_map_int;
 
-            /* Assign maximum number of feature interrupts
-             * to device structure
-             */
+            // Assign maximum number of feature interrupts
+            // to device structure
             dev->sens_int_map = DIOI2C6AXISTRACKINGBMI270_MAX_INT_MAP;
 
-            /* Get the gyroscope cross axis sensitivity */
+            // Get the gyroscope cross axis sensitivity
             rslt = bmi2_get_gyro_cross_sense(dev);
         }
     }
@@ -11901,9 +11494,7 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::bmi270_init(struct bmi2_dev *dev)
     return rslt;
 }
 
-/*!
- * @brief This API selects the sensors/features to be enabled.
- */
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         XBYTESIG DIOI2C6AXISTRACKINGBMI270::bmi270_sensor_enable(const XBYTE *sens_list, XBYTE n_sens, struct bmi2_dev *dev)
@@ -11919,21 +11510,21 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::bmi270_init(struct bmi2_dev *dev)
 * --------------------------------------------------------------------------------------------------------------------*/
 XBYTESIG DIOI2C6AXISTRACKINGBMI270::bmi270_sensor_enable(const XBYTE *sens_list, XBYTE n_sens, struct bmi2_dev *dev)
 {
-    /* Variable to define error */
+    // Variable to define error
     XBYTESIG rslt;
 
-    /* Variable to select sensor */
+    // Variable to select sensor
     XQWORD sensor_sel = 0;
 
-    /* Null-pointer check */
+    // Null-pointer check
     rslt = null_ptr_check(dev);
     if((rslt == BMI2_OK) && (sens_list != NULL))
     {
-        /* Get the selected sensors */
+        // Get the selected sensors
         rslt = select_sensor(sens_list, n_sens, &sensor_sel);
         if(rslt == BMI2_OK)
         {
-            /* Enable the selected sensors */
+            // Enable the selected sensors
             rslt = sensor_enable(sensor_sel, dev);
         }
     }
@@ -11945,9 +11536,7 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::bmi270_sensor_enable(const XBYTE *sens_list,
     return rslt;
 }
 
-/*!
- * @brief This API selects the sensors/features to be disabled.
- */
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         XBYTESIG DIOI2C6AXISTRACKINGBMI270::bmi270_sensor_disable(const XBYTE *sens_list, XBYTE n_sens, struct bmi2_dev *dev)
@@ -11963,21 +11552,21 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::bmi270_sensor_enable(const XBYTE *sens_list,
 * --------------------------------------------------------------------------------------------------------------------*/
 XBYTESIG DIOI2C6AXISTRACKINGBMI270::bmi270_sensor_disable(const XBYTE *sens_list, XBYTE n_sens, struct bmi2_dev *dev)
 {
-    /* Variable to define error */
+    // Variable to define error
     XBYTESIG rslt;
 
-    /* Variable to select sensor */
+    // Variable to select sensor
     XQWORD sensor_sel = 0;
 
-    /* Null-pointer check */
+    // Null-pointer check
     rslt = null_ptr_check(dev);
     if((rslt == BMI2_OK) && (sens_list != NULL))
     {
-        /* Get the selected sensors */
+        // Get the selected sensors
         rslt = select_sensor(sens_list, n_sens, &sensor_sel);
         if(rslt == BMI2_OK)
         {
-            /* Disable the selected sensors */
+            // Disable the selected sensors
             rslt = sensor_disable(sensor_sel, dev);
         }
     }
@@ -11989,9 +11578,7 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::bmi270_sensor_disable(const XBYTE *sens_list
     return rslt;
 }
 
-/*!
- * @brief This API sets the sensor/feature configuration.
- */
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         XBYTESIG DIOI2C6AXISTRACKINGBMI270::bmi270_set_sensor_config(struct bmi2_sens_config *sens_cfg, XBYTE n_sens, struct bmi2_dev *dev)
@@ -12007,20 +11594,20 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::bmi270_sensor_disable(const XBYTE *sens_list
 * --------------------------------------------------------------------------------------------------------------------*/
 XBYTESIG DIOI2C6AXISTRACKINGBMI270::bmi270_set_sensor_config(struct bmi2_sens_config *sens_cfg, XBYTE n_sens, struct bmi2_dev *dev)
 {
-    /* Variable to define error */
+    // Variable to define error
     XBYTESIG rslt;
 
-    /* Variable to define loop */
+    // Variable to define loop
     XBYTE loop;
 
-    /* Variable to get the status of advance power save */
+    // Variable to get the status of advance power save
     XBYTE aps_stat = 0;
 
-    /* Null-pointer check */
+    // Null-pointer check
     rslt = null_ptr_check(dev);
     if((rslt == BMI2_OK) && (sens_cfg != NULL))
     {
-        /* Get status of advance power save mode */
+        // Get status of advance power save mode
         aps_stat = dev->aps_status;
 
         for (loop = 0; loop < n_sens; loop++)
@@ -12032,14 +11619,12 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::bmi270_set_sensor_config(struct bmi2_sens_co
             }
             else
             {
-                /* Disable Advance power save if enabled for auxiliary
-                 * and feature configurations
-                 */
+                // Disable Advance power save if enabled for auxiliary
+                // and feature configurations
                 if(aps_stat == BMI2_ENABLE)
                 {
-                    /* Disable advance power save if
-                     * enabled
-                     */
+                    // Disable advance power save if
+                    // enabled
                     rslt = bmi2_set_adv_power_save(BMI2_DISABLE, dev);
                 }
 
@@ -12047,39 +11632,39 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::bmi270_set_sensor_config(struct bmi2_sens_co
                 {
                     switch (sens_cfg[loop].type)
                     {
-                        /* Set any motion configuration */
+                        // Set any motion configuration
                         case BMI2_ANY_MOTION:
                             rslt = set_any_motion_config(&sens_cfg[loop].cfg.any_motion, dev);
                             break;
 
-                        /* Set no motion configuration */
+                        // Set no motion configuration
                         case BMI2_NO_MOTION:
                             rslt = set_no_motion_config(&sens_cfg[loop].cfg.no_motion, dev);
                             break;
 
-                        /* Set sig-motion configuration */
+                        // Set sig-motion configuration
                         case BMI2_SIG_MOTION:
                             rslt = set_sig_motion_config(&sens_cfg[loop].cfg.sig_motion, dev);
                             break;
 
-                        /* Set the step counter parameters */
+                        // Set the step counter parameters
                         case BMI2_STEP_COUNTER_PARAMS:
                             rslt = set_step_count_params_config(sens_cfg[loop].cfg.step_counter_params, dev);
                             break;
 
-                        /* Set step counter/detector/activity configuration */
+                        // Set step counter/detector/activity configuration
                         case BMI2_STEP_DETECTOR:
                         case BMI2_STEP_COUNTER:
                         case BMI2_STEP_ACTIVITY:
                             rslt = set_step_config(&sens_cfg[loop].cfg.step_counter, dev);
                             break;
 
-                        /* Set the wrist gesture configuration */
+                        // Set the wrist gesture configuration
                         case BMI2_WRIST_GESTURE:
                             rslt = set_wrist_gest_config(&sens_cfg[loop].cfg.wrist_gest, dev);
                             break;
 
-                        /* Set the wrist wear wake-up configuration */
+                        // Set the wrist wear wake-up configuration
                         case BMI2_WRIST_WEAR_WAKE_UP:
                             rslt = set_wrist_wear_wake_up_config(&sens_cfg[loop].cfg.wrist_wear_wake_up, dev);
                             break;
@@ -12090,7 +11675,7 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::bmi270_set_sensor_config(struct bmi2_sens_co
                     }
                 }
 
-                /* Return error if any of the set configurations fail */
+                // Return error if any of the set configurations fail
                 if(rslt != BMI2_OK)
                 {
                     break;
@@ -12098,9 +11683,8 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::bmi270_set_sensor_config(struct bmi2_sens_co
             }
         }
 
-        /* Enable Advance power save if disabled while configuring and
-         * not when already disabled
-         */
+        // Enable Advance power save if disabled while configuring and
+        // not when already disabled
         if((aps_stat == BMI2_ENABLE) && (rslt == BMI2_OK))
         {
             rslt = bmi2_set_adv_power_save(BMI2_ENABLE, dev);
@@ -12114,9 +11698,7 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::bmi270_set_sensor_config(struct bmi2_sens_co
     return rslt;
 }
 
-/*!
- * @brief This API gets the sensor/feature configuration.
- */
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         XBYTESIG DIOI2C6AXISTRACKINGBMI270::bmi270_get_sensor_config(struct bmi2_sens_config *sens_cfg, XBYTE n_sens, struct bmi2_dev *dev)
@@ -12132,20 +11714,20 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::bmi270_set_sensor_config(struct bmi2_sens_co
 * --------------------------------------------------------------------------------------------------------------------*/
 XBYTESIG DIOI2C6AXISTRACKINGBMI270::bmi270_get_sensor_config(struct bmi2_sens_config *sens_cfg, XBYTE n_sens, struct bmi2_dev *dev)
 {
-    /* Variable to define error */
+    // Variable to define error
     XBYTESIG rslt;
 
-    /* Variable to define loop */
+    // Variable to define loop
     XBYTE loop;
 
-    /* Variable to get the status of advance power save */
+    // Variable to get the status of advance power save
     XBYTE aps_stat = 0;
 
-    /* Null-pointer check */
+    // Null-pointer check
     rslt = null_ptr_check(dev);
     if((rslt == BMI2_OK) && (sens_cfg != NULL))
     {
-        /* Get status of advance power save mode */
+        // Get status of advance power save mode
         aps_stat = dev->aps_status;
         for (loop = 0; loop < n_sens; loop++)
         {
@@ -12156,17 +11738,15 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::bmi270_get_sensor_config(struct bmi2_sens_co
             }
             else
             {
-                /* Disable Advance power save if enabled for auxiliary
-                 * and feature configurations
-                 */
+                // Disable Advance power save if enabled for auxiliary
+                // and feature configurations
                 if((sens_cfg[loop].type >= BMI2_MAIN_SENS_MAX_NUM) || (sens_cfg[loop].type == BMI2_AUX))
                 {
 
                     if(aps_stat == BMI2_ENABLE)
                     {
-                        /* Disable advance power save if
-                         * enabled
-                         */
+                        // Disable advance power save if
+                        // enabled
                         rslt = bmi2_set_adv_power_save(BMI2_DISABLE, dev);
                     }
                 }
@@ -12175,39 +11755,39 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::bmi270_get_sensor_config(struct bmi2_sens_co
                 {
                     switch (sens_cfg[loop].type)
                     {
-                        /* Get sig-motion configuration */
+                        // Get sig-motion configuration
                         case BMI2_SIG_MOTION:
                             rslt = get_sig_motion_config(&sens_cfg[loop].cfg.sig_motion, dev);
                             break;
 
-                        /* Get any motion configuration */
+                        // Get any motion configuration
                         case BMI2_ANY_MOTION:
                             rslt = get_any_motion_config(&sens_cfg[loop].cfg.any_motion, dev);
                             break;
 
-                        /* Get no motion configuration */
+                        // Get no motion configuration
                         case BMI2_NO_MOTION:
                             rslt = get_no_motion_config(&sens_cfg[loop].cfg.no_motion, dev);
                             break;
 
-                        /* Set the step counter parameters */
+                        // Set the step counter parameters
                         case BMI2_STEP_COUNTER_PARAMS:
                             rslt = get_step_count_params_config(sens_cfg[loop].cfg.step_counter_params, dev);
                             break;
 
-                        /* Get step counter/detector/activity configuration */
+                        // Get step counter/detector/activity configuration
                         case BMI2_STEP_DETECTOR:
                         case BMI2_STEP_COUNTER:
                         case BMI2_STEP_ACTIVITY:
                             rslt = get_step_config(&sens_cfg[loop].cfg.step_counter, dev);
                             break;
 
-                        /* Get the wrist gesture configuration */
+                        // Get the wrist gesture configuration
                         case BMI2_WRIST_GESTURE:
                             rslt = get_wrist_gest_config(&sens_cfg[loop].cfg.wrist_gest, dev);
                             break;
 
-                        /* Get the wrist wear wake-up configuration */
+                        // Get the wrist wear wake-up configuration
                         case BMI2_WRIST_WEAR_WAKE_UP:
                             rslt = get_wrist_wear_wake_up_config(&sens_cfg[loop].cfg.wrist_wear_wake_up, dev);
                             break;
@@ -12218,7 +11798,7 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::bmi270_get_sensor_config(struct bmi2_sens_co
                     }
                 }
 
-                /* Return error if any of the get configurations fail */
+                // Return error if any of the get configurations fail
                 if(rslt != BMI2_OK)
                 {
                     break;
@@ -12226,9 +11806,8 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::bmi270_get_sensor_config(struct bmi2_sens_co
             }
         }
 
-        /* Enable Advance power save if disabled while configuring and
-         * not when already disabled
-         */
+        // Enable Advance power save if disabled while configuring and
+        // not when already disabled
         if((aps_stat == BMI2_ENABLE) && (rslt == BMI2_OK))
         {
             rslt = bmi2_set_adv_power_save(BMI2_ENABLE, dev);
@@ -12242,11 +11821,7 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::bmi270_get_sensor_config(struct bmi2_sens_co
     return rslt;
 }
 
-/*!
- * @brief This API gets the sensor/feature data for accelerometer, gyroscope,
- * auxiliary sensor, step counter, high-g, gyroscope user-gain update,
- * orientation, gyroscope cross sensitivity and error status for NVM and VFRM.
- */
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         XBYTESIG DIOI2C6AXISTRACKINGBMI270::bmi270_get_sensor_data(struct bmi2_sensor_data *sensor_data, XBYTE n_sens, struct bmi2_dev *dev)
@@ -12262,20 +11837,20 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::bmi270_get_sensor_config(struct bmi2_sens_co
 * --------------------------------------------------------------------------------------------------------------------*/
 XBYTESIG DIOI2C6AXISTRACKINGBMI270::bmi270_get_sensor_data(struct bmi2_sensor_data *sensor_data, XBYTE n_sens, struct bmi2_dev *dev)
 {
-    /* Variable to define error */
+    // Variable to define error
     XBYTESIG rslt;
 
-    /* Variable to define loop */
+    // Variable to define loop
     XBYTE loop;
 
-    /* Variable to get the status of advance power save */
+    // Variable to get the status of advance power save
     XBYTE aps_stat = 0;
 
-    /* Null-pointer check */
+    // Null-pointer check
     rslt = null_ptr_check(dev);
     if((rslt == BMI2_OK) && (sensor_data != NULL))
     {
-        /* Get status of advance power save mode */
+        // Get status of advance power save mode
         aps_stat = dev->aps_status;
         for (loop = 0; loop < n_sens; loop++)
         {
@@ -12287,16 +11862,14 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::bmi270_get_sensor_data(struct bmi2_sensor_da
             }
             else
             {
-                /* Disable Advance power save if enabled for feature
-                 * configurations
-                 */
+                // Disable Advance power save if enabled for feature
+                // configurations
                 if(sensor_data[loop].type >= BMI2_MAIN_SENS_MAX_NUM)
                 {
                     if(aps_stat == BMI2_ENABLE)
                     {
-                        /* Disable advance power save if
-                         * enabled
-                         */
+                        // Disable advance power save if
+                        // enabled
                         rslt = bmi2_set_adv_power_save(BMI2_DISABLE, dev);
                     }
                 }
@@ -12307,27 +11880,27 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::bmi270_get_sensor_data(struct bmi2_sensor_da
                     {
                         case BMI2_STEP_COUNTER:
 
-                            /* Get step counter output */
+                            // Get step counter output
                             rslt = get_step_counter_output(&sensor_data[loop].sens_data.step_counter_output, dev);
                             break;
                         case BMI2_STEP_ACTIVITY:
 
-                            /* Get step activity output */
+                            // Get step activity output
                             rslt = get_step_activity_output(&sensor_data[loop].sens_data.activity_output, dev);
                             break;
                         case BMI2_NVM_STATUS:
 
-                            /* Get NVM error status  */
+                            // Get NVM error status
                             rslt = get_nvm_error_status(&sensor_data[loop].sens_data.nvm_status, dev);
                             break;
                         case BMI2_VFRM_STATUS:
 
-                            /* Get VFRM error status  */
+                            // Get VFRM error status
                             rslt = get_vfrm_error_status(&sensor_data[loop].sens_data.vfrm_status, dev);
                             break;
                         case BMI2_WRIST_GESTURE:
 
-                            /* Get wrist gesture status  */
+                            // Get wrist gesture status
                             rslt = get_wrist_gest_status(&sensor_data[loop].sens_data.wrist_gesture_output, dev);
                             break;
                         default:
@@ -12335,7 +11908,7 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::bmi270_get_sensor_data(struct bmi2_sensor_da
                             break;
                     }
 
-                    /* Return error if any of the get sensor data fails */
+                    // Return error if any of the get sensor data fails
                     if(rslt != BMI2_OK)
                     {
                         break;
@@ -12343,9 +11916,8 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::bmi270_get_sensor_data(struct bmi2_sensor_da
                 }
             }
 
-            /* Enable Advance power save if disabled while
-             * configuring and not when already disabled
-             */
+            // Enable Advance power save if disabled while
+            // configuring and not when already disabled
             if((aps_stat == BMI2_ENABLE) && (rslt == BMI2_OK))
             {
                 rslt = bmi2_set_adv_power_save(BMI2_ENABLE, dev);
@@ -12360,9 +11932,7 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::bmi270_get_sensor_data(struct bmi2_sensor_da
     return rslt;
 }
 
-/*!
- * @brief This API updates the gyroscope user-gain.
- */
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         XBYTESIG DIOI2C6AXISTRACKINGBMI270::bmi270_update_gyro_user_gain(const struct bmi2_gyro_user_gain_config *user_gain, struct bmi2_dev *dev)
@@ -12377,52 +11947,52 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::bmi270_get_sensor_data(struct bmi2_sensor_da
 * --------------------------------------------------------------------------------------------------------------------*/
 XBYTESIG DIOI2C6AXISTRACKINGBMI270::bmi270_update_gyro_user_gain(const struct bmi2_gyro_user_gain_config *user_gain, struct bmi2_dev *dev)
 {
-    /* Variable to define error */
+    // Variable to define error
     XBYTESIG rslt;
 
-    /* Variable to select sensor */
+    // Variable to select sensor
     XBYTE sens_sel[2] = { BMI2_GYRO, BMI2_GYRO_GAIN_UPDATE };
 
-    /* Structure to define sensor configurations */
+    // Structure to define sensor configurations
     struct bmi2_sens_config sens_cfg;
 
-    /* Variable to store status of user-gain update module */
+    // Variable to store status of user-gain update module
     XBYTE status = 0;
 
-    /* Variable to define count */
+    // Variable to define count
     XBYTE count = 100;
 
-    /* Null-pointer check */
+    // Null-pointer check
     rslt = null_ptr_check(dev);
     if((rslt == BMI2_OK) && (user_gain != NULL))
     {
-        /* Select type of feature */
+        // Select type of feature
         sens_cfg.type = BMI2_GYRO_GAIN_UPDATE;
 
-        /* Get the user gain configurations */
+        // Get the user gain configurations
         rslt = bmi270_get_sensor_config(&sens_cfg, 1, dev);
         if(rslt == BMI2_OK)
         {
-            /* Get the user-defined ratio */
+            // Get the user-defined ratio
             sens_cfg.cfg.gyro_gain_update = *user_gain;
 
-            /* Set rate ratio for all axes */
+            // Set rate ratio for all axes
             rslt = bmi270_set_sensor_config(&sens_cfg, 1, dev);
         }
 
-        /* Disable gyroscope */
+        // Disable gyroscope
         if(rslt == BMI2_OK)
         {
             rslt = bmi270_sensor_disable(&sens_sel[0], 1, dev);
         }
 
-        /* Enable gyroscope user-gain update module */
+        // Enable gyroscope user-gain update module
         if(rslt == BMI2_OK)
         {
             rslt = bmi270_sensor_enable(&sens_sel[1], 1, dev);
         }
 
-        /* Set the command to trigger the computation */
+        // Set the command to trigger the computation
         if(rslt == BMI2_OK)
         {
             rslt = bmi2_set_command_register(BMI2_USR_GAIN_CMD, dev);
@@ -12430,18 +12000,17 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::bmi270_update_gyro_user_gain(const struct bm
 
         if(rslt == BMI2_OK)
         {
-            /* Poll until enable bit of user-gain update is 0 */
+            // Poll until enable bit of user-gain update is 0
             while (count--)
             {
                 rslt = get_user_gain_upd_status(&status, dev);
                 if((rslt == BMI2_OK) && (status == 0))
                 {
-                    /* Enable compensation of gain defined
-                     * in the GAIN register
-                     */
+                    // Enable compensation of gain defined
+                    // in the GAIN register
                     rslt = enable_gyro_gain(BMI2_ENABLE, dev);
 
-                    /* Enable gyroscope */
+                    // Enable gyroscope
                     if(rslt == BMI2_OK)
                     {
                         rslt = bmi270_sensor_enable(&sens_sel[0], 1, dev);
@@ -12453,7 +12022,7 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::bmi270_update_gyro_user_gain(const struct bm
                 bmi2_delay_us(10000, dev->intf_ptr);
             }
 
-            /* Return error if user-gain update is failed */
+            // Return error if user-gain update is failed
             if((rslt == BMI2_OK) && (status != 0))
             {
                 rslt = BMI2_E_GYR_USER_GAIN_UPD_FAIL;
@@ -12468,9 +12037,7 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::bmi270_update_gyro_user_gain(const struct bm
     return rslt;
 }
 
-/*!
- * @brief This API reads the compensated gyroscope user-gain values.
- */
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         XBYTESIG DIOI2C6AXISTRACKINGBMI270::bmi270_read_gyro_user_gain(struct bmi2_gyro_user_gain_data *gyr_usr_gain, struct bmi2_dev *dev)
@@ -12485,27 +12052,27 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::bmi270_update_gyro_user_gain(const struct bm
 * --------------------------------------------------------------------------------------------------------------------*/
 XBYTESIG DIOI2C6AXISTRACKINGBMI270::bmi270_read_gyro_user_gain(struct bmi2_gyro_user_gain_data *gyr_usr_gain, struct bmi2_dev *dev)
 {
-    /* Variable to define error */
+    // Variable to define error
     XBYTESIG rslt;
 
-    /* Variable to define register data */
+    // Variable to define register data
     XBYTE reg_data[3] = { 0 };
 
-    /* Null-pointer check */
+    // Null-pointer check
     rslt = null_ptr_check(dev);
     if((rslt == BMI2_OK) && (gyr_usr_gain != NULL))
     {
-        /* Get the gyroscope compensated gain values */
+        // Get the gyroscope compensated gain values
         rslt = bmi2_get_regs(BMI2_GYR_USR_GAIN_0_ADDR, reg_data, 3, dev);
         if(rslt == BMI2_OK)
         {
-            /* Gyroscope user gain correction X-axis */
+            // Gyroscope user gain correction X-axis
             gyr_usr_gain->x = (XBYTESIG)BMI2_GET_BIT_POS0(reg_data[0], BMI2_GYR_USR_GAIN_X);
 
-            /* Gyroscope user gain correction Y-axis */
+            // Gyroscope user gain correction Y-axis
             gyr_usr_gain->y = (XBYTESIG)BMI2_GET_BIT_POS0(reg_data[1], BMI2_GYR_USR_GAIN_Y);
 
-            /* Gyroscope user gain correction z-axis */
+            // Gyroscope user gain correction z-axis
             gyr_usr_gain->z = (XBYTESIG)BMI2_GET_BIT_POS0(reg_data[2], BMI2_GYR_USR_GAIN_Z);
         }
     }
@@ -12517,9 +12084,7 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::bmi270_read_gyro_user_gain(struct bmi2_gyro_
     return rslt;
 }
 
-/*!
- * @brief This API maps/unmaps feature interrupts to that of interrupt pins.
- */
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         XBYTESIG DIOI2C6AXISTRACKINGBMI270::bmi270_map_feat_int(const struct bmi2_sens_int_config *sens_int, XBYTE n_sens, struct bmi2_dev *dev)
@@ -12535,13 +12100,13 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::bmi270_read_gyro_user_gain(struct bmi2_gyro_
 * --------------------------------------------------------------------------------------------------------------------*/
 XBYTESIG DIOI2C6AXISTRACKINGBMI270::bmi270_map_feat_int(const struct bmi2_sens_int_config *sens_int, XBYTE n_sens, struct bmi2_dev *dev)
 {
-    /* Variable to define error */
+    // Variable to define error
     XBYTESIG rslt;
 
-    /* Variable to define loop */
+    // Variable to define loop
     XBYTE loop;
 
-    /* Null-pointer check */
+    // Null-pointer check
     rslt = null_ptr_check(dev);
     if((rslt == BMI2_OK) && (sens_int != NULL))
     {
@@ -12565,7 +12130,7 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::bmi270_map_feat_int(const struct bmi2_sens_i
                     break;
             }
 
-            /* Return error if interrupt mapping fails */
+            // Return error if interrupt mapping fails
             if(rslt != BMI2_OK)
             {
                 break;
@@ -12596,10 +12161,10 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::bmi270_map_feat_int(const struct bmi2_sens_i
 * --------------------------------------------------------------------------------------------------------------------*/
 XBYTESIG DIOI2C6AXISTRACKINGBMI270::select_sensor(const XBYTE *sens_list, XBYTE n_sens, XQWORD *sensor_sel)
 {
-    /* Variable to define error */
+    // Variable to define error
     XBYTESIG rslt = BMI2_OK;
 
-    /* Variable to define loop */
+    // Variable to define loop
     XBYTE count;
 
     for (count = 0; count < n_sens; count++)
@@ -12655,9 +12220,7 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::select_sensor(const XBYTE *sens_list, XBYTE 
     return rslt;
 }
 
-/*!
- * @brief This internal API enables the selected sensor/features.
- */
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         XBYTESIG DIOI2C6AXISTRACKINGBMI270::sensor_enable(XQWORD sensor_sel, struct bmi2_dev *dev)
@@ -12672,46 +12235,46 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::select_sensor(const XBYTE *sens_list, XBYTE 
 * --------------------------------------------------------------------------------------------------------------------*/
 XBYTESIG DIOI2C6AXISTRACKINGBMI270::sensor_enable(XQWORD sensor_sel, struct bmi2_dev *dev)
 {
-    /* Variable to define error */
+    // Variable to define error
     XBYTESIG rslt;
 
-    /* Variable to store register values */
+    // Variable to store register values
     XBYTE reg_data = 0;
 
-    /* Variable to define loop */
+    // Variable to define loop
     XBYTE loop = 1;
 
-    /* Variable to get the status of advance power save */
+    // Variable to get the status of advance power save
     XBYTE aps_stat = 0;
 
     rslt = bmi2_get_regs(BMI2_PWR_CTRL_ADDR, &reg_data, 1, dev);
     if(rslt == BMI2_OK)
     {
-        /* Enable accelerometer */
+        // Enable accelerometer
         if(sensor_sel & BMI2_ACCEL_SENS_SEL)
         {
             reg_data = BMI2_SET_BITS(reg_data, BMI2_ACC_EN, BMI2_ENABLE);
         }
 
-        /* Enable gyroscope */
+        // Enable gyroscope
         if(sensor_sel & BMI2_GYRO_SENS_SEL)
         {
             reg_data = BMI2_SET_BITS(reg_data, BMI2_GYR_EN, BMI2_ENABLE);
         }
 
-        /* Enable auxiliary sensor */
+        // Enable auxiliary sensor
         if(sensor_sel & BMI2_AUX_SENS_SEL)
         {
             reg_data = BMI2_SET_BIT_POS0(reg_data, BMI2_AUX_EN, BMI2_ENABLE);
         }
 
-        /* Enable temperature sensor */
+        // Enable temperature sensor
         if(sensor_sel & BMI2_TEMP_SENS_SEL)
         {
             reg_data = BMI2_SET_BITS(reg_data, BMI2_TEMP_EN, BMI2_ENABLE);
         }
 
-        /* Enable the sensors that are set in the power control register */
+        // Enable the sensors that are set in the power control register
         if(sensor_sel & BMI2_MAIN_SENSORS)
         {
             rslt = bmi2_set_regs(BMI2_PWR_CTRL_ADDR, &reg_data, 1, dev);
@@ -12720,11 +12283,11 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::sensor_enable(XQWORD sensor_sel, struct bmi2
 
     if((rslt == BMI2_OK) && (sensor_sel & ~(BMI2_MAIN_SENSORS)))
     {
-        /* Get status of advance power save mode */
+        // Get status of advance power save mode
         aps_stat = dev->aps_status;
         if(aps_stat == BMI2_ENABLE)
         {
-            /* Disable advance power save if enabled */
+            // Disable advance power save if enabled
             rslt = bmi2_set_adv_power_save(BMI2_DISABLE, dev);
         }
 
@@ -12732,7 +12295,7 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::sensor_enable(XQWORD sensor_sel, struct bmi2
         {
             while (loop--)
             {
-                /* Enable sig-motion feature */
+                // Enable sig-motion feature
                 if(sensor_sel & BMI2_SIG_MOTION_SEL)
                 {
                     rslt = set_sig_motion(BMI2_ENABLE, dev);
@@ -12746,7 +12309,7 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::sensor_enable(XQWORD sensor_sel, struct bmi2
                     }
                 }
 
-                /* Enable any motion feature */
+                // Enable any motion feature
                 if(sensor_sel & BMI2_ANY_MOT_SEL)
                 {
                     rslt = set_any_motion(BMI2_ENABLE, dev);
@@ -12760,7 +12323,7 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::sensor_enable(XQWORD sensor_sel, struct bmi2
                     }
                 }
 
-                /* Enable no motion feature */
+                // Enable no motion feature
                 if(sensor_sel & BMI2_NO_MOT_SEL)
                 {
                     rslt = set_no_motion(BMI2_ENABLE, dev);
@@ -12774,7 +12337,7 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::sensor_enable(XQWORD sensor_sel, struct bmi2
                     }
                 }
 
-                /* Enable step detector feature */
+                // Enable step detector feature
                 if(sensor_sel & BMI2_STEP_DETECT_SEL)
                 {
                     rslt = set_step_detector(BMI2_ENABLE, dev);
@@ -12788,7 +12351,7 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::sensor_enable(XQWORD sensor_sel, struct bmi2
                     }
                 }
 
-                /* Enable step counter feature */
+                // Enable step counter feature
                 if(sensor_sel & BMI2_STEP_COUNT_SEL)
                 {
                     rslt = set_step_counter(BMI2_ENABLE, dev);
@@ -12802,7 +12365,7 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::sensor_enable(XQWORD sensor_sel, struct bmi2
                     }
                 }
 
-                /* Enable step activity feature */
+                // Enable step activity feature
                 if(sensor_sel & BMI2_STEP_ACT_SEL)
                 {
                     rslt = set_step_activity(BMI2_ENABLE, dev);
@@ -12816,7 +12379,7 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::sensor_enable(XQWORD sensor_sel, struct bmi2
                     }
                 }
 
-                /* Enable gyroscope user gain */
+                // Enable gyroscope user gain
                 if(sensor_sel & BMI2_GYRO_GAIN_UPDATE_SEL)
                 {
                     rslt = set_gyro_user_gain(BMI2_ENABLE, dev);
@@ -12830,7 +12393,7 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::sensor_enable(XQWORD sensor_sel, struct bmi2
                     }
                 }
 
-                /* Enable gyroscope self-offset correction feature */
+                // Enable gyroscope self-offset correction feature
                 if(sensor_sel & BMI2_GYRO_SELF_OFF_SEL)
                 {
                     rslt = set_gyro_self_offset_corr(BMI2_ENABLE, dev);
@@ -12844,7 +12407,7 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::sensor_enable(XQWORD sensor_sel, struct bmi2
                     }
                 }
 
-                /* Enable wrist gesture feature for wearable variant */
+                // Enable wrist gesture feature for wearable variant
                 if(sensor_sel & BMI2_WRIST_GEST_SEL)
                 {
                     rslt = set_wrist_gesture(BMI2_ENABLE, dev);
@@ -12858,7 +12421,7 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::sensor_enable(XQWORD sensor_sel, struct bmi2
                     }
                 }
 
-                /* Enable wrist wear wake-up feature */
+                // Enable wrist wear wake-up feature
                 if(sensor_sel & BMI2_WRIST_WEAR_WAKE_UP_SEL)
                 {
                     rslt = set_wrist_wear_wake_up(BMI2_ENABLE, dev);
@@ -12873,9 +12436,8 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::sensor_enable(XQWORD sensor_sel, struct bmi2
                 }
             }
 
-            /* Enable Advance power save if disabled while
-             * configuring and not when already disabled
-             */
+            // Enable Advance power save if disabled while
+            // configuring and not when already disabled
             if((aps_stat == BMI2_ENABLE) && (rslt == BMI2_OK))
             {
                 rslt = bmi2_set_adv_power_save(BMI2_ENABLE, dev);
@@ -12886,9 +12448,7 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::sensor_enable(XQWORD sensor_sel, struct bmi2
     return rslt;
 }
 
-/*!
- * @brief This internal API disables the selected sensors/features.
- */
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         XBYTESIG DIOI2C6AXISTRACKINGBMI270::sensor_disable(XQWORD sensor_sel, struct bmi2_dev *dev)
@@ -12903,46 +12463,46 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::sensor_enable(XQWORD sensor_sel, struct bmi2
 * --------------------------------------------------------------------------------------------------------------------*/
 XBYTESIG DIOI2C6AXISTRACKINGBMI270::sensor_disable(XQWORD sensor_sel, struct bmi2_dev *dev)
 {
-    /* Variable to define error */
+    // Variable to define error
     XBYTESIG rslt;
 
-    /* Variable to store register values */
+    // Variable to store register values
     XBYTE reg_data = 0;
 
-    /* Variable to define loop */
+    // Variable to define loop
     XBYTE loop = 1;
 
-    /* Variable to get the status of advance power save */
+    // Variable to get the status of advance power save
     XBYTE aps_stat = 0;
 
     rslt = bmi2_get_regs(BMI2_PWR_CTRL_ADDR, &reg_data, 1, dev);
     if(rslt == BMI2_OK)
     {
-        /* Disable accelerometer */
+        // Disable accelerometer
         if(sensor_sel & BMI2_ACCEL_SENS_SEL)
         {
             reg_data = BMI2_SET_BIT_VAL0(reg_data, BMI2_ACC_EN);
         }
 
-        /* Disable gyroscope */
+        // Disable gyroscope
         if(sensor_sel & BMI2_GYRO_SENS_SEL)
         {
             reg_data = BMI2_SET_BIT_VAL0(reg_data, BMI2_GYR_EN);
         }
 
-        /* Disable auxiliary sensor */
+        // Disable auxiliary sensor
         if(sensor_sel & BMI2_AUX_SENS_SEL)
         {
             reg_data = BMI2_SET_BIT_VAL0(reg_data, BMI2_AUX_EN);
         }
 
-        /* Disable temperature sensor */
+        // Disable temperature sensor
         if(sensor_sel & BMI2_TEMP_SENS_SEL)
         {
             reg_data = BMI2_SET_BIT_VAL0(reg_data, BMI2_TEMP_EN);
         }
 
-        /* Disable the sensors that are set in the power control register */
+        // Disable the sensors that are set in the power control register
         if(sensor_sel & BMI2_MAIN_SENSORS)
         {
             rslt = bmi2_set_regs(BMI2_PWR_CTRL_ADDR, &reg_data, 1, dev);
@@ -12951,11 +12511,11 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::sensor_disable(XQWORD sensor_sel, struct bmi
 
     if((rslt == BMI2_OK) && (sensor_sel & ~(BMI2_MAIN_SENSORS)))
     {
-        /* Get status of advance power save mode */
+        // Get status of advance power save mode
         aps_stat = dev->aps_status;
         if(aps_stat == BMI2_ENABLE)
         {
-            /* Disable advance power save if enabled */
+            // Disable advance power save if enabled
             rslt = bmi2_set_adv_power_save(BMI2_DISABLE, dev);
         }
 
@@ -12963,7 +12523,7 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::sensor_disable(XQWORD sensor_sel, struct bmi
         {
             while (loop--)
             {
-                /* Disable sig-motion feature */
+                // Disable sig-motion feature
                 if(sensor_sel & BMI2_SIG_MOTION_SEL)
                 {
                     rslt = set_sig_motion(BMI2_DISABLE, dev);
@@ -12977,7 +12537,7 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::sensor_disable(XQWORD sensor_sel, struct bmi
                     }
                 }
 
-                /* Disable any-motion feature */
+                // Disable any-motion feature
                 if(sensor_sel & BMI2_ANY_MOT_SEL)
                 {
                     rslt = set_any_motion(BMI2_DISABLE, dev);
@@ -12991,7 +12551,7 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::sensor_disable(XQWORD sensor_sel, struct bmi
                     }
                 }
 
-                /* Disable no-motion feature */
+                // Disable no-motion feature
                 if(sensor_sel & BMI2_NO_MOT_SEL)
                 {
                     rslt = set_no_motion(BMI2_DISABLE, dev);
@@ -13005,7 +12565,7 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::sensor_disable(XQWORD sensor_sel, struct bmi
                     }
                 }
 
-                /* Disable step detector feature */
+                // Disable step detector feature
                 if(sensor_sel & BMI2_STEP_DETECT_SEL)
                 {
                     rslt = set_step_detector(BMI2_DISABLE, dev);
@@ -13019,7 +12579,7 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::sensor_disable(XQWORD sensor_sel, struct bmi
                     }
                 }
 
-                /* Disable step counter feature */
+                // Disable step counter feature
                 if(sensor_sel & BMI2_STEP_COUNT_SEL)
                 {
                     rslt = set_step_counter(BMI2_DISABLE, dev);
@@ -13033,7 +12593,7 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::sensor_disable(XQWORD sensor_sel, struct bmi
                     }
                 }
 
-                /* Disable step activity feature */
+                // Disable step activity feature
                 if(sensor_sel & BMI2_STEP_ACT_SEL)
                 {
                     rslt = set_step_activity(BMI2_DISABLE, dev);
@@ -13047,7 +12607,7 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::sensor_disable(XQWORD sensor_sel, struct bmi
                     }
                 }
 
-                /* Disable gyroscope user gain */
+                // Disable gyroscope user gain
                 if(sensor_sel & BMI2_GYRO_GAIN_UPDATE_SEL)
                 {
                     rslt = set_gyro_user_gain(BMI2_DISABLE, dev);
@@ -13061,7 +12621,7 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::sensor_disable(XQWORD sensor_sel, struct bmi
                     }
                 }
 
-                /* Disable gyroscope self-offset correction feature */
+                // Disable gyroscope self-offset correction feature
                 if(sensor_sel & BMI2_GYRO_SELF_OFF_SEL)
                 {
                     rslt = set_gyro_self_offset_corr(BMI2_DISABLE, dev);
@@ -13075,7 +12635,7 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::sensor_disable(XQWORD sensor_sel, struct bmi
                     }
                 }
 
-                /* Disable wrist gesture feature for wearable variant*/
+                // Disable wrist gesture feature for wearable variant
                 if(sensor_sel & BMI2_WRIST_GEST_SEL)
                 {
                     rslt = set_wrist_gesture(BMI2_DISABLE, dev);
@@ -13089,7 +12649,7 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::sensor_disable(XQWORD sensor_sel, struct bmi
                     }
                 }
 
-                /* Enable wrist wear wake-up feature */
+                // Enable wrist wear wake-up feature
                 if(sensor_sel & BMI2_WRIST_WEAR_WAKE_UP_SEL)
                 {
                     rslt = set_wrist_wear_wake_up(BMI2_DISABLE, dev);
@@ -13103,9 +12663,8 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::sensor_disable(XQWORD sensor_sel, struct bmi
                     }
                 }
 
-                /* Enable Advance power save if disabled while
-                 * configuring and not when already disabled
-                 */
+                // Enable Advance power save if disabled while
+                // configuring and not when already disabled
                 if((aps_stat == BMI2_ENABLE) && (rslt == BMI2_OK))
                 {
                     rslt = bmi2_set_adv_power_save(BMI2_ENABLE, dev);
@@ -13117,9 +12676,7 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::sensor_disable(XQWORD sensor_sel, struct bmi
     return rslt;
 }
 
-/*!
- * @brief This internal API is used to enable/disable any motion feature.
- */
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         XBYTESIG DIOI2C6AXISTRACKINGBMI270::set_any_motion(XBYTE enable, struct bmi2_dev *dev)
@@ -13134,36 +12691,36 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::sensor_disable(XQWORD sensor_sel, struct bmi
 * --------------------------------------------------------------------------------------------------------------------*/
 XBYTESIG DIOI2C6AXISTRACKINGBMI270::set_any_motion(XBYTE enable, struct bmi2_dev *dev)
 {
-    /* Variable to define error */
+    // Variable to define error
     XBYTESIG rslt;
 
-    /* Array to define the feature configuration */
+    // Array to define the feature configuration
     XBYTE feat_config[BMI2_FEAT_SIZE_IN_BYTES] = { 0 };
 
-    /* Variable to define the array offset */
+    // Variable to define the array offset
     XBYTE idx = 0;
 
-    /* Variable to set flag */
+    // Variable to set flag
     XBYTE feat_found;
 
-    /* Initialize feature configuration for any-motion */
+    // Initialize feature configuration for any-motion
     struct bmi2_feature_config any_mot_config = { 0, 0, 0 };
 
-    /* Search for any-motion feature and extract its configurations details */
+    // Search for any-motion feature and extract its configurations details
     feat_found = bmi2_extract_input_feat_config(&any_mot_config, BMI2_ANY_MOTION, dev);
     if(feat_found)
     {
-        /* Get the configuration from the page where any-motion feature resides */
+        // Get the configuration from the page where any-motion feature resides
         rslt = bmi2_get_feat_config(any_mot_config.page, feat_config, dev);
         if(rslt == BMI2_OK)
         {
-            /* Define the offset for enable/disable of any-motion axes */
+            // Define the offset for enable/disable of any-motion axes
             idx = any_mot_config.start_addr + BMI2_ANY_MOT_FEAT_EN_OFFSET;
 
-            /* Set the feature enable bit */
+            // Set the feature enable bit
             feat_config[idx] = BMI2_SET_BITS(feat_config[idx], BMI2_ANY_NO_MOT_EN, enable);
 
-            /* Set the configuration back to the page */
+            // Set the configuration back to the page
             rslt = bmi2_set_regs(BMI2_FEATURES_REG_ADDR, feat_config, BMI2_FEAT_SIZE_IN_BYTES, dev);
         }
     }
@@ -13175,9 +12732,7 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::set_any_motion(XBYTE enable, struct bmi2_dev
     return rslt;
 }
 
-/*!
- * @brief This internal API is used to enable/disable no-motion feature.
- */
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         XBYTESIG DIOI2C6AXISTRACKINGBMI270::set_no_motion(XBYTE enable, struct bmi2_dev *dev)
@@ -13192,36 +12747,36 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::set_any_motion(XBYTE enable, struct bmi2_dev
 * --------------------------------------------------------------------------------------------------------------------*/
 XBYTESIG DIOI2C6AXISTRACKINGBMI270::set_no_motion(XBYTE enable, struct bmi2_dev *dev)
 {
-    /* Variable to define error */
+    // Variable to define error
     XBYTESIG rslt;
 
-    /* Array to define the feature configuration */
+    // Array to define the feature configuration
     XBYTE feat_config[BMI2_FEAT_SIZE_IN_BYTES] = { 0 };
 
-    /* Variable to define the array offset */
+    // Variable to define the array offset
     XBYTE idx = 0;
 
-    /* Variable to set flag */
+    // Variable to set flag
     XBYTE feat_found;
 
-    /* Initialize feature configuration for no-motion */
+    // Initialize feature configuration for no-motion
     struct bmi2_feature_config no_mot_config = { 0, 0, 0 };
 
-    /* Search for no-motion feature and extract its configurations details */
+    // Search for no-motion feature and extract its configurations details
     feat_found = bmi2_extract_input_feat_config(&no_mot_config, BMI2_NO_MOTION, dev);
     if(feat_found)
     {
-        /* Get the configuration from the page where any/no-motion feature resides */
+        // Get the configuration from the page where any/no-motion feature resides
         rslt = bmi2_get_feat_config(no_mot_config.page, feat_config, dev);
         if(rslt == BMI2_OK)
         {
-            /* Define the offset for enable/disable of no-motion axes */
+            // Define the offset for enable/disable of no-motion axes
             idx = no_mot_config.start_addr + BMI2_NO_MOT_FEAT_EN_OFFSET;
 
-            /* Set the feature enable bit */
+            // Set the feature enable bit
             feat_config[idx] = BMI2_SET_BITS(feat_config[idx], BMI2_ANY_NO_MOT_EN, enable);
 
-            /* Set the configuration back to the page */
+            // Set the configuration back to the page
             rslt = bmi2_set_regs(BMI2_FEATURES_REG_ADDR, feat_config, BMI2_FEAT_SIZE_IN_BYTES, dev);
         }
     }
@@ -13233,9 +12788,7 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::set_no_motion(XBYTE enable, struct bmi2_dev 
     return rslt;
 }
 
-/*!
- * @brief This internal API is used to enable/disable step detector feature.
- */
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         XBYTESIG DIOI2C6AXISTRACKINGBMI270::set_step_detector(XBYTE enable, struct bmi2_dev *dev)
@@ -13250,36 +12803,36 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::set_no_motion(XBYTE enable, struct bmi2_dev 
 * --------------------------------------------------------------------------------------------------------------------*/
 XBYTESIG DIOI2C6AXISTRACKINGBMI270::set_step_detector(XBYTE enable, struct bmi2_dev *dev)
 {
-    /* Variable to define error */
+    // Variable to define error
     XBYTESIG rslt;
 
-    /* Array to define the feature configuration */
+    // Array to define the feature configuration
     XBYTE feat_config[BMI2_FEAT_SIZE_IN_BYTES] = { 0 };
 
-    /* Variable to define the array offset */
+    // Variable to define the array offset
     XBYTE idx = 0;
 
-    /* Variable to set flag */
+    // Variable to set flag
     XBYTE feat_found;
 
-    /* Initialize feature configuration for step detector */
+    // Initialize feature configuration for step detector
     struct bmi2_feature_config step_det_config = { 0, 0, 0 };
 
-    /* Search for step detector feature and extract its configuration details */
+    // Search for step detector feature and extract its configuration details
     feat_found = bmi2_extract_input_feat_config(&step_det_config, BMI2_STEP_DETECTOR, dev);
     if(feat_found)
     {
-        /* Get the configuration from the page where step detector feature resides */
+        // Get the configuration from the page where step detector feature resides
         rslt = bmi2_get_feat_config(step_det_config.page, feat_config, dev);
         if(rslt == BMI2_OK)
         {
-            /* Define the offset for enable/disable of step detector */
+            // Define the offset for enable/disable of step detector
             idx = step_det_config.start_addr + BMI2_STEP_COUNT_FEAT_EN_OFFSET;
 
-            /* Set the feature enable bit */
+            // Set the feature enable bit
             feat_config[idx] = BMI2_SET_BITS(feat_config[idx], BMI2_STEP_DET_FEAT_EN, enable);
 
-            /* Set the configuration back to the page */
+            // Set the configuration back to the page
             rslt = bmi2_set_regs(BMI2_FEATURES_REG_ADDR, feat_config, BMI2_FEAT_SIZE_IN_BYTES, dev);
         }
     }
@@ -13291,9 +12844,7 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::set_step_detector(XBYTE enable, struct bmi2_
     return rslt;
 }
 
-/*!
- * @brief This internal API is used to enable/disable step counter feature.
- */
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         XBYTESIG DIOI2C6AXISTRACKINGBMI270::set_step_counter(XBYTE enable, struct bmi2_dev *dev)
@@ -13308,36 +12859,36 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::set_step_detector(XBYTE enable, struct bmi2_
 * --------------------------------------------------------------------------------------------------------------------*/
 XBYTESIG DIOI2C6AXISTRACKINGBMI270::set_step_counter(XBYTE enable, struct bmi2_dev *dev)
 {
-    /* Variable to define error */
+    // Variable to define error
     XBYTESIG rslt;
 
-    /* Array to define the feature configuration */
+    // Array to define the feature configuration
     XBYTE feat_config[BMI2_FEAT_SIZE_IN_BYTES] = { 0 };
 
-    /* Variable to define the array offset */
+    // Variable to define the array offset
     XBYTE idx = 0;
 
-    /* Variable to set flag */
+    // Variable to set flag
     XBYTE feat_found;
 
-    /* Initialize feature configuration for step counter */
+    // Initialize feature configuration for step counter
     struct bmi2_feature_config step_count_config = { 0, 0, 0 };
 
-    /* Search for step counter feature and extract its configuration details */
+    // Search for step counter feature and extract its configuration details
     feat_found = bmi2_extract_input_feat_config(&step_count_config, BMI2_STEP_COUNTER, dev);
     if(feat_found)
     {
-        /* Get the configuration from the page where step-counter feature resides */
+        // Get the configuration from the page where step-counter feature resides
         rslt = bmi2_get_feat_config(step_count_config.page, feat_config, dev);
         if(rslt == BMI2_OK)
         {
-            /* Define the offset for enable/disable of step counter */
+            // Define the offset for enable/disable of step counter
             idx = step_count_config.start_addr + BMI2_STEP_COUNT_FEAT_EN_OFFSET;
 
-            /* Set the feature enable bit */
+            // Set the feature enable bit
             feat_config[idx] = BMI2_SET_BITS(feat_config[idx], BMI2_STEP_COUNT_FEAT_EN, enable);
 
-            /* Set the configuration back to the page */
+            // Set the configuration back to the page
             rslt = bmi2_set_regs(BMI2_FEATURES_REG_ADDR, feat_config, BMI2_FEAT_SIZE_IN_BYTES, dev);
         }
     }
@@ -13349,9 +12900,7 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::set_step_counter(XBYTE enable, struct bmi2_d
     return rslt;
 }
 
-/*!
- * @brief This internal API is used to enable/disable sig-motion feature.
- */
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         XBYTESIG DIOI2C6AXISTRACKINGBMI270::set_sig_motion(XBYTE enable, struct bmi2_dev *dev)
@@ -13366,36 +12915,36 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::set_step_counter(XBYTE enable, struct bmi2_d
 * --------------------------------------------------------------------------------------------------------------------*/
 XBYTESIG DIOI2C6AXISTRACKINGBMI270::set_sig_motion(XBYTE enable, struct bmi2_dev *dev)
 {
-    /* Variable to define error */
+    // Variable to define error
     XBYTESIG rslt;
 
-    /* Array to define the feature configuration */
+    // Array to define the feature configuration
     XBYTE feat_config[BMI2_FEAT_SIZE_IN_BYTES] = { 0 };
 
-    /* Variable to define the array offset */
+    // Variable to define the array offset
     XBYTE idx = 0;
 
-    /* Variable to set flag */
+    // Variable to set flag
     XBYTE feat_found;
 
-    /* Initialize feature configuration for sig-motion */
+    // Initialize feature configuration for sig-motion
     struct bmi2_feature_config sig_mot_config = { 0, 0, 0 };
 
-    /* Search for sig-motion feature and extract its configuration details */
+    // Search for sig-motion feature and extract its configuration details
     feat_found = bmi2_extract_input_feat_config(&sig_mot_config, BMI2_SIG_MOTION, dev);
     if(feat_found)
     {
-        /* Get the configuration from the page where sig-motion feature resides */
+        // Get the configuration from the page where sig-motion feature resides
         rslt = bmi2_get_feat_config(sig_mot_config.page, feat_config, dev);
         if(rslt == BMI2_OK)
         {
-            /* Define the offset for enable/disable of sig-motion */
+            // Define the offset for enable/disable of sig-motion
             idx = sig_mot_config.start_addr + BMI2_SIG_MOT_FEAT_EN_OFFSET;
 
-            /* Set the feature enable bit */
+            // Set the feature enable bit
             feat_config[idx] = BMI2_SET_BIT_POS0(feat_config[idx], BMI2_SIG_MOT_FEAT_EN, enable);
 
-            /* Set the configuration back to the page */
+            // Set the configuration back to the page
             rslt = bmi2_set_regs(BMI2_FEATURES_REG_ADDR, feat_config, BMI2_FEAT_SIZE_IN_BYTES, dev);
         }
     }
@@ -13407,9 +12956,7 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::set_sig_motion(XBYTE enable, struct bmi2_dev
     return rslt;
 }
 
-/*!
- * @brief This internal API is used to enable/disable step activity detection.
- */
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         XBYTESIG DIOI2C6AXISTRACKINGBMI270::set_step_activity(XBYTE enable, struct bmi2_dev *dev)
@@ -13424,38 +12971,37 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::set_sig_motion(XBYTE enable, struct bmi2_dev
 * --------------------------------------------------------------------------------------------------------------------*/
 XBYTESIG DIOI2C6AXISTRACKINGBMI270::set_step_activity(XBYTE enable, struct bmi2_dev *dev)
 {
-    /* Variable to define error */
+    // Variable to define error
     XBYTESIG rslt;
 
-    /* Array to define the feature configuration */
+    // Array to define the feature configuration
     XBYTE feat_config[BMI2_FEAT_SIZE_IN_BYTES] = { 0 };
 
-    /* Variable to define the array offset */
+    // Variable to define the array offset
     XBYTE idx = 0;
 
-    /* Variable to set flag */
+    // Variable to set flag
     XBYTE feat_found;
 
-    /* Initialize feature configuration for step activity */
+    // Initialize feature configuration for step activity
     struct bmi2_feature_config step_act_config = { 0, 0, 0 };
 
-    /* Search for step activity feature and extract its configuration details */
+    // Search for step activity feature and extract its configuration details
     feat_found = bmi2_extract_input_feat_config(&step_act_config, BMI2_STEP_ACTIVITY, dev);
     if(feat_found)
     {
-        /* Get the configuration from the page where step-activity
-         * feature resides
-         */
+        // Get the configuration from the page where step-activity
+        // feature resides
         rslt = bmi2_get_feat_config(step_act_config.page, feat_config, dev);
         if(rslt == BMI2_OK)
         {
-            /* Define the offset for enable/disable of step activity */
+            // Define the offset for enable/disable of step activity
             idx = step_act_config.start_addr + BMI2_STEP_COUNT_FEAT_EN_OFFSET;
 
-            /* Set the feature enable bit */
+            // Set the feature enable bit
             feat_config[idx] = BMI2_SET_BITS(feat_config[idx], BMI2_STEP_ACT_FEAT_EN, enable);
 
-            /* Set the configuration back to the page */
+            // Set the configuration back to the page
             rslt = bmi2_set_regs(BMI2_FEATURES_REG_ADDR, feat_config, BMI2_FEAT_SIZE_IN_BYTES, dev);
         }
     }
@@ -13467,10 +13013,7 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::set_step_activity(XBYTE enable, struct bmi2_
     return rslt;
 }
 
-/*!
- * @brief This internal API gives an option to enable self-offset correction
- * feature of gyroscope, either internally or by the host.
- */
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         XBYTESIG DIOI2C6AXISTRACKINGBMI270::set_gyro_self_offset_corr(XBYTE enable, struct bmi2_dev *dev)
@@ -13485,38 +13028,37 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::set_step_activity(XBYTE enable, struct bmi2_
 * --------------------------------------------------------------------------------------------------------------------*/
 XBYTESIG DIOI2C6AXISTRACKINGBMI270::set_gyro_self_offset_corr(XBYTE enable, struct bmi2_dev *dev)
 {
-    /* Variable to define error */
+    // Variable to define error
     XBYTESIG rslt;
 
-    /* Array to define the feature configuration */
+    // Array to define the feature configuration
     XBYTE feat_config[BMI2_FEAT_SIZE_IN_BYTES] = { 0 };
 
-    /* Variable to define the array offset */
+    // Variable to define the array offset
     XBYTE idx = 0;
 
-    /* Variable to set flag */
+    // Variable to set flag
     XBYTE feat_found;
 
-    /* Initialize feature configuration for self-offset correction */
+    // Initialize feature configuration for self-offset correction
     struct bmi2_feature_config self_off_corr_cfg = { 0, 0, 0 };
 
-    /* Search for self-offset correction and extract its configuration details */
+    // Search for self-offset correction and extract its configuration details
     feat_found = bmi2_extract_input_feat_config(&self_off_corr_cfg, BMI2_GYRO_SELF_OFF, dev);
     if(feat_found)
     {
-        /* Get the configuration from the page where self-offset
-         * correction feature resides
-         */
+        // Get the configuration from the page where self-offset
+        // correction feature resides
         rslt = bmi2_get_feat_config(self_off_corr_cfg.page, feat_config, dev);
         if(rslt == BMI2_OK)
         {
-            /* Define the offset for enable/disable of self-offset correction */
+            // Define the offset for enable/disable of self-offset correction
             idx = self_off_corr_cfg.start_addr;
 
-            /* Set the feature enable bit */
+            // Set the feature enable bit
             feat_config[idx] = BMI2_SET_BITS(feat_config[idx], BMI2_GYR_SELF_OFF_CORR_FEAT_EN, enable);
 
-            /* Set the configuration back to the page */
+            // Set the configuration back to the page
             rslt = bmi2_set_regs(BMI2_FEATURES_REG_ADDR, feat_config, BMI2_FEAT_SIZE_IN_BYTES, dev);
         }
     }
@@ -13528,9 +13070,7 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::set_gyro_self_offset_corr(XBYTE enable, stru
     return rslt;
 }
 
-/*!
- * @brief This internal API enables the wrist gesture feature.
- */
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         XBYTESIG DIOI2C6AXISTRACKINGBMI270::set_wrist_gesture(XBYTE enable, struct bmi2_dev *dev)
@@ -13545,36 +13085,36 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::set_gyro_self_offset_corr(XBYTE enable, stru
 * --------------------------------------------------------------------------------------------------------------------*/
 XBYTESIG DIOI2C6AXISTRACKINGBMI270::set_wrist_gesture(XBYTE enable, struct bmi2_dev *dev)
 {
-    /* Variable to define error */
+    // Variable to define error
     XBYTESIG rslt;
 
-    /* Array to define the feature configuration */
+    // Array to define the feature configuration
     XBYTE feat_config[BMI2_FEAT_SIZE_IN_BYTES] = { 0 };
 
-    /* Variable to define the array offset */
+    // Variable to define the array offset
     XBYTE idx = 0;
 
-    /* Variable to set flag */
+    // Variable to set flag
     XBYTE feat_found;
 
-    /* Initialize feature configuration for wrist gesture */
+    // Initialize feature configuration for wrist gesture
     struct bmi2_feature_config wrist_gest_cfg = { 0, 0, 0 };
 
-    /* Search for wrist gesture and extract its configuration details */
+    // Search for wrist gesture and extract its configuration details
     feat_found = bmi2_extract_input_feat_config(&wrist_gest_cfg, BMI2_WRIST_GESTURE, dev);
     if(feat_found)
     {
-        /* Get the configuration from the page where wrist gesture feature resides */
+        // Get the configuration from the page where wrist gesture feature resides
         rslt = bmi2_get_feat_config(wrist_gest_cfg.page, feat_config, dev);
         if(rslt == BMI2_OK)
         {
-            /* Define the offset for enable/disable of wrist gesture */
+            // Define the offset for enable/disable of wrist gesture
             idx = wrist_gest_cfg.start_addr;
 
-            /* Set the feature enable bit */
+            // Set the feature enable bit
             feat_config[idx] = BMI2_SET_BITS(feat_config[idx], BMI2_WRIST_GEST_FEAT_EN, enable);
 
-            /* Set the configuration back to the page */
+            // Set the configuration back to the page
             rslt = bmi2_set_regs(BMI2_FEATURES_REG_ADDR, feat_config, BMI2_FEAT_SIZE_IN_BYTES, dev);
         }
     }
@@ -13586,9 +13126,7 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::set_wrist_gesture(XBYTE enable, struct bmi2_
     return rslt;
 }
 
-/*!
- * @brief This internal API enables the wrist wear wake up feature.
- */
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         XBYTESIG DIOI2C6AXISTRACKINGBMI270::set_wrist_wear_wake_up(XBYTE enable, struct bmi2_dev *dev)
@@ -13603,38 +13141,37 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::set_wrist_gesture(XBYTE enable, struct bmi2_
 * --------------------------------------------------------------------------------------------------------------------*/
 XBYTESIG DIOI2C6AXISTRACKINGBMI270::set_wrist_wear_wake_up(XBYTE enable, struct bmi2_dev *dev)
 {
-    /* Variable to define error */
+    // Variable to define error
     XBYTESIG rslt;
 
-    /* Array to define the feature configuration */
+    // Array to define the feature configuration
     XBYTE feat_config[BMI2_FEAT_SIZE_IN_BYTES] = { 0 };
 
-    /* Variable to define the array offset */
+    // Variable to define the array offset
     XBYTE idx = 0;
 
-    /* Variable to set flag */
+    // Variable to set flag
     XBYTE feat_found;
 
-    /* Initialize feature configuration for wrist wear wake up */
+    // Initialize feature configuration for wrist wear wake up
     struct bmi2_feature_config wrist_wake_up_cfg = { 0, 0, 0 };
 
-    /* Search for wrist wear wake up and extract its configuration details */
+    // Search for wrist wear wake up and extract its configuration details
     feat_found = bmi2_extract_input_feat_config(&wrist_wake_up_cfg, BMI2_WRIST_WEAR_WAKE_UP, dev);
     if(feat_found)
     {
-        /* Get the configuration from the page where wrist wear wake up
-         * feature resides
-         */
+        // Get the configuration from the page where wrist wear wake up
+        // feature resides
         rslt = bmi2_get_feat_config(wrist_wake_up_cfg.page, feat_config, dev);
         if(rslt == BMI2_OK)
         {
-            /* Define the offset for enable/disable of wrist wear wake up */
+            // Define the offset for enable/disable of wrist wear wake up
             idx = wrist_wake_up_cfg.start_addr;
 
-            /* Set the feature enable bit */
+            // Set the feature enable bit
             feat_config[idx] = BMI2_SET_BITS(feat_config[idx], BMI2_WRIST_WEAR_WAKE_UP_FEAT_EN, enable);
 
-            /* Set the configuration back to the page */
+            // Set the configuration back to the page
             rslt = bmi2_set_regs(BMI2_FEATURES_REG_ADDR, feat_config, BMI2_FEAT_SIZE_IN_BYTES, dev);
         }
     }
@@ -13646,10 +13183,7 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::set_wrist_wear_wake_up(XBYTE enable, struct 
     return rslt;
 }
 
-/*!
- * @brief This internal API is used to enable/disable gyroscope user gain
- * feature.
- */
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         XBYTESIG DIOI2C6AXISTRACKINGBMI270::set_gyro_user_gain(XBYTE enable, struct bmi2_dev *dev)
@@ -13664,36 +13198,36 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::set_wrist_wear_wake_up(XBYTE enable, struct 
 * --------------------------------------------------------------------------------------------------------------------*/
 XBYTESIG DIOI2C6AXISTRACKINGBMI270::set_gyro_user_gain(XBYTE enable, struct bmi2_dev *dev)
 {
-    /* Variable to define error */
+    // Variable to define error
     XBYTESIG rslt;
 
-    /* Array to define the feature configuration */
+    // Array to define the feature configuration
     XBYTE feat_config[BMI2_FEAT_SIZE_IN_BYTES] = { 0 };
 
-    /* Variable to define the array offset */
+    // Variable to define the array offset
     XBYTE idx = 0;
 
-    /* Variable to set flag */
+    // Variable to set flag
     XBYTE feat_found;
 
-    /* Initialize feature configuration for gyroscope user gain */
+    // Initialize feature configuration for gyroscope user gain
     struct bmi2_feature_config gyr_user_gain_cfg = { 0, 0, 0 };
 
-    /* Search for user gain feature and extract its configuration details */
+    // Search for user gain feature and extract its configuration details
     feat_found = bmi2_extract_input_feat_config(&gyr_user_gain_cfg, BMI2_GYRO_GAIN_UPDATE, dev);
     if(feat_found)
     {
-        /* Get the configuration from the page where user gain feature resides */
+        // Get the configuration from the page where user gain feature resides
         rslt = bmi2_get_feat_config(gyr_user_gain_cfg.page, feat_config, dev);
         if(rslt == BMI2_OK)
         {
-            /* Define the offset for enable/disable of user gain */
+            // Define the offset for enable/disable of user gain
             idx = gyr_user_gain_cfg.start_addr + BMI2_GYR_USER_GAIN_FEAT_EN_OFFSET;
 
-            /* Set the feature enable bit */
+            // Set the feature enable bit
             feat_config[idx] = BMI2_SET_BITS(feat_config[idx], BMI2_GYR_USER_GAIN_FEAT_EN, enable);
 
-            /* Set the configuration back to the page */
+            // Set the configuration back to the page
             rslt = bmi2_set_regs(BMI2_FEATURES_REG_ADDR, feat_config, BMI2_FEAT_SIZE_IN_BYTES, dev);
         }
     }
@@ -13705,10 +13239,7 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::set_gyro_user_gain(XBYTE enable, struct bmi2
     return rslt;
 }
 
-/*!
- * @brief This internal API sets any-motion configurations like axes select,
- * duration, threshold and output-configuration.
- */
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         XBYTESIG DIOI2C6AXISTRACKINGBMI270::set_any_motion_config(const struct bmi2_any_motion_config *config, struct bmi2_dev *dev)
@@ -13723,73 +13254,73 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::set_gyro_user_gain(XBYTE enable, struct bmi2
 * --------------------------------------------------------------------------------------------------------------------*/
 XBYTESIG DIOI2C6AXISTRACKINGBMI270::set_any_motion_config(const struct bmi2_any_motion_config *config, struct bmi2_dev *dev)
 {
-    /* Variable to define error */
+    // Variable to define error
     XBYTESIG rslt;
 
-    /* Array to define the feature configuration */
+    // Array to define the feature configuration
     XBYTE feat_config[BMI2_FEAT_SIZE_IN_BYTES] = { 0 };
 
-    /* Variable to define the array offset */
+    // Variable to define the array offset
     XBYTE idx = 0;
 
-    /* Variable to define count */
+    // Variable to define count
     XBYTE index = 0;
 
-    /* Variable to set flag */
+    // Variable to set flag
     XBYTE feat_found;
 
-    /* Initialize feature configuration for any motion */
+    // Initialize feature configuration for any motion
     struct bmi2_feature_config any_mot_config = { 0, 0, 0 };
 
-    /* Copy the feature configuration address to a local pointer */
+    // Copy the feature configuration address to a local pointer
     XWORD *data_p = (XWORD *) (void *)feat_config;
 
-    /* Search for any-motion feature and extract its configuration details */
+    // Search for any-motion feature and extract its configuration details
     feat_found = bmi2_extract_input_feat_config(&any_mot_config, BMI2_ANY_MOTION, dev);
     if(feat_found)
     {
-        /* Get the configuration from the page where any-motion feature resides */
+        // Get the configuration from the page where any-motion feature resides
         rslt = bmi2_get_feat_config(any_mot_config.page, feat_config, dev);
         if(rslt == BMI2_OK)
         {
-            /* Define the offset in bytes for any-motion select */
+            // Define the offset in bytes for any-motion select
             idx = any_mot_config.start_addr;
 
-            /* Get offset in words since all the features are set in words length */
+            // Get offset in words since all the features are set in words length
             idx = idx / 2;
 
-            /* Set duration */
+            // Set duration
             *(data_p + idx) = BMI2_SET_BIT_POS0(*(data_p + idx), BMI2_ANY_NO_MOT_DUR, config->duration);
 
-            /* Set x-select */
+            // Set x-select
             *(data_p + idx) = BMI2_SET_BITS(*(data_p + idx), BMI2_ANY_NO_MOT_X_SEL, config->select_x);
 
-            /* Set y-select */
+            // Set y-select
             *(data_p + idx) = BMI2_SET_BITS(*(data_p + idx), BMI2_ANY_NO_MOT_Y_SEL, config->select_y);
 
-            /* Set z-select */
+            // Set z-select
             *(data_p + idx) = BMI2_SET_BITS(*(data_p + idx), BMI2_ANY_NO_MOT_Z_SEL, config->select_z);
 
-            /* Increment offset by 1 word to set threshold and output configuration */
+            // Increment offset by 1 word to set threshold and output configuration
             idx++;
 
-            /* Set threshold */
+            // Set threshold
             *(data_p + idx) = BMI2_SET_BIT_POS0(*(data_p + idx), BMI2_ANY_NO_MOT_THRES, config->threshold);
 
-            /* Increment offset by 1 more word to get the total length in words */
+            // Increment offset by 1 more word to get the total length in words
             idx++;
 
-            /* Get total length in bytes to copy from local pointer to the array */
+            // Get total length in bytes to copy from local pointer to the array
             idx = (XBYTE)(idx * 2) - any_mot_config.start_addr;
 
-            /* Copy the bytes to be set back to the array */
+            // Copy the bytes to be set back to the array
             for (index = 0; index < idx; index++)
             {
                 feat_config[any_mot_config.start_addr +
                             index] = *((XBYTE *) data_p + any_mot_config.start_addr + index);
             }
 
-            /* Set the configuration back to the page */
+            // Set the configuration back to the page
             rslt = bmi2_set_regs(BMI2_FEATURES_REG_ADDR, feat_config, BMI2_FEAT_SIZE_IN_BYTES, dev);
         }
     }
@@ -13801,10 +13332,7 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::set_any_motion_config(const struct bmi2_any_
     return rslt;
 }
 
-/*!
- * @brief This internal API sets no-motion configurations like axes select,
- * duration, threshold and output-configuration.
- */
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         XBYTESIG DIOI2C6AXISTRACKINGBMI270::set_no_motion_config(const struct bmi2_no_motion_config *config, struct bmi2_dev *dev)
@@ -13819,73 +13347,73 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::set_any_motion_config(const struct bmi2_any_
 * --------------------------------------------------------------------------------------------------------------------*/
 XBYTESIG DIOI2C6AXISTRACKINGBMI270::set_no_motion_config(const struct bmi2_no_motion_config *config, struct bmi2_dev *dev)
 {
-    /* Variable to define error */
+    // Variable to define error
     XBYTESIG rslt;
 
-    /* Array to define the feature configuration */
+    // Array to define the feature configuration
     XBYTE feat_config[BMI2_FEAT_SIZE_IN_BYTES] = { 0 };
 
-    /* Variable to define the array offset */
+    // Variable to define the array offset
     XBYTE idx = 0;
 
-    /* Variable to define count */
+    // Variable to define count
     XBYTE index = 0;
 
-    /* Variable to set flag */
+    // Variable to set flag
     XBYTE feat_found;
 
-    /* Initialize feature configuration for no-motion */
+    // Initialize feature configuration for no-motion
     struct bmi2_feature_config no_mot_config = { 0, 0, 0 };
 
-    /* Copy the feature configuration address to a local pointer */
+    // Copy the feature configuration address to a local pointer
     XWORD *data_p = (XWORD *) (void *)feat_config;
 
-    /* Search for no-motion feature and extract its configuration details */
+    // Search for no-motion feature and extract its configuration details
     feat_found = bmi2_extract_input_feat_config(&no_mot_config, BMI2_NO_MOTION, dev);
     if(feat_found)
     {
-        /* Get the configuration from the page where no-motion feature resides */
+        // Get the configuration from the page where no-motion feature resides
         rslt = bmi2_get_feat_config(no_mot_config.page, feat_config, dev);
         if(rslt == BMI2_OK)
         {
-            /* Define the offset in bytes for no-motion select */
+            // Define the offset in bytes for no-motion select
             idx = no_mot_config.start_addr;
 
-            /* Get offset in words since all the features are set in words length */
+            // Get offset in words since all the features are set in words length
             idx = idx / 2;
 
-            /* Set duration */
+            // Set duration
             *(data_p + idx) = BMI2_SET_BIT_POS0(*(data_p + idx), BMI2_ANY_NO_MOT_DUR, config->duration);
 
-            /* Set x-select */
+            // Set x-select
             *(data_p + idx) = BMI2_SET_BITS(*(data_p + idx), BMI2_ANY_NO_MOT_X_SEL, config->select_x);
 
-            /* Set y-select */
+            // Set y-select
             *(data_p + idx) = BMI2_SET_BITS(*(data_p + idx), BMI2_ANY_NO_MOT_Y_SEL, config->select_y);
 
-            /* Set z-select */
+            // Set z-select
             *(data_p + idx) = BMI2_SET_BITS(*(data_p + idx), BMI2_ANY_NO_MOT_Z_SEL, config->select_z);
 
-            /* Increment offset by 1 word to set threshold and output configuration */
+            // Increment offset by 1 word to set threshold and output configuration
             idx++;
 
-            /* Set threshold */
+            // Set threshold
             *(data_p + idx) = BMI2_SET_BIT_POS0(*(data_p + idx), BMI2_ANY_NO_MOT_THRES, config->threshold);
 
-            /* Increment offset by 1 more word to get the total length in words */
+            // Increment offset by 1 more word to get the total length in words
             idx++;
 
-            /* Get total length in bytes to copy from local pointer to the array */
+            // Get total length in bytes to copy from local pointer to the array
             idx = (XBYTE)(idx * 2) - no_mot_config.start_addr;
 
-            /* Copy the bytes to be set back to the array */
+            // Copy the bytes to be set back to the array
             for (index = 0; index < idx; index++)
             {
                 feat_config[no_mot_config.start_addr +
                             index] = *((XBYTE *) data_p + no_mot_config.start_addr + index);
             }
 
-            /* Set the configuration back to the page */
+            // Set the configuration back to the page
             rslt = bmi2_set_regs(BMI2_FEATURES_REG_ADDR, feat_config, BMI2_FEAT_SIZE_IN_BYTES, dev);
         }
     }
@@ -13897,10 +13425,7 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::set_no_motion_config(const struct bmi2_no_mo
     return rslt;
 }
 
-/*!
- * @brief This internal API sets sig-motion configurations like block-size,
- * output-configuration and other parameters.
- */
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         XBYTESIG DIOI2C6AXISTRACKINGBMI270::set_sig_motion_config(const struct bmi2_sig_motion_config *config, struct bmi2_dev *dev)
@@ -13915,82 +13440,82 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::set_no_motion_config(const struct bmi2_no_mo
 * --------------------------------------------------------------------------------------------------------------------*/
 XBYTESIG DIOI2C6AXISTRACKINGBMI270::set_sig_motion_config(const struct bmi2_sig_motion_config *config, struct bmi2_dev *dev)
 {
-    /* Variable to define error */
+    // Variable to define error
     XBYTESIG rslt;
 
-    /* Array to define the feature configuration */
+    // Array to define the feature configuration
     XBYTE feat_config[BMI2_FEAT_SIZE_IN_BYTES] = { 0 };
 
-    /* Variable to define the array offset */
+    // Variable to define the array offset
     XBYTE idx = 0;
 
-    /* Variable to define index */
+    // Variable to define index
     XBYTE index = 0;
 
-    /* Variable to set flag */
+    // Variable to set flag
     XBYTE feat_found;
 
-    /* Initialize feature configuration for sig-motion */
+    // Initialize feature configuration for sig-motion
     struct bmi2_feature_config sig_mot_config = { 0, 0, 0 };
 
-    /* Copy the feature configuration address to a local pointer */
+    // Copy the feature configuration address to a local pointer
     XWORD *data_p = (XWORD *) (void *)feat_config;
 
-    /* Search for sig-motion feature and extract its configuration details */
+    // Search for sig-motion feature and extract its configuration details
     feat_found = bmi2_extract_input_feat_config(&sig_mot_config, BMI2_SIG_MOTION, dev);
     if(feat_found)
     {
-        /* Get the configuration from the page where sig-motion feature resides */
+        // Get the configuration from the page where sig-motion feature resides
         rslt = bmi2_get_feat_config(sig_mot_config.page, feat_config, dev);
         if(rslt == BMI2_OK)
         {
-            /* Define the offset in bytes for sig-motion select */
+            // Define the offset in bytes for sig-motion select
             idx = sig_mot_config.start_addr;
 
-            /* Get offset in words since all the features are set in words length */
+            // Get offset in words since all the features are set in words length
             idx = idx / 2;
 
-            /* Set parameter 1 */
+            // Set parameter 1
             *(data_p + idx) = BMI2_SET_BIT_POS0(*(data_p + idx), BMI2_SIG_MOT_PARAM_1, config->block_size);
 
-            /* Increment offset by 1 word to set parameter 2 */
+            // Increment offset by 1 word to set parameter 2
             idx++;
 
-            /* Set parameter 2 */
+            // Set parameter 2
             *(data_p + idx) = BMI2_SET_BIT_POS0(*(data_p + idx), BMI2_SIG_MOT_PARAM_2, config->param_2);
 
-            /* Increment offset by 1 word to set parameter 3 */
+            // Increment offset by 1 word to set parameter 3
             idx++;
 
-            /* Set parameter 3 */
+            // Set parameter 3
             *(data_p + idx) = BMI2_SET_BIT_POS0(*(data_p + idx), BMI2_SIG_MOT_PARAM_3, config->param_3);
 
-            /* Increment offset by 1 word to set parameter 4 */
+            // Increment offset by 1 word to set parameter 4
             idx++;
 
-            /* Set parameter 4 */
+            // Set parameter 4
             *(data_p + idx) = BMI2_SET_BIT_POS0(*(data_p + idx), BMI2_SIG_MOT_PARAM_4, config->param_4);
 
-            /* Increment offset by 1 word to set parameter 5 */
+            // Increment offset by 1 word to set parameter 5
             idx++;
 
-            /* Set parameter 5 */
+            // Set parameter 5
             *(data_p + idx) = BMI2_SET_BIT_POS0(*(data_p + idx), BMI2_SIG_MOT_PARAM_5, config->param_5);
 
-            /* Increment offset by 1 word  to set output- configuration */
+            // Increment offset by 1 word  to set output- configuration
             idx++;
 
-            /* Get total length in bytes to copy from local pointer to the array */
+            // Get total length in bytes to copy from local pointer to the array
             idx = (XBYTE)(idx * 2) - sig_mot_config.start_addr;
 
-            /* Copy the bytes to be set back to the array */
+            // Copy the bytes to be set back to the array
             for (index = 0; index < idx; index++)
             {
                 feat_config[sig_mot_config.start_addr +
                             index] = *((XBYTE *) data_p + sig_mot_config.start_addr + index);
             }
 
-            /* Set the configuration back to the page */
+            // Set the configuration back to the page
             rslt = bmi2_set_regs(BMI2_FEATURES_REG_ADDR, feat_config, BMI2_FEAT_SIZE_IN_BYTES, dev);
         }
     }
@@ -14002,9 +13527,7 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::set_sig_motion_config(const struct bmi2_sig_
     return rslt;
 }
 
-/*!
- * @brief This internal API sets step counter parameter configurations.
- */
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         XBYTESIG DIOI2C6AXISTRACKINGBMI270::set_step_count_params_config(const XWORD *step_count_params, struct bmi2_dev *dev)
@@ -14019,112 +13542,112 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::set_sig_motion_config(const struct bmi2_sig_
 * --------------------------------------------------------------------------------------------------------------------*/
 XBYTESIG DIOI2C6AXISTRACKINGBMI270::set_step_count_params_config(const XWORD *step_count_params, struct bmi2_dev *dev)
 {
-    /* Variable to define error */
+    // Variable to define error
     XBYTESIG rslt = BMI2_OK;
 
-    /* Array to define the feature configuration */
+    // Array to define the feature configuration
     XBYTE feat_config[BMI2_FEAT_SIZE_IN_BYTES] = { 0 };
 
-    /* Variable to define index */
+    // Variable to define index
     XBYTE index = 0;
 
-    /* Variable to set flag */
+    // Variable to set flag
     XBYTE feat_found;
 
-    /* Initialize feature configuration for step counter parameters */
+    // Initialize feature configuration for step counter parameters
     struct bmi2_feature_config step_params_config = { 0, 0, 0 };
 
-    /* Variable to index the page number */
+    // Variable to index the page number
     XBYTE page_idx;
 
-    /* Variable to define the start page */
+    // Variable to define the start page
     XBYTE start_page;
 
-    /* Variable to define start address of the parameters */
+    // Variable to define start address of the parameters
     XBYTE start_addr;
 
-    /* Variable to define number of bytes */
+    // Variable to define number of bytes
     XBYTE n_bytes = (BMI2_STEP_CNT_N_PARAMS * 2);
 
-    /* Variable to store number of pages */
+    // Variable to store number of pages
     XBYTE n_pages = (n_bytes / 16);
 
-    /* Variable to define the end page */
+    // Variable to define the end page
     XBYTE end_page;
 
-    /* Variable to define the remaining bytes to be read */
+    // Variable to define the remaining bytes to be read
     XBYTE remain_len;
 
-    /* Variable to define the maximum words(16 bytes or 8 words) to be read in a page */
+    // Variable to define the maximum words(16 bytes or 8 words) to be read in a page
     XBYTE max_len = 8;
 
-    /* Variable index bytes in a page */
+    // Variable index bytes in a page
     XBYTE page_byte_idx;
 
-    /* Variable to index the parameters */
+    // Variable to index the parameters
     XBYTE param_idx = 0;
 
-    /* Copy the feature configuration address to a local pointer */
+    // Copy the feature configuration address to a local pointer
     XWORD *data_p = (XWORD *) (void *)feat_config;
 
-    /* Search for step counter parameter feature and extract its configuration details */
+    // Search for step counter parameter feature and extract its configuration details
     feat_found = bmi2_extract_input_feat_config(&step_params_config, BMI2_STEP_COUNTER_PARAMS, dev);
     if(feat_found)
     {
-        /* Get the start page for the step counter parameters */
+        // Get the start page for the step counter parameters
         start_page = step_params_config.page;
 
-        /* Get the end page for the step counter parameters */
+        // Get the end page for the step counter parameters
         end_page = start_page + n_pages;
 
-        /* Get the start address for the step counter parameters */
+        // Get the start address for the step counter parameters
         start_addr = step_params_config.start_addr;
 
-        /* Get the remaining length of bytes to be read */
+        // Get the remaining length of bytes to be read
         remain_len = (XBYTE)((n_bytes - (n_pages * 16)) + start_addr);
         for (page_idx = start_page; page_idx <= end_page; page_idx++)
         {
-            /* Get the configuration from the respective page */
+            // Get the configuration from the respective page
             rslt = bmi2_get_feat_config(page_idx, feat_config, dev);
             if(rslt == BMI2_OK)
             {
-                /* Start from address 0x00 when switched to next page */
+                // Start from address 0x00 when switched to next page
                 if(page_idx > start_page)
                 {
                     start_addr = 0;
                 }
 
-                /* Remaining number of words to be read in the page  */
+                // Remaining number of words to be read in the page
                 if(page_idx == end_page)
                 {
                     max_len = (remain_len / 2);
                 }
 
-                /* Get offset in words since all the features are set in words length */
+                // Get offset in words since all the features are set in words length
                 page_byte_idx = start_addr / 2;
                 for (; page_byte_idx < max_len;)
                 {
-                    /* Set parameters 1 to 25 */
+                    // Set parameters 1 to 25
                     *(data_p + page_byte_idx) = BMI2_SET_BIT_POS0(*(data_p + page_byte_idx), BMI2_STEP_COUNT_PARAMS, step_count_params[param_idx]);
 
-                    /* Increment offset by 1 word to set to the next parameter */
+                    // Increment offset by 1 word to set to the next parameter
                     page_byte_idx++;
 
-                    /* Increment to next parameter */
+                    // Increment to next parameter
                     param_idx++;
                 }
 
-                /* Get total length in bytes to copy from local pointer to the array */
+                // Get total length in bytes to copy from local pointer to the array
                 page_byte_idx = (XBYTE)(page_byte_idx * 2) - step_params_config.start_addr;
 
-                /* Copy the bytes to be set back to the array */
+                // Copy the bytes to be set back to the array
                 for (index = 0; index < page_byte_idx; index++)
                 {
                     feat_config[step_params_config.start_addr +
                                 index] = *((XBYTE *) data_p + step_params_config.start_addr + index);
                 }
 
-                /* Set the configuration back to the page */
+                // Set the configuration back to the page
                 rslt = bmi2_set_regs(BMI2_FEATURES_REG_ADDR, feat_config, BMI2_FEAT_SIZE_IN_BYTES, dev);
             }
         }
@@ -14137,9 +13660,8 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::set_step_count_params_config(const XWORD *st
     return rslt;
 }
 
-/* @brief This internal API sets step counter configurations like water-mark
- * level, reset-counter and output-configuration step detector and activity.
- */
+// @brief This internal API sets step counter configurations like water-mark
+// level, reset-counter and output-configuration step detector and activity.
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         XBYTESIG DIOI2C6AXISTRACKINGBMI270::set_step_config(const struct bmi2_step_config *config, struct bmi2_dev *dev)
@@ -14154,69 +13676,68 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::set_step_count_params_config(const XWORD *st
 * --------------------------------------------------------------------------------------------------------------------*/
 XBYTESIG DIOI2C6AXISTRACKINGBMI270::set_step_config(const struct bmi2_step_config *config, struct bmi2_dev *dev)
 {
-    /* Variable to define error */
+    // Variable to define error
     XBYTESIG rslt;
 
-    /* Array to define the feature configuration */
+    // Array to define the feature configuration
     XBYTE feat_config[BMI2_FEAT_SIZE_IN_BYTES] = { 0 };
 
-    /* Variable to define the array offset */
+    // Variable to define the array offset
     XBYTE idx = 0;
 
-    /* Variable to define index */
+    // Variable to define index
     XBYTE index = 0;
 
-    /* Variable to set flag */
+    // Variable to set flag
     XBYTE feat_found;
 
-    /* Initialize feature configuration for step counter 4 */
+    // Initialize feature configuration for step counter 4
     struct bmi2_feature_config step_count_config = { 0, 0, 0 };
 
-    /* Copy the feature configuration address to a local pointer */
+    // Copy the feature configuration address to a local pointer
     XWORD *data_p = (XWORD *) (void *)feat_config;
 
-    /* Search for step counter feature and extract its configuration details */
+    // Search for step counter feature and extract its configuration details
     feat_found = bmi2_extract_input_feat_config(&step_count_config, BMI2_STEP_COUNTER, dev);
     if(feat_found)
     {
-        /* Get the configuration from the page where step counter resides */
+        // Get the configuration from the page where step counter resides
         rslt = bmi2_get_feat_config(step_count_config.page, feat_config, dev);
         if(rslt == BMI2_OK)
         {
-            /* Define the offset in bytes */
+            // Define the offset in bytes
             idx = step_count_config.start_addr;
 
-            /* Get offset in words since all the features are set in words length */
+            // Get offset in words since all the features are set in words length
             idx = idx / 2;
 
-            /* Set water-mark level */
+            // Set water-mark level
             *(data_p + idx) = BMI2_SET_BIT_POS0(*(data_p + idx), BMI2_STEP_COUNT_WM_LEVEL, config->watermark_level);
 
-            /* Set reset-counter */
+            // Set reset-counter
             *(data_p + idx) = BMI2_SET_BITS(*(data_p + idx), BMI2_STEP_COUNT_RST_CNT, config->reset_counter);
 
-            /* Increment offset by 1 word  to set output
-             * configuration of step detector and step activity
-             */
+            // Increment offset by 1 word  to set output
+            // configuration of step detector and step activity
             idx++;
 
-            /* Set step buffer size */
+            // Set step buffer size
             *(data_p + idx) = BMI2_SET_BITS(*(data_p + idx), BMI2_STEP_BUFFER_SIZE, config->step_buffer_size);
 
-            /* Increment offset by 1 more word to get the total length in words */
+            // Increment offset by 1 more word to get the total length in words
             idx++;
 
-            /* Get total length in bytes to copy from local pointer to the array */
+            // Get total length in bytes to copy from local pointer to the array
             idx = (XBYTE)(idx * 2) - step_count_config.start_addr;
 
-            /* Copy the bytes to be set back to the array */
+            // Copy the bytes to be set back to the array
             for (index = 0; index < idx; index++)
             {
                 feat_config[step_count_config.start_addr +
                             index] = *((XBYTE *) data_p + step_count_config.start_addr + index);
             }
 
-            /* Set the configuration back to the page */
+            // Set the configuration back to the page
             rslt = bmi2_set_regs(BMI2_FEATURES_REG_ADDR, feat_config, BMI2_FEAT_SIZE_IN_BYTES, dev);
         }
     }
@@ -14228,10 +13749,7 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::set_step_config(const struct bmi2_step_confi
     return rslt;
 }
 
-/*!
- * @brief This internal API sets wrist gesture configurations like wearable-arm,
- * and output-configuration.
- */
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         XBYTESIG DIOI2C6AXISTRACKINGBMI270::set_wrist_gest_config(const struct bmi2_wrist_gest_config *config, struct bmi2_dev *dev)
@@ -14246,70 +13764,70 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::set_step_config(const struct bmi2_step_confi
 * --------------------------------------------------------------------------------------------------------------------*/
 XBYTESIG DIOI2C6AXISTRACKINGBMI270::set_wrist_gest_config(const struct bmi2_wrist_gest_config *config, struct bmi2_dev *dev)
 {
-    /* Variable to define error */
+    // Variable to define error
     XBYTESIG rslt;
 
-    /* Array to define the feature configuration */
+    // Array to define the feature configuration
     XBYTE feat_config[BMI2_FEAT_SIZE_IN_BYTES] = { 0 };
 
-    /* Variable to define the array offset */
+    // Variable to define the array offset
     XBYTE idx = 0;
 
-    /* Variable to define index */
+    // Variable to define index
     XBYTE index = 0;
 
-    /* Variable to set flag */
+    // Variable to set flag
     XBYTE feat_found;
 
-    /* Initialize feature configuration for wrist gesture */
+    // Initialize feature configuration for wrist gesture
     struct bmi2_feature_config wrist_gest_config = { 0, 0, 0 };
 
-    /* Copy the feature configuration address to a local pointer */
+    // Copy the feature configuration address to a local pointer
     XWORD *data_p = (XWORD *) (void *)feat_config;
 
-    /* Search for wrist gesture feature and extract its configuration details */
+    // Search for wrist gesture feature and extract its configuration details
     feat_found = bmi2_extract_input_feat_config(&wrist_gest_config, BMI2_WRIST_GESTURE, dev);
     if(feat_found)
     {
-        /* Get the configuration from the page where wrist gesture feature resides */
+        // Get the configuration from the page where wrist gesture feature resides
         rslt = bmi2_get_feat_config(wrist_gest_config.page, feat_config, dev);
         if(rslt == BMI2_OK)
         {
-            /* Define the offset in bytes for gesture select */
+            // Define the offset in bytes for gesture select
             idx = wrist_gest_config.start_addr;
 
-            /* Get offset in words since all the features are set in words length */
+            // Get offset in words since all the features are set in words length
             idx = idx / 2;
 
-            /* Set wearable arm */
+            // Set wearable arm
             *(data_p + idx) = BMI2_SET_BITS(*(data_p + idx), BMI2_WRIST_GEST_WEAR_ARM, config->wearable_arm);
 
-            /* Increment offset by 1 more word to set minimum tilt angle (min_flick_peak) */
+            // Increment offset by 1 more word to set minimum tilt angle (min_flick_peak)
             idx++;
             *(data_p + idx) = config->min_flick_peak;
 
-            /* Increment offset by 1 more word to set min_flick_samples */
+            // Increment offset by 1 more word to set min_flick_samples
             idx++;
             *(data_p + idx) = config->min_flick_samples;
 
-            /* Increment offset by 1 more word to set max time within gesture moment has to be completed */
+            // Increment offset by 1 more word to set max time within gesture moment has to be completed
             idx++;
             *(data_p + idx) = config->max_duration;
 
-            /* Increment offset by 1 more word to get the total length in words */
+            // Increment offset by 1 more word to get the total length in words
             idx++;
 
-            /* Get total length in bytes to copy from local pointer to the array */
+            // Get total length in bytes to copy from local pointer to the array
             idx = (XBYTE)(idx * 2) - wrist_gest_config.start_addr;
 
-            /* Copy the bytes to be set back to the array */
+            // Copy the bytes to be set back to the array
             for (index = 0; index < idx; index++)
             {
                 feat_config[wrist_gest_config.start_addr +
                             index] = *((XBYTE *) data_p + wrist_gest_config.start_addr + index);
             }
 
-            /* Set the configuration back to the page */
+            // Set the configuration back to the page
             rslt = bmi2_set_regs(BMI2_FEATURES_REG_ADDR, feat_config, BMI2_FEAT_SIZE_IN_BYTES, dev);
         }
     }
@@ -14321,10 +13839,7 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::set_wrist_gest_config(const struct bmi2_wris
     return rslt;
 }
 
-/*!
- * @brief This internal API sets wrist wear wake-up configurations like
- * output-configuration.
- */
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         XBYTESIG DIOI2C6AXISTRACKINGBMI270::set_wrist_wear_wake_up_config(const struct bmi2_wrist_wear_wake_up_config *config, struct bmi2_dev *dev)
@@ -14339,77 +13854,77 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::set_wrist_gest_config(const struct bmi2_wris
 * --------------------------------------------------------------------------------------------------------------------*/
 XBYTESIG DIOI2C6AXISTRACKINGBMI270::set_wrist_wear_wake_up_config(const struct bmi2_wrist_wear_wake_up_config *config, struct bmi2_dev *dev)
 {
-    /* Variable to define error */
+    // Variable to define error
     XBYTESIG rslt;
 
-    /* Array to define the feature configuration */
+    // Array to define the feature configuration
     XBYTE feat_config[BMI2_FEAT_SIZE_IN_BYTES] = { 0 };
 
-    /* Variable to define the array offset */
+    // Variable to define the array offset
     XBYTE idx = 0;
 
-    /* Variable to define index */
+    // Variable to define index
     XBYTE index = 0;
 
-    /* Variable to set flag */
+    // Variable to set flag
     XBYTE feat_found;
 
-    /* Initialize feature configuration for wrist wear wake-up */
+    // Initialize feature configuration for wrist wear wake-up
     struct bmi2_feature_config wrist_wake_up_config = { 0, 0, 0 };
 
-    /* Copy the feature configuration address to a local pointer */
+    // Copy the feature configuration address to a local pointer
     XWORD *data_p = (XWORD *) (void *)feat_config;
 
-    /* Search for wrist wear wake-up feature and extract its configuration details */
+    // Search for wrist wear wake-up feature and extract its configuration details
     feat_found = bmi2_extract_input_feat_config(&wrist_wake_up_config, BMI2_WRIST_WEAR_WAKE_UP, dev);
     if(feat_found)
     {
-        /* Get the configuration from the page where wrist wear wake-up feature resides */
+        // Get the configuration from the page where wrist wear wake-up feature resides
         rslt = bmi2_get_feat_config(wrist_wake_up_config.page, feat_config, dev);
         if(rslt == BMI2_OK)
         {
-            /* Define the offset in bytes for wrist wear wake-up select */
+            // Define the offset in bytes for wrist wear wake-up select
             idx = wrist_wake_up_config.start_addr;
 
-            /* Get offset in words since all the features are set in words length */
+            // Get offset in words since all the features are set in words length
             idx = idx / 2;
 
             *(data_p + idx) = config->min_angle_focus;
 
-            /* Increment offset by 1 more word to set min_angle_nonfocus */
+            // Increment offset by 1 more word to set min_angle_nonfocus
             idx++;
             *(data_p + idx) = config->min_angle_nonfocus;
 
-            /* Increment offset by 1 more word to set max_tilt_lr */
+            // Increment offset by 1 more word to set max_tilt_lr
             idx++;
             *(data_p + idx) = config->max_tilt_lr;
 
-            /* Increment offset by 1 more word to set max_tilt_ll */
+            // Increment offset by 1 more word to set max_tilt_ll
             idx++;
             *(data_p + idx) = config->max_tilt_ll;
 
-            /* Increment offset by 1 more word to set max_tilt_pd */
+            // Increment offset by 1 more word to set max_tilt_pd
             idx++;
             *(data_p + idx) = config->max_tilt_pd;
 
-            /* Increment offset by 1 more word to set max_tilt_pu */
+            // Increment offset by 1 more word to set max_tilt_pu
             idx++;
             *(data_p + idx) = config->max_tilt_pu;
 
-            /* Increment offset by 1 more word to get the total length in words */
+            // Increment offset by 1 more word to get the total length in words
             idx++;
 
-            /* Get total length in bytes to copy from local pointer to the array */
+            // Get total length in bytes to copy from local pointer to the array
             idx = (XBYTE)(idx * 2) - wrist_wake_up_config.start_addr;
 
-            /* Copy the bytes to be set back to the array */
+            // Copy the bytes to be set back to the array
             for (index = 0; index < idx; index++)
             {
                 feat_config[wrist_wake_up_config.start_addr +
                             index] = *((XBYTE *) data_p + wrist_wake_up_config.start_addr + index);
             }
 
-            /* Set the configuration back to the page */
+            // Set the configuration back to the page
             rslt = bmi2_set_regs(BMI2_FEATURES_REG_ADDR, feat_config, BMI2_FEAT_SIZE_IN_BYTES, dev);
         }
     }
@@ -14421,10 +13936,7 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::set_wrist_wear_wake_up_config(const struct b
     return rslt;
 }
 
-/*!
- * @brief This internal API gets any-motion configurations like axes select,
- * duration, threshold and output-configuration.
- */
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         XBYTESIG DIOI2C6AXISTRACKINGBMI270::get_any_motion_config(struct bmi2_any_motion_config *config, struct bmi2_dev *dev)
@@ -14439,64 +13951,64 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::set_wrist_wear_wake_up_config(const struct b
 * --------------------------------------------------------------------------------------------------------------------*/
 XBYTESIG DIOI2C6AXISTRACKINGBMI270::get_any_motion_config(struct bmi2_any_motion_config *config, struct bmi2_dev *dev)
 {
-    /* Variable to define error */
+    // Variable to define error
     XBYTESIG rslt;
 
-    /* Array to define the feature configuration */
+    // Array to define the feature configuration
     XBYTE feat_config[BMI2_FEAT_SIZE_IN_BYTES] = { 0 };
 
-    /* Variable to define the array offset */
+    // Variable to define the array offset
     XBYTE idx = 0;
 
-    /* Variable to define LSB */
+    // Variable to define LSB
     XWORD lsb;
 
-    /* Variable to define MSB */
+    // Variable to define MSB
     XWORD msb;
 
-    /* Variable to define a word */
+    // Variable to define a word
     XWORD lsb_msb;
 
-    /* Variable to set flag */
+    // Variable to set flag
     XBYTE feat_found;
 
-    /* Initialize feature configuration for any-motion */
+    // Initialize feature configuration for any-motion
     struct bmi2_feature_config any_mot_config = { 0, 0, 0 };
 
-    /* Search for any-motion feature and extract its configuration details */
+    // Search for any-motion feature and extract its configuration details
     feat_found = bmi2_extract_input_feat_config(&any_mot_config, BMI2_ANY_MOTION, dev);
     if(feat_found)
     {
-        /* Get the configuration from the page where any-motion feature resides */
+        // Get the configuration from the page where any-motion feature resides
         rslt = bmi2_get_feat_config(any_mot_config.page, feat_config, dev);
         if(rslt == BMI2_OK)
         {
-            /* Define the offset for feature enable for any-motion */
+            // Define the offset for feature enable for any-motion
             idx = any_mot_config.start_addr;
 
-            /* Get word to calculate duration, x, y and z select */
+            // Get word to calculate duration, x, y and z select
             lsb = (XWORD) feat_config[idx++];
             msb = ((XWORD) feat_config[idx++] << 8);
             lsb_msb = lsb | msb;
 
-            /* Get duration */
+            // Get duration
             config->duration = lsb_msb & BMI2_ANY_NO_MOT_DUR_MASK;
 
-            /* Get x-select */
+            // Get x-select
             config->select_x = (lsb_msb & BMI2_ANY_NO_MOT_X_SEL_MASK) >> BMI2_ANY_NO_MOT_X_SEL_POS;
 
-            /* Get y-select */
+            // Get y-select
             config->select_y = (lsb_msb & BMI2_ANY_NO_MOT_Y_SEL_MASK) >> BMI2_ANY_NO_MOT_Y_SEL_POS;
 
-            /* Get z-select */
+            // Get z-select
             config->select_z = (lsb_msb & BMI2_ANY_NO_MOT_Z_SEL_MASK) >> BMI2_ANY_NO_MOT_Z_SEL_POS;
 
-            /* Get word to calculate threshold, output configuration from the same word */
+            // Get word to calculate threshold, output configuration from the same word
             lsb = (XWORD) feat_config[idx++];
             msb = ((XWORD) feat_config[idx++] << 8);
             lsb_msb = lsb | msb;
 
-            /* Get threshold */
+            // Get threshold
             config->threshold = lsb_msb & BMI2_ANY_NO_MOT_THRES_MASK;
         }
     }
@@ -14508,10 +14020,7 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::get_any_motion_config(struct bmi2_any_motion
     return rslt;
 }
 
-/*!
- * @brief This internal API gets no-motion configurations like axes select,
- * duration, threshold and output-configuration.
- */
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         XBYTESIG DIOI2C6AXISTRACKINGBMI270::get_no_motion_config(struct bmi2_no_motion_config *config, struct bmi2_dev *dev)
@@ -14526,64 +14035,64 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::get_any_motion_config(struct bmi2_any_motion
 * --------------------------------------------------------------------------------------------------------------------*/
 XBYTESIG DIOI2C6AXISTRACKINGBMI270::get_no_motion_config(struct bmi2_no_motion_config *config, struct bmi2_dev *dev)
 {
-    /* Variable to define error */
+    // Variable to define error
     XBYTESIG rslt;
 
-    /* Array to define the feature configuration */
+    // Array to define the feature configuration
     XBYTE feat_config[BMI2_FEAT_SIZE_IN_BYTES] = { 0 };
 
-    /* Variable to define the array offset */
+    // Variable to define the array offset
     XBYTE idx = 0;
 
-    /* Variable to define LSB */
+    // Variable to define LSB
     XWORD lsb = 0;
 
-    /* Variable to define MSB */
+    // Variable to define MSB
     XWORD msb = 0;
 
-    /* Variable to define a word */
+    // Variable to define a word
     XWORD lsb_msb = 0;
 
-    /* Variable to set flag */
+    // Variable to set flag
     XBYTE feat_found;
 
-    /* Initialize feature configuration for no-motion */
+    // Initialize feature configuration for no-motion
     struct bmi2_feature_config no_mot_config = { 0, 0, 0 };
 
-    /* Search for no-motion feature and extract its configuration details */
+    // Search for no-motion feature and extract its configuration details
     feat_found = bmi2_extract_input_feat_config(&no_mot_config, BMI2_NO_MOTION, dev);
     if(feat_found)
     {
-        /* Get the configuration from the page where no-motion feature resides */
+        // Get the configuration from the page where no-motion feature resides
         rslt = bmi2_get_feat_config(no_mot_config.page, feat_config, dev);
         if(rslt == BMI2_OK)
         {
-            /* Define the offset for feature enable for no-motion */
+            // Define the offset for feature enable for no-motion
             idx = no_mot_config.start_addr;
 
-            /* Get word to calculate duration, x, y and z select */
+            // Get word to calculate duration, x, y and z select
             lsb = (XWORD) feat_config[idx++];
             msb = ((XWORD) feat_config[idx++] << 8);
             lsb_msb = lsb | msb;
 
-            /* Get duration */
+            // Get duration
             config->duration = lsb_msb & BMI2_ANY_NO_MOT_DUR_MASK;
 
-            /* Get x-select */
+            // Get x-select
             config->select_x = (lsb_msb & BMI2_ANY_NO_MOT_X_SEL_MASK) >> BMI2_ANY_NO_MOT_X_SEL_POS;
 
-            /* Get y-select */
+            // Get y-select
             config->select_y = (lsb_msb & BMI2_ANY_NO_MOT_Y_SEL_MASK) >> BMI2_ANY_NO_MOT_Y_SEL_POS;
 
-            /* Get z-select */
+            // Get z-select
             config->select_z = (lsb_msb & BMI2_ANY_NO_MOT_Z_SEL_MASK) >> BMI2_ANY_NO_MOT_Z_SEL_POS;
 
-            /* Get word to calculate threshold, output configuration from the same word */
+            // Get word to calculate threshold, output configuration from the same word
             lsb = (XWORD) feat_config[idx++];
             msb = ((XWORD) feat_config[idx++] << 8);
             lsb_msb = lsb | msb;
 
-            /* Get threshold */
+            // Get threshold
             config->threshold = lsb_msb & BMI2_ANY_NO_MOT_THRES_MASK;
         }
     }
@@ -14595,10 +14104,7 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::get_no_motion_config(struct bmi2_no_motion_c
     return rslt;
 }
 
-/*!
- * @brief This internal API gets sig-motion configurations like block-size,
- * output-configuration and other parameters.
- */
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         XBYTESIG DIOI2C6AXISTRACKINGBMI270::get_sig_motion_config(struct bmi2_sig_motion_config *config, struct bmi2_dev *dev)
@@ -14613,79 +14119,79 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::get_no_motion_config(struct bmi2_no_motion_c
 * --------------------------------------------------------------------------------------------------------------------*/
 XBYTESIG DIOI2C6AXISTRACKINGBMI270::get_sig_motion_config(struct bmi2_sig_motion_config *config, struct bmi2_dev *dev)
 {
-    /* Variable to define error */
+    // Variable to define error
     XBYTESIG rslt;
 
-    /* Array to define the feature configuration */
+    // Array to define the feature configuration
     XBYTE feat_config[BMI2_FEAT_SIZE_IN_BYTES] = { 0 };
 
-    /* Variable to define the array offset */
+    // Variable to define the array offset
     XBYTE idx = 0;
 
-    /* Variable to define LSB */
+    // Variable to define LSB
     XWORD lsb = 0;
 
-    /* Variable to define MSB */
+    // Variable to define MSB
     XWORD msb = 0;
 
-    /* Variable to define a word */
+    // Variable to define a word
     XWORD lsb_msb = 0;
 
-    /* Variable to set flag */
+    // Variable to set flag
     XBYTE feat_found;
 
-    /* Initialize feature configuration sig-motion */
+    // Initialize feature configuration sig-motion
     struct bmi2_feature_config sig_mot_config = { 0, 0, 0 };
 
-    /* Search for sig-motion feature and extract its configuration details */
+    // Search for sig-motion feature and extract its configuration details
     feat_found = bmi2_extract_input_feat_config(&sig_mot_config, BMI2_SIG_MOTION, dev);
     if(feat_found)
     {
-        /* Get the configuration from the page where sig-motion feature resides */
+        // Get the configuration from the page where sig-motion feature resides
         rslt = bmi2_get_feat_config(sig_mot_config.page, feat_config, dev);
         if(rslt == BMI2_OK)
         {
-            /* Define the offset for feature enable for sig-motion */
+            // Define the offset for feature enable for sig-motion
             idx = sig_mot_config.start_addr;
 
-            /* Get word to calculate parameter 1 */
+            // Get word to calculate parameter 1
             lsb = (XWORD) feat_config[idx++];
             msb = ((XWORD) feat_config[idx++] << 8);
             lsb_msb = lsb | msb;
 
-            /* Get parameter 1  */
+            // Get parameter 1
             config->block_size = lsb_msb & BMI2_SIG_MOT_PARAM_1_MASK;
 
-            /* Get word to calculate parameter 2 */
+            // Get word to calculate parameter 2
             lsb = (XWORD) feat_config[idx++];
             msb = ((XWORD) feat_config[idx++] << 8);
             lsb_msb = lsb | msb;
 
-            /* Get parameter 2  */
+            // Get parameter 2
             config->param_2 = lsb_msb & BMI2_SIG_MOT_PARAM_2_MASK;
 
-            /* Get word to calculate parameter 3 */
+            // Get word to calculate parameter 3
             lsb = (XWORD) feat_config[idx++];
             msb = ((XWORD) feat_config[idx++] << 8);
             lsb_msb = lsb | msb;
 
-            /* Get parameter 3  */
+            // Get parameter 3
             config->param_3 = lsb_msb & BMI2_SIG_MOT_PARAM_3_MASK;
 
-            /* Get word to calculate parameter 4 */
+            // Get word to calculate parameter 4
             lsb = (XWORD) feat_config[idx++];
             msb = ((XWORD) feat_config[idx++] << 8);
             lsb_msb = lsb | msb;
 
-            /* Get parameter 4  */
+            // Get parameter 4
             config->param_4 = lsb_msb & BMI2_SIG_MOT_PARAM_4_MASK;
 
-            /* Get word to calculate parameter 5 */
+            // Get word to calculate parameter 5
             lsb = (XWORD) feat_config[idx++];
             msb = ((XWORD) feat_config[idx++] << 8);
             lsb_msb = lsb | msb;
 
-            /* Get parameter 5  */
+            // Get parameter 5
             config->param_5 = lsb_msb & BMI2_SIG_MOT_PARAM_5_MASK;
         }
     }
@@ -14697,9 +14203,7 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::get_sig_motion_config(struct bmi2_sig_motion
     return rslt;
 }
 
-/*!
- * @brief This internal API gets step counter parameter configurations.
- */
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         XBYTESIG DIOI2C6AXISTRACKINGBMI270::get_step_count_params_config(XWORD *step_count_params, struct bmi2_dev *dev)
@@ -14714,95 +14218,95 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::get_sig_motion_config(struct bmi2_sig_motion
 * --------------------------------------------------------------------------------------------------------------------*/
 XBYTESIG DIOI2C6AXISTRACKINGBMI270::get_step_count_params_config(XWORD *step_count_params, struct bmi2_dev *dev)
 {
-    /* Variable to define error */
+    // Variable to define error
     XBYTESIG rslt = BMI2_OK;
 
-    /* Array to define the feature configuration */
+    // Array to define the feature configuration
     XBYTE feat_config[BMI2_FEAT_SIZE_IN_BYTES] = { 0 };
 
-    /* Variable to set flag */
+    // Variable to set flag
     XBYTE feat_found;
 
-    /* Variable to define LSB */
+    // Variable to define LSB
     XWORD lsb = 0;
 
-    /* Variable to define MSB */
+    // Variable to define MSB
     XWORD msb = 0;
 
-    /* Variable to define a word */
+    // Variable to define a word
     XWORD lsb_msb = 0;
 
-    /* Initialize feature configuration for step counter 1 */
+    // Initialize feature configuration for step counter 1
     struct bmi2_feature_config step_params_config = { 0, 0, 0 };
 
-    /* Variable to index the page number */
+    // Variable to index the page number
     XBYTE page_idx;
 
-    /* Variable to define the start page */
+    // Variable to define the start page
     XBYTE start_page;
 
-    /* Variable to define start address of the parameters */
+    // Variable to define start address of the parameters
     XBYTE start_addr;
 
-    /* Variable to define number of bytes */
+    // Variable to define number of bytes
     XBYTE n_bytes = (BMI2_STEP_CNT_N_PARAMS * 2);
 
-    /* Variable to store number of pages */
+    // Variable to store number of pages
     XBYTE n_pages = (n_bytes / 16);
 
-    /* Variable to define the end page */
+    // Variable to define the end page
     XBYTE end_page;
 
-    /* Variable to define the remaining bytes to be read */
+    // Variable to define the remaining bytes to be read
     XBYTE remain_len;
 
-    /* Variable to define the maximum words to be read in a page */
+    // Variable to define the maximum words to be read in a page
     XBYTE max_len = BMI2_FEAT_SIZE_IN_BYTES;
 
-    /* Variable index bytes in a page */
+    // Variable index bytes in a page
     XBYTE page_byte_idx;
 
-    /* Variable to index the parameters */
+    // Variable to index the parameters
     XBYTE param_idx = 0;
 
-    /* Search for step counter parameter feature and extract its configuration details */
+    // Search for step counter parameter feature and extract its configuration details
     feat_found = bmi2_extract_input_feat_config(&step_params_config, BMI2_STEP_COUNTER_PARAMS, dev);
     if(feat_found)
     {
-        /* Get the start page for the step counter parameters */
+        // Get the start page for the step counter parameters
         start_page = step_params_config.page;
 
-        /* Get the end page for the step counter parameters */
+        // Get the end page for the step counter parameters
         end_page = start_page + n_pages;
 
-        /* Get the start address for the step counter parameters */
+        // Get the start address for the step counter parameters
         start_addr = step_params_config.start_addr;
 
-        /* Get the remaining length of bytes to be read */
+        // Get the remaining length of bytes to be read
         remain_len = (XBYTE)((n_bytes - (n_pages * 16)) + start_addr);
         for (page_idx = start_page; page_idx <= end_page; page_idx++)
         {
-            /* Get the configuration from the respective page */
+            // Get the configuration from the respective page
             rslt = bmi2_get_feat_config(page_idx, feat_config, dev);
             if(rslt == BMI2_OK)
             {
-                /* Start from address 0x00 when switched to next page */
+                // Start from address 0x00 when switched to next page
                 if(page_idx > start_page)
                 {
                     start_addr = 0;
                 }
 
-                /* Remaining number of bytes to be read in the page  */
+                // Remaining number of bytes to be read in the page
                 if(page_idx == end_page)
                 {
                     max_len = remain_len;
                 }
 
-                /* Get the offset */
+                // Get the offset
                 page_byte_idx = start_addr;
                 while (page_byte_idx < max_len)
                 {
-                    /* Get word to calculate the parameter*/
+                    // Get word to calculate the parameter
                     lsb = (XWORD) feat_config[page_byte_idx++];
                     if(page_byte_idx < max_len)
                     {
@@ -14811,10 +14315,10 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::get_step_count_params_config(XWORD *step_cou
 
                     lsb_msb = lsb | msb;
 
-                    /* Get parameters 1 to 25 */
+                    // Get parameters 1 to 25
                     step_count_params[param_idx] = lsb_msb & BMI2_STEP_COUNT_PARAMS_MASK;
 
-                    /* Increment to next parameter */
+                    // Increment to next parameter
                     param_idx++;
                 }
             }
@@ -14828,9 +14332,7 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::get_step_count_params_config(XWORD *step_cou
     return rslt;
 }
 
-/*!
- * @brief This internal API gets step counter/detector/activity configurations.
- */
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         XBYTESIG DIOI2C6AXISTRACKINGBMI270::get_step_config(struct bmi2_step_config *config, struct bmi2_dev *dev)
@@ -14845,53 +14347,53 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::get_step_count_params_config(XWORD *step_cou
 * --------------------------------------------------------------------------------------------------------------------*/
 XBYTESIG DIOI2C6AXISTRACKINGBMI270::get_step_config(struct bmi2_step_config *config, struct bmi2_dev *dev)
 {
-    /* Variable to define error */
+    // Variable to define error
     XBYTESIG rslt;
 
-    /* Array to define the feature configuration */
+    // Array to define the feature configuration
     XBYTE feat_config[BMI2_FEAT_SIZE_IN_BYTES] = { 0 };
 
-    /* Variable to define the array offset */
+    // Variable to define the array offset
     XBYTE idx = 0;
 
-    /* Variable to define LSB */
+    // Variable to define LSB
     XWORD lsb = 0;
 
-    /* Variable to define MSB */
+    // Variable to define MSB
     XWORD msb = 0;
 
-    /* Variable to define a word */
+    // Variable to define a word
     XWORD lsb_msb = 0;
 
-    /* Variable to set flag */
+    // Variable to set flag
     XBYTE feat_found;
 
-    /* Initialize feature configuration for step counter */
+    // Initialize feature configuration for step counter
     struct bmi2_feature_config step_count_config = { 0, 0, 0 };
 
-    /* Search for step counter 4 feature and extract its configuration details */
+    // Search for step counter 4 feature and extract its configuration details
     feat_found = bmi2_extract_input_feat_config(&step_count_config, BMI2_STEP_COUNTER, dev);
     if(feat_found)
     {
-        /* Get the configuration from the page where step counter 4 parameter resides */
+        // Get the configuration from the page where step counter 4 parameter resides
         rslt = bmi2_get_feat_config(step_count_config.page, feat_config, dev);
         if(rslt == BMI2_OK)
         {
-            /* Define the offset for feature enable for step counter/detector/activity */
+            // Define the offset for feature enable for step counter/detector/activity
             idx = step_count_config.start_addr;
 
-            /* Get word to calculate water-mark level and reset counter */
+            // Get word to calculate water-mark level and reset counter
             lsb = (XWORD) feat_config[idx++];
             msb = ((XWORD) feat_config[idx++] << 8);
             lsb_msb = lsb | msb;
 
-            /* Get water-mark level */
+            // Get water-mark level
             config->watermark_level = lsb_msb & BMI2_STEP_COUNT_WM_LEVEL_MASK;
 
-            /* Get reset counter */
+            // Get reset counter
             config->reset_counter = (lsb_msb & BMI2_STEP_COUNT_RST_CNT_MASK) >> BMI2_STEP_COUNT_RST_CNT_POS;
 
-            /* Get word to calculate output configuration of step detector and activity */
+            // Get word to calculate output configuration of step detector and activity
             lsb = (XWORD) feat_config[idx++];
             msb = ((XWORD) feat_config[idx++] << 8);
             lsb_msb = lsb | msb;
@@ -14907,10 +14409,7 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::get_step_config(struct bmi2_step_config *con
     return rslt;
 }
 
-/*!
- * @brief This internal API gets wrist gesture configurations like wearable-arm,
- * and output-configuration.
- */
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         XBYTESIG DIOI2C6AXISTRACKINGBMI270::get_wrist_gest_config(struct bmi2_wrist_gest_config *config, struct bmi2_dev *dev)
@@ -14925,50 +14424,50 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::get_step_config(struct bmi2_step_config *con
 * --------------------------------------------------------------------------------------------------------------------*/
 XBYTESIG DIOI2C6AXISTRACKINGBMI270::get_wrist_gest_config(struct bmi2_wrist_gest_config *config, struct bmi2_dev *dev)
 {
-    /* Variable to define error */
+    // Variable to define error
     XBYTESIG rslt;
 
-    /* Array to define the feature configuration */
+    // Array to define the feature configuration
     XBYTE feat_config[BMI2_FEAT_SIZE_IN_BYTES] = { 0 };
 
-    /* Variable to define the array offset */
+    // Variable to define the array offset
     XBYTE idx = 0;
 
-    /* Variable to set flag */
+    // Variable to set flag
     XBYTE feat_found;
 
-    /* Initialize feature configuration for wrist gesture */
+    // Initialize feature configuration for wrist gesture
     struct bmi2_feature_config wrist_gest_config = { 0, 0, 0 };
 
-    /* Copy the feature configuration address to a local pointer */
+    // Copy the feature configuration address to a local pointer
     XWORD *data_p = (XWORD *) (void *)feat_config;
 
-    /* Search for wrist gesture feature and extract its configuration details */
+    // Search for wrist gesture feature and extract its configuration details
     feat_found = bmi2_extract_input_feat_config(&wrist_gest_config, BMI2_WRIST_GESTURE, dev);
     if(feat_found)
     {
-        /* Get the configuration from the page where wrist gesture feature  resides */
+        // Get the configuration from the page where wrist gesture feature  resides
         rslt = bmi2_get_feat_config(wrist_gest_config.page, feat_config, dev);
         if(rslt == BMI2_OK)
         {
-            /* Define the offset in bytes for wrist gesture select */
+            // Define the offset in bytes for wrist gesture select
             idx = wrist_gest_config.start_addr;
 
-            /* Get offset in words since all the features are set in words length */
+            // Get offset in words since all the features are set in words length
             idx = idx / 2;
 
-            /* Get wearable arm */
+            // Get wearable arm
             config->wearable_arm = (*(data_p + idx) & BMI2_WRIST_GEST_WEAR_ARM_MASK) >> BMI2_WRIST_GEST_WEAR_ARM_POS;
 
-            /* Increment the offset by 1 word to get min_flick_peak */
+            // Increment the offset by 1 word to get min_flick_peak
             idx++;
             config->min_flick_peak = *(data_p + idx);
 
-            /* Increment the offset by 1 word to get min_flick_samples */
+            // Increment the offset by 1 word to get min_flick_samples
             idx++;
             config->min_flick_samples = *(data_p + idx);
 
-            /* Increment the offset by 1 word to get max_duration */
+            // Increment the offset by 1 word to get max_duration
             idx++;
             config->max_duration = *(data_p + idx);
         }
@@ -14981,10 +14480,7 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::get_wrist_gest_config(struct bmi2_wrist_gest
     return rslt;
 }
 
-/*!
- * @brief This internal API gets wrist wear wake-up configurations like
- * output-configuration.
- */
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         XBYTESIG DIOI2C6AXISTRACKINGBMI270::get_wrist_wear_wake_up_config(struct bmi2_wrist_wear_wake_up_config *config, struct bmi2_dev *dev)
@@ -14999,57 +14495,57 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::get_wrist_gest_config(struct bmi2_wrist_gest
 * --------------------------------------------------------------------------------------------------------------------*/
 XBYTESIG DIOI2C6AXISTRACKINGBMI270::get_wrist_wear_wake_up_config(struct bmi2_wrist_wear_wake_up_config *config, struct bmi2_dev *dev)
 {
-    /* Variable to define error */
+    // Variable to define error
     XBYTESIG rslt;
 
-    /* Array to define the feature configuration */
+    // Array to define the feature configuration
     XBYTE feat_config[BMI2_FEAT_SIZE_IN_BYTES] = { 0 };
 
-    /* Variable to define the array offset */
+    // Variable to define the array offset
     XBYTE idx = 0;
 
-    /* Variable to set flag */
+    // Variable to set flag
     XBYTE feat_found;
 
-    /* Initialize feature configuration for wrist wear wake-up */
+    // Initialize feature configuration for wrist wear wake-up
     struct bmi2_feature_config wrist_wake_up_config = { 0, 0, 0 };
 
-    /* Copy the feature configuration address to a local pointer */
+    // Copy the feature configuration address to a local pointer
     XWORD *data_p = (XWORD *) (void *)feat_config;
 
-    /* Search for wrist wear wake-up feature and extract its configuration details */
+    // Search for wrist wear wake-up feature and extract its configuration details
     feat_found = bmi2_extract_input_feat_config(&wrist_wake_up_config, BMI2_WRIST_WEAR_WAKE_UP, dev);
     if(feat_found)
     {
-        /* Get the configuration from the page where wrist wear wake-up feature  resides */
+        // Get the configuration from the page where wrist wear wake-up feature  resides
         rslt = bmi2_get_feat_config(wrist_wake_up_config.page, feat_config, dev);
         if(rslt == BMI2_OK)
         {
-            /* Define the offset in bytes for wrist wear wake-up select */
+            // Define the offset in bytes for wrist wear wake-up select
             idx = wrist_wake_up_config.start_addr;
 
-            /* Get offset in words since all the features are set in words length */
+            // Get offset in words since all the features are set in words length
             idx = idx / 2;
 
             config->min_angle_focus = *(data_p + idx);
 
-            /* Increment the offset value by 1 word to get min_angle_nonfocus */
+            // Increment the offset value by 1 word to get min_angle_nonfocus
             idx++;
             config->min_angle_nonfocus = *(data_p + idx);
 
-            /* Increment the offset value by 1 word to get max_tilt_lr */
+            // Increment the offset value by 1 word to get max_tilt_lr
             idx++;
             config->max_tilt_lr = *(data_p + idx);
 
-            /* Increment the offset value by 1 word to get max_tilt_ll */
+            // Increment the offset value by 1 word to get max_tilt_ll
             idx++;
             config->max_tilt_ll = *(data_p + idx);
 
-            /* Increment the offset value by 1 word to get max_tilt_pd */
+            // Increment the offset value by 1 word to get max_tilt_pd
             idx++;
             config->max_tilt_pd = *(data_p + idx);
 
-            /* Increment the offset value by 1 word to get max_tilt_pu */
+            // Increment the offset value by 1 word to get max_tilt_pu
             idx++;
             config->max_tilt_pu = *(data_p + idx);
 
@@ -15063,9 +14559,7 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::get_wrist_wear_wake_up_config(struct bmi2_wr
     return rslt;
 }
 
-/*!
- * @brief This internal API gets the output values of the wrist gesture.
- */
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         XBYTESIG DIOI2C6AXISTRACKINGBMI270::get_wrist_gest_status(XBYTE *wrist_gest, struct bmi2_dev *dev)
@@ -15080,33 +14574,33 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::get_wrist_wear_wake_up_config(struct bmi2_wr
 * --------------------------------------------------------------------------------------------------------------------*/
 XBYTESIG DIOI2C6AXISTRACKINGBMI270::get_wrist_gest_status(XBYTE *wrist_gest, struct bmi2_dev *dev)
 {
-    /* Variable to define error */
+    // Variable to define error
     XBYTESIG rslt;
 
-    /* Array to define the feature configuration */
+    // Array to define the feature configuration
     XBYTE feat_config[BMI2_FEAT_SIZE_IN_BYTES] = { 0 };
 
-    /* Variables to define index */
+    // Variables to define index
     XBYTE idx = 0;
 
-    /* Variable to set flag */
+    // Variable to set flag
     XBYTE feat_found;
 
-    /* Initialize feature output for wrist gesture */
+    // Initialize feature output for wrist gesture
     struct bmi2_feature_config wrist_gest_out_config = { 0, 0, 0 };
 
-    /* Search for wrist gesture feature and extract its configuration details */
+    // Search for wrist gesture feature and extract its configuration details
     feat_found = extract_output_feat_config(&wrist_gest_out_config, BMI2_WRIST_GESTURE, dev);
     if(feat_found)
     {
-        /* Get the feature output configuration for wrist gesture */
+        // Get the feature output configuration for wrist gesture
         rslt = bmi2_get_feat_config(wrist_gest_out_config.page, feat_config, dev);
         if(rslt == BMI2_OK)
         {
-            /* Define the offset in bytes for wrist gesture output */
+            // Define the offset in bytes for wrist gesture output
             idx = wrist_gest_out_config.start_addr;
 
-            /* Get the wrist gesture output */
+            // Get the wrist gesture output
             *wrist_gest = feat_config[idx];
         }
     }
@@ -15118,9 +14612,7 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::get_wrist_gest_status(XBYTE *wrist_gest, str
     return rslt;
 }
 
-/*!
- * @brief This internal API gets the output values of step counter.
- */
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         XBYTESIG DIOI2C6AXISTRACKINGBMI270::get_step_counter_output(XDWORD *step_count, struct bmi2_dev *dev)
@@ -15135,33 +14627,33 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::get_wrist_gest_status(XBYTE *wrist_gest, str
 * --------------------------------------------------------------------------------------------------------------------*/
 XBYTESIG DIOI2C6AXISTRACKINGBMI270::get_step_counter_output(XDWORD *step_count, struct bmi2_dev *dev)
 {
-    /* Variable to define error */
+    // Variable to define error
     XBYTESIG rslt;
 
-    /* Array to define the feature configuration */
+    // Array to define the feature configuration
     XBYTE feat_config[BMI2_FEAT_SIZE_IN_BYTES] = { 0 };
 
-    /* Variables to define index */
+    // Variables to define index
     XBYTE idx = 0;
 
-    /* Variable to set flag */
+    // Variable to set flag
     XBYTE feat_found;
 
-    /* Initialize feature output for step counter */
+    // Initialize feature output for step counter
     struct bmi2_feature_config step_cnt_out_config = { 0, 0, 0 };
 
-    /* Search for step counter output feature and extract its configuration details */
+    // Search for step counter output feature and extract its configuration details
     feat_found = extract_output_feat_config(&step_cnt_out_config, BMI2_STEP_COUNTER, dev);
     if(feat_found)
     {
-        /* Get the feature output configuration for step-counter */
+        // Get the feature output configuration for step-counter
         rslt = bmi2_get_feat_config(step_cnt_out_config.page, feat_config, dev);
         if(rslt == BMI2_OK)
         {
-            /* Define the offset in bytes for step counter output */
+            // Define the offset in bytes for step counter output
             idx = step_cnt_out_config.start_addr;
 
-            /* Get the step counter output in 4 bytes */
+            // Get the step counter output in 4 bytes
             *step_count = (XDWORD) feat_config[idx++];
             *step_count |= ((XDWORD) feat_config[idx++] << 8);
             *step_count |= ((XDWORD) feat_config[idx++] << 16);
@@ -15176,9 +14668,7 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::get_step_counter_output(XDWORD *step_count, 
     return rslt;
 }
 
-/*!
- * @brief This internal API gets the error status related to NVM.
- */
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         XBYTESIG DIOI2C6AXISTRACKINGBMI270::get_nvm_error_status(struct bmi2_nvm_err_status *nvm_err_stat, struct bmi2_dev *dev)
@@ -15193,48 +14683,48 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::get_step_counter_output(XDWORD *step_count, 
 * --------------------------------------------------------------------------------------------------------------------*/
 XBYTESIG DIOI2C6AXISTRACKINGBMI270::get_nvm_error_status(struct bmi2_nvm_err_status *nvm_err_stat, struct bmi2_dev *dev)
 {
-    /* Variable to define error */
+    // Variable to define error
     XBYTESIG rslt;
 
-    /* Array to define the feature configuration */
+    // Array to define the feature configuration
     XBYTE feat_config[BMI2_FEAT_SIZE_IN_BYTES] = { 0 };
 
-    /* Variables to define index */
+    // Variables to define index
     XBYTE idx = 0;
 
-    /* Variable to set flag */
+    // Variable to set flag
     XBYTE feat_found;
 
-    /* Initialize feature output for NVM error status */
+    // Initialize feature output for NVM error status
     struct bmi2_feature_config nvm_err_cfg = { 0, 0, 0 };
 
-    /* Search for NVM error status feature and extract its configuration details */
+    // Search for NVM error status feature and extract its configuration details
     feat_found = extract_output_feat_config(&nvm_err_cfg, BMI2_NVM_STATUS, dev);
     if(feat_found)
     {
-        /* Get the feature output configuration for NVM error status */
+        // Get the feature output configuration for NVM error status
         rslt = bmi2_get_feat_config(nvm_err_cfg.page, feat_config, dev);
         if(rslt == BMI2_OK)
         {
-            /* Define the offset in bytes for NVM error status */
+            // Define the offset in bytes for NVM error status
             idx = nvm_err_cfg.start_addr;
 
-            /* Increment index to get the error status */
+            // Increment index to get the error status
             idx++;
 
-            /* Error when NVM load action fails */
+            // Error when NVM load action fails
             nvm_err_stat->load_error = BMI2_GET_BIT_POS0(feat_config[idx], BMI2_NVM_LOAD_ERR_STATUS);
 
-            /* Error when NVM program action fails */
+            // Error when NVM program action fails
             nvm_err_stat->prog_error = BMI2_GET_BITS(feat_config[idx], BMI2_NVM_PROG_ERR_STATUS);
 
-            /* Error when NVM erase action fails */
+            // Error when NVM erase action fails
             nvm_err_stat->erase_error = BMI2_GET_BITS(feat_config[idx], BMI2_NVM_ERASE_ERR_STATUS);
 
-            /* Error when NVM program limit is exceeded */
+            // Error when NVM program limit is exceeded
             nvm_err_stat->exceed_error = BMI2_GET_BITS(feat_config[idx], BMI2_NVM_END_EXCEED_STATUS);
 
-            /* Error when NVM privilege mode is not acquired */
+            // Error when NVM privilege mode is not acquired
             nvm_err_stat->privil_error = BMI2_GET_BITS(feat_config[idx], BMI2_NVM_PRIV_ERR_STATUS);
         }
     }
@@ -15261,29 +14751,29 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::get_nvm_error_status(struct bmi2_nvm_err_sta
 * --------------------------------------------------------------------------------------------------------------------*/
 XBYTESIG DIOI2C6AXISTRACKINGBMI270::get_user_gain_upd_status(XBYTE *status, struct bmi2_dev *dev)
 {
-    /* Variable to define error */
+    // Variable to define error
     XBYTESIG rslt = BMI2_OK;
 
-    /* Array to define the feature configuration */
+    // Array to define the feature configuration
     XBYTE feat_config[BMI2_FEAT_SIZE_IN_BYTES] = { 0 };
 
-    /* Variable to define the array offset */
+    // Variable to define the array offset
     XBYTE idx = 0;
 
-    /* Variable to set flag */
+    // Variable to set flag
     XBYTE feat_found;
 
-    /* Variable to check APS status */
+    // Variable to check APS status
     XBYTE aps_stat = 0;
 
-    /* Initialize feature configuration for gyroscope user gain */
+    // Initialize feature configuration for gyroscope user gain
     struct bmi2_feature_config gyr_user_gain_cfg = { 0, 0, 0 };
 
-    /* Search for user gain feature and extract its configuration details */
+    // Search for user gain feature and extract its configuration details
     feat_found = bmi2_extract_input_feat_config(&gyr_user_gain_cfg, BMI2_GYRO_GAIN_UPDATE, dev);
     if(feat_found)
     {
-        /* Disable advance power save */
+        // Disable advance power save
         aps_stat = dev->aps_status;
         if(aps_stat == BMI2_ENABLE)
         {
@@ -15292,14 +14782,14 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::get_user_gain_upd_status(XBYTE *status, stru
 
         if(rslt == BMI2_OK)
         {
-            /* Get the configuration from the page where user gain feature resides */
+            // Get the configuration from the page where user gain feature resides
             rslt = bmi2_get_feat_config(gyr_user_gain_cfg.page, feat_config, dev);
             if(rslt == BMI2_OK)
             {
-                /* Define the offset for enable/disable of user gain */
+                // Define the offset for enable/disable of user gain
                 idx = gyr_user_gain_cfg.start_addr + BMI2_GYR_USER_GAIN_FEAT_EN_OFFSET;
 
-                /* Set the feature enable status */
+                // Set the feature enable status
                 *status = BMI2_GET_BITS(feat_config[idx], BMI2_GYR_USER_GAIN_FEAT_EN);
             }
         }
@@ -15309,7 +14799,7 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::get_user_gain_upd_status(XBYTE *status, stru
         rslt = BMI2_E_INVALID_SENSOR;
     }
 
-    /* Enable Advance power save if disabled while configuring and not when already disabled */
+    // Enable Advance power save if disabled while configuring and not when already disabled
     if((rslt == BMI2_OK) && (aps_stat == BMI2_ENABLE))
     {
         rslt = bmi2_set_adv_power_save(BMI2_ENABLE, dev);
@@ -15333,33 +14823,33 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::get_user_gain_upd_status(XBYTE *status, stru
 * --------------------------------------------------------------------------------------------------------------------*/
 XBYTESIG DIOI2C6AXISTRACKINGBMI270::get_step_activity_output(XBYTE *step_act, struct bmi2_dev *dev)
 {
-    /* Variable to define error */
+    // Variable to define error
     XBYTESIG rslt;
 
-    /* Array to define the feature configuration */
+    // Array to define the feature configuration
     XBYTE feat_config[BMI2_FEAT_SIZE_IN_BYTES] = { 0 };
 
-    /* Variables to define index */
+    // Variables to define index
     XBYTE idx = 0;
 
-    /* Variable to set flag */
+    // Variable to set flag
     XBYTE feat_found;
 
-    /* Initialize feature output for step activity */
+    // Initialize feature output for step activity
     struct bmi2_feature_config step_act_out_config = { 0, 0, 0 };
 
-    /* Search for step activity output feature and extract its configuration details */
+    // Search for step activity output feature and extract its configuration details
     feat_found = extract_output_feat_config(&step_act_out_config, BMI2_STEP_ACTIVITY, dev);
     if(feat_found)
     {
-        /* Get the feature output configuration for step-activity */
+        // Get the feature output configuration for step-activity
         rslt = bmi2_get_feat_config(step_act_out_config.page, feat_config, dev);
         if(rslt == BMI2_OK)
         {
-            /* Define the offset in bytes for step activity output */
+            // Define the offset in bytes for step activity output
             idx = step_act_out_config.start_addr;
 
-            /* Get the step activity output */
+            // Get the step activity output
             *step_act = feat_config[idx];
         }
     }
@@ -15386,42 +14876,42 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::get_step_activity_output(XBYTE *step_act, st
 * --------------------------------------------------------------------------------------------------------------------*/
 XBYTESIG DIOI2C6AXISTRACKINGBMI270::get_vfrm_error_status(struct bmi2_vfrm_err_status *vfrm_err_stat, struct bmi2_dev *dev)
 {
-    /* Variable to define error */
+    // Variable to define error
     XBYTESIG rslt;
 
-    /* Array to define the feature configuration */
+    // Array to define the feature configuration
     XBYTE feat_config[BMI2_FEAT_SIZE_IN_BYTES] = { 0 };
 
-    /* Variables to define index */
+    // Variables to define index
     XBYTE idx = 0;
 
-    /* Variable to set flag */
+    // Variable to set flag
     XBYTE feat_found;
 
-    /* Initialize feature output for VFRM error status */
+    // Initialize feature output for VFRM error status
     struct bmi2_feature_config vfrm_err_cfg = { 0, 0, 0 };
 
-    /* Search for VFRM error status feature and extract its configuration details */
+    // Search for VFRM error status feature and extract its configuration details
     feat_found = extract_output_feat_config(&vfrm_err_cfg, BMI2_VFRM_STATUS, dev);
     if(feat_found)
     {
-        /* Get the feature output configuration for VFRM error status */
+        // Get the feature output configuration for VFRM error status
         rslt = bmi2_get_feat_config(vfrm_err_cfg.page, feat_config, dev);
         if(rslt == BMI2_OK)
         {
-            /* Define the offset in bytes for VFRM error status */
+            // Define the offset in bytes for VFRM error status
             idx = vfrm_err_cfg.start_addr;
 
-            /* Increment index to get the error status */
+            // Increment index to get the error status
             idx++;
 
-            /* Internal error while acquiring lock for FIFO */
+            // Internal error while acquiring lock for FIFO
             vfrm_err_stat->lock_error = BMI2_GET_BITS(feat_config[idx], BMI2_VFRM_LOCK_ERR_STATUS);
 
-            /* Internal error while writing byte into FIFO */
+            // Internal error while writing byte into FIFO
             vfrm_err_stat->write_error = BMI2_GET_BITS(feat_config[idx], BMI2_VFRM_WRITE_ERR_STATUS);
 
-            /* Internal error while writing into FIFO */
+            // Internal error while writing into FIFO
             vfrm_err_stat->fatal_error = BMI2_GET_BITS(feat_config[idx], BMI2_VFRM_FATAL_ERR_STATUS);
         }
     }
@@ -15448,10 +14938,10 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::get_vfrm_error_status(struct bmi2_vfrm_err_s
 * --------------------------------------------------------------------------------------------------------------------*/
 XBYTESIG DIOI2C6AXISTRACKINGBMI270::enable_gyro_gain(XBYTE enable, struct bmi2_dev *dev)
 {
-    /* Variable to define error */
+    // Variable to define error
     XBYTESIG rslt;
 
-    /* Variable to define register data */
+    // Variable to define register data
     XBYTE reg_data = 0;
 
     rslt = bmi2_get_regs(BMI2_GYR_OFF_COMP_6_ADDR, &reg_data, 1, dev);
@@ -15465,10 +14955,13 @@ XBYTESIG DIOI2C6AXISTRACKINGBMI270::enable_gyro_gain(XBYTE enable, struct bmi2_d
 }
 
 
-/*!
- * @brief This internal API is used to extract the output feature configuration
- * details from the look-up table.
- */
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @fn         //XBYTE DIOI2C6AXISTRACKINGBMI270::extract_output_feat_config(struct bmi2_feature_config *feat_output, // XBYTE type, // const struct bmi2_dev *dev)
+* @brief      This internal API is used to extract the output feature configuration details from the look-up table.
+* @ingroup    DATAIO
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
 //XBYTE DIOI2C6AXISTRACKINGBMI270::extract_output_feat_config(struct bmi2_feature_config *feat_output,
 //                                          XBYTE type,
 //                                          const struct bmi2_dev *dev)
@@ -15531,16 +15024,16 @@ void DIOI2C6AXISTRACKINGBMI270::Clean()
   memset(&bmi2_dev, 0, sizeof(struct bmi2_dev));
 
   memset(sens_list, 0, 5);
-    
+
   sig_motion            = 0;
   highGmotion           = 0;
   lowGmotion            = 0;
-  
+
   step_event            = 0;
   tap_event             = 0;
   any_motion            = 0;
   no_motion             = 0;    
-    
+
   prev_status           = -1;    
 }
 

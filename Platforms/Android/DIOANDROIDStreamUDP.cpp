@@ -13,10 +13,10 @@
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
 * the rights to use, copy, modify, merge, publish, distribute, sublicense, and/ or sell copies of the Software,
 * and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
-* 
+*
 * The above copyright notice and this permission notice shall be included in all copies or substantial portions of
 * the Software.
-* 
+*
 * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO
 * THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.IN NO EVENT SHALL THE
 * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
@@ -29,7 +29,6 @@
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
 #include "GEN_Defines.h"
-
 
 
 /*---- INCLUDES ------------------------------------------------------------------------------------------------------*/
@@ -72,16 +71,12 @@
 #include "DIOStreamUDPConfig.h"
 
 
-
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
 #include "GEN_Control.h"
 
 
-
-
 /*---- GENERAL VARIABLE ----------------------------------------------------------------------------------------------*/
-
 
 
 /*---- CLASS MEMBERS -------------------------------------------------------------------------------------------------*/
@@ -439,7 +434,7 @@ void DIOANDROIDSTREAMUDP::ThreadRunFunction(void* thread)
                                                                                   else  tmpremoteaddress = datagram->GetAddress()->Get();
 
                                                                                 XBUFFER charstr;
-                                                                                
+
                                                                                 tmpremoteaddress.ConvertToASCII(charstr);                                                                                
                                                                                 target_addr.sin_addr.s_addr   = inet_addr(charstr.GetPtrChar());                                                                                
                                                                               }
@@ -490,9 +485,9 @@ void DIOANDROIDSTREAMUDP::ThreadRunFunction(void* thread)
                                                                          else
                                                                           {
                                                                             tmpremoteaddress = diostream->remoteaddress.Get();
-                                                                            
+
                                                                             XBUFFER charstr;
-                                                                            
+
                                                                             tmpremoteaddress.ConvertToASCII(charstr);                                                                            
                                                                             target_addr.sin_addr.s_addr   = inet_addr(charstr.GetPtrChar());                                                                            
                                                                           }
@@ -544,14 +539,12 @@ void DIOANDROIDSTREAMUDP::ThreadRunFunction(void* thread)
                                                                   break;
                                                                 }
 
-                                                              /*
-                                                              int options = 1;
-                                                              if(setsockopt(diostream->handle, SOL_SOCKET, SO_REUSEADDR, (const char *)&options, sizeof(options)) == -1)
-                                                                {
-                                                                  diostream->SetEvent(DIOANDROIDUDPFSMEVENT_DISCONNECTING);
-                                                                  break;
-                                                                }
-                                                              */
+                                                              // int options = 1;
+                                                              // if(setsockopt(diostream->handle, SOL_SOCKET, SO_REUSEADDR, (const char *)&options, sizeof(options)) == -1)
+                                                              // {
+                                                              // diostream->SetEvent(DIOANDROIDUDPFSMEVENT_DISCONNECTING);
+                                                              // break;
+                                                              // }
 
                                                               if(diostream->config->IsServer() || (!diostream->config->GetLocalIP()->IsEmpty()))
                                                                 {
@@ -564,7 +557,7 @@ void DIOANDROIDSTREAMUDP::ThreadRunFunction(void* thread)
                                                                   if(!diostream->config->GetLocalIP()->IsEmpty())
                                                                     {
                                                                       XBUFFER charstr;
-                                                                      
+
                                                                       IPstring.ConvertToASCII(charstr);                                                                                                                                            
                                                                       loc_addr.sin_addr.s_addr  = inet_addr(charstr.GetPtrChar());                                                                      
 
@@ -637,6 +630,4 @@ void DIOANDROIDSTREAMUDP::Clean()
   status            = DIOSTREAMSTATUS_DISCONNECTED;
   handle            = -1;
 }
-
-
 

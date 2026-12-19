@@ -13,10 +13,10 @@
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
 * the rights to use, copy, modify, merge, publish, distribute, sublicense, and/ or sell copies of the Software,
 * and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
-* 
+*
 * The above copyright notice and this permission notice shall be included in all copies or substantial portions of
 * the Software.
-* 
+*
 * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO
 * THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.IN NO EVENT SHALL THE
 * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
@@ -29,7 +29,6 @@
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
 #include "GEN_Defines.h"
-
 
 
 /*---- INCLUDES ------------------------------------------------------------------------------------------------------*/
@@ -100,12 +99,9 @@
 #include "APPFlowBase.h"
 
 
-
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
 #include "GEN_Control.h"
-
-
 
 
 /*---- GENERAL VARIABLE ----------------------------------------------------------------------------------------------*/
@@ -124,16 +120,7 @@
 #define UI_SKINCANVAS_SCROLLBAR_THUMB_A     160
 
 
-
 /*---- CLASS MEMBERS -------------------------------------------------------------------------------------------------*/
-
-
-
-
-
-
-
-
 
 
 /**-------------------------------------------------------------------------------------------------------------------
@@ -230,14 +217,6 @@ void UI_SKINCANVAS::AppendRoundRectPathPerCorner(GRP2DPATH& path, double minx, d
 #define UI_SKINCANVAS_SHADOW_BLURPADDING(blur)      ((blur) * 2)
 
 
-
-
-
-
-
-
-
-
 /**-------------------------------------------------------------------------------------------------------------------
 *
 * @fn         void UI_SKINCANVAS::UI_SkinCanvas_DrawSoftShadow(GRP2DCANVAS* canvas, double minx, double miny, double maxx, double maxy, double rTL, double rTR, double rBR, double rBL, UI_COLOR* shadow_color, int blur_radius)
@@ -292,7 +271,7 @@ void UI_SKINCANVAS::AppendRoundRectPathPerCorner(GRP2DPATH& path, double minx, d
 // rounded-rect silhouette; with blur>0 that still leaves a near-opaque wash across the WHOLE widget box --
 // including the hollow centre where the "%" caption sits. TextBackdrop then captures that wash under a
 // text-sized rectangle and PutBitmapNoAlpha-restores it as a hard blue/purple block behind "9%" (confirmed
-// against the Monitor del Sistema prototype vs live capture). This helper fills ONLY an annular band
+// against the System Monitor prototype vs live capture). This helper fills ONLY an annular band
 // (inner_r..outer_r), blurs it with the same AGG path, and composites it -- centre stays the card backdrop.
 
 
@@ -318,18 +297,10 @@ void UI_SKINCANVAS::AppendRoundRectPathPerCorner(GRP2DPATH& path, double minx, d
 // (~129,37,43) invented while GetPixel still sees page charcoal. Reject those captures.
 
 
-
-
-
-
 // Page RGB for compact-legend / chrome under-glyph seeds. Prefer the caller's layout, then any
 // non-chrome layout with a valid page colour. Never hard-code an app layout name (e.g.
 // "xtracemonitor"): that poisoned UI_System chrome/legend wipes with the wrong charcoal page.
 // Returns false when nothing usable was found (caller must NOT invent charcoal for other apps).
-
-
-
-
 
 
 /**-------------------------------------------------------------------------------------------------------------------
@@ -433,8 +404,6 @@ void UI_SKINCANVAS::DrawElementBoxShadow(GRP2DCANVAS* canvas, UI_ELEMENT* elemen
 }
 
 
-
-
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         UI_SKINCANVAS_REBUILDAREAS::UI_SKINCANVAS_REBUILDAREAS(GRPSCREEN* screen, int viewportindex)
@@ -454,7 +423,7 @@ UI_SKINCANVAS_REBUILDAREAS::UI_SKINCANVAS_REBUILDAREAS(GRPSCREEN* screen, int vi
   GRPVIEWPORT* viewport = NULL;  
 
   this->viewportindex = viewportindex;
- 
+
   this->screen = screen;
   if(screen) 
     { 
@@ -466,7 +435,7 @@ UI_SKINCANVAS_REBUILDAREAS::UI_SKINCANVAS_REBUILDAREAS(GRPSCREEN* screen, int vi
     }      
 }
 
- 
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         UI_SKINCANVAS_REBUILDAREAS::~UI_SKINCANVAS_REBUILDAREAS()
@@ -819,7 +788,7 @@ bool UI_SKINCANVAS_REBUILDAREAS::RebuildAllAreas(UI_ELEMENT* element)
     }
 
   if(!max_z_level) return false;
-  
+
   for(XDWORD level = max_z_level; level>0; level--)  
     {
       nareas = areas.GetSize();  
@@ -1001,10 +970,6 @@ void UI_SKINCANVAS_REBUILDAREAS::Clean()
 }
 
 
-
-
-
-
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         UI_SKINCANVAS::UI_SKINCANVAS(GRPSCREEN* screen, int viewportindex) : UI_SKIN(), UI_SKINCANVAS_REBUILDAREAS(screen)
@@ -1136,7 +1101,7 @@ void UI_SKINCANVAS::SetCanvasOverride(GRP2DCANVAS* override_canvas)
 {
   canvas_override = override_canvas;
 }
-	
+
 
 /**-------------------------------------------------------------------------------------------------------------------
 * 
@@ -1158,7 +1123,7 @@ bool UI_SKINCANVAS::LoadFonts()
       XTRACE_PRINTCOLOR(XTRACE_COLOR_RED, NL("[UI Skin] LoadFonts: canvas is NULL (viewport not ready?)"));
       return false;
     }
-  
+
   if(!rasterfontname.IsEmpty())
     {
       status = canvas->RasterFont_Select(rasterfontname.Get());
@@ -1337,8 +1302,6 @@ bool UI_SKINCANVAS::LoadFonts()
 }
 
 
-
-
 /**-------------------------------------------------------------------------------------------------------------------
 *
 * @fn         bool UI_SKINCANVAS::GetFatherSize(UI_ELEMENT* element, double& width, double& height)
@@ -1359,7 +1322,7 @@ bool UI_SKINCANVAS::GetFatherSize(UI_ELEMENT* element, double& width, double& he
 
   width  = 0.0f;
   height = 0.0f;
-  
+
   if(element->GetFather())  
     {
       width  = element->GetFather()->GetBoundaryLine()->width; 
@@ -1397,7 +1360,7 @@ double UI_SKINCANVAS::GetPositionWithoutDefine(double position)
       case UI_ELEMENT_TYPE_ALIGN_CENTER		: break;
                         default       : return position;
     } 
-    
+
   return 0.0f;
 }
 
@@ -1453,7 +1416,7 @@ bool UI_SKINCANVAS::SetAroundFromSubElements(UI_ELEMENT* element)
           bondaryline[1].SetAround(bondaryline[0]);
         }
     }
- 
+
   element->SetXPosition(bondaryline[1].x);
   element->SetYPosition(bondaryline[1].y);
   element->GetBoundaryLine()->width  = bondaryline[1].width;
@@ -1558,7 +1521,7 @@ bool UI_SKINCANVAS::CalculePosition(UI_ELEMENT* element, double fatherwidth, dou
                                     default   : y_position -= GetPositionWithoutDefine(element->GetBoundaryLine()->y);            
                                                 break;
         }
-     
+
     }
    else 
     {
@@ -1643,7 +1606,6 @@ bool UI_SKINCANVAS::CalculePosition(UI_ELEMENT* element, double fatherwidth, dou
 
 // Generic stacked measure/print for widgets without UI_ELEMENT_TEXT (Console, TextBox, Edit, RadioGroup).
 // primaryface: optional catalog name (e.g. console "mono") inserted before default/language.
-
 
 
 /**-------------------------------------------------------------------------------------------------------------------
@@ -1733,16 +1695,11 @@ bool UI_SKINCANVAS::CalculateBoundaryLine_Scroll(UI_ELEMENT* element, bool adjus
 // Catalog faces are lazy: VectorFont_Register at LoadFonts; VectorFont_Load runs on first successful Select.
 
 
-
-
 // Phase 5: build ordered face pointers for GetWidthStack/PrintStack.
 // Order: authored stack (or single face) → default → language face (CJK fallback, if mapped).
 // Default is listed before language so the stack contract stays "Latin primary, script fallback".
 // GetWidthStack/PrintStack probe Basic Latin front→back and other scripts back→front, so CJK
 // runs Select the language face first without leaving the Latin face on every glyph.
-
-
-
 
 
 /**-------------------------------------------------------------------------------------------------------------------
@@ -1783,14 +1740,14 @@ bool UI_SKINCANVAS::CalculateBoundaryLine_Text(UI_ELEMENT* element, bool adjusts
 
   double fatherwidth  = 0.0f;
   double fatherheight = 0.0f;
-  
+
   GetFatherSize(element, fatherwidth, fatherheight);
 
   XSTRING string_max = text;
   if(element_text->GetMaxSizeText())
     {
       XDWORD size_max = element_text->GetMaxSizeText();     
-      
+
       if(!size_max) size_max = text.GetSize();
       string_max.Empty();
       for(XDWORD c=0; c<size_max; c++)
@@ -1821,7 +1778,7 @@ bool UI_SKINCANVAS::CalculateBoundaryLine_Text(UI_ELEMENT* element, bool adjusts
       case                           0 : element->GetBoundaryLine()->width  = canvas->VectorFont_GetWidthStack(faces, nfaces, string_max.Get());    break;
       case UI_ELEMENT_TYPE_ALIGN_MAX   : element->GetBoundaryLine()->width = UI_SKINCANVAS::UI_SKINCANVAS_ResolveMaxSize(element, fatherwidth);                                               break;	    
     }
-   
+
   switch((int)element->GetBoundaryLine()->height)
     {
       case UI_ELEMENT_TYPE_ALIGN_AUTO	 :		 		
@@ -1857,7 +1814,7 @@ bool UI_SKINCANVAS::CalculateBoundaryLine_TextBox(UI_ELEMENT* element, bool adju
 
   double fatherwidth  = 0.0f;
   double fatherheight = 0.0f;
-  
+
   GetFatherSize(element, fatherwidth, fatherheight);
 
   // AUTO/0 still require an authored pixel size. MAX fills the father (e.g. message
@@ -1870,7 +1827,7 @@ bool UI_SKINCANVAS::CalculateBoundaryLine_TextBox(UI_ELEMENT* element, bool adju
       case UI_ELEMENT_TYPE_ALIGN_MAX    : element->GetBoundaryLine()->width = UI_SKINCANVAS::UI_SKINCANVAS_ResolveMaxSize(element, fatherwidth);
                                           break;
     }
-   
+
   switch((int)element->GetBoundaryLine()->height)
     {
       case UI_ELEMENT_TYPE_ALIGN_AUTO	  :		 		
@@ -2043,13 +2000,13 @@ bool UI_SKINCANVAS::CalculateBoundaryLine_Tree(UI_ELEMENT* element, bool adjusts
 bool UI_SKINCANVAS::CalculateBoundaryLine_Image(UI_ELEMENT* element, bool adjustsizemargin)
 {
   if(!element) return false;
-  
+
   UI_ELEMENT_IMAGE* element_image = (UI_ELEMENT_IMAGE*)element;
   if(!element_image->GetImage()) return false;
 
   double fatherwidth  = 0.0f;
   double fatherheight = 0.0f;
-  
+
   GetFatherSize(element, fatherwidth, fatherheight);
 
   switch((int)element->GetBoundaryLine()->width)
@@ -2058,7 +2015,7 @@ bool UI_SKINCANVAS::CalculateBoundaryLine_Image(UI_ELEMENT* element, bool adjust
       case                            0 : element->GetBoundaryLine()->width  = (double)element_image->GetImage()->GetWidth();       break;
       case UI_ELEMENT_TYPE_ALIGN_MAX    : element->GetBoundaryLine()->width = UI_SKINCANVAS::UI_SKINCANVAS_ResolveMaxSize(element, fatherwidth);                                          break;	    
     }
-   
+
   switch((int)element->GetBoundaryLine()->height)
     {
       case UI_ELEMENT_TYPE_ALIGN_AUTO	  :		 		
@@ -2089,7 +2046,7 @@ bool UI_SKINCANVAS::CalculateBoundaryLine_Animation(UI_ELEMENT* element, bool ad
 
   double fatherwidth  = 0.0f;
   double fatherheight = 0.0f;
-  
+
   GetFatherSize(element, fatherwidth, fatherheight);
 
   switch((int)element->GetBoundaryLine()->width)
@@ -2110,7 +2067,7 @@ bool UI_SKINCANVAS::CalculateBoundaryLine_Animation(UI_ELEMENT* element, bool ad
       case UI_ELEMENT_TYPE_ALIGN_MAX      : element->GetBoundaryLine()->width = UI_SKINCANVAS::UI_SKINCANVAS_ResolveMaxSize(element, fatherwidth);                                          
                                             break;	    
     }
-   
+
   switch((int)element->GetBoundaryLine()->height)
     {
       case UI_ELEMENT_TYPE_ALIGN_AUTO     :		 		
@@ -2209,7 +2166,7 @@ bool UI_SKINCANVAS::CalculateBoundaryLine_Option(UI_ELEMENT* element, bool adjus
 
   double fatherwidth  = 0.0f;
   double fatherheight = 0.0f;
-  
+
   GetFatherSize(element, fatherwidth, fatherheight);
 
   UI_ELEMENT_ANIMATION* element_animation = (UI_ELEMENT_ANIMATION*)element_option->Get_UIAnimation();
@@ -2245,7 +2202,7 @@ bool UI_SKINCANVAS::CalculateBoundaryLine_Option(UI_ELEMENT* element, bool adjus
                                                                                                           if(element_text)      maximgwidth = __MAX(maximgwidth, element_text->GetBoundaryLine()->width);                                                                                                  
                                                                                                           break; 
                                                   } 
-                                     
+
                                                 element->GetBoundaryLine()->width = maximgwidth;
                                               }
                                               break;
@@ -2281,7 +2238,7 @@ bool UI_SKINCANVAS::CalculateBoundaryLine_Option(UI_ELEMENT* element, bool adjus
                                               break;	    
         }
     }
-  
+
   CalculePosition(element_option, fatherwidth, fatherheight, adjustsizemargin);
 
   if(element_animation) CalculePosition(element_animation, element_option->GetBoundaryLine()->width, element_option->GetBoundaryLine()->height, adjustsizemargin);
@@ -2344,7 +2301,7 @@ bool UI_SKINCANVAS::CalculateBoundaryLine_MultiOption(UI_ELEMENT* element, bool 
 
   double fatherwidth  = 0.0f;
   double fatherheight = 0.0f;
-  
+
   GetFatherSize(element, fatherwidth, fatherheight);
 
   switch((int)element->GetBoundaryLine()->width)
@@ -2365,7 +2322,7 @@ bool UI_SKINCANVAS::CalculateBoundaryLine_MultiOption(UI_ELEMENT* element, bool 
       case UI_ELEMENT_TYPE_ALIGN_MAX    : element->GetBoundaryLine()->width = UI_SKINCANVAS::UI_SKINCANVAS_ResolveMaxSize(element, fatherwidth);                                          
                                           break;	    
     }
-   
+
   switch((int)element->GetBoundaryLine()->height)
     {
       case UI_ELEMENT_TYPE_ALIGN_AUTO	  :		 		
@@ -2386,7 +2343,7 @@ bool UI_SKINCANVAS::CalculateBoundaryLine_MultiOption(UI_ELEMENT* element, bool 
     }
 
   CalculePosition(element_multioption, fatherwidth, fatherheight, adjustsizemargin);
-  
+
   return true;
 }
 
@@ -2410,7 +2367,6 @@ bool UI_SKINCANVAS::CalculateBoundaryLine_Button(UI_ELEMENT* element, bool adjus
 
 
 // Glyph+caption optical pack (defined with RadioButton helpers below; used by CheckBox too).
-
 
 
 /**-------------------------------------------------------------------------------------------------------------------
@@ -2439,18 +2395,6 @@ bool UI_SKINCANVAS::CalculateBoundaryLine_CheckBox(UI_ELEMENT* element, bool adj
 }
 
 
-
-
-
-
-
-
-
-
-
-
-
-
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         bool UI_SKINCANVAS::CalculateBoundaryLine_RadioButton(UI_ELEMENT* element, bool adjustsizemargin)
@@ -2476,8 +2420,6 @@ bool UI_SKINCANVAS::CalculateBoundaryLine_RadioButton(UI_ELEMENT* element, bool 
   if(element->IsFlexContainer()) UI_SKINCANVAS::UI_SkinCanvas_SyncRadioFlexChildOffsets(element);
   return true;
 }
-
-
 
 
 /**-------------------------------------------------------------------------------------------------------------------
@@ -2569,7 +2511,7 @@ bool UI_SKINCANVAS::CalculateBoundaryLine_EditText(UI_ELEMENT* element, bool adj
   GRP2DCANVAS*           canvas           = GetCanvas();
 
   if(!canvas) return false;
-  
+
   canvas->Vectorfont_GetConfig()->SetSize(element_edittext->GetSizeFont());
 
   XSTRING text;
@@ -2578,12 +2520,12 @@ bool UI_SKINCANVAS::CalculateBoundaryLine_EditText(UI_ELEMENT* element, bool adj
 
   double fatherwidth  = 0.0f;
   double fatherheight = 0.0f;
-  
+
   GetFatherSize(element, fatherwidth, fatherheight);
 
   XSTRING string_max;
   XDWORD  size_max   =  element_edittext->GetMaxSizeText();
-  
+
   if(!size_max) size_max = text.GetSize();
   for(XDWORD c=0; c<size_max; c++)
     {
@@ -2596,7 +2538,7 @@ bool UI_SKINCANVAS::CalculateBoundaryLine_EditText(UI_ELEMENT* element, bool adj
       case                          0 : element->GetBoundaryLine()->width  = (double)canvas->VectorFont_GetWidth(string_max.Get());     break;
       case UI_ELEMENT_TYPE_ALIGN_MAX  : element->GetBoundaryLine()->width = UI_SKINCANVAS::UI_SKINCANVAS_ResolveMaxSize(element, fatherwidth);                                                break;	    
     }
-   
+
   switch((int)element->GetBoundaryLine()->height)
     {
       case UI_ELEMENT_TYPE_ALIGN_AUTO :		 		
@@ -2606,8 +2548,6 @@ bool UI_SKINCANVAS::CalculateBoundaryLine_EditText(UI_ELEMENT* element, bool adj
 
   return CalculePosition(element, fatherwidth, fatherheight, adjustsizemargin);
 }
-
-
 
 
 /**-------------------------------------------------------------------------------------------------------------------
@@ -2765,7 +2705,7 @@ bool UI_SKINCANVAS::CalculateBoundaryLine_ListBox(UI_ELEMENT* element, bool adju
   GRP2DCANVAS*          canvas           = GetCanvas();
 
   if(!canvas) return false;
-  
+
   canvas->Vectorfont_GetConfig()->SetSize(element_listbox->GetSizeFont());
 
   XSTRING text;
@@ -2774,12 +2714,12 @@ bool UI_SKINCANVAS::CalculateBoundaryLine_ListBox(UI_ELEMENT* element, bool adju
 
   double fatherwidth  = 0.0f;
   double fatherheight = 0.0f;
-  
+
   GetFatherSize(element, fatherwidth, fatherheight);
 
   XSTRING string_max;
   XDWORD  size_max   =  element_listbox->GetMaxSizeText();
-  
+
   if(!size_max) size_max = text.GetSize();
   for(XDWORD c=0; c<size_max; c++)
     {
@@ -2792,7 +2732,7 @@ bool UI_SKINCANVAS::CalculateBoundaryLine_ListBox(UI_ELEMENT* element, bool adju
       case                          0 : element->GetBoundaryLine()->width  = (double)canvas->VectorFont_GetWidth(string_max.Get());     break;
       case UI_ELEMENT_TYPE_ALIGN_MAX  : element->GetBoundaryLine()->width = UI_SKINCANVAS::UI_SKINCANVAS_ResolveMaxSize(element, fatherwidth);                                                break;	    
     }
-   
+
   switch((int)element->GetBoundaryLine()->height)
     {
       case UI_ELEMENT_TYPE_ALIGN_AUTO	:		 		
@@ -2966,7 +2906,7 @@ bool UI_SKINCANVAS::CalculateBoundaryLine_ProgressBar(UI_ELEMENT* element, bool 
 
   double fatherwidth  = 0.0f;
   double fatherheight = 0.0f;
-  
+
   GetFatherSize(element, fatherwidth, fatherheight);
 
   UI_ELEMENT*           element_progressrect  = element_progressbar->GetProgressRect();
@@ -2996,7 +2936,7 @@ bool UI_SKINCANVAS::CalculateBoundaryLine_ProgressBar(UI_ELEMENT* element, bool 
                                                                                                           if(element_text)          maximgwidth = __MAX(maximgwidth, element_text->GetBoundaryLine()->width);                                                                                                  
                                                                                                           break; 
                                                   } 
-                                     
+
                                                 element->GetBoundaryLine()->width = maximgwidth;
                                               }
                                               break;
@@ -3031,7 +2971,7 @@ bool UI_SKINCANVAS::CalculateBoundaryLine_ProgressBar(UI_ELEMENT* element, bool 
                                               break;	    
         }
     }
-  
+
   CalculePosition(element_progressbar, fatherwidth, fatherheight, adjustsizemargin);
 
   // Sub-element positioning + the allocationtext-driven shift (element_progressrect/element_animation/
@@ -4037,7 +3977,7 @@ bool UI_SKINCANVAS::PrepareTextContentChange(UI_ELEMENT* element)
 
       // Frost chrome caption: NEVER opaque-wipe the full bar (that made the control "recuadro").
       // ALWAYS clear the title leaf with the CURRENT (pre-Set) AABB + pad — runs even after
-      // FormBackdrop restore. A dirty FormBackdrop that still held "Monitor del Sistema" left
+      // FormBackdrop restore. A dirty FormBackdrop that still held "System Monitor" left
       // "...Sistema" visible beside 系统监控器 when we skipped this wipe (KEEP-FormBackdrop mistake).
       if(chrome_caption_frost && canvas && element->GetBoundaryLine())
         {
@@ -4134,7 +4074,7 @@ bool UI_SKINCANVAS::Draw_Scroll(UI_ELEMENT* element)
 {
   return true;
 }
-  
+
 
 /**-------------------------------------------------------------------------------------------------------------------
 * 
@@ -4526,9 +4466,9 @@ bool UI_SKINCANVAS::Draw_TextBox(UI_ELEMENT* element)
   double              x_position      = 0.0f;
   double              y_position      = 0.0f;  
   XRECT               clip_rect;                       
-  
+
   if(!canvas) return false;
- 
+
   PreDrawFunction(element, canvas, clip_rect, x_position, y_position);
 
   if(element->MustReDraw()) 
@@ -4575,7 +4515,7 @@ bool UI_SKINCANVAS::Draw_TextBox(UI_ELEMENT* element)
                 }
             }
         }     
-   
+
       parts.DeleteContents();
       parts.DeleteAll();
 
@@ -4583,7 +4523,7 @@ bool UI_SKINCANVAS::Draw_TextBox(UI_ELEMENT* element)
     }
 
   PostDrawFunction(element, canvas, clip_rect, x_position, y_position);
-  
+
   return true;
 }
 
@@ -4688,11 +4628,7 @@ bool UI_SKINCANVAS::Draw_Tooltip(UI_ELEMENT* element)
 }
 
 
-
-
 // Largest end > start such that text[start..end) fits in max_text_w (at least one char).
-
-
 
 
 // Visual rows before index. Same walk Draw_Console uses to place lines, so the
@@ -4712,8 +4648,6 @@ struct UI_SKINCANVAS_OVERLAYSEEN
 };
 
 static UI_SKINCANVAS_OVERLAYSEEN s_overlay_seen[8];
-
-
 
 
 /**-------------------------------------------------------------------------------------------------------------------
@@ -5745,10 +5679,10 @@ bool UI_SKINCANVAS::Draw_PropertyList(UI_ELEMENT* element)
     }
 
   PostDrawFunction(element, canvas, clip_rect, x_position, y_position);
-  
+
   return true;
 }
-  
+
 
 /**-------------------------------------------------------------------------------------------------------------------
 * 
@@ -5764,7 +5698,7 @@ bool UI_SKINCANVAS::Draw_PropertyList(UI_ELEMENT* element)
 bool UI_SKINCANVAS::Draw_Image(UI_ELEMENT* element)  
 {
   if(!element) return false;
- 
+
   UI_ELEMENT_IMAGE*   element_image = (UI_ELEMENT_IMAGE*)element;
   GRP2DCANVAS*          canvas        = GetCanvas(); 
   double              x_position    = 0.0f;
@@ -5814,7 +5748,7 @@ bool UI_SKINCANVAS::Draw_Image(UI_ELEMENT* element)
     }
 
   PostDrawFunction(element, canvas, clip_rect, x_position, y_position);
-    
+
   return true;
 }
 
@@ -6163,7 +6097,7 @@ bool UI_SKINCANVAS::Draw_Animation(UI_ELEMENT* element)
                                                       element_animation->GetXTimerPlay()->Reset();  
                                                       redraw = true;                                                          
                                                     }
-                                                  
+
                                                   break;
 
       case UI_ELEMENT_ANIMATION_STATE_STOP      : element_animation->IndexImage_Reset();                                                  
@@ -6175,7 +6109,7 @@ bool UI_SKINCANVAS::Draw_Animation(UI_ELEMENT* element)
     }
 
   PostDrawFunction(element, canvas, clip_rect, x_position, y_position);
-  
+
   if(redraw) 
     {
       // Self only. Animations now keep their own rebuild area inside scrolleables (see PreDrawFunction), so
@@ -6320,7 +6254,7 @@ bool UI_SKINCANVAS::Draw_Video(UI_ELEMENT* element)
 bool UI_SKINCANVAS::Draw_Option(UI_ELEMENT* element)  
 {
   if(!element) return false;
- 
+
   UI_ELEMENT_OPTION*    element_option    = (UI_ELEMENT_OPTION*)element;
   UI_ELEMENT_ANIMATION* element_animation = element_option->Get_UIAnimation();
   UI_ELEMENT_TEXT*      element_text      = element_option->Get_UIText();
@@ -6351,7 +6285,7 @@ bool UI_SKINCANVAS::Draw_Option(UI_ELEMENT* element)
               isselected = element_option->IsSelected();
               if(!isselected) isselected = element_option->GetFather()->IsSelected();    
             }
-  
+
         } 
        else 
         {
@@ -6520,7 +6454,7 @@ bool UI_SKINCANVAS::Draw_Option(UI_ELEMENT* element)
               // Light blue select ring (was hard-coded red); matches technical-manual / UI_Options wash.
               GRP2DCOLOR_RGBA8  colorselect(120, 180, 220);
               GRP2DCOLOR_RGBA8  colorhover(0x32, 0x33, 0x36, 150);
-  
+
               canvas->SetLineColor(&colorselect);
               canvas->SetFillColor(&colorhover);
 
@@ -6553,12 +6487,12 @@ bool UI_SKINCANVAS::Draw_Option(UI_ELEMENT* element)
                     {
                       colorhover = GRP2DCOLOR_RGBA8(132, 142, 150, 255);
                     }
-  
+
                   canvas->SetLineColor(&colorline);
                   canvas->SetFillColor(&colorhover);
 
                   canvas->SetLineWidth(1.0f);
-      
+
                   if(element_option->GetRoundRect())
                     {
                       canvas->RoundRect(x_position - UI_SKINCANVAS_PRESELECT_MAXEDGE, y_position + UI_SKINCANVAS_PRESELECT_MAXEDGE, x_position + element->GetBoundaryLine()->width + UI_SKINCANVAS_PRESELECT_MAXEDGE, UI_BOUNDARYLINE_EdgeTop(y_position, element->GetBoundaryLine()->height) - UI_SKINCANVAS_PRESELECT_MAXEDGE, element_option->GetRoundRect(), true);      
@@ -6583,12 +6517,12 @@ bool UI_SKINCANVAS::Draw_Option(UI_ELEMENT* element)
                 {
                   GRP2DCOLOR_RGBA8  colorwhite(255, 255, 255);
                   GRP2DCOLOR_RGBA8  colorhover(0x32, 0x33, 0x36, 0);
-  
+
                   canvas->SetLineColor(&colorwhite);
                   canvas->SetFillColor(&colorhover);
 
                   canvas->SetLineWidth(1.0f);
-      
+
                   if(element_option->GetRoundRect())
                     {
                       canvas->RoundRect(x_position - UI_SKINCANVAS_PRESELECT_MAXEDGE, y_position + UI_SKINCANVAS_PRESELECT_MAXEDGE, x_position + element->GetBoundaryLine()->width + UI_SKINCANVAS_PRESELECT_MAXEDGE, UI_BOUNDARYLINE_EdgeTop(y_position, element->GetBoundaryLine()->height) - UI_SKINCANVAS_PRESELECT_MAXEDGE, element_option->GetRoundRect(), true);      
@@ -6802,7 +6736,7 @@ bool UI_SKINCANVAS::Draw_Option(UI_ELEMENT* element)
         }
     }
 
-  
+
   PostDrawFunction(element, canvas, clip_rect, x_position, y_position);
 
   if(element_animation )
@@ -6838,7 +6772,7 @@ bool UI_SKINCANVAS::Draw_MultiOption(UI_ELEMENT* element)
   double                  y_position           = 0.0f;
   GRP2DCANVAS*              canvas               = GetCanvas();
   XRECT                   clip_rect;  
-  
+
   if(!canvas) return false;
 
   double slot_x = element_multioption->GetXPosition();
@@ -7026,7 +6960,7 @@ bool UI_SKINCANVAS::Draw_MultiOption(UI_ELEMENT* element)
 
   // Remember whether this tick is a real face/slot redraw so we can refresh sibling legends after paint.
   bool multioption_face_redraw = need_peel;
-  
+
   PreDrawFunction(element, canvas, clip_rect, x_position, y_position);
 
   // Ungated paint (historical): a MustReDraw gate here left chrome buttons blank when a sibling
@@ -7037,7 +6971,7 @@ bool UI_SKINCANVAS::Draw_MultiOption(UI_ELEMENT* element)
   if(!over_console || element->MustReDraw())
     {
       DrawBackgroundColor(element_multioption, canvas, x_position, y_position);
- 
+
       for(XDWORD c=0; c<element_multioption->GetComposeElements()->GetSize(); c++)
         {
           UI_ELEMENT_OPTION* element_option = (UI_ELEMENT_OPTION*)element_multioption->GetComposeElements()->Get(c);
@@ -7149,12 +7083,12 @@ bool UI_SKINCANVAS::Draw_MultiOption(UI_ELEMENT* element)
             }            
         }
     }
-      
+
   PostDrawFunction(element, canvas, clip_rect, x_position, y_position);
 
   return true;
 }
-  
+
 
 /**-------------------------------------------------------------------------------------------------------------------
 * 
@@ -7257,7 +7191,7 @@ bool UI_SKINCANVAS::Draw_RadioGroup(UI_ELEMENT* element)
   double                 y_position         = 0.0f;
   GRP2DCANVAS*           canvas             = GetCanvas();
   XRECT                  clip_rect;  
-  
+
   if(!canvas) return false;
   if(!element_radiogroup) return false;
 
@@ -7365,7 +7299,7 @@ bool UI_SKINCANVAS::Draw_RadioGroup(UI_ELEMENT* element)
       UI_ELEMENT* subelement = (UI_ELEMENT*)element->GetComposeElements()->Get(c);
       if(subelement) Draw(subelement);
     }
-  
+
   PostDrawFunction(element, canvas, clip_rect, x_position, y_position);
 
   return true;
@@ -7392,11 +7326,11 @@ bool UI_SKINCANVAS::Draw_EditText(UI_ELEMENT* element)
   double                y_position        = 0.0f;
   GRP2DCANVAS*            canvas            = GetCanvas();    
   XRECT                 clip_rect;                       
-  
+
   if(!canvas) return false;
 
   PreDrawFunction(element, canvas, clip_rect, x_position, y_position, UI_SKINCANVAS_EDIT_MAXEDGE);
-  
+
   // Idle = authored/runtime fill (incl. UART error red). Editing fill only while the caret is live —
   // do not treat IsSelected alone as editing; hover uses preselect and must keep the idle/error color.
   const bool editing = element_edittext->Cursor_IsVisible();
@@ -7445,7 +7379,7 @@ bool UI_SKINCANVAS::Draw_EditText(UI_ELEMENT* element)
       border_w  = element->GetBorderWidth();
       if(border_w < 1.0) border_w = 1.0;
     }
- 
+
   if(element->MustReDraw()) 
     {
       // Paint inside the element AABB (no MAXEDGE inflate) so the field reads as a framed
@@ -7588,7 +7522,7 @@ bool UI_SKINCANVAS::Draw_EditText(UI_ELEMENT* element)
       const double text_pad_x = 6.0;
       double       sizefont   = (double)element_edittext->GetSizeFont();
       if(sizefont < 1.0) sizefont = 13.0;
-                                   
+
       canvas->Vectorfont_GetConfig()->SetColor(&color);
       canvas->Vectorfont_GetConfig()->SetSize(element_edittext->GetSizeFont());  
 
@@ -7687,7 +7621,7 @@ bool UI_SKINCANVAS::Draw_EditText(UI_ELEMENT* element)
               element_edittext->Cursor_ChangeStateBlink();   
               element_edittext->Cursor_GetXTimerBlink()->Reset();
             } 
- 
+
           // Hide the caret while a range is selected (standard edit-field behaviour).
           if(element_edittext->Cursor_GetStateBlink() && !element_edittext->Selection_Has())
             {
@@ -7746,7 +7680,7 @@ bool UI_SKINCANVAS::Draw_Form(UI_ELEMENT* element)
   double              y_position   = 0.0f;
   GRP2DCANVAS*          canvas       = GetCanvas();
   XRECT               clip_rect;  
-  
+
   if(!canvas) return false;
 
   PreDrawFunction(element, canvas, clip_rect, x_position, y_position);
@@ -7868,8 +7802,8 @@ bool UI_SKINCANVAS::Draw_Form(UI_ELEMENT* element)
 
       if(haspaintable && !thin_opaque_hairline_early && !GEN_USERINTERFACE.ModalLayer_IsCompositing())
         {
-          // ACCENT-BAR TRAIL FIX (2026-09): root cause of "quedan rastros de la barra azul en la opcion
-          // previamente seleccionada". Prefer "ownarea" (already expanded for the box-shadow/edge footprint)
+          // ACCENT-BAR TRAIL FIX (2026-09): root cause of "blue bar trails remain on the option
+          // previously selected". Prefer "ownarea" (already expanded for the box-shadow/edge footprint)
           // when this element owns one THIS tick; otherwise fall back to the plain visible-rect (vr_*) box --
           // exactly the same "ownarea-or-vr_*" fallback already used a few lines down for
           // OptionBackdrop_InvalidateOverlapping()/TextBackdrop_InvalidateOverlapping(). This used to be gated
@@ -7963,8 +7897,8 @@ bool UI_SKINCANVAS::Draw_Form(UI_ELEMENT* element)
                   UI_SKINCANVAS::UI_SkinCanvas_RestoreBackdropIntersection(this, overlappingoption, bd_x, bd_y, bd_x + bd_w, bd_y + bd_h);
                 }
 
-              // SIBLING-CONTAMINATION FIX (2026-09): root cause of "quedan rastros de la barra azul en la opcion
-              // previamente seleccionada" -- see FormBackdrop_FindOverlapping()'s own header comment for the full
+              // SIBLING-CONTAMINATION FIX (2026-09): root cause of "blue bar trails remain on the option
+              // previously selected" -- see FormBackdrop_FindOverlapping()'s own header comment for the full
               // root-cause writeup (confirmed live via a raw-pixel dump of the exact contaminated capture).
               // UNLIKE the option-family case just above, a form-family sibling (e.g. "nav-<section>-hl", drawn
               // immediately before its sibling "nav-<section>-bar" in the same frame) does NOT repaint itself
@@ -8055,8 +7989,8 @@ bool UI_SKINCANVAS::Draw_Form(UI_ELEMENT* element)
       // the box-shadow footprint) when this element owns one; otherwise fall back to the plain visible-rect --
       // still correct, just without the shadow's extra margin.
       //
-      // ACCENT-BAR NEVER APPEARS FIX (2026-09): root cause of "la franja azul... por que no aparece en otra
-      // opcion cuando la seleccionas". UI_System's "nav-<section>-bar" starts invisible for every section but
+      // ACCENT-BAR NEVER APPEARS FIX (2026-09): root cause of "why the blue stripe does not appear on another
+      // option when it is selected". UI_System's "nav-<section>-bar" starts invisible for every section but
       // the default one, so the FIRST time a user selects e.g. "CPU", THIS Draw_Form call is that element's
       // one-and-only first-ever draw (formneverdrawnbefore, set above). At that exact moment the overlapping
       // "nav-cpu-btn" hit-target is almost always ALSO mid-hover (the user's cursor is sitting on the row they
@@ -8818,7 +8752,7 @@ bool UI_SKINCANVAS::Draw_Form(UI_ELEMENT* element)
             }
         }  
     }
-  
+
   PostDrawFunction(element, canvas, clip_rect, x_position, y_position);
 
   return true;
@@ -8948,7 +8882,7 @@ bool UI_SKINCANVAS::Draw_ListBox(UI_ELEMENT* element)
   GRP2DCANVAS*            canvas          = GetCanvas();    
   static bool           visible         = false;
   XRECT                 clip_rect;                       
-  
+
   if(!canvas) return false;
 
   PreDrawFunction(element, canvas, clip_rect, x_position, y_position, UI_SKINCANVAS_EDIT_MAXEDGE);
@@ -8962,8 +8896,8 @@ bool UI_SKINCANVAS::Draw_ListBox(UI_ELEMENT* element)
       GRP2DCOLOR_RGBA8  linecolor;
 
       GRP2DCOLOR_RGBA8  colorwhite(255, 255, 255, 255);
- 
-  
+
+
       canvas->SetLineColor(&linecolor);
       canvas->SetFillColor(&bkgcolor);
 
@@ -8975,12 +8909,12 @@ bool UI_SKINCANVAS::Draw_ListBox(UI_ELEMENT* element)
         {
           canvas->Rectangle(element->GetXPosition() - UI_SKINCANVAS_EDIT_MAXEDGE, element->GetYPosition() + UI_SKINCANVAS_EDIT_MAXEDGE, element->GetXPosition() + element->GetBoundaryLine()->width + UI_SKINCANVAS_EDIT_MAXEDGE, element->GetTopY() - UI_SKINCANVAS_EDIT_MAXEDGE, true);
         }
-                                      
+
       canvas->Vectorfont_GetConfig()->SetColor(&color);
       canvas->Vectorfont_GetConfig()->SetSize(element_listbox->GetSizeFont());  
       canvas->VectorFont_Printf(element->GetXPosition(), element->GetYPosition(), element_listbox->GetText()->Get());
     }
-  
+
   PostDrawFunction(element, canvas, clip_rect, x_position, y_position);
 
   return true;
@@ -9200,7 +9134,7 @@ bool UI_SKINCANVAS::Draw_ProgressBar(UI_ELEMENT* element)
           GRP2DCOLOR_RGBA8  linecolor(element_progressbar->GetLineColor()->GetRed(), element_progressbar->GetLineColor()->GetGreen(), element_progressbar->GetLineColor()->GetBlue(), element_progressbar->GetLineColor()->GetAlpha());
           GRP2DCOLOR_RGBA8  color    (element->GetColor()->GetRed(), element->GetColor()->GetGreen(), element->GetColor()->GetBlue(), element->GetColor()->GetAlpha());      
           GRP2DCOLOR_RGBA8  bkgcolor (element->GetBackgroundColor()->GetRed(), element->GetBackgroundColor()->GetGreen(), element->GetBackgroundColor()->GetBlue(), element->GetBackgroundColor()->GetAlpha());
-          
+
           canvas->SetLineColor(&linecolor);
           canvas->SetFillColor(&bkgcolor);
 
@@ -9271,12 +9205,12 @@ bool UI_SKINCANVAS::Draw_ProgressBar(UI_ELEMENT* element)
 
           double widthpercent   = element_progressrect->GetBoundaryLine()->width;
           double heightpercent  = element_progressrect->GetBoundaryLine()->height;  
-                                    
+
           if(element_progressbar->ContinuousCycle_Is())
             {                
               XDWORD xpos_segment = 0;
               XDWORD ypos_segment = 0;
-           
+
               switch(element_progressbar->GetDirection())
                 {     
                   case UI_ELEMENT_TYPE_DIRECTION_UNKWOWN	  :
@@ -9284,7 +9218,7 @@ bool UI_SKINCANVAS::Draw_ProgressBar(UI_ELEMENT* element)
                                                               xpos_segment   = element_progressbar->ContinuousCycle_GetNSteps();
                                                               xpos_segment  += element_progressbar->ContinuousCycle_GetStepSegment();
                                                               element_progressbar->ContinuousCycle_SetNSteps(xpos_segment);        
-                                                                                                                          
+
                                                               if(xpos_segment < widthpercent) 
                                                                 {                                                                   
                                                                   widthpercent = xpos_segment;                                                                  
@@ -9308,15 +9242,15 @@ bool UI_SKINCANVAS::Draw_ProgressBar(UI_ELEMENT* element)
                                                                       xpos_segment -= (XDWORD)widthpercent;   
                                                                     }                                                                                                                                                                                                                       
                                                                 }
-                                                                 
-                                                                                                                                                                                      
+
+
                                                               break;
 
 	                case UI_ELEMENT_TYPE_DIRECTION_VERTICAL		: heightpercent  = (element_progressrect->GetBoundaryLine()->height * element_progressbar->ContinuousCycle_GetSizeSegment()) / 100.0f;   
                                                               ypos_segment   = element_progressbar->ContinuousCycle_GetNSteps();
                                                               ypos_segment  += element_progressbar->ContinuousCycle_GetStepSegment();
                                                               element_progressbar->ContinuousCycle_SetNSteps(ypos_segment);        
-                                                              
+
                                                               if(ypos_segment < heightpercent) 
                                                                 {                                                                   
                                                                   heightpercent = ypos_segment;                                                                  
@@ -9340,14 +9274,14 @@ bool UI_SKINCANVAS::Draw_ProgressBar(UI_ELEMENT* element)
                                                                       ypos_segment -= (XDWORD)heightpercent;   
                                                                     }                                                                                                                                                                                                                       
                                                                 }
-                                                                 
+
                                                               break;
                 }
 
               canvas->SetFillColor(&color);
 
               UI_SKINCANVAS::UI_SkinCanvas_ProgressBar_DrawRect(canvas, element_progressrect->GetXPosition() + xpos_segment, element_progressrect->GetYPosition() + ypos_segment, element_progressrect->GetXPosition() + xpos_segment + widthpercent, element_progressrect->GetYPosition() - (ypos_segment + heightpercent), roundradius);
-              
+
             }
            else
             {                
@@ -9357,7 +9291,7 @@ bool UI_SKINCANVAS::Draw_ProgressBar(UI_ELEMENT* element)
 	                case UI_ELEMENT_TYPE_DIRECTION_HORIZONTAL : widthpercent   = (element_progressrect->GetBoundaryLine()->width  * element_progressbar->GetLevel()) / 100.0f;   break;
 	                case UI_ELEMENT_TYPE_DIRECTION_VERTICAL		: heightpercent  = (element_progressrect->GetBoundaryLine()->height * element_progressbar->GetLevel()) / 100.0f;   break;
                 }
-               
+
               if(element_progressbar->GetGradientColor()->GetAlpha())                 // gradient fill: color -> gradientcolor (else solid color below)
                 {
                   GRP2DGRADIENTSTOP stops[2];
@@ -9469,7 +9403,7 @@ bool UI_SKINCANVAS::Draw_ProgressBar(UI_ELEMENT* element)
     }
 
   PostDrawFunction(element, canvas, clip_rect, x_position, y_position);
-    
+
   if(element_progressbar->ContinuousCycle_Is()) 
     {
       if(element_progressbar->ContinuousCycle_GetXTimer()->GetMeasureMilliSeconds() > element_progressbar->ContinuousCycle_GetTimeStep())
@@ -9479,7 +9413,7 @@ bool UI_SKINCANVAS::Draw_ProgressBar(UI_ELEMENT* element)
           element_progressbar->ContinuousCycle_GetXTimer()->Reset();
         }
     }
-  
+
   return true;
 }
 
@@ -10048,7 +9982,7 @@ bool UI_SKINCANVAS::PreDrawFunction(UI_ELEMENT* element, GRP2DCANVAS* canvas, XR
 
   element->SetXPositionWithScroll(x_position);
   element->SetYPositionWithScroll(y_position);
- 
+
   bool createarea = false;
   if(element->MustReDraw())
     {
@@ -10185,7 +10119,7 @@ bool UI_SKINCANVAS::PreDrawFunction(UI_ELEMENT* element, GRP2DCANVAS* canvas, XR
 
       canvas->SetClipBox(r_minx, r_maxy, r_maxx, r_miny);                  // (left, bottom, right, top): same order as before
     }
-  
+
   return true;
 }
 
@@ -10225,7 +10159,7 @@ bool UI_SKINCANVAS::PostDrawFunction(UI_ELEMENT* element, GRP2DCANVAS* canvas, X
                                                                                        // would be painted over itself every
                                                                                        // frame and the alpha would accumulate
     }
-  
+
   #ifdef USERINTERFACE_DEBUG 
 	Debug_Draw(element, x_position, y_position);			
   #endif
@@ -10641,7 +10575,7 @@ double UI_SKINCANVAS::TextBox_SizeLine(UI_ELEMENT_TEXTBOX* element_textbox, GRP2
   double  sizeline = 0;
 
   _characterstr = characterstr;
-                               
+
   for(XDWORD c=0; c<parts.GetSize(); c++)
     {
       UI_SKIN_TEXTBOX_PART* textbox_part = parts.Get(c);
@@ -10743,12 +10677,12 @@ bool UI_SKINCANVAS::TextBox_GenerateLines(UI_ELEMENT_TEXTBOX* element_textbox, G
 
   textbox_part = GEN_NEW UI_SKIN_TEXTBOX_PART();
   if(!textbox_part) return false;
-   
+
   textbox_part->SetLineNumber(nline);
   textbox_part->SetXPos((XDWORD)x_text_position);  
   textbox_part->SetYPos((XDWORD)y_text_position);  
   textbox_part->GetColor()->CopyFrom(&actual_color);
-  
+
   while(index_char < text.GetSize() && (!outlimit))  
     {
       // flow the text around active inline images: if the cursor lands inside an image band on this line, jump past it
@@ -10792,7 +10726,7 @@ bool UI_SKINCANVAS::TextBox_GenerateLines(UI_ELEMENT_TEXTBOX* element_textbox, G
                               if(text.Get()[indexstart] == _C('['))
                                 {                
                                   int type;
-                
+
                                   int indexend = text.FindCharacter(_C(']'), indexstart);
                                   if(indexend != XSTRING_NOTFOUND)
                                     {                                                                      
@@ -10802,7 +10736,7 @@ bool UI_SKINCANVAS::TextBox_GenerateLines(UI_ELEMENT_TEXTBOX* element_textbox, G
                                                              };
                                       XSTRING   keyword;
                                       bool      found_keyword = false;  
-                                                                                    
+
                                       text.Copy(indexstart+1, indexend, keyword);    
 
                                       for(type=0; type<(sizeof(keywords)/sizeof(XCHAR*)); type++)
@@ -10812,7 +10746,7 @@ bool UI_SKINCANVAS::TextBox_GenerateLines(UI_ELEMENT_TEXTBOX* element_textbox, G
                                             {
                                               XSTRING keyword_params;
                                               XSTRING string;        
-                                              
+
                                               found_keyword = true;  
 
                                               string = keywords[type];
@@ -10932,16 +10866,16 @@ bool UI_SKINCANVAS::TextBox_GenerateLines(UI_ELEMENT_TEXTBOX* element_textbox, G
                                                             }
                                                             break;
                                                 }
-                                              
+
                                               break;
                                             }
                                         }
-                                                                  
+
                                       if(found_keyword) 
                                         {    
                                           text.DeleteCharacters(index_char, (keyword.GetSize() + 3));                                         
-                                          
-                                                        
+
+
                                           if(type == 1 && (indexstart > 1))
                                             {
                                               indexstart = -2;
@@ -10951,7 +10885,7 @@ bool UI_SKINCANVAS::TextBox_GenerateLines(UI_ELEMENT_TEXTBOX* element_textbox, G
                                                   text.Insert(NL(" "), indexstart);                                                                                                  
                                                 }
                                             }
-                                            
+
                                           break;
                                         }
                                     }
@@ -10960,7 +10894,7 @@ bool UI_SKINCANVAS::TextBox_GenerateLines(UI_ELEMENT_TEXTBOX* element_textbox, G
 
                   default : { XSTRING characterstr;                              
                               characterstr.Add(character);
-                              
+
                               double            charwidth = (double)UI_SKINCANVAS::UI_SKINCANVAS_GetWidthStacked(this, canvas, characterstr.Get());
                               double            xbefore   = x_text_position;
                               x_text_position += charwidth; 
@@ -10968,7 +10902,7 @@ bool UI_SKINCANVAS::TextBox_GenerateLines(UI_ELEMENT_TEXTBOX* element_textbox, G
                               // Content AABB = element box inset by padding on all four sides (EdgeBottom Y).
                               UI_BOUNDARYLINE   boundaryline;
                               bool              isinbox    = false;
-                                
+
                               boundaryline.x      = x_position + pad_l;
                               boundaryline.y      = y_position - pad_b;
                               boundaryline.width  = content_w;
@@ -11032,7 +10966,7 @@ bool UI_SKINCANVAS::TextBox_GenerateLines(UI_ELEMENT_TEXTBOX* element_textbox, G
                                           index_char--;
                                         }          
                                     }
-                                    
+
                                   x_text_position  = text_left;      
                                   y_text_position += lineheight; 
                                   nline++;
@@ -11064,7 +10998,7 @@ bool UI_SKINCANVAS::TextBox_GenerateLines(UI_ELEMENT_TEXTBOX* element_textbox, G
               textbox_part = GEN_NEW UI_SKIN_TEXTBOX_PART();
               if(!textbox_part) return false;
             }
-   
+
           textbox_part->SetLineNumber(nline);
           textbox_part->SetXPos((XDWORD)x_text_position);  
           textbox_part->SetYPos((XDWORD)y_text_position);  
@@ -11138,7 +11072,7 @@ bool UI_SKINCANVAS::TextBox_GenerateLines(UI_ELEMENT_TEXTBOX* element_textbox, G
                                                             UI_SKIN_TEXTBOX_PART* textbox_part = checkparts.Get(p);        
                                                             if(textbox_part) sizealltext += textbox_part->GetWidth();
                                                           }
-                                          
+
                                                         XDWORD shift = (XDWORD)(content_w - (double)sizealltext)/2;    
 
                                                         for(XDWORD p=0; p<checkparts.GetSize(); p++)
@@ -11185,10 +11119,10 @@ bool UI_SKINCANVAS::Debug_Draw(UI_ELEMENT* element, double x_position, double y_
 {  
   GRP2DCANVAS* canvas = GetCanvas();
   if(!canvas) return false;
-  
+
   GRP2DCOLOR_RGBA8  colorred(255, 0, 0);
   GRP2DCOLOR_RGBA8  colorblue(0, 0, 255);
- 
+
   canvas->SetLineWidth(1.0f);
   canvas->SetLineColor(&colorblue);  
   canvas->Circle(x_position, y_position, 5);               
@@ -11246,6 +11180,7 @@ void UI_SKINCANVAS::UI_SkinCanvas_ProgressRadial_AppendArc(GRP2DPATH& path, doub
     }
 }
 
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         void UI_SKINCANVAS::DrawScrollPill(GRP2DCANVAS* canvas, double a, double b, double c, double d, double formradius)
@@ -11274,6 +11209,7 @@ void UI_SKINCANVAS::DrawScrollPill(GRP2DCANVAS* canvas, double a, double b, doub
 
   canvas->RoundRect(x1, y1, x2, y2, r, true);
 }
+
 
 /**-------------------------------------------------------------------------------------------------------------------
 * 
@@ -11332,6 +11268,7 @@ void UI_SKINCANVAS::UI_SkinCanvas_ProgressBar_DrawRect(GRP2DCANVAS* canvas, doub
     }
 }
 
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         void UI_SKINCANVAS::UI_SkinCanvas_AppendRoundRectPath(GRP2DPATH& path, double minx, double miny, double maxx, double maxy, double r)
@@ -11376,6 +11313,7 @@ void UI_SKINCANVAS::UI_SkinCanvas_AppendRoundRectPath(GRP2DPATH& path, double mi
     }
   path.Close();
 }
+
 
 /**-------------------------------------------------------------------------------------------------------------------
 *
@@ -11423,10 +11361,12 @@ bool UI_SKINCANVAS::UI_SkinCanvas_RoundedRectInside(int px, int py, int w, int h
   return (dx * dx + dy * dy) <= (r * r);
 }
 
+
 /**-------------------------------------------------------------------------------------------------------------------
 *
 * @fn         void UI_SKINCANVAS::UI_SkinCanvas_PunchRoundRectCornerTips
 * @brief      Restore true backdrop into the four AABB corner cutouts of a rounded rect.
+* @ingroup    USERINTERFACE
 * @note       INTERNAL. After RoundRect/Path fill, AGG AA (and occasionally a sharp prior fill) can leave dark
 *             "picos" in the square tips outside the arc. Copy those pixels back from FormBackdrop (or from a
 *             1px sample just outside the AABB when no backdrop exists). Same family as the soft-shadow cutout
@@ -11532,6 +11472,7 @@ void UI_SKINCANVAS::UI_SkinCanvas_PunchRoundRectCornerTips(GRP2DCANVAS* canvas, 
 
   canvas->SetClipBox(ox1, oy1, ox2, oy2);
 }
+
 
 /**-------------------------------------------------------------------------------------------------------------------
 *
@@ -11662,6 +11603,7 @@ bool UI_SKINCANVAS::UI_SkinCanvas_DrawFramedPanelBackground(GRP2DCANVAS* canvas,
   return true;
 }
 
+
 /**-------------------------------------------------------------------------------------------------------------------
 *
 * @fn         bool UI_SKINCANVAS::UI_SkinCanvas_DrawFramedLeafBackground
@@ -11784,6 +11726,7 @@ bool UI_SKINCANVAS::UI_SkinCanvas_DrawFramedLeafBackground(GRP2DCANVAS* canvas, 
 
   return true;
 }
+
 
 GRPBITMAP* UI_SKINCANVAS::UI_SkinCanvas_BuildSoftShadowBitmap(int shape_w, int shape_h, double rTL, double rTR, double rBR, double rBL, UI_COLOR* shadow_color, int blur_radius)
 {
@@ -11945,6 +11888,7 @@ GRPBITMAP* UI_SKINCANVAS::UI_SkinCanvas_BuildSoftShadowBitmap(int shape_w, int s
   return bitmap;
 }
 
+
 void UI_SKINCANVAS::UI_SkinCanvas_CompositeSoftShadowBitmap(GRP2DCANVAS* canvas, GRPBITMAP* bitmap, double minx, double miny, int blur_radius)
 {
   if(!canvas || !bitmap) return;
@@ -11986,6 +11930,7 @@ void UI_SKINCANVAS::UI_SkinCanvas_CompositeSoftShadowBitmap(GRP2DCANVAS* canvas,
     }
 }
 
+
 bool UI_SKINCANVAS::UI_SkinCanvas_DrawSoftShadow_Impl(GRP2DCANVAS* canvas, double minx, double miny, double maxx, double maxy, double rTL, double rTR, double rBR, double rBL, UI_COLOR* shadow_color, int blur_radius)
 {
   if(!canvas) return false;
@@ -12002,10 +11947,12 @@ bool UI_SKINCANVAS::UI_SkinCanvas_DrawSoftShadow_Impl(GRP2DCANVAS* canvas, doubl
   return true;
 }
 
+
 bool UI_SKINCANVAS::UI_SkinCanvas_DrawSoftShadow(GRP2DCANVAS* canvas, double minx, double miny, double maxx, double maxy, double rTL, double rTR, double rBR, double rBL, UI_COLOR* shadow_color, int blur_radius)
 {
   return UI_SKINCANVAS::UI_SkinCanvas_DrawSoftShadow_Impl(canvas, minx, miny, maxx, maxy, rTL, rTR, rBR, rBL, shadow_color, blur_radius);
 }
+
 
 bool UI_SKINCANVAS::UI_SkinCanvas_DrawSoftRingGlow(GRP2DCANVAS* canvas, double cx, double cy, double outer_r, double inner_r, UI_COLOR* shadow_color, int blur_radius)
 {
@@ -12097,6 +12044,7 @@ bool UI_SKINCANVAS::UI_SkinCanvas_DrawSoftRingGlow(GRP2DCANVAS* canvas, double c
   return true;
 }
 
+
 bool UI_SKINCANVAS::UI_SkinCanvas_DrawSoftShadow_FormCached(GRP2DCANVAS* canvas, UI_ELEMENT_FORM* element_form, double minx, double miny, double maxx, double maxy, double rTL, double rTR, double rBR, double rBL, UI_COLOR* shadow_color, int blur_radius)
 {
   if(!canvas || !element_form) return false;
@@ -12125,6 +12073,7 @@ bool UI_SKINCANVAS::UI_SkinCanvas_DrawSoftShadow_FormCached(GRP2DCANVAS* canvas,
   return true;
 }
 
+
 void UI_SKINCANVAS::UI_SkinCanvas_MarkSubtreeDirty(UI_ELEMENT* element)
 {
   if(!element) return;
@@ -12137,6 +12086,7 @@ void UI_SKINCANVAS::UI_SkinCanvas_MarkSubtreeDirty(UI_ELEMENT* element)
       if(subelement) UI_SKINCANVAS::UI_SkinCanvas_MarkSubtreeDirty(subelement);
     }
 }
+
 
 void UI_SKINCANVAS::UI_SkinCanvas_FillRectOpaque(GRP2DCANVAS* canvas, double x, double y, double w, double h,
                                          XBYTE r, XBYTE g, XBYTE b)
@@ -12151,6 +12101,7 @@ void UI_SKINCANVAS::UI_SkinCanvas_FillRectOpaque(GRP2DCANVAS* canvas, double x, 
   canvas->Rectangle(x, y + h, x + w, y, true);
 }
 
+
 bool UI_SKINCANVAS::UI_SkinCanvas_IsBackdropPoisonPixel(GRP2DCOLOR* px)
 {
   if(!px) return false;
@@ -12159,6 +12110,7 @@ bool UI_SKINCANVAS::UI_SkinCanvas_IsBackdropPoisonPixel(GRP2DCOLOR* px)
   const bool blood = (c->r >= 80) && (c->g <= 60) && (c->b <= 60) && (c->r > (XBYTE)(c->g + 40));
   return lime || blood;
 }
+
 
 bool UI_SKINCANVAS::UI_SkinCanvas_BitmapHasBackdropPoison(GRPBITMAP* bmp)
 {
@@ -12190,6 +12142,7 @@ bool UI_SKINCANVAS::UI_SkinCanvas_BitmapHasBackdropPoison(GRPBITMAP* bmp)
     }
   return false;
 }
+
 
 void UI_SKINCANVAS::UI_SkinCanvas_FillBitmapOpaque(GRPBITMAP* bmp, XBYTE r, XBYTE g, XBYTE b)
 {
@@ -12225,6 +12178,7 @@ void UI_SKINCANVAS::UI_SkinCanvas_FillBitmapOpaque(GRPBITMAP* bmp, XBYTE r, XBYT
       bmp->PutPixel((int)x, (int)y, &c);
 }
 
+
 bool UI_SKINCANVAS::UI_SkinCanvas_ResolvePageRGB(UI_LAYOUT* prefer, XBYTE& r, XBYTE& g, XBYTE& b)
 {
   auto try_layout = [&](UI_LAYOUT* layout) -> bool
@@ -12254,6 +12208,7 @@ bool UI_SKINCANVAS::UI_SkinCanvas_ResolvePageRGB(UI_LAYOUT* prefer, XBYTE& r, XB
     }
   return false;
 }
+
 
 void UI_SKINCANVAS::UI_SkinCanvas_DirtyOverlappingLayoutSiblings(UI_ELEMENT* element, double x, double y, double w, double h)
 {
@@ -12336,10 +12291,12 @@ void UI_SKINCANVAS::UI_SkinCanvas_DirtyOverlappingLayoutSiblings(UI_ELEMENT* ele
     }
 }
 
+
 /**-------------------------------------------------------------------------------------------------------------------
 *
 * @fn         void UI_SKINCANVAS::UI_SkinCanvas_RestoreBackdropIntersection
 * @brief      PutBitmapNoAlpha only the INTERSECTION of a cached backdrop with a caller rect.
+* @ingroup    USERINTERFACE
 * @note       Full-box restore of Option/Text/Anim backdrops from a small neighbour (toolbar legend form
 *             under a 59×59 bubble) re-painted the entire bubble AABB — including a gray strip in the
 *             legend band outside the form fill — and left Demarrer/Arreter on a permanent plate after
@@ -12377,6 +12334,7 @@ void UI_SKINCANVAS::UI_SkinCanvas_RestoreBackdropIntersection(UI_SKINCANVAS* ski
       GEN_DELETE cropped;
     }
 }
+
 
 /**-------------------------------------------------------------------------------------------------------------------
 *
@@ -12419,6 +12377,7 @@ void UI_SKINCANVAS::UI_SkinCanvas_ProgressBar_DrawGradientRect(GRP2DCANVAS* canv
   canvas->Path(path, false);                                                          // stroke the same outline with the caller's line color/width (the solid RoundRect did this; the gradient fill does not)
 }
 
+
 /**-------------------------------------------------------------------------------------------------------------------
 *
 * @fn         double UI_SKINCANVAS::UI_SKINCANVAS_ResolveMaxSize(UI_ELEMENT* element, double fathersize)
@@ -12453,6 +12412,7 @@ double UI_SKINCANVAS::UI_SKINCANVAS_ResolveMaxSize(UI_ELEMENT* element, double f
   return element->GetFather() ? fathersize : (fathersize + 1.0);
 }
 
+
 double UI_SKINCANVAS::UI_SKINCANVAS_GetWidthStacked(UI_SKIN* skin, GRP2DCANVAS* canvas, XCHAR* string, XCHAR* primaryface )
 {
   if(!canvas || !string) return 0.0;
@@ -12467,6 +12427,7 @@ double UI_SKINCANVAS::UI_SKINCANVAS_GetWidthStacked(UI_SKIN* skin, GRP2DCANVAS* 
   return canvas->VectorFont_GetWidth(string);
 }
 
+
 bool UI_SKINCANVAS::UI_SKINCANVAS_PrintStacked(UI_SKIN* skin, GRP2DCANVAS* canvas, double x, double y, XCHAR* string, XCHAR* primaryface )
 {
   if(!canvas || !string) return false;
@@ -12476,6 +12437,7 @@ bool UI_SKINCANVAS::UI_SKINCANVAS_PrintStacked(UI_SKIN* skin, GRP2DCANVAS* canva
   if(nfaces > 0) return canvas->VectorFont_PrintStack(x, y, faces, nfaces, string);
   return canvas->VectorFont_Print(x, y, string);
 }
+
 
 void UI_SKINCANVAS::UI_SKINCANVAS_WarnUnknownFaceOnce(XCHAR* facename, XCHAR* elementname)
 {
@@ -12501,6 +12463,7 @@ void UI_SKINCANVAS::UI_SKINCANVAS_WarnUnknownFaceOnce(XCHAR* facename, XCHAR* el
                     facename,
                     (elementname && elementname[0]) ? elementname : NL("?"));
 }
+
 
 void UI_SKINCANVAS::UI_SKINCANVAS_SelectResolvedFace(UI_SKIN* skin, GRP2DCANVAS* canvas, XCHAR* explicitface, XSTRING* masktext, XCHAR* elementname, XSTRING& previous)
 {
@@ -12531,6 +12494,7 @@ void UI_SKINCANVAS::UI_SKINCANVAS_SelectResolvedFace(UI_SKIN* skin, GRP2DCANVAS*
     }
 }
 
+
 void UI_SKINCANVAS::UI_SKINCANVAS_SelectTextFace(UI_SKIN* skin, GRP2DCANVAS* canvas, UI_ELEMENT_TEXT* element_text, XSTRING& previous)
 {
   XCHAR* explicitface = NULL;
@@ -12549,6 +12513,7 @@ void UI_SKINCANVAS::UI_SKINCANVAS_SelectTextFace(UI_SKIN* skin, GRP2DCANVAS* can
 
   UI_SKINCANVAS::UI_SKINCANVAS_SelectResolvedFace(skin, canvas, explicitface, masktext, elementname, previous);
 }
+
 
 XDWORD UI_SKINCANVAS::UI_SKINCANVAS_BuildTextFaceStack(UI_SKIN* skin, UI_ELEMENT_TEXT* element_text, XCHAR** outfaces, XDWORD maxfaces, XSTRING& langstorage, XCHAR* primaryface)
 {
@@ -12609,6 +12574,7 @@ XDWORD UI_SKINCANVAS::UI_SKINCANVAS_BuildTextFaceStack(UI_SKIN* skin, UI_ELEMENT
   return n;
 }
 
+
 void UI_SKINCANVAS::UI_SKINCANVAS_SelectTextBoxFace(UI_SKIN* skin, GRP2DCANVAS* canvas, UI_ELEMENT_TEXTBOX* element_textbox, XSTRING& previous)
 {
   XSTRING* masktext  = NULL;
@@ -12624,6 +12590,7 @@ void UI_SKINCANVAS::UI_SKINCANVAS_SelectTextBoxFace(UI_SKIN* skin, GRP2DCANVAS* 
   UI_SKINCANVAS::UI_SKINCANVAS_SelectResolvedFace(skin, canvas, NULL, masktext, elementname, previous);
 }
 
+
 void UI_SKINCANVAS::UI_SKINCANVAS_RestoreTextFace(GRP2DCANVAS* canvas, XSTRING& previous)
 {
   if(!canvas) return;
@@ -12631,6 +12598,7 @@ void UI_SKINCANVAS::UI_SKINCANVAS_RestoreTextFace(GRP2DCANVAS* canvas, XSTRING& 
   if(!previous.IsEmpty()) canvas->VectorFont_Select(previous.Get());
    else                    canvas->VectorFont_Select(GRP2DCANVAS_VECTORFONT_DEFAULT);
 }
+
 
 /**-------------------------------------------------------------------------------------------------------------------
 *
@@ -12652,6 +12620,7 @@ void UI_SKINCANVAS::UI_SkinCanvas_GlueRadioButtonImages(UI_ELEMENT_ANIMATION* an
     }
 }
 
+
 /**-------------------------------------------------------------------------------------------------------------------
 *
 * @fn         void UI_SKINCANVAS::UI_SkinCanvas_SyncChildBoundaryFromAbs
@@ -12666,6 +12635,7 @@ void UI_SKINCANVAS::UI_SkinCanvas_SyncChildBoundaryFromAbs(UI_ELEMENT* father, U
   child->GetBoundaryLine()->x = child->GetXPosition() - father->GetXPosition();
   child->GetBoundaryLine()->y = father->GetYPosition() - child->GetYPosition();
 }
+
 
 /**-------------------------------------------------------------------------------------------------------------------
 *
@@ -12682,6 +12652,7 @@ void UI_SKINCANVAS::UI_SkinCanvas_SyncRadioFlexChildOffsets(UI_ELEMENT* radio)
   UI_SKINCANVAS::UI_SkinCanvas_SyncChildBoundaryFromAbs(radio, (UI_ELEMENT*)rb->Get_UIAnimation());
   UI_SKINCANVAS::UI_SkinCanvas_SyncChildBoundaryFromAbs(radio, (UI_ELEMENT*)rb->Get_UIText());
 }
+
 
 /**-------------------------------------------------------------------------------------------------------------------
 *
@@ -12727,6 +12698,7 @@ void UI_SKINCANVAS::UI_SkinCanvas_OpticalNudgeRadioGlyphToText(UI_ELEMENT* radio
   UI_SKINCANVAS::UI_SkinCanvas_GlueRadioButtonImages(anim);
 }
 
+
 /**-------------------------------------------------------------------------------------------------------------------
 *
 * @fn         void UI_SKINCANVAS::UI_SkinCanvas_ApplyRadioFlexChildAbs
@@ -12749,6 +12721,7 @@ void UI_SKINCANVAS::UI_SkinCanvas_ApplyRadioFlexChildAbs(UI_SKINCANVAS* skin, UI
   skin->CalculePosition(text, rw, rh, false);
   UI_SKINCANVAS::UI_SkinCanvas_GlueRadioButtonImages(anim);
 }
+
 
 /**-------------------------------------------------------------------------------------------------------------------
 *
@@ -12881,6 +12854,7 @@ void UI_SKINCANVAS::UI_SkinCanvas_AlignRadioButtonGlyphAndText(UI_SKINCANVAS* sk
   UI_SKINCANVAS::UI_SkinCanvas_GlueRadioButtonImages(animation);
 }
 
+
 /**-------------------------------------------------------------------------------------------------------------------
 *
 * @fn         void UI_SKINCANVAS::UI_SkinCanvas_DistributeRadioGroupPeers
@@ -12991,6 +12965,7 @@ void UI_SKINCANVAS::UI_SkinCanvas_DistributeRadioGroupPeers(UI_SKINCANVAS* skin,
     }
 }
 
+
 void UI_SKINCANVAS::UI_SkinCanvas_ShiftSubElementsPosition(UI_ELEMENT* element, double dx, double dy)
 {
   if(!element) return;
@@ -13016,6 +12991,7 @@ void UI_SKINCANVAS::UI_SkinCanvas_ShiftSubElementsPosition(UI_ELEMENT* element, 
       UI_SKINCANVAS::UI_SkinCanvas_ShiftSubElementsPosition(subelement, dx, dy);
     }
 }
+
 
 /**-------------------------------------------------------------------------------------------------------------------
 * 
@@ -13077,6 +13053,7 @@ void UI_SKINCANVAS::UI_SkinCanvas_ProgressImage_Layout(int allocation, double im
     }
 }
 
+
 void UI_SKINCANVAS::UI_SkinCanvas_ConsolePalette(XBYTE colorindex, int& r, int& g, int& b, int& a, bool light_panel)
 {
   a = 255;
@@ -13109,6 +13086,7 @@ void UI_SKINCANVAS::UI_SkinCanvas_ConsolePalette(XBYTE colorindex, int& r, int& 
     }
 }
 
+
 XDWORD UI_SKINCANVAS::UI_SkinCanvas_ConsoleWrapEnd(UI_SKIN* skin, GRP2DCANVAS* canvas, XCHAR* text, XDWORD start, XDWORD n, double max_text_w, XCHAR* primaryface )
 {
   if(!canvas || !text || start >= n) return start;
@@ -13130,6 +13108,7 @@ XDWORD UI_SKINCANVAS::UI_SkinCanvas_ConsoleWrapEnd(UI_SKIN* skin, GRP2DCANVAS* c
   if(lo < 1) lo = 1;
   return start + lo;
 }
+
 
 XDWORD UI_SKINCANVAS::UI_SkinCanvas_ConsoleMeasureRows(UI_SKIN* skin, GRP2DCANVAS* canvas, UI_ELEMENT_CONSOLE_LINE* line, bool wordwrap, double max_text_w, XCHAR* primaryface )
 {
@@ -13160,6 +13139,7 @@ XDWORD UI_SKINCANVAS::UI_SkinCanvas_ConsoleMeasureRows(UI_SKIN* skin, GRP2DCANVA
   return rows;
 }
 
+
 double UI_SKINCANVAS::UI_SkinCanvas_ConsoleRowBefore(UI_SKIN* skin, GRP2DCANVAS* canvas, UI_ELEMENT_CONSOLE* console, XDWORD index, bool wordwrap, double max_text_w, XCHAR* face)
 {
   double row = 0.0;
@@ -13180,6 +13160,7 @@ double UI_SKINCANVAS::UI_SkinCanvas_ConsoleRowBefore(UI_SKIN* skin, GRP2DCANVAS*
   return row;
 }
 
+
 XDWORD& UI_SKINCANVAS::UI_SkinCanvas_OverlaySeen(UI_ELEMENT* element)
 {
   int free_slot = -1;
@@ -13195,6 +13176,7 @@ XDWORD& UI_SKINCANVAS::UI_SkinCanvas_OverlaySeen(UI_ELEMENT* element)
   s_overlay_seen[free_slot].serial  = 0;
   return s_overlay_seen[free_slot].serial;
 }
+
 
 void UI_SKINCANVAS::UI_SkinCanvas_DirtyConsoleOverlays(UI_ELEMENT* console)
 {
@@ -13231,6 +13213,7 @@ void UI_SKINCANVAS::UI_SkinCanvas_DirtyConsoleOverlays(UI_ELEMENT* console)
     }
 }
 
+
 void UI_SKINCANVAS::UI_SkinCanvas_PropertyListClip(GRP2DCANVAS* canvas, XRECT& parent, double left, double top, double right, double bottom)
 {
   double p_minx = __MIN(parent.x1, parent.x2);
@@ -13249,10 +13232,12 @@ void UI_SKINCANVAS::UI_SkinCanvas_PropertyListClip(GRP2DCANVAS* canvas, XRECT& p
   canvas->SetClipBox(l, b, r, t);                                              // (left, bottom, right, top)
 }
 
+
 void UI_SKINCANVAS::UI_SkinCanvas_TreeRect(GRP2DCANVAS* canvas, double x1, double y1, double x2, double y2)
 {
   canvas->Rectangle(x1, y2, x2, y1, true);                                     // canvas wants (x1, bottom, x2, top)
 }
+
 
 void UI_SKINCANVAS::UI_SkinCanvas_TreeDotsV(GRP2DCANVAS* canvas, double x, double y1, double y2)
 {
@@ -13263,6 +13248,7 @@ void UI_SKINCANVAS::UI_SkinCanvas_TreeDotsV(GRP2DCANVAS* canvas, double x, doubl
   for(int y=ya; y<yb; y+=2) UI_SKINCANVAS::UI_SkinCanvas_TreeRect(canvas, x, (double)y, x + 1.0f, (double)(y + 1));
 }
 
+
 void UI_SKINCANVAS::UI_SkinCanvas_TreeDotsH(GRP2DCANVAS* canvas, double y, double x1, double x2)
 {
   int xa = (int)(x1 + 0.5f);
@@ -13271,6 +13257,7 @@ void UI_SKINCANVAS::UI_SkinCanvas_TreeDotsH(GRP2DCANVAS* canvas, double y, doubl
 
   for(int x=xa; x<xb; x+=2) UI_SKINCANVAS::UI_SkinCanvas_TreeRect(canvas, (double)x, y, (double)(x + 1), y + 1.0f);
 }
+
 
 /**-------------------------------------------------------------------------------------------------------------------
 * 
@@ -13326,6 +13313,7 @@ void UI_SKINCANVAS::UI_SkinCanvas_ContentExtent(UI_ELEMENT* element, bool vx, bo
     }
 }
 
+
 void UI_SKINCANVAS::UI_SkinCanvas_TextObstacle(double x, double ltop, double lbot, const double* ol, const double* orr, const double* ot, const double* ob, int n, double& jumpx, double& aheadleft, double& aheadright)
 {
   jumpx = x;
@@ -13353,6 +13341,8 @@ void UI_SKINCANVAS::UI_SkinCanvas_TextObstacle(double x, double ltop, double lbo
         }
     }
 }
+
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         void UI_SKINCANVAS::UI_SkinCanvas_TextObstacle(double x, double ltop, double lbot, const double* ol, const double* orr, const double* ot, const double* ob, int n, double& jumpx, double& aheadleft, double& aheadright)
@@ -13708,8 +13698,8 @@ bool UI_SKINCANVAS::FormBackdrop_Capture(UI_ELEMENT* element, double x, double y
 /**-------------------------------------------------------------------------------------------------------------------
 *
 * @fn         bool UI_SKINCANVAS::FormBackdrop_MatchesArea(GRP2DREBUILDAREA* formbackdrop, double x, double y, double width, double height)
-* @brief      ACCENT-BAR TRAIL FIX (2026-09): root cause of "quedan rastros de la barra azul en la opcion
-*             previamente seleccionada" -- confirmed live (temporary BARTRAIL trace, since removed) on
+* @brief      ACCENT-BAR TRAIL FIX (2026-09): root cause of "blue bar trails remain on the option
+*             previously selected" -- confirmed live (temporary BARTRAIL trace, since removed) on
 *             UI_System's "nav-<section>-hl"/"nav-<section>-bar", two DIFFERENT contributing issues:
 *             (1) The FormBackdrop captured the very first time either element is ever drawn can be
 *             geometrically SMALLER than the box a later, ownarea-based redraw actually uses -- confirmed live:
@@ -13799,8 +13789,8 @@ bool UI_SKINCANVAS::FormBackdrop_Delete(UI_ELEMENT* element)
 *
 * @fn         GRP2DREBUILDAREA* UI_SKINCANVAS::FormBackdrop_FindOverlapping(double x, double y, double width, double height)
 * @brief      Returns the first cached FormBackdrop entry whose box overlaps the given rectangle (NULL if none).
-*             SIBLING-CONTAMINATION FIX (2026-09): root cause of "quedan rastros de la barra azul en la opcion
-*             previamente seleccionada" (persisted after the earlier ACCENT-BAR TRAIL FIX attempts in Draw_Form()).
+*             SIBLING-CONTAMINATION FIX (2026-09): root cause of "blue bar trails remain on the option
+*             previously selected" (persisted after the earlier ACCENT-BAR TRAIL FIX attempts in Draw_Form()).
 *             Confirmed live via a raw-pixel dump (temporary trace, since removed) taken at the EXACT moment
 *             "nav-resumen-bar" captures its own "true backdrop": the top and bottom rows of that capture read
 *             the plain panel background, but the MIDDLE rows already read "nav-band"'s selection-wash colour --
@@ -14243,7 +14233,7 @@ bool UI_SKINCANVAS::OptionBackdrop_InvalidateOverlapping(double x, double y, dou
       // from Abraham's own screen recording: clicking a row no longer showed ANY selection band/accent bar (Fix
       // 2 exists specifically to let that first band paint through), and the still-selected "Resumen" row's own
       // label read back with its stale, pre-selection (muted) colour restored on top of the freshly recoloured
-      // text -- "el texto... tiene capturado el color del fondo" -- because nothing ever forced a clean
+      // text -- "the text has captured the background color" -- because nothing ever forced a clean
       // recapture again after that first click. Selected/preselected is a STATE, not "ink on screen right now";
       // only the ring's actual paint condition (state AND the visiblelimit bit that would draw it) means ink is
       // really there.
@@ -14293,8 +14283,8 @@ bool UI_SKINCANVAS::OptionBackdrop_InvalidateOverlapping(double x, double y, dou
 /**-------------------------------------------------------------------------------------------------------------------
 *
 * @fn         bool UI_SKINCANVAS::TextBackdrop_InvalidateOverlapping(double x, double y, double width, double height)
-* @brief      STALE CAPTION BACKGROUND FIX (2026-09): root cause of "al seleccionar un objeto en el menu o en un
-*             boton, el texto se queda con el fondo anterior" -- reproduced live on both UI_System's CSS-styled
+* @brief      STALE CAPTION BACKGROUND FIX (2026-09): root cause of "when selecting an object in the menu or on a
+*             button, the text keeps the previous background" -- reproduced live on both UI_System's CSS-styled
 *             "nav-<section>-text" sidebar labels and a second, non-CSS listbox example's selected-row caption, so
 *             this is a generic Draw_Text()/textbackdrops bug, not anything UI_System-specific.
 *
@@ -14332,7 +14322,7 @@ bool UI_SKINCANVAS::OptionBackdrop_InvalidateOverlapping(double x, double y, dou
 *             translucent fill (e.g. defaultwindowschromes caption color="black,25") does NOT erase those
 *             glyphs -- it only darkens them -- so simply forgetting the cache left CJK strokes on screen.
 *             Confirmed live on UI_System: F12 Chinese → Spanish left "系统监控器" blended under the new
-*             "Monitor del Sistema" in the custom chrome title. Restoring the cached (glyph-free) backdrop
+*             "System Monitor" in the custom chrome title. Restoring the cached (glyph-free) backdrop
 *             first strips the old ink; the form's own fill then composites onto a clean region; Draw_Text's
 *             next redraw takes the "no TextBackdrop" path and re-captures fresh pixels. When the caller
 *             already restored a FormBackdrop covering the same box, this restore is idempotent (puts the
@@ -14666,5 +14656,4 @@ GRP2DREBUILDAREA* UI_SKINCANVAS::OptionBackdrop_FindOverlapping(double x, double
 
   return NULL;
 }
-
 

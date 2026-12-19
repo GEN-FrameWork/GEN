@@ -4,7 +4,6 @@
 * 
 * @class      XSYSTEM
 * @brief      eXtended Utils System class
-* @note       Cant be construct Factory + singelton without depends of system. ITS NOT A SINGLETON.
 * @ingroup    XUTILS
 * 
 * @copyright  EndoraSoft. All rights reserved.
@@ -14,10 +13,10 @@
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
 * the rights to use, copy, modify, merge, publish, distribute, sublicense, and/ or sell copies of the Software,
 * and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
-* 
+*
 * The above copyright notice and this permission notice shall be included in all copies or substantial portions of
 * the Software.
-* 
+*
 * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO
 * THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.IN NO EVENT SHALL THE
 * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
@@ -27,10 +26,11 @@
 * 
 * --------------------------------------------------------------------------------------------------------------------*/
 
+// @note       Cant be construct Factory + singelton without depends of system. ITS NOT A SINGLETON.
+
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
 #include "GEN_Defines.h"
-
 
 
 /*---- INCLUDES ------------------------------------------------------------------------------------------------------*/
@@ -43,18 +43,14 @@
 #include "XThread.h"
 
 
-
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
 #include "GEN_Control.h"
 
 
-
-
 /*---- GENERAL VARIABLE ----------------------------------------------------------------------------------------------*/
 
 XSYSTEM* XSYSTEM::instance            = NULL;
-
 
 
 /*---- CLASS MEMBERS -------------------------------------------------------------------------------------------------*/
@@ -479,7 +475,7 @@ XSYSTEM_PLATFORM XSYSTEM::GetPlatform(XSTRING* namestring)
 bool XSYSTEM::GetOperativeSystemID(XSTRING& ID)
 {
   ID.Empty();
-  
+
   return true;
 }
 
@@ -589,7 +585,7 @@ int XSYSTEM::GetFreeMemoryPercent()
   if(total)
     {
       percent = ((100*free)/total);
-      
+
     }
 
   return percent;
@@ -966,7 +962,7 @@ bool XSYSTEM::HostFile(bool add, XCHAR* domain, XCHAR* IP)
   XPATH     xpath;
   XFILETXT  xfileTXT;
   bool      status = false;
-  
+
   #ifdef WINDOWS
   xpath = NL("C:\\Windows\\System32\\drivers\\etc\\hosts");
   #endif
@@ -1008,7 +1004,7 @@ bool XSYSTEM::HostFile(bool add, XCHAR* domain, XCHAR* IP)
   return status;
 }
 
-    
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         bool XSYSTEM::HostFile(bool add, XSTRING& domain, XSTRING& IP)
@@ -1070,7 +1066,7 @@ int XSYSTEM::IsLineInHostFile(XFILETXT& xfileTXT, XCHAR* domain, XCHAR* IP)
                       break;
                     }               
                 }
-                      
+
               if(found) break; 
             }
         }
@@ -1099,6 +1095,4 @@ void XSYSTEM::Clean()
 {
   xmutexcheckCPUusage = NULL;
 }
-
-
 

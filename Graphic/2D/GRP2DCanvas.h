@@ -13,10 +13,10 @@
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
 * the rights to use, copy, modify, merge, publish, distribute, sublicense, and/ or sell copies of the Software,
 * and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
-* 
+*
 * The above copyright notice and this permission notice shall be included in all copies or substantial portions of
 * the Software.
-* 
+*
 * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO
 * THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.IN NO EVENT SHALL THE
 * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
@@ -78,16 +78,16 @@ class GRP2DCANVAS_VECTORFONT_CONFIG
   public:
                                   GRP2DCANVAS_VECTORFONT_CONFIG         ();    
     virtual                      ~GRP2DCANVAS_VECTORFONT_CONFIG         ();
-    
+
     bool                          GetSize                             (double& width, double& height);
     bool                          SetSize                             (double width, double height);
-    
+
     double                        GetSize                             ();
     bool                          SetSize                             (double size);
-    
+
     double                        GetWidth                            ();
     void                          SetWidth                            (double width);
-    
+
     double                        GetHeight                           ();
     void                          SetHeight                           (double height);
 
@@ -96,7 +96,7 @@ class GRP2DCANVAS_VECTORFONT_CONFIG
 
     bool                          IsKerning                           ();
     void                          SetKerning                          (bool iskerning);
-    
+
   private:
 
     void                          Clean                               ();
@@ -124,13 +124,13 @@ class GRP2DCANVAS : public GRPPROPERTIES, public GRP2DREBUILDAREAS
   public:                            
                                       GRP2DCANVAS                         ();
     virtual                          ~GRP2DCANVAS                         ();
-                                     
+
     virtual bool                      Buffer_Create                       ();   
     XBYTE*                            Buffer_Get                          ();
     XDWORD                            Buffer_GetSize                      ();
     virtual bool                      Buffer_SetToZero                    (); 
     virtual bool                      Buffer_Delete                       ();
-  
+
     virtual void                      Clear                               (const GRP2DCOLOR* color);
 
     virtual void                      GetClipBox                          (double& x1, double& y1, double& x2, double& y2);
@@ -189,13 +189,9 @@ class GRP2DCANVAS : public GRPPROPERTIES, public GRP2DREBUILDAREAS
 
     bool                              VectorFont_Load                     (XCHAR* fontnamefile);
     virtual bool                      VectorFont_Load                     (XPATH& fontnamefile);
-    // Phase 0 multi-font contract: register logical name -> file; select makes that face active for
-    // GetWidth/Print. Empty name / GRP2DCANVAS_VECTORFONT_DEFAULT = skin primary. Unknown name fails
-    // (caller may fall back to default). Select is a no-op when the name is already selected.
     bool                              VectorFont_Register                 (XCHAR* logicalname, XPATH& fontpath);
     bool                              VectorFont_Select                   (XCHAR* logicalname);
     XSTRING*                          VectorFont_GetSelected              ();
-    // Phase 5: true if the currently selected face maps codepoint to a real glyph (not .notdef).
     virtual bool                      VectorFont_HasChar                  (XDWORD codepoint);
     GRP2DCANVAS_VECTORFONT_CONFIG*    Vectorfont_GetConfig                ();
     XPATH*                            VectorFont_GetPathFile              ();
@@ -203,10 +199,9 @@ class GRP2DCANVAS : public GRPPROPERTIES, public GRP2DREBUILDAREAS
     virtual double                    VectorFont_GetWidth                 (XCHAR* string);
     virtual double                    VectorFont_GetHeight                (XCHAR* string);
     virtual double                    VectorFont_GetHeight                ();
-    // Phase 5: per-glyph walk of an ordered face stack (Select only when the face changes).
     double                            VectorFont_GetWidthStack            (XCHAR** faces, XDWORD nfaces, XCHAR* string);
     bool                              VectorFont_PrintStack               (double x, double y, XCHAR** faces, XDWORD nfaces, XCHAR* string);
-    
+
     virtual bool                      VectorFont_Print                    (double x, double y, XCHAR* outstring);
     virtual bool                      VectorFont_PrintAngle               (double x, double y, double angle, XCHAR* outstring)                                                                      
                                       { 
@@ -237,7 +232,6 @@ class GRP2DCANVAS : public GRPPROPERTIES, public GRP2DREBUILDAREAS
     XSTRING                           vectorfont_selected;
     XVECTOR<GRP2DCANVAS_VECTORFONT_FACE*> vectorfont_faces;
 
-    // GetWidthStack LRU (generic — any GEN app that stacks Latin+script faces).
     struct GRP2DCANVAS_VECTORFONT_WIDTHCACHE
       {
         XDWORD                          texthash;
@@ -264,10 +258,5 @@ class GRP2DCANVAS : public GRPPROPERTIES, public GRP2DREBUILDAREAS
 };
 
 
-
-
 /*---- INLINE FUNCTIONS + PROTOTYPES ---------------------------------------------------------------------------------*/
-
-
-
 

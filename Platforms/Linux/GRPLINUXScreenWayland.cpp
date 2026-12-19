@@ -1,13 +1,13 @@
 /**-------------------------------------------------------------------------------------------------------------------
-*
+* 
 * @file       GRPLINUXScreenWayland.cpp
-*
+* 
 * @class      GRPLINUXSCREENWAYLAND
 * @brief      LINUX Graphics Wayland Screen class
 * @ingroup    PLATFORM_LINUX
-*
+* 
 * @copyright  EndoraSoft. All rights reserved.
-*
+* 
 * @cond
 * Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
@@ -23,7 +23,7 @@
 * TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 * SOFTWARE.
 * @endcond
-*
+* 
 * --------------------------------------------------------------------------------------------------------------------*/
 
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
@@ -68,8 +68,6 @@
 #include "GEN_Control.h"
 
 
-
-
 /*---- DEFINES & ENUMS  ----------------------------------------------------------------------------------------------*/
 
 // wl_registry / xdg_wm_base / xdg_surface / xdg_toplevel / wl_seat / wl_pointer / wl_keyboard
@@ -110,7 +108,6 @@ static const struct zxdg_toplevel_decoration_v1_listener grplinuxscreenwayland_d
 
 
 /*---- GENERAL VARIABLE ----------------------------------------------------------------------------------------------*/
-
 
 
 /*---- CLASS MEMBERS -------------------------------------------------------------------------------------------------*/

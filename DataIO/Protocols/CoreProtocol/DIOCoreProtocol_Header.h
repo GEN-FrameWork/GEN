@@ -13,10 +13,10 @@
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
 * the rights to use, copy, modify, merge, publish, distribute, sublicense, and/ or sell copies of the Software,
 * and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
-* 
+*
 * The above copyright notice and this permission notice shall be included in all copies or substantial portions of
 * the Software.
-* 
+*
 * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO
 * THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.IN NO EVENT SHALL THE
 * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
@@ -40,7 +40,6 @@
 #include "DIOStream.h"
 
 #include "DIOCoreProtocol_Serialization.h"
-
 
 
 /*---- DEFINES & ENUMS  ----------------------------------------------------------------------------------------------*/
@@ -97,18 +96,18 @@ enum DIOCOREPROTOCOL_HEADER_CONTENTTYPE
   #define DIOCOREPROTOCOL_HEADER_OPERATION_STRING_FILESEND                NL("filesend")
   #define DIOCOREPROTOCOL_HEADER_OPERATION_STRING_FILEASK                 NL("fileask")
   #define DIOCOREPROTOCOL_HEADER_OPERATION_STRING_FRAMESEND               NL("framesend")
-  
+
   #define DIOCOREPROTOCOL_HEADER_CONTENTTYPE_STRING_NONE                  NL("none")
   #define DIOCOREPROTOCOL_HEADER_CONTENTTYPE_STRING_BINARY                NL("binary")
   #define DIOCOREPROTOCOL_HEADER_CONTENTTYPE_STRING_TEXT                  NL("text")
   #define DIOCOREPROTOCOL_HEADER_CONTENTTYPE_STRING_JSON                  NL("json")
   #define DIOCOREPROTOCOL_HEADER_CONTENTTYPE_STRING_MSGPACK               NL("msgpack")
   #define DIOCOREPROTOCOL_HEADER_CONTENTTYPE_STRING_XML                   NL("xml")
-  
+
   #define DIOCOREPROTOCOL_HEADER_CONTENTOPERATION_STRING_UNKNOWN          NL("unknown")
   #define DIOCOREPROTOCOL_HEADER_CONTENTOPERATION_STRING_COMMAND          NL("command")
   #define DIOCOREPROTOCOL_HEADER_CONTENTOPERATION_STRING_UPDATE           NL("update")
-  
+
   #define DIOCOREPROTOCOL_HEADER_VAR_ID_MESSAGE                           NL("ID_message")
   #define DIOCOREPROTOCOL_HEADER_VAR_MESSAGE_TYPE                         NL("message_type")  
   #define DIOCOREPROTOCOL_HEADER_VAR_OPERATION                            NL("operation")
@@ -121,7 +120,7 @@ enum DIOCOREPROTOCOL_HEADER_CONTENTTYPE
   #define DIOCOREPROTOCOL_HEADER_VAR_CONTENT_SIZE                         NL("content_size")         
   #define DIOCOREPROTOCOL_HEADER_VAR_CONTENT_COMPRESSSIZE                 NL("content_compresssize")
   #define DIOCOREPROTOCOL_HEADER_VAR_CONTENT_CRC32                        NL("content_CRC32")
- 
+
 #else     
 
   #define DIOCOREPROTOCOL_HEADER_VAR_ID_MESSAGE                           NL("idm")
@@ -151,7 +150,7 @@ class DIOCOREPROTOCOL_HEADER : public XSERIALIZABLE
     virtual                                      ~DIOCOREPROTOCOL_HEADER        ();
 
     XUUID*                                        GetIDMessage                  ();
-   
+
     DIOCOREPROTOCOL_HEADER_MESSAGETYPE            GetMessageType                (); 
     void                                          SetMessageType                (DIOCOREPROTOCOL_HEADER_MESSAGETYPE message_type); 
     #ifdef DIOCOREPROTOCOL_HUMANFORMAT_ACTIVE
@@ -165,11 +164,11 @@ class DIOCOREPROTOCOL_HEADER : public XSERIALIZABLE
     bool                                          GetOperationToString          (XSTRING& operationstr); 
     bool                                          GetOperationFromString        (XSTRING* operationstr, DIOCOREPROTOCOL_HEADER_OPERATION& operation);
     #endif
-    
+
     XSTRING*                                      GetOperationParam             ();
 
     XSTRING*                                      GetProtocolID                 ();
-    
+
     XDATETIME*                                    GetDateTimeSend               ();
 
     DIOCOREPROTOCOL_HEADER_CONTENTTYPE            GetContentType                (); 
@@ -208,13 +207,13 @@ class DIOCOREPROTOCOL_HEADER : public XSERIALIZABLE
 
     bool                                          Serialize                     ();    
     bool                                          Deserialize                   ();  
-   
+
   private:
 
     static DIOCOREPROTOCOL_SERIALIZATIONFORMAT    DefaultFormat                 ();
 
     void                                          Clean                         ();
-        
+
     XUUID                                         ID_message;
     DIOCOREPROTOCOL_HEADER_MESSAGETYPE            message_type;  
     DIOCOREPROTOCOL_HEADER_OPERATION              operation;
@@ -236,12 +235,5 @@ class DIOCOREPROTOCOL_HEADER : public XSERIALIZABLE
 };
 
 
-
-
 /*---- INLINE FUNCTIONS + PROTOTYPES ---------------------------------------------------------------------------------*/
-
-
-
-
-
 

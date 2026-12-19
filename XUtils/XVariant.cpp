@@ -13,10 +13,10 @@
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
 * the rights to use, copy, modify, merge, publish, distribute, sublicense, and/ or sell copies of the Software,
 * and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
-* 
+*
 * The above copyright notice and this permission notice shall be included in all copies or substantial portions of
 * the Software.
-* 
+*
 * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO
 * THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.IN NO EVENT SHALL THE
 * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
@@ -31,7 +31,6 @@
 #include "GEN_Defines.h"
 
 
-
 /*---- INCLUDES ------------------------------------------------------------------------------------------------------*/
 
 #include "XVariant.h"
@@ -44,17 +43,12 @@
 #include "XLanguage_ISO_639_3.h"
 
 
-
-
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
 #include "GEN_Control.h"
 
 
-
-
 /*---- GENERAL VARIABLE ----------------------------------------------------------------------------------------------*/
-
 
 
 /*---- CLASS MEMBERS -------------------------------------------------------------------------------------------------*/
@@ -102,7 +96,7 @@ XVARIANT::XVARIANT(const bool value)
 XVARIANT::XVARIANT(const short value) 
 {
   Clean();
-  
+
   (*this) = value; 
 }
 
@@ -341,7 +335,7 @@ XVARIANT::XVARIANT(const XBUFFER& value)
 
 {
   Clean();   
-    
+
   (*this) = value;
 }
 
@@ -358,7 +352,7 @@ XVARIANT::XVARIANT(const XBUFFER& value)
 XVARIANT::XVARIANT(const void* value)
 {
   Clean();
-  
+
   (*this) = value;
 }
 
@@ -509,7 +503,7 @@ const XVARIANT& XVARIANT::operator = (const XDWORD value)
 const XVARIANT& XVARIANT::operator = (const long long value)
 {
   XVARIANT_CREATE(XVARIANT_TYPE_DOUBLEINTEGER, long long, value)  
-  
+
   return (*this);
 }
 
@@ -714,7 +708,7 @@ const XVARIANT& XVARIANT::operator = (const XBUFFER& value)
     { 
       Destroy();
     }
-  
+
   type = XVARIANT_TYPE_BUFFER;
   size = sizeof(XBUFFER);
 
@@ -742,7 +736,7 @@ const XVARIANT& XVARIANT::operator = (const XBUFFER& value)
 const XVARIANT& XVARIANT::operator = (const void* value)
 {
   XVARIANT_CREATE(XVARIANT_TYPE_POINTER, const void*, value)  
-  
+
   return (*this);
 }
 
@@ -978,7 +972,7 @@ XVARIANT::operator XCHAR*() const
 XVARIANT::operator XSTRING() const 
 {
   XSTRING string;
-  
+
   if(static_cast<XSTRING*>(data))
     {
       string = static_cast<XSTRING*>(data)->Get();
@@ -1000,7 +994,7 @@ XVARIANT::operator XSTRING() const
 XVARIANT::operator XDATETIME() const 
 {   
   XDATETIME datetime;
-  
+
   if(static_cast<XDATETIME*>(data))
     {
       datetime.CopyFrom(*(static_cast<XDATETIME*>(data)));
@@ -1022,7 +1016,7 @@ XVARIANT::operator XDATETIME() const
 XVARIANT::operator XBUFFER() const 
 {
   XBUFFER buffer;
-  
+
   if(static_cast<XBUFFER*>(data))
     {
       buffer.CopyFrom(*(static_cast<XBUFFER*>(data)));
@@ -1305,7 +1299,7 @@ bool XVARIANT::GetDataVariant(XVARIANT& value)
       case XVARIANT_TYPE_DWORD          : (*this) = (XDWORD)(XVARIANT&)value;      break;
       case XVARIANT_TYPE_DOUBLEINTEGER  : (*this) = (long long)(XVARIANT&)value;   break;      
       case XVARIANT_TYPE_QWORD          : (*this) = (XQWORD)(XVARIANT&)value;      break;      
-      
+
       case XVARIANT_TYPE_FLOAT          : (*this) = (float)(XVARIANT&)value;       break;
       case XVARIANT_TYPE_DOUBLE         : (*this) = (double)(XVARIANT&)value;      break;
 
@@ -1366,7 +1360,7 @@ bool XVARIANT::ToString(XSTRING& to)
       case XVARIANT_TYPE_DWORD            : to.ConvertFromDWord(*(XDWORD*)this->data);            break;
       case XVARIANT_TYPE_DOUBLEINTEGER    : to.ConvertFromLongLong(*(long long*)this->data);      break;      
       case XVARIANT_TYPE_QWORD            : to.ConvertFromQWord(*(XQWORD*)this->data);            break;      
-      
+
       case XVARIANT_TYPE_FLOAT            : to.ConvertFromFloat(*(float*)this->data);             break;
       case XVARIANT_TYPE_DOUBLE           : to.ConvertFromDouble(*(double*)this->data);           break;      
 
@@ -1409,7 +1403,7 @@ bool XVARIANT::ToString(XSTRING& to)
                                                 }
                                             }
                                             break;
-    
+
       case XVARIANT_TYPE_DATETIME         : { XDATETIME* datetime = GEN_XFACTORY.CreateDateTime();
                                               if(datetime) 
                                                 {
@@ -1429,7 +1423,7 @@ bool XVARIANT::ToString(XSTRING& to)
                                                 }                                                                                                                         
                                             }
                                             break;
-                                                                
+
       case XVARIANT_TYPE_POINTER          : to.Format(NL("[%08X]"), *(XBYTE*)this->data);                                                                        
                                             break;
 
@@ -1524,11 +1518,11 @@ bool XVARIANT::FromString(XSTRING& from, XVARIANT_TYPE from_type)
       switch(_type)
         {
           case XVARIANT_TYPE_NULL             : break;      
-      
+
           case XVARIANT_TYPE_BOOLEAN          : (*this) = from.ConvertToBoolean();                                                                      
                                                 size = sizeof(bool);    
                                                 break;
-      
+
           case XVARIANT_TYPE_SHORT            : (*this) = (short)from.ConvertToInt();
                                                 size = sizeof(short);    
                                                 break;
@@ -1540,19 +1534,19 @@ bool XVARIANT::FromString(XSTRING& from, XVARIANT_TYPE from_type)
           case XVARIANT_TYPE_INTEGER          : (*this) = from.ConvertToInt();                          
                                                 size = sizeof(int);    
                                                 break;
-                                                
+
           case XVARIANT_TYPE_DWORD            : (*this) = from.ConvertToDWord();                        
                                                 size = sizeof(XDWORD);    
                                                 break;
-                                                
+
           case XVARIANT_TYPE_DOUBLEINTEGER    : (*this) = from.ConvertToLongLong();                     
                                                 size = sizeof(long long);    
                                                 break;
-                                                
+
           case XVARIANT_TYPE_QWORD            : (*this) = from.ConvertToQWord();                                                                        
                                                 size = sizeof(XQWORD);                                                    
                                                 break;      
-          
+
 
           case XVARIANT_TYPE_FLOAT            : (*this) = from.ConvertToFloat();                                                                        
                                                 size = sizeof(float);                                                   
@@ -1565,7 +1559,7 @@ bool XVARIANT::FromString(XSTRING& from, XVARIANT_TYPE from_type)
 
 
           case XVARIANT_TYPE_CHAR             : (*this) = (char)from.Get()[0];                         
-                                                
+
                                                 size = sizeof(char);                                                    
                                                 break;
 
@@ -1577,7 +1571,7 @@ bool XVARIANT::FromString(XSTRING& from, XVARIANT_TYPE from_type)
                                                   if(string)
                                                     {    
                                                       string->Set(from.Get());
-                                                      
+
                                                       if(data)
                                                         {
                                                           Destroy();
@@ -1621,7 +1615,7 @@ bool XVARIANT::FromString(XSTRING& from, XVARIANT_TYPE from_type)
                                                     }
                                                 }
                                                 break;
-    
+
           case XVARIANT_TYPE_DATETIME         : { XDATETIME* datetime = GEN_XFACTORY.CreateDateTime();
                                                   if(datetime) 
                                                     {                                                      
@@ -1652,7 +1646,7 @@ bool XVARIANT::FromString(XSTRING& from, XVARIANT_TYPE from_type)
                                                     }                                                                                                                                                        
                                                 }                                                                                                                                                                     
                                                 break;
-                                                                
+
           case XVARIANT_TYPE_POINTER          : from.UnFormat(NL("[%08X]"), this->data);                                                                                                                    
                                                 size = sizeof(void*);
                                                 break;      
@@ -1858,7 +1852,7 @@ void XVARIANT::PrintDebug()
   XSTRING string;
 
   ToString(string);
-  
+
   if(!string.IsEmpty())
     {
       XTRACE_PRINTCOLOR(XTRACE_COLOR_INFO, NL("%s"), string.Get());  
@@ -1882,6 +1876,4 @@ void XVARIANT::Clean()
   size      = 0;
   data      = NULL;
 }
-
-
 

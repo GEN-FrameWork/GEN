@@ -13,10 +13,10 @@
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
 * the rights to use, copy, modify, merge, publish, distribute, sublicense, and/ or sell copies of the Software,
 * and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
-* 
+*
 * The above copyright notice and this permission notice shall be included in all copies or substantial portions of
 * the Software.
-* 
+*
 * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO
 * THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.IN NO EVENT SHALL THE
 * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
@@ -31,7 +31,6 @@
 #include "GEN_Defines.h"
 
 
-
 /*---- INCLUDES ------------------------------------------------------------------------------------------------------*/
 
 #include "UI_Element_Menu.h"
@@ -41,23 +40,15 @@
 #include "UI_Element_Option.h"
 
 
-
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
 #include "GEN_Control.h"
 
 
-
-
 /*---- GENERAL VARIABLE ----------------------------------------------------------------------------------------------*/
 
 
-
-
-
 /*---- CLASS MEMBERS -------------------------------------------------------------------------------------------------*/
-
-
 
 
 /**-------------------------------------------------------------------------------------------------------------------
@@ -85,7 +76,7 @@ UI_ELEMENT_MENU_OPTION_CFG::~UI_ELEMENT_MENU_OPTION_CFG()
 {
   Clean();
 }
-   		
+
 
 /**-------------------------------------------------------------------------------------------------------------------
 * 
@@ -165,24 +156,24 @@ UI_ELEMENT_OPTION* UI_ELEMENT_MENU::Option_AddText(UI_ELEMENT_MENU_OPTION_CFG& o
           element_text->SetFather(element_option);
           element_text->GetName()->Set(option_cfg.nameoption);
           element_text->GetText()->Set(option_cfg.leyend);
-      
+
           element_text->GetBoundaryLine()->x        = 0;
           element_text->GetBoundaryLine()->y        = UI_ELEMENT_TYPE_ALIGN_CENTER;
           element_text->GetBoundaryLine()->width    = UI_ELEMENT_TYPE_ALIGN_AUTO;
           element_text->GetBoundaryLine()->height   = UI_ELEMENT_TYPE_ALIGN_AUTO;
 
           element_text->SetMustReDraw(true);
- 
+
           if(!option_cfg.colorstr.IsEmpty()) element_text->GetColor()->SetFromString(option_cfg.colorstr);
           element_text->SetSizeFont(option_cfg.sizefont);          
-       
+
           element_option->SetFather(this);
           element_option->GetName()->Set(option_cfg.nameoption);   
           element_option->GetBoundaryLine()->x      = option_cfg.marginwidth;          
           element_option->GetBoundaryLine()->y      = GetBoundaryLine()->height -  ((option_cfg.height + option_cfg.marginheight) * option_cfg.index);
           element_option->GetBoundaryLine()->width  = option_cfg.width - (option_cfg.marginwidth*2);
           element_option->GetBoundaryLine()->height = option_cfg.height;
-          
+
           element_option->Set_UIText(element_text);
           element_option->GetComposeElements()->Add(element_text);
 
@@ -212,9 +203,6 @@ UI_ELEMENT_OPTION* UI_ELEMENT_MENU::Option_AddText(UI_ELEMENT_MENU_OPTION_CFG& o
 * --------------------------------------------------------------------------------------------------------------------*/
 void UI_ELEMENT_MENU::Clean()
 {
-  
+
 }
-
-
-
 

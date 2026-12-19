@@ -13,10 +13,10 @@
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
 * the rights to use, copy, modify, merge, publish, distribute, sublicense, and/ or sell copies of the Software,
 * and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
-* 
+*
 * The above copyright notice and this permission notice shall be included in all copies or substantial portions of
 * the Software.
-* 
+*
 * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO
 * THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.IN NO EVENT SHALL THE
 * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
@@ -31,7 +31,6 @@
 #include "GEN_Defines.h"
 
 
-
 /*---- INCLUDES ------------------------------------------------------------------------------------------------------*/
 
 #include "DIOSPITFTDisplayST7789.h"
@@ -43,16 +42,12 @@
 #include "DIOStreamSPI.h"
 
 
-
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
 #include "GEN_Control.h"
 
 
-
-
 /*---- GENERAL VARIABLE ----------------------------------------------------------------------------------------------*/
-
 
 
 /*---- CLASS MEMBERS -------------------------------------------------------------------------------------------------*/
@@ -110,7 +105,7 @@ bool DIOSPITFTDISPLAYST7789::IniDevice()
     {
       GEN_DIOGPIO.SetMode(GetGPIOEntryID(DIODISPLAYDEVICE_INDEX_GPIOENTRYID_DC), DIOGPIO_MODE_OUTPUT);      
       GEN_DIOGPIO.SetValue(GetGPIOEntryID(DIODISPLAYDEVICE_INDEX_GPIOENTRYID_DC), false);
-      
+
     }
 
   if(GetGPIOEntryID(DIODISPLAYDEVICE_INDEX_GPIOENTRYID_BACKLIGHT) != DIOGPIO_ID_NOTDEFINED)
@@ -126,7 +121,7 @@ bool DIOSPITFTDISPLAYST7789::IniDevice()
   diostreamcfg->SetSpeed(16*1000*1000);
   diostreamcfg->SetDelay(0);
   diostreamcfg->SetIsOnlyWrite(false);
- 
+
   if(diostream->Open())
     {
       if(diostream->WaitToConnected(timeout))
@@ -180,7 +175,7 @@ bool DIOSPITFTDISPLAYST7789::Clear(XWORD color)
   canvasbuffer.ResetPosition();
 
   int c = 0;
- 
+
   do{ canvasbuffer.Set(chigh);  c++;
       canvasbuffer.Set(clow);   c++;
 
@@ -274,7 +269,7 @@ bool DIOSPITFTDISPLAYST7789::End()
 bool DIOSPITFTDISPLAYST7789::SetActiveBlackLight(bool active)
 {
   if(GetGPIOEntryID(DIODISPLAYDEVICE_INDEX_GPIOENTRYID_BACKLIGHT) == DIOGPIO_ID_NOTDEFINED) return false;
-  
+
   return GEN_DIOGPIO.SetValue(GetGPIOEntryID(DIODISPLAYDEVICE_INDEX_GPIOENTRYID_BACKLIGHT), active);
 }
 
@@ -313,13 +308,12 @@ bool DIOSPITFTDISPLAYST7789::TFT_Init()
                                                                   , DIOSPITFTDISPLAYST7789_240x240_XSTART
                                                                   , (DIOSPITFTDISPLAYST7789_TFTWIDTH + DIOSPITFTDISPLAYST7789_240x240_XSTART) >> 8
                                                                   , (DIOSPITFTDISPLAYST7789_TFTWIDTH + DIOSPITFTDISPLAYST7789_240x240_XSTART) & 0xFF)) return false;   // XEND = 240
-  
+
   if(!SendCommandParams(DIOSPITFTDISPLAYST7789_CMD_ST7789_RASET   , 4                               // Row addr set
                                                                   , 0x00                            // YSTART = 0
                                                                   , DIOSPITFTDISPLAYST7789_240x240_YSTART
                                                                   , (DIOSPITFTDISPLAYST7789_TFTHEIGHT + DIOSPITFTDISPLAYST7789_240x240_YSTART) >> 8
                                                                   , (DIOSPITFTDISPLAYST7789_TFTHEIGHT + DIOSPITFTDISPLAYST7789_240x240_YSTART) & 0xFF)) return false;   // YEND = 240
-
 
 
   if(!SendCommand(DIOSPITFTDISPLAYST7789_CMD_ST7789_INVON)) return false;                           // Inversion ON
@@ -349,7 +343,7 @@ bool DIOSPITFTDISPLAYST7789::TFT_Init()
 bool DIOSPITFTDISPLAYST7789::TFT_Reset()
 {  
   if(GetGPIOEntryID(DIODISPLAYDEVICE_INDEX_GPIOENTRYID_RESET) == DIOGPIO_ID_NOTDEFINED) return false;
-  
+
   GEN_DIOGPIO.SetValue(GetGPIOEntryID(DIODISPLAYDEVICE_INDEX_GPIOENTRYID_RESET), true);
   GEN_XSLEEP.MilliSeconds(50);
 
@@ -387,35 +381,31 @@ bool DIOSPITFTDISPLAYST7789::TFT_SetWindow(int xs, int ys, int xe, int ye)
   bool status = true;
 
   SendCommand(DIOSPITFTDISPLAYST7789_CMD_ST7789_CASET);  // Column addr set
-  
-  
+
+
   SendData((XWORD)SwapWORD(x_start));  
   SendData((XWORD)SwapWORD(x_end));  
 
-  /*
-  canvasbuffer.Delete();
-  canvasbuffer.Add((XBYTE)(x_start >> 8));
-  canvasbuffer.Add((XBYTE)(x_start &  0xFF));             // X START
-  canvasbuffer.Add((XBYTE)(x_end   >> 8));
-  canvasbuffer.Add((XBYTE)(x_end   &  0xFF));             // X END
-  SendData();
-  */
+  // canvasbuffer.Delete();
+  // canvasbuffer.Add((XBYTE)(x_start >> 8));
+  // canvasbuffer.Add((XBYTE)(x_start &  0xFF));             // X START
+  // canvasbuffer.Add((XBYTE)(x_end   >> 8));
+  // canvasbuffer.Add((XBYTE)(x_end   &  0xFF));             // X END
+  // SendData();
 
 
   SendCommand(DIOSPITFTDISPLAYST7789_CMD_ST7789_RASET);  // Row addr set
-  
+
   SendData((XWORD)SwapWORD(y_start));  
   SendData((XWORD)SwapWORD(y_end));  
 
-  /*
-  canvasbuffer.Delete();
-  canvasbuffer.Add((XBYTE)(y_start >> 8));
-  canvasbuffer.Add((XBYTE)(y_start &  0xFF));             // Y START
-  canvasbuffer.Add((XBYTE)(y_end   >> 8));
-  canvasbuffer.Add((XBYTE)(y_end   &  0xFF));             // Y END
-  SendData();
-  */
-  
+  // canvasbuffer.Delete();
+  // canvasbuffer.Add((XBYTE)(y_start >> 8));
+  // canvasbuffer.Add((XBYTE)(y_start &  0xFF));             // Y START
+  // canvasbuffer.Add((XBYTE)(y_end   >> 8));
+  // canvasbuffer.Add((XBYTE)(y_end   &  0xFF));             // Y END
+  // SendData();
+
   return status;
 }
 
@@ -432,9 +422,9 @@ bool DIOSPITFTDISPLAYST7789::TFT_SetWindow(int xs, int ys, int xe, int ye)
 void DIOSPITFTDISPLAYST7789::TFT_SetRotation(XBYTE mode) 
 {
   SendCommand(DIOSPITFTDISPLAYST7789_CMD_ST7789_MADCTL);
-  
+
   rotation = (mode & 3);
-  
+
   switch(rotation) 
     {
       case 0: SendData((XBYTE)(DIOSPITFTDISPLAYST7789_CMD_ST7789_MADCTL_MX | DIOSPITFTDISPLAYST7789_CMD_ST7789_MADCTL_MY | DIOSPITFTDISPLAYST7789_CMD_ST7789_MADCTL_RGB));
@@ -602,9 +592,7 @@ bool DIOSPITFTDISPLAYST7789::SendCommandParams(XBYTE command, int ndata, ...)
 void DIOSPITFTDISPLAYST7789::Clean()
 {
   diostream = NULL;
-  
+
   rotation  = 0;
 }
-
-
 

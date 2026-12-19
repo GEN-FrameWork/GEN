@@ -13,10 +13,10 @@
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
 * the rights to use, copy, modify, merge, publish, distribute, sublicense, and/ or sell copies of the Software,
 * and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
-* 
+*
 * The above copyright notice and this permission notice shall be included in all copies or substantial portions of
 * the Software.
-* 
+*
 * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO
 * THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.IN NO EVENT SHALL THE
 * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
@@ -29,7 +29,6 @@
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
 #include "GEN_Defines.h"
-
 
 
 /*---- INCLUDES ------------------------------------------------------------------------------------------------------*/
@@ -53,16 +52,12 @@
 #include "INPLINUXFactory.h"
 
 
-
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
 #include "GEN_Control.h"
 
 
-
-
 /*---- GENERAL VARIABLE ----------------------------------------------------------------------------------------------*/
-
 
 
 /*---- CLASS MEMBERS -------------------------------------------------------------------------------------------------*/
@@ -177,7 +172,8 @@ bool INPLINUXDEVICEMOUSEDIRECT::Update()
           memset(&event, 0, sizeof(event));
 
           errno = 0;
-          bytesread = read(mice.Get(e)->GetFileDescriptor(), &event, sizeof(event)/*eventsize*/);
+          // eventsize
+          bytesread = read(mice.Get(e)->GetFileDescriptor(), &event, sizeof(event));
 
           // if device is diconnected we receive a ENODEV message (happens for example every time a touchscreen is poweredoff)
 
@@ -192,7 +188,8 @@ bool INPLINUXDEVICEMOUSEDIRECT::Update()
 
           if((bytesread < sizeof(struct input_event)) || (bytesread == -1))  break;
 
-          if(bytesread == sizeof(event)/*eventsize*/)
+          // eventsize
+          if(bytesread == sizeof(event))
             {
               switch(event.type)
                 {
@@ -342,7 +339,7 @@ bool INPLINUXDEVICEMOUSEDIRECT::OpenAllDevicesID()
 {
   INPLINUXFACTORY*     inpdevices = (INPLINUXFACTORY*)(&INPFACTORY::GetInstance());
   XVECTOR<INPLINUXDEVICEID*>  devicesID;
-      
+
   if(inpdevices) inpdevices->GetDeviceHandlers(INPDEVICE_TYPE_MOUSE, devicesID);
 
   for(XDWORD c=0; c<devicesID.GetSize(); c++)
@@ -352,14 +349,14 @@ bool INPLINUXDEVICEMOUSEDIRECT::OpenAllDevicesID()
         {
           XSTRING event;
           int     filedescriptor = INPLINUXDEVICEID_INVALID;
-     
+
           event.Format(NL("/dev/input/event%d"), deviceID->GetEventIndex());
-                     
+
           XBUFFER charstr;
-          
+
           event.ConvertToASCII(charstr);          
           filedescriptor = open(charstr.GetPtrChar(), O_RDONLY | O_NONBLOCK);
-          
+
           if(filedescriptor != -1)
             {
               char    mouseOEMname[_MAXSTR];
@@ -367,14 +364,14 @@ bool INPLINUXDEVICEMOUSEDIRECT::OpenAllDevicesID()
 
               // we get the keyboard name
               memset(mouseOEMname, 0, _MAXSTR);
-  
+
               ioctl(filedescriptor, EVIOCGNAME(_MAXSTR), mouseOEMname);
               namehardware.Set(mouseOEMname);
-                      
+
               deviceID->SetFileDescriptor(filedescriptor);
               //deviceID->GetName()->Set(namehardware);
 
-      
+
               // get max/min values on each axis
               int abs[6] = {0};
               ioctl(filedescriptor, EVIOCGABS(ABS_X), abs);
@@ -485,12 +482,4 @@ void INPLINUXDEVICEMOUSEDIRECT::Clean()
   minz      = 0;
   maxz      = 0;
 }
-
-
-
-
-
-
-
-
 

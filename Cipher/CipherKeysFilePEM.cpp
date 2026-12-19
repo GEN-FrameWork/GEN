@@ -13,10 +13,10 @@
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
 * the rights to use, copy, modify, merge, publish, distribute, sublicense, and/ or sell copies of the Software,
 * and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
-* 
+*
 * The above copyright notice and this permission notice shall be included in all copies or substantial portions of
 * the Software.
-* 
+*
 * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO
 * THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.IN NO EVENT SHALL THE
 * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
@@ -29,7 +29,6 @@
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
 #include "GEN_Defines.h"
-
 
 
 /*---- INCLUDES ------------------------------------------------------------------------------------------------------*/
@@ -51,21 +50,15 @@
 #include "CipherCertificateX509.h"
 
 
-
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
 #include "GEN_Control.h"
 
 
-
-
 /*---- GENERAL VARIABLE ----------------------------------------------------------------------------------------------*/
 
 
-
 /*---- CLASS MEMBERS -------------------------------------------------------------------------------------------------*/
-
-
 
 
 /**-------------------------------------------------------------------------------------------------------------------
@@ -185,7 +178,7 @@ bool CIPHERKEYSFILEPEM::Key_Del(CIPHERKEY* key)
 
   keys.Delete(key);
   GEN_DELETE key;
- 
+
   return true;
 }
 
@@ -230,7 +223,7 @@ bool CIPHERKEYSFILEPEM::DecodeCertificates(XVECTOR<XSTRING*>* lines)
   CIPHERKEYSFILEPEM_ENTRYBUFFER*          entrybuffer = NULL;
 
   ndecodeobj = 0;
-    
+
   for(XDWORD c=0; c<lines->GetSize(); c++)
     {
       XSTRING line;      
@@ -320,7 +313,7 @@ bool CIPHERKEYSFILEPEM::DecodeCertificates(XVECTOR<XSTRING*>* lines)
         {
           XSTRING datastr;
           XSTRING datastr1;
-        
+
           for(int d=entrybuffer->ini_line; d<entrybuffer->end_line; d++)
             {
               datastr += lines->Get(d)->Get();                                 
@@ -334,16 +327,16 @@ bool CIPHERKEYSFILEPEM::DecodeCertificates(XVECTOR<XSTRING*>* lines)
         }
     }
 
-  
+
   XASN1 asn1;
-    
+
   for(XDWORD c=0; c<entrysbuffer.GetSize(); c++)
     {
       CIPHERKEYSFILEPEM_ENTRYBUFFER* entrybuffer = entrysbuffer.Get(c);
       if(entrybuffer)
         {
           decodeobj = NULL;
-         
+
           if(!entrybuffer->type.Compare(NL("CERTIFICATE")))
             {      
               decodeobjtype = CIPHERKEYSFILETYPE_CERTIFICATEX509;     
@@ -369,7 +362,7 @@ bool CIPHERKEYSFILEPEM::DecodeCertificates(XVECTOR<XSTRING*>* lines)
             }         
         }  
     }
-  
+
 
   entrysbuffer.DeleteContents();
   entrysbuffer.DeleteAll();
@@ -442,7 +435,7 @@ bool CIPHERKEYSFILEPEM::GetCertificatedPropertys(CIPHERCERTIFICATEX509* certific
               certificate->GetSerial()->CopyFrom((*event->GetData()));
               ismanaged = true;  
             }
- 
+
           // ---------------------------------------------------------------------------------
 
           if(!lastOID.Compare(NL("2.5.4.6"), false))
@@ -538,11 +531,11 @@ bool CIPHERKEYSFILEPEM::GetCertificatedPropertys(CIPHERCERTIFICATEX509* certific
           if(!levelsstr.Compare(NL("1.1.5.2")))
             {
               XSTRING   valuestr = (*value);  
-              
+
               certificate->ConvertDateTime(valuestr.Get(), certificate->GetDateNotAfter());       
               ismanaged = true;
             }
-        
+
           // ---------------------------------------------------------------------------------
           //  Cipher Key
 
@@ -561,7 +554,7 @@ bool CIPHERKEYSFILEPEM::GetCertificatedPropertys(CIPHERCERTIFICATEX509* certific
             {
               keytype = CIPHERKEYTYPE_ECDSA_SECP192R1_PUBLIC;
             }
-          
+
           // ECDSA secp224r1	        
           if(!lastOID.Compare(NL("1.3.132.0.33"), false))	
             {
@@ -573,7 +566,7 @@ bool CIPHERKEYSFILEPEM::GetCertificatedPropertys(CIPHERCERTIFICATEX509* certific
             {
               keytype = CIPHERKEYTYPE_ECDSA_SECP256R1_PUBLIC;
             }
-          
+
           // ECDSA secp384r1	        
           if(!lastOID.Compare(NL("1.3.132.0.34"), false))
             {
@@ -640,7 +633,7 @@ bool CIPHERKEYSFILEPEM::GetCertificatedPropertys(CIPHERCERTIFICATEX509* certific
                                                                           if(cipherkey)
                                                                             {
                                                                               modulus.ImportFromBinary(event->GetData()->Get(), event->GetData()->GetSize());
-                          
+
                                                                               certificate->SetPublicCipherKey((CIPHERKEY*)cipherkey);
                                                                             } 
                                                                         }         
@@ -683,7 +676,7 @@ bool CIPHERKEYSFILEPEM::GetCertificatedPropertys(CIPHERCERTIFICATEX509* certific
                                                                       {
                                                                         cipherkey->SetType(keytype);
                                                                         cipherkey->Set((*event->GetData()));
-                                                                        
+
                                                                         certificate->SetPublicCipherKey((CIPHERKEY*)cipherkey);
                                                                         certificate->SetPublicCipherKeyValid(true);
 
@@ -696,13 +689,13 @@ bool CIPHERKEYSFILEPEM::GetCertificatedPropertys(CIPHERCERTIFICATEX509* certific
 
                                                     default   : break;
             }                                                
-                      
+
           // ---------------------------------------------------------------------------------  
           // Hash 
-  
+
           HASH*           hash     = NULL;
           static HASHTYPE hashtype = HASHTYPE_NONE;
-      
+
           // RSA SHA1
           if(!lastOID.Compare(NL("1.2.840.113549.1.1.5"), false))
             {
@@ -763,27 +756,27 @@ bool CIPHERKEYSFILEPEM::GetCertificatedPropertys(CIPHERCERTIFICATEX509* certific
                 {
                   certificate->GetHashData()->Set(event->GetData()->Get(), event->GetData()->GetSize());
                   certificate->SetHash(hash);
-                  
+
 
                   ismanaged = true; 
                 }
             }
 
           // ---------------------------------------------------------------------------------  
-          
+
           if(!lastOID.Compare(NL("2.5.29.19"), false))
             {        
               if(event->GetTagType() == XBER_TAGTYPE_BOOLEAN)
                 {                 
                   certificate->SetPublicCipherKeyBasicConstraints((bool)event->GetValue());
                 }
-               
+
               ismanaged = true; 
             }  
 
 
           // ---------------------------------------------------------------------------------  
-          
+
           if(!lastOID.Compare(NL("2.5.29.14"), false))
             {      
               static bool secondround = false;  
@@ -798,26 +791,26 @@ bool CIPHERKEYSFILEPEM::GetCertificatedPropertys(CIPHERCERTIFICATEX509* certific
                   if(event->GetTagType() == XBER_TAGTYPE_OCTET_STRING && secondround)
                     {                                                      
                       XSTRING valuestr = (*value);
-     
+
                       certificate->GetPublicCipherKeyID()->Set(valuestr.Get());     
-                                  
+
                       secondround = false;         
-        
+
                       ismanaged = true; 
                     }
                 }
-                                              
+
             }   
- 
+
           // ---------------------------------------------------------------------------------  
-          
+
           if(!lastOID.Compare(NL("2.5.29.15"), false))
             {        
               if(event->GetTagType() == XBER_TAGTYPE_BOOLEAN)
                 {                 
                   certificate->SetPublicCipherKeyUsage((bool)event->GetValue());
                 }
-               
+
               ismanaged = true; 
             }   
 
@@ -853,14 +846,14 @@ void CIPHERKEYSFILEPEM::HandleEvent_XBER(XBER_XEVENT* event)
     {
       return;
     }
-    
+
   switch(event->GetEventType())
     {
       case XBERXEVENT_TYPE_DECODE_START   : //XTRACE_PRINTCOLOR(XTRACE_COLOR_BLUE, NL("[Cipher Keys File PEM] Start"));                                            
                                             break;
 
       case XBERXEVENT_TYPE_DECODE_DATA    : { bool  ismanaged = false;
-                                                                                                                                            
+
                                               if(decodeobjtype == CIPHERKEYSFILETYPE_CERTIFICATEX509)
                                                 {
                                                   CIPHERCERTIFICATEX509* certificate = (CIPHERCERTIFICATEX509*)decodeobj;
@@ -870,7 +863,7 @@ void CIPHERKEYSFILEPEM::HandleEvent_XBER(XBER_XEVENT* event)
                                                     }
                                                 } 
 
-                                              
+
                                               XSTRING levelsstr;
 
                                               levelsstr = event->GetLevelsString()->Get();                                              
@@ -928,8 +921,4 @@ void CIPHERKEYSFILEPEM::Clean()
   decodeobjtype = CIPHERKEYTYPE_UNKNOWN;
   ndecodeobj    = 0;
 }
-
-
-
-
 

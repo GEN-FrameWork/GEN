@@ -1,13 +1,13 @@
 /**-------------------------------------------------------------------------------------------------------------------
-*
+* 
 * @file       DIOSTM32GPIO.cpp
-*
+* 
 * @class      DIOSTM32GPIO
 * @brief      Data Input/Output STM32 General Port Input/Ouput (GPIO)
 * @ingroup    PLATFORM_STM32
-*
+* 
 * @copyright  EndoraSoft. All rights reserved.
-*
+* 
 * @cond
 * Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
@@ -23,7 +23,7 @@
 * TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 * SOFTWARE.
 * @endcond
-*
+* 
 * --------------------------------------------------------------------------------------------------------------------*/
 
 /*---- PRECOMPILATION CONTROL ----------------------------------------------------------------------------------------*/
@@ -45,7 +45,6 @@
 /*---- CLASS MEMBERS -------------------------------------------------------------------------------------------------*/
 
 
-
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         DIOSTM32GPIO::DIOSTM32GPIO(): DIOGPIO()
@@ -57,7 +56,6 @@ DIOSTM32GPIO::DIOSTM32GPIO(): DIOGPIO()
 {
   Clean();
 }
-
 
 
 /**-------------------------------------------------------------------------------------------------------------------
@@ -106,12 +104,12 @@ bool DIOSTM32GPIO::SetMode(DIOGPIO_ENTRY* entry, XWORD mode)
   if(!entry) return false;
 
   entry->SetMode(mode);  
-  
+
   GPIO_InitTypeDef  GPIO_initstruct = {0}; 
   GPIO_TypeDef*     GPIOgroup       = NULL;
- 
+
   GPIO_initstruct.Pin  = entry->GetPin();
-  
+
   switch(entry->GetGroup())
     {
       case DIOGPIO_PINSGROUP_NONE : break;
@@ -126,7 +124,7 @@ bool DIOSTM32GPIO::SetMode(DIOGPIO_ENTRY* entry, XWORD mode)
       case DIOGPIO_PINSGROUP_F    : break;
       #endif                
     }
-  
+
   if((mode & DIOGPIO_MODE_INTERRUPT) == DIOGPIO_MODE_INTERRUPT)
     {                    
       GPIO_initstruct.Mode = GPIO_MODE_IT_RISING_FALLING;
@@ -137,19 +135,19 @@ bool DIOSTM32GPIO::SetMode(DIOGPIO_ENTRY* entry, XWORD mode)
       GPIO_initstruct.Mode       = GPIO_MODE_INPUT;      
       if((mode & DIOGPIO_MODE_INPUT)  == DIOGPIO_MODE_INPUT)   GPIO_initstruct.Mode = GPIO_MODE_INPUT;
       if((mode & DIOGPIO_MODE_OUTPUT) == DIOGPIO_MODE_OUTPUT)  GPIO_initstruct.Mode = GPIO_MODE_OUTPUT_PP;
-      
+
       switch(entry->GetPullMode())
         {
           case DIOGPIO_PULLMODE_OFF   : GPIO_initstruct.Pull = GPIO_NOPULL;    break;
           case DIOGPIO_PULLMODE_UP    : GPIO_initstruct.Pull = GPIO_PULLUP;    break;
           case DIOGPIO_PULLMODE_DOWN  : GPIO_initstruct.Pull = GPIO_PULLDOWN;  break;    
         }   
-      
+
       GPIO_initstruct.Speed      = GPIO_SPEED_FREQ_LOW;  
     }
-    
+
   HAL_GPIO_Init(GPIOgroup, &GPIO_initstruct);
-  
+
   if((mode & DIOGPIO_MODE_INTERRUPT) == DIOGPIO_MODE_INTERRUPT)
     {
       // EXTI interrupt init
@@ -175,7 +173,7 @@ bool DIOSTM32GPIO::SetMode(DIOGPIO_ENTRY* entry, XWORD mode)
 bool DIOSTM32GPIO::GetValue(DIOGPIO_ENTRY* entry)
 {   
   if(!entry) return false;
-  
+
   GPIO_TypeDef* GPIOgroup = NULL;
 
   switch(entry->GetGroup())
@@ -195,7 +193,7 @@ bool DIOSTM32GPIO::GetValue(DIOGPIO_ENTRY* entry)
 
   GPIO_PinState state = HAL_GPIO_ReadPin(GPIOgroup, entry->GetPin());
   if(state == GPIO_PIN_RESET) return false;
-  
+
   return true;
 }
 
@@ -215,7 +213,7 @@ bool DIOSTM32GPIO::GetValue(DIOGPIO_ENTRY* entry)
 bool DIOSTM32GPIO::SetValue(DIOGPIO_ENTRY* entry, bool value)
 {
   if(!entry) return false;
-  
+
   GPIO_TypeDef* GPIOgroup = NULL;
 
   switch(entry->GetGroup())
@@ -234,7 +232,7 @@ bool DIOSTM32GPIO::SetValue(DIOGPIO_ENTRY* entry, bool value)
     }
 
   HAL_GPIO_WritePin(GPIOgroup, entry->GetPin(), value?GPIO_PIN_SET:GPIO_PIN_RESET);
-  
+
   return false;
 }
 

@@ -13,10 +13,10 @@
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
 * the rights to use, copy, modify, merge, publish, distribute, sublicense, and/ or sell copies of the Software,
 * and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
-* 
+*
 * The above copyright notice and this permission notice shall be included in all copies or substantial portions of
 * the Software.
-* 
+*
 * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO
 * THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.IN NO EVENT SHALL THE
 * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
@@ -38,7 +38,6 @@
 
 #include "CipherKey.h"
 #include "Hash.h"
-
 
 
 /*---- DEFINES & ENUMS  ----------------------------------------------------------------------------------------------*/
@@ -143,7 +142,7 @@ class CIPHERCERTIFICATEX509
     XDATETIME*                              GetDateNotAfter                         ();
 
     bool                                    IsSelfSigned                            ();
-  
+
     CIPHERCERTIFICATEX509_ID*               GetSubjectID                            ();
 
     bool                                    IsPublicCipherKeyUsage                  ();
@@ -166,8 +165,6 @@ class CIPHERCERTIFICATEX509
 
     bool                                    Decode                                  (XBUFFER& certificate);
 
-    // Build a minimal v3 self-signed certificate (CN only, no extensions) for ML-DSA-44/65/87.
-    // Used by TLS tests and by applications that mint local ML-DSA leaves without an external CA tool.
     bool                                    EncodeSelfSigned                        (CIPHERKEY* privatekey, CIPHERKEY* publickey, XCHAR* commonname, XBUFFER& certificate);
 
     XBUFFER*                                GetCertificateData                      ();
@@ -214,9 +211,9 @@ class CIPHERCERTIFICATEX509
     bool                                    ConvertDateTime                         (XCHAR* datestr, XDATETIME* datetime);
 
     bool                                    XTraceCertificatedPropertys             ();
-    
+
   private:
-  
+
     static bool CIPHERCERTIFICATEX509_DER_OIDCompare(CIPHERCERTIFICATEX509_DERITEM& item, const XBYTE* OID, XDWORD OIDsize);
     static bool CIPHERCERTIFICATEX509_DER_OIDToString(CIPHERCERTIFICATEX509_DERITEM& item, XSTRING& OID);
     static bool CIPHERCERTIFICATEX509_DER_Algorithm(CIPHERCERTIFICATEX509_DERITEM& item, XSTRING& OID, CIPHERCERTIFICATEX509_DERITEM* algorithmparameters = NULL);
@@ -252,12 +249,12 @@ class CIPHERCERTIFICATEX509
     XDWORD                                  publickeyRSASSAPSSsaltsize;
 
     CIPHERCERTIFICATEX509_ID                issuerID;
-    
+
     XDATETIME                               datenotbefore;
     XDATETIME                               datenotafter;
 
     CIPHERCERTIFICATEX509_ID                subjectID;
- 
+
     bool                                    publiccipherkeyusaged;
     bool                                    publiccipherkeybasicconstraints;
     bool                                    publiccipherkeyvalid;
@@ -309,8 +306,6 @@ class CIPHERCERTIFICATEX509
     bool                                    hasocspurl;
     XSTRING                                 ocspurl;
 };
-
-
 
 
 /*---- INLINE FUNCTIONS + PROTOTYPES ---------------------------------------------------------------------------------*/

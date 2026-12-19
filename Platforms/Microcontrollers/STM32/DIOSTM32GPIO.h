@@ -1,13 +1,13 @@
 /**-------------------------------------------------------------------------------------------------------------------
-*
+* 
 * @file       DIOSTM32GPIO.h
-*
+* 
 * @class      DIOSTM32GPIO
 * @brief      Data Input/Output STM32 General Port Input/Ouput (GPIO)
 * @ingroup    PLATFORM_STM32
-*
+* 
 * @copyright  EndoraSoft. All rights reserved.
-*
+* 
 * @cond
 * Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
@@ -23,7 +23,7 @@
 * TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 * SOFTWARE.
 * @endcond
-*
+* 
 * --------------------------------------------------------------------------------------------------------------------*/
 
 #pragma once
@@ -44,7 +44,7 @@ class DIOSTM32GPIO : public DIOGPIO
     virtual                  ~DIOSTM32GPIO        ();
 
     bool                      Ini                 ();    
-    
+
     bool                      SetMode             (DIOGPIO_ENTRY* entry, XWORD mode);  
 
     bool                      GetValue            (DIOGPIO_ENTRY* entry);
@@ -59,5 +59,4 @@ class DIOSTM32GPIO : public DIOGPIO
 };
 
 /*---- INLINE FUNCTIONS + PROTOTYPES ---------------------------------------------------------------------------------*/
-
 

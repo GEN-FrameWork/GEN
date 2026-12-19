@@ -1,13 +1,13 @@
 /**-------------------------------------------------------------------------------------------------------------------
-*
+* 
 * @file       DIOSTM32LedNeoPixelWS2812B.cpp
-*
+* 
 * @class      DIOSTM32LEDNEOPIXELWS2812B
 * @brief      Data Input/Output STM32 Led Neopixel WS2812B
 * @ingroup    PLATFORM_STM32
-*
+* 
 * @copyright  EndoraSoft. All rights reserved.
-*
+* 
 * @cond
 * Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
@@ -23,7 +23,7 @@
 * TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 * SOFTWARE.
 * @endcond
-*
+* 
 * --------------------------------------------------------------------------------------------------------------------*/
 
 /*---- PRECOMPILATION CONTROL ----------------------------------------------------------------------------------------*/
@@ -46,7 +46,6 @@
 /*---- GENERAL VARIABLE ----------------------------------------------------------------------------------------------*/
 
 /*---- CLASS MEMBERS -------------------------------------------------------------------------------------------------*/
-
 
 
 /**-------------------------------------------------------------------------------------------------------------------
@@ -89,7 +88,7 @@ bool DIOSTM32LEDNEOPIXELWS2812B::Send()
 {   
 	DIOGPIO_ENTRY* entry = GEN_DIOGPIO.GPIOEntry_GetByID(GPIOentryID);
   if(!entry) return false;
-  
+
   GPIO_TypeDef* stm32_group = NULL;  
   switch(entry->GetGroup())
     {     
@@ -105,40 +104,40 @@ bool DIOSTM32LEDNEOPIXELWS2812B::Send()
       case DIOGPIO_PINSGROUP_F    : break;
       #endif
     }  
-  
+
   if(!stm32_group) return false; 
 
   XWORD stm32_pin = (XWORD)entry->GetPin();
   if(!stm32_pin)  return false;
-    
+
   XBYTE* RGB  = databuffer.Get();
   if(!RGB)  return false ;  
-  
-  
+
+
   static XBYTE 	c = 0;
 	static XBYTE 	d = 0; 
 	static XBYTE 	data;	
 
 	__disable_irq();	
-	
+
 	stm32_group->BRR  = stm32_pin;			
-	
+
   bool bit  = false;
 	d         = 0;
 	c         = 0;
-	
+
 	while(d<(3*nled))
 		{
 			data = RGB[d];
-      			
+
 			while(c<8)
 				{	
           bit = (data&0x80)?true:false;    
-          
+
 					if(bit) 
 					  {	
 							stm32_group->BSRR = stm32_pin;	
-              
+
 							__asm("nop");		
 							__asm("nop");																
 							__asm("nop");		
@@ -153,56 +152,52 @@ bool DIOSTM32LEDNEOPIXELWS2812B::Send()
 							__asm("nop");		
 							__asm("nop");																							
 							__asm("nop");			
-              /*
-							__asm("nop");		
-							__asm("nop");																
-							__asm("nop");		
-							__asm("nop");																
-							__asm("nop");		
-							__asm("nop");																							
-							__asm("nop");							
-							__asm("nop");		
-							__asm("nop");																
-							__asm("nop");		
-							__asm("nop");																
-							__asm("nop");		
-							__asm("nop");																							
-							__asm("nop");              
-              */
+              // __asm("nop");
+              // __asm("nop");
+              // __asm("nop");
+              // __asm("nop");
+              // __asm("nop");
+              // __asm("nop");
+              // __asm("nop");
+              // __asm("nop");
+              // __asm("nop");
+              // __asm("nop");
+              // __asm("nop");
+              // __asm("nop");
+              // __asm("nop");
+              // __asm("nop");
 						}
 					 else
 						{							
 							stm32_group->BSRR  = stm32_pin;	  
-              
+
 							__asm("nop");		
 							__asm("nop");																
 							__asm("nop");		
 							__asm("nop");			
-              /*
-							__asm("nop");		
-							__asm("nop");																
-							__asm("nop");		
-							__asm("nop");		              
-              */
+              // __asm("nop");
+              // __asm("nop");
+              // __asm("nop");
+              // __asm("nop");
 						}	
-						
-					
+
+
           stm32_group->BRR  = stm32_pin;	 
-          
-						                   	
+
+
 					data <<= 1;								
 					c++;	          
 				}
-			
+
 			c = 0;
 			d++;
 		}
-	
+
 	stm32_group->BRR  = stm32_pin;
 
 	__enable_irq();		
- 
-  
+
+
   return false;
 }
 
@@ -217,5 +212,5 @@ bool DIOSTM32LEDNEOPIXELWS2812B::Send()
 * --------------------------------------------------------------------------------------------------------------------*/
 void DIOSTM32LEDNEOPIXELWS2812B::Clean()
 {
-  
+
 }

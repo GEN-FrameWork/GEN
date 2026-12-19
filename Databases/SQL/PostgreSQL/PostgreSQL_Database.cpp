@@ -13,10 +13,10 @@
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
 * the rights to use, copy, modify, merge, publish, distribute, sublicense, and/ or sell copies of the Software,
 * and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
-* 
+*
 * The above copyright notice and this permission notice shall be included in all copies or substantial portions of
 * the Software.
-* 
+*
 * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO
 * THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.IN NO EVENT SHALL THE
 * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
@@ -29,7 +29,6 @@
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
 #include "GEN_Defines.h"
-
 
 
 #if defined(DB_SQL_ACTIVE) && defined(DB_POSTGRESQL_ACTIVE)
@@ -45,16 +44,12 @@
 #include "PostgreSQL_Query.h"
 
 
-
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
 #include "GEN_Control.h"
 
 
-
-
 /*---- GENERAL VARIABLE ----------------------------------------------------------------------------------------------*/
-
 
 
 /*---- CLASS MEMBERS -------------------------------------------------------------------------------------------------*/
@@ -228,7 +223,7 @@ bool POSTGRESQL_DATABASE::Savepoint(XCHAR* savepoint)
   savepointstring.Format(NL("SAVEPOINT %s"), savepoint);
 
   XBUFFER oem;
-  
+
   savepointstring.ConvertToASCII(oem); 
   PGresult* res = PQexec(conn, oem.GetPtrChar());
   if(PQresultStatus(res) != PGRES_COMMAND_OK)
@@ -264,7 +259,7 @@ bool POSTGRESQL_DATABASE::ReleaseSavepoint(XCHAR* savepoint)
   savepointstring.Format(NL("RELEASE %s"), savepoint);
 
   XBUFFER oem;
-  
+
   savepointstring.ConvertToASCII(oem);  
   PGresult* res = PQexec(conn, oem.GetPtrChar());
 
@@ -524,8 +519,6 @@ void POSTGRESQL_DATABASE::Clean()
   type        = DB_SQL_DATABASE_FLAGS_NONE;
   connection  = NULL;
 }
-
-
 
 
 #endif

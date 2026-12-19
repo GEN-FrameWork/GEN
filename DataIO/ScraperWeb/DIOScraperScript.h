@@ -1,6 +1,7 @@
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @file       DIOScraperScript.h
+* 
 * @class      DIOSCRAPERSCRIPT
 * @brief      Runs a scraper script and exchanges typed arg/result maps with SCRIPT_LIB_SCRAPER
 * @ingroup    DATAIO
@@ -12,10 +13,10 @@
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
 * the rights to use, copy, modify, merge, publish, distribute, sublicense, and/ or sell copies of the Software,
 * and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
-* 
+*
 * The above copyright notice and this permission notice shall be included in all copies or substantial portions of
 * the Software.
-* 
+*
 * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO
 * THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.IN NO EVENT SHALL THE
 * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
@@ -34,11 +35,9 @@
 #include "XPath.h"
 
 
-
 /*---- DEFINES & ENUMS  ----------------------------------------------------------------------------------------------*/
 
 #define DIOSCRAPERSCRIPT_DEFAULT_TIMEOUT   10
-
 
 
 /*---- CLASS ---------------------------------------------------------------------------------------------------------*/
@@ -64,14 +63,8 @@ class DIOSCRAPERSCRIPT
     bool                            GetResult                     (XCHAR* name, XSTRING& value);
     bool                            HaveResult                    (XCHAR* name);
 
-    /**
-     * @brief Resolve script under scripts root (e.g. scrapers/publicip.g) and run it.
-     */
     bool                            Run                           (XCHAR* relativescriptpath);
 
-    /**
-     * @brief Run an absolute/resolved script path.
-     */
     bool                            RunPath                       (XPATH& scriptpath);
 
   private:
@@ -82,8 +75,6 @@ class DIOSCRAPERSCRIPT
     XMAP<XSTRING*, XSTRING*>        args;
     XMAP<XSTRING*, XSTRING*>        results;
 };
-
-
 
 
 /*---- INLINE FUNCTIONS + PROTOTYPES ---------------------------------------------------------------------------------*/

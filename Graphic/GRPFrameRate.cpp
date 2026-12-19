@@ -13,10 +13,10 @@
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
 * the rights to use, copy, modify, merge, publish, distribute, sublicense, and/ or sell copies of the Software,
 * and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
-* 
+*
 * The above copyright notice and this permission notice shall be included in all copies or substantial portions of
 * the Software.
-* 
+*
 * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO
 * THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.IN NO EVENT SHALL THE
 * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
@@ -29,7 +29,6 @@
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
 #include "GEN_Defines.h"
-
 
 
 /*---- INCLUDES ------------------------------------------------------------------------------------------------------*/
@@ -64,7 +63,7 @@ GRPFRAMERATE::GRPFRAMERATE()
   Clean(); 
 
   xtimertotal=GEN_XFACTORY.CreateTimer();
-    
+
   thread_framerate = CREATEXTHREAD((XTHREADGROUPID)(XTHREADGROUPID_GRPFRAMERATE), NL("GRPFRAMERATE::GRPFRAMERATE"), ThreadRunFunction_Framerate, this);    
   if(!thread_framerate)  return;
 
@@ -152,7 +151,7 @@ void GRPFRAMERATE::Reset()
 
   nframes           = 0; 
   ngets             = 0;
-  
+
   actual_framerate  = 0.0f;
 }
 
@@ -192,10 +191,10 @@ void GRPFRAMERATE::ThreadRunFunction_Framerate(void* param)
   if(msec < 1000)  return;
 
   grpframerate->actual_framerate = (float)grpframerate->nframes;
-      
+
   grpframerate->xtimertotal->Reset();
   grpframerate->nframes = 0;
-  
+
 }
 
 
@@ -213,9 +212,7 @@ void GRPFRAMERATE::Clean()
   nframes           = 0;
 
   ngets             = 0;
-  
+
   actual_framerate  = 0.0f;  
 }
-
-
 

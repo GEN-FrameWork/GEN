@@ -13,10 +13,10 @@
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
 * the rights to use, copy, modify, merge, publish, distribute, sublicense, and/ or sell copies of the Software,
 * and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
-* 
+*
 * The above copyright notice and this permission notice shall be included in all copies or substantial portions of
 * the Software.
-* 
+*
 * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO
 * THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.IN NO EVENT SHALL THE
 * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
@@ -33,17 +33,16 @@
 #include "Hash.h"
 
 
-
 /*---- DEFINES & ENUMS  ----------------------------------------------------------------------------------------------*/
 
 #define HASHWHIRLPOOL_DIGESTBYTES             64
-#define HASHWHIRLPOOL_DIGESTBITS              (8*HASHWHIRLPOOL_DIGESTBYTES) /* 512 */
+#define HASHWHIRLPOOL_DIGESTBITS              (8*HASHWHIRLPOOL_DIGESTBYTES) // 512
 
 #define HASHWHIRLPOOL_WBLOCKBYTES             64
-#define HASHWHIRLPOOL_WBLOCKBITS              (8*HASHWHIRLPOOL_WBLOCKBYTES) /* 512 */
+#define HASHWHIRLPOOL_WBLOCKBITS              (8*HASHWHIRLPOOL_WBLOCKBYTES) // 512
 
 #define HASHWHIRLPOOL_LENGTHBYTES             32
-#define HASHWHIRLPOOL_LENGTHBITS              (8*HASHWHIRLPOOL_LENGTHBYTES) /* 256 */
+#define HASHWHIRLPOOL_LENGTHBITS              (8*HASHWHIRLPOOL_LENGTHBYTES) // 256
 
 #define HASHWHIRLPOOL_ROUNDS                  10
 
@@ -81,7 +80,7 @@ class HASHWHIRLPOOL : public HASH
     static XQWORD       C6[256];
     static XQWORD       C7[256];
     static XQWORD       rc[HASHWHIRLPOOL_ROUNDS + 1];
-  
+
     void                ProcessBuffer         (WHIRLPOOL* structpointer);
 
     void                Ini                   (WHIRLPOOL* structpointer);
@@ -92,10 +91,5 @@ class HASHWHIRLPOOL : public HASH
 };
 
 
-
 /*---- INLINE FUNCTIONS + PROTOTYPES ---------------------------------------------------------------------------------*/
-
-
-
-
 

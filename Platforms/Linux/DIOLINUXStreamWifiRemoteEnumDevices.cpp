@@ -13,10 +13,10 @@
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
 * the rights to use, copy, modify, merge, publish, distribute, sublicense, and/ or sell copies of the Software,
 * and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
-* 
+*
 * The above copyright notice and this permission notice shall be included in all copies or substantial portions of
 * the Software.
-* 
+*
 * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO
 * THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.IN NO EVENT SHALL THE
 * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
@@ -29,7 +29,6 @@
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
 #include "GEN_Defines.h"
-
 
 
 #if defined(DIO_ACTIVE) && defined(DIO_STREAMTWIFI_ACTIVE)
@@ -60,16 +59,12 @@
 #include "DIOStreamDeviceWifi.h"
 
 
-
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
 #include "GEN_Control.h"
 
 
-
-
 /*---- GENERAL VARIABLE ----------------------------------------------------------------------------------------------*/
-
 
 
 /*---- CLASS MEMBERS -------------------------------------------------------------------------------------------------*/
@@ -250,17 +245,17 @@ void DIOLINUXSTREAMWIFIREMOTEENUMDEVICES::ThreadEnumDevices(void* param)
                                                                 memset(&head, 0, sizeof(wireless_scan_head));
                                                                 memset(&range, 0, sizeof(iwrange));
 
-                                                                /* Open socket to kernel */
+                                                                // Open socket to kernel
                                                                 sock = iw_sockets_open();
                                                                 if(sock==-1) break;
 
-                                                                /* Get some metadata to use for scanning */
+                                                                // Get some metadata to use for scanning
                                                                 if (iw_get_range_info(sock, "wlan0", &range)<0) break;
 
-                                                                /* Perform the scan */
+                                                                // Perform the scan
                                                                 if(iw_scan(sock, (char*)"wlan0", range.we_version_compiled, &head)<0) break;
 
-                                                                /* Traverse the results */
+                                                                // Traverse the results
                                                                 result = head.result;
                                                                 while (NULL != result)
                                                                   {
@@ -303,9 +298,5 @@ void DIOLINUXSTREAMWIFIREMOTEENUMDEVICES::Clean()
 }
 
 
-
-
 #endif
-
-
 

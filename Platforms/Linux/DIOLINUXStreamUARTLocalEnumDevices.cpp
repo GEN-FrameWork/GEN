@@ -13,10 +13,10 @@
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
 * the rights to use, copy, modify, merge, publish, distribute, sublicense, and/ or sell copies of the Software,
 * and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
-* 
+*
 * The above copyright notice and this permission notice shall be included in all copies or substantial portions of
 * the Software.
-* 
+*
 * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO
 * THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.IN NO EVENT SHALL THE
 * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
@@ -29,7 +29,6 @@
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
 #include "GEN_Defines.h"
-
 
 
 #if defined(DIO_ACTIVE) && defined(DIO_STREAMUART_ACTIVE)
@@ -56,16 +55,12 @@
 #include "DIOStreamDevice.h"
 
 
-
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
 #include "GEN_Control.h"
 
 
-
-
 /*---- GENERAL VARIABLE ----------------------------------------------------------------------------------------------*/
-
 
 
 /*---- CLASS MEMBERS -------------------------------------------------------------------------------------------------*/
@@ -118,7 +113,7 @@ bool DIOLINUXSTREAMUARTLOCALENUMDEVICES::Search()
   sysdir = NL("/sys/class/tty/");
 
   XBUFFER charstr;
-  
+
   sysdir.ConvertToASCII(charstr);
   ndevices = scandir(charstr.GetPtrChar(), &namelist, NULL, NULL);  
   if(ndevices >= 0)
@@ -136,9 +131,9 @@ bool DIOLINUXSTREAMUARTLOCALENUMDEVICES::Search()
               devicedir += NL("/device");
 
               XBUFFER charstr;
-              
+
               devicedir.ConvertToASCII(charstr);
-                            
+
               bool result = (lstat(charstr.GetPtrChar(), &st)==0) && (S_ISLNK(st.st_mode));                          
               if(result)
                 {
@@ -149,7 +144,7 @@ bool DIOLINUXSTREAMUARTLOCALENUMDEVICES::Search()
                   devicedir += NL("/driver");
 
                   XBUFFER charstr;
-                  
+
                   devicedir.ConvertToASCII(charstr);                                   
                   result = (readlink(charstr.GetPtrChar(), buffer, sizeof(buffer)) > 0);                  
                   if(result)
@@ -177,7 +172,7 @@ bool DIOLINUXSTREAMUARTLOCALENUMDEVICES::Search()
                            struct serial_struct serinfo;
 
                            XBUFFER charstr;
-                           
+
                            devicepath.ConvertToASCII(charstr);                           
                            int fd = open(charstr.GetPtrChar(), O_RDWR | O_NONBLOCK | O_NOCTTY);                           
                            if(fd >= 0)
@@ -231,25 +226,17 @@ bool DIOLINUXSTREAMUARTLOCALENUMDEVICES::Search()
 * --------------------------------------------------------------------------------------------------------------------*/
 bool DIOLINUXSTREAMUARTLOCALENUMDEVICES::IsDeviceAvailable(XCHAR* resource)
 {
-  /*
-  XSTRING strdevice;
-
-  strdevice = resource;
-
-  HANDLE hcomt = CreateFile(strdevice.Get(),
-                            GENERIC_READ|GENERIC_WRITE,
-                            0,0,
-                            OPEN_EXISTING,
-                            0,0);
-
-  if(hcomt==INVALID_HANDLE_VALUE) return false;
-
-  CloseHandle(hcomt);
-  */
+  // XSTRING strdevice;
+  // strdevice = resource;
+  // HANDLE hcomt = CreateFile(strdevice.Get(),
+  // GENERIC_READ|GENERIC_WRITE,
+  // 0,0,
+  // OPEN_EXISTING,
+  // 0,0);
+  // if(hcomt==INVALID_HANDLE_VALUE) return false;
+  // CloseHandle(hcomt);
   return true;
 }
-
-
 
 
 #endif

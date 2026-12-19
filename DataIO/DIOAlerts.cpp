@@ -13,10 +13,10 @@
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
 * the rights to use, copy, modify, merge, publish, distribute, sublicense, and/ or sell copies of the Software,
 * and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
-* 
+*
 * The above copyright notice and this permission notice shall be included in all copies or substantial portions of
 * the Software.
-* 
+*
 * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO
 * THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.IN NO EVENT SHALL THE
 * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
@@ -29,7 +29,6 @@
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
 #include "GEN_Defines.h"
-
 
 
 #ifdef DIO_ALERTS_ACTIVE
@@ -57,12 +56,9 @@
 #include "DIOWebClient.h"
 
 
-
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
 #include "GEN_Control.h"
-
-
 
 
 /*---- GENERAL VARIABLE ----------------------------------------------------------------------------------------------*/
@@ -70,10 +66,7 @@
 DIOALERTS* DIOALERTS::instance = NULL;
 
 
-
 /*---- CLASS MEMBERS -------------------------------------------------------------------------------------------------*/
-
-
 
 
 /**-------------------------------------------------------------------------------------------------------------------
@@ -89,7 +82,7 @@ DIOALERT_CONDITION::DIOALERT_CONDITION()
 
   lasttimersend=GEN_XFACTORY.CreateTimer();
 }
-          
+
 
 /**-------------------------------------------------------------------------------------------------------------------
 * 
@@ -165,7 +158,7 @@ void DIOALERT_CONDITION::SetEveryNumberOfTimes(int everynumberoftimes)
 {
   this->everynumberoftimes = everynumberoftimes;
 }
-    
+
 
 /**-------------------------------------------------------------------------------------------------------------------
 * 
@@ -180,7 +173,7 @@ XTIMER* DIOALERT_CONDITION::GetLastTimerSend()
 {
   return lasttimersend;
 }
-    
+
 
 /**-------------------------------------------------------------------------------------------------------------------
 * 
@@ -271,7 +264,7 @@ void DIOALERT_CONDITION::Clean()
 DIOALERT::DIOALERT()
 {
   Clean();
-  
+
   xdatetime=GEN_XFACTORY.CreateDateTime();
 }
 
@@ -287,7 +280,7 @@ DIOALERT::DIOALERT()
 DIOALERT::~DIOALERT()
 {
   if(xdatetime) GEN_XFACTORY.DeleteDateTime(xdatetime);
-  
+
   Clean();
 }
 
@@ -439,7 +432,7 @@ XDWORD DIOALERT::CalculateID(bool withdatetime)
   IDstring += levelstring;
 
   XBUFFER charstr;
-  
+
   IDstring.ConvertToASCII(charstr);         
   status = hashcrc32->Do(charstr.Get(), IDstring.GetSize());
 
@@ -1179,7 +1172,7 @@ bool DIOALERTS::IsValidConditionToSend(XDWORD conditionID)
                   mustsend = false;
                 }
             }
-        
+
           if(condition->GetEveryNumberOfTimes())
             {
               if(condition->GetNTimesSended() < condition->GetEveryNumberOfTimes())   
@@ -1223,7 +1216,7 @@ int DIOALERTS::Send(DIOALERTSENDER sender, XDWORD conditionID, DIOALERT* alert)
       if((sender & DIOALERTSSENDER_SMS)  && (SMSsenderisactive))  statussend |= Sender_SMSSend(alert) ? DIOALERTSSENDER_SMS : 0;
       if((sender & DIOALERTSSENDER_WEB)  && (WEBsenderisactive))  statussend |= Sender_WEBSend(alert) ? DIOALERTSSENDER_WEB : 0;
       if((sender & DIOALERTSSENDER_UDP)  && (UDPsenderisactive))  statussend |= Sender_UDPSend(alert) ? DIOALERTSSENDER_UDP : 0;
-      
+
       issending = false;      
     }
 
@@ -1269,7 +1262,7 @@ bool DIOALERTS::AddCondition(XDWORD conditionID, int timelimitforrepeat, int eve
       condition = GEN_NEW DIOALERT_CONDITION();
       must_add  = true;
     }
-  
+
   condition->SetTimeLinitRepeat(timelimitforrepeat);
   condition->SetEveryNumberOfTimes(everynumberoftimes);
 
@@ -1594,7 +1587,7 @@ bool DIOALERTS::Sender_WEBSend(DIOALERT* alert)
   for(int c=0; c<(int)WEBrecipients.GetSize(); c++)
     {
       DIOURL    part;
-      
+
       url = WEBrecipients.Get(c)->Get();
 
       if(WEBisuseget)
@@ -1622,7 +1615,7 @@ bool DIOALERTS::Sender_WEBSend(DIOALERT* alert)
               part.EncodeUnsafeChars();    
               url.AddFormat(NL("&%s=%s"), DIOALERTS_QSPARAM_TITLE, part.Get());              
             }
-              
+
           if(!alert->GetOrigin()->IsEmpty())             
             {
               part = alert->GetOrigin()->Get();            
@@ -1636,7 +1629,7 @@ bool DIOALERTS::Sender_WEBSend(DIOALERT* alert)
               part.EncodeUnsafeChars();                  
               url.AddFormat(NL("&%s=%s"), DIOALERTS_QSPARAM_MESSAGE, part.Get());             
             }
-             
+
           status = WEBdiowebclient->Get(url.Get(), webpage);          
         }
        else
@@ -1677,10 +1670,10 @@ bool DIOALERTS::Sender_WEBSend(DIOALERT* alert)
             }                              
 
           XBUFFER postdata;
-          
+
           contents.ConvertToASCII(postdata);          
           postbuffer.Add(postdata.Get(), contents.GetSize());
-          
+
           status = WEBdiowebclient->Post(url.Get(), webpage, &postbuffer);      
         }        
     }
@@ -1803,10 +1796,6 @@ void DIOALERTS::Clean()
   UDPdiostreamcfg           = NULL;
   UDPdiostream              = NULL;
 }
-
-
-
-
 
 
 #endif

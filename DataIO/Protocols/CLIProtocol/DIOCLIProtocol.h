@@ -13,10 +13,10 @@
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
 * the rights to use, copy, modify, merge, publish, distribute, sublicense, and/ or sell copies of the Software,
 * and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
-* 
+*
 * The above copyright notice and this permission notice shall be included in all copies or substantial portions of
 * the Software.
-* 
+*
 * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO
 * THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.IN NO EVENT SHALL THE
 * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
@@ -33,7 +33,6 @@
 #include "XString.h"
 #include "XTimer.h"
 #include "XFSMachine.h"
-
 
 
 /*---- DEFINES & ENUMS  ----------------------------------------------------------------------------------------------*/
@@ -66,8 +65,6 @@ enum DIOCLIPROTOCOL_ERROR
 #define DIOCLIPROTOCOL_TIMEOUT              5  //Seconds
 
 
-
-
 /*---- CLASS ---------------------------------------------------------------------------------------------------------*/
 
 class DIOSTREAM;
@@ -77,15 +74,15 @@ class DIOCLIPROTOCOLCOMMAND
   public:
                                           DIOCLIPROTOCOLCOMMAND         ();
     virtual                              ~DIOCLIPROTOCOLCOMMAND         ();
-    
+
     XCHAR*                                GetCommand                    ();
     int                                   GetNParams                    ();
     bool                                  Set                           (XCHAR* command, int nparams);
-                                          
+
   private:
 
     void                                  Clean                         ();
-    
+
     XSTRING                               command;
     int                                   nparams;
 };
@@ -103,7 +100,7 @@ class DIOCLIPROTOCOLANSWER
   private:
 
     void                                  Clean                         ();
-    
+
     XSTRING                               originID;                                      
     XSTRING                               command;
     XSTRING                               answer;
@@ -120,10 +117,10 @@ class DIOCLIPROTOCOL
     bool                                  IsIni                         ();  
 
     void                                  ActiveCRC                     (bool activated = true);
-    
+
     virtual bool                          SendCommand                   (XCHAR* command, XSTRING* target, XSTRING* answer, int timeoutanswer, ...);
     bool                                  SendCommandArg                (XCHAR* command, XSTRING* target, XSTRING* answer, int timeoutanswer, va_list* arg);
-    
+
     virtual bool                          ReceivedCommand               (XSTRING& originID, XSTRING& command, XVECTOR<XSTRING*>& params, XSTRING& answer);    
     virtual bool                          ReceivedAnswer                (XSTRING& origin, XSTRING& command, XSTRING& answer);
 
@@ -150,12 +147,12 @@ class DIOCLIPROTOCOL
   private:
 
     void                                  Clean                         ();
-                                        
+
     DIOSTREAM*                            diostream;
 
     bool                                  isini;
     bool                                  activeCRC;
-    
+
     XTIMER*                               xtimerout;
     int                                   timeout;
 
@@ -168,12 +165,5 @@ class DIOCLIPROTOCOL
 };
 
 
-
-
 /*---- INLINE FUNCTIONS + PROTOTYPES ---------------------------------------------------------------------------------*/
-
-
-
-
-
 

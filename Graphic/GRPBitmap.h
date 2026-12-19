@@ -13,10 +13,10 @@
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
 * the rights to use, copy, modify, merge, publish, distribute, sublicense, and/ or sell copies of the Software,
 * and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
-* 
+*
 * The above copyright notice and this permission notice shall be included in all copies or substantial portions of
 * the Software.
-* 
+*
 * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO
 * THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.IN NO EVENT SHALL THE
 * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
@@ -77,13 +77,12 @@ class GRPBITMAP : public GRPPROPERTIES
     virtual bool                                          FlipVertical                    ();
     virtual bool                                          Rotate                          (float degrees);
     virtual bool                                          Scale                           (int nwidth, int nheight);
-    // Nearest-neighbor into this bitmap (already sized). Same bpp required; false = unsupported.
     virtual bool                                          ScaleCopyFrom                   (GRPBITMAP* source);
     virtual bool                                          Crop                            (GRPRECTINT& rect);
 
     bool                                                  Compare                         (GRPBITMAP* bitmap);
     bool                                                  FindSubBitmap                   (GRPBITMAP* bitmapref, int& x, int& y, XBYTE difflimitpercent = 2, XBYTE pixelmargin = 10);
-    
+
     XDWORD                                                GetHandle                       ();
     void                                                  SetHandle                       (XDWORD handle);
 
@@ -153,9 +152,6 @@ class GRPBITMAPPIXELFORMATBUFFER : public GRPBITMAP
 
                                                             COLORTYPE* color;
 
-                                                            // PutPixel (not PutBlendPixel with cover=a): a pixel transfer must
-                                                            // keep straight alpha. cover=a squares alpha in AGG and premultiplies
-                                                            // RGB, which crushes PNG soft edges after RGBA→BGRA ForceModeOfBitmap.
                                                             for(XDWORD y=0; y<(XDWORD)h; y++)
                                                               {
                                                                 for(XDWORD x=0; x<(XDWORD)w; x++)
@@ -202,9 +198,6 @@ class GRPBITMAPPIXELFORMATBUFFER : public GRPBITMAP
 
                                                             COLORTYPE* color;
 
-                                                            // Straight copy: PutBlendPixel(..., cover=a) squares alpha (AGG multiplies
-                                                            // color.a by cover) and stores premultiplied RGB. That permanently destroys
-                                                            // PNG/TGA soft AA when ForceModeOfBitmap converts RGBA→screen BGRA.
                                                             for(XDWORD y=0; y<height; y++)
                                                               {
                                                                 for(XDWORD x=0; x<width; x++)
@@ -321,7 +314,6 @@ class GRPBITMAPPIXELFORMATBUFFER : public GRPBITMAP
                                                             XBYTE*    srcbuf = source->GetBuffer();
                                                             if(src_w < 1 || src_h < 1 || !srcbuf) return false;
 
-                                                            // Match AGG attach layout: inverse → top-down; else DIB bottom-up.
                                                             const bool src_inv = source->IsBufferInverse();
                                                             const bool dst_inv = IsBufferInverse();
 
@@ -362,7 +354,6 @@ class GRPBITMAPPIXELFORMATBUFFER : public GRPBITMAP
                                                             if(nwidth < 1 || nheight < 1) return false;
                                                             if(nwidth == (int)width && nheight == (int)height) return true;
 
-                                                            // Keep buffer orientation; old path defaulted inverse=false and could flip camera RGB.
                                                             GRPBITMAPPIXELFORMATBUFFER<PIXELFORMATBUFFER, COLORTYPE>* bitmap =
                                                                 GEN_NEW GRPBITMAPPIXELFORMATBUFFER<PIXELFORMATBUFFER, COLORTYPE>(nwidth, nheight, mode, IsBufferInverse());
                                                             if(!bitmap) return false;
@@ -462,11 +453,5 @@ class GRPBITMAPPIXELFORMATBUFFER : public GRPBITMAP
 };
 
 
-
-
 /*---- INLINE FUNCTIONS + PROTOTYPES ---------------------------------------------------------------------------------*/
-
-
-
-
 

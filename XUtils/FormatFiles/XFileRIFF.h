@@ -13,10 +13,10 @@
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
 * the rights to use, copy, modify, merge, publish, distribute, sublicense, and/ or sell copies of the Software,
 * and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
-* 
+*
 * The above copyright notice and this permission notice shall be included in all copies or substantial portions of
 * the Software.
-* 
+*
 * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO
 * THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.IN NO EVENT SHALL THE
 * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
@@ -68,7 +68,7 @@ class XFILERIFF_LIST
     void                            SetPositionFileData       (XQWORD positionfiledata);
 
   private:    
-    
+
     void                            Clean                     ();
 
     XDWORD                          type;
@@ -77,10 +77,10 @@ class XFILERIFF_LIST
     XQWORD                          positionfiledata;
 
     #ifdef DEBUG_ACTIVE 
-    
+
     char                            typestr[5];
     char                            typeliststr[5];
-    
+
     #endif
 };
 
@@ -92,10 +92,10 @@ class XFILERIFF
 
     bool                            Open                      (XCHAR* xpath, bool isreadonly = true);
     bool                            Create                    (XCHAR* xpath);
-    
+
     bool                            ReadAllLists              ();
     XQWORD                          ReadNodeLists             (XFILERIFF_LIST_NODE* node);
-  
+
     XDWORD                          GetTypeFromString         (XCHAR* string);
 
     XFILERIFF_LIST*                 GetList                   (XDWORD type, XDWORD fathertypelist = 0);
@@ -106,7 +106,7 @@ class XFILERIFF
 
     bool                            GetChunkData              (XFILERIFF_LIST* chunkinfo, XBYTE* data, XDWORD& datasize);
     bool                            GetChunkData              (XFILERIFF_LIST* chunkinfo, XBUFFER& data);
-    
+
     XFILERIFF_LIST_NODE*            GetListNode               (XDWORD type, XDWORD fathertypelist = 0);
     XFILERIFF_LIST_NODE*            GetListNode               (XCHAR* typestr, XCHAR* fathertypeliststr = NULL);
 
@@ -115,13 +115,13 @@ class XFILERIFF
 
     XFILERIFF_LIST_NODE*            CreateListNode            (XDWORD type, XDWORD typelist);   
     XFILERIFF_LIST_NODE*            CreateListNode            (XCHAR* typestr, XCHAR* typeliststr);
-    
+
     XFILERIFF_LIST_NODE*            CreateChunkNode           (XDWORD type, XDWORD datasize);   
     XFILERIFF_LIST_NODE*            CreateChunkNode           (XCHAR* typestr, XDWORD datasize);
 
     bool                            UpdateFilePosition        (XFILERIFF_LIST_NODE* node);
     bool                            WriteListToFile           (XFILERIFF_LIST* list, XBYTE* data = NULL, XDWORD datasize = 0);  
-    
+
     XFILERIFF_XTREE*                GetXTreeList              ();  
     XFILE*                          GetFileBase               ();  
 
@@ -137,7 +137,7 @@ class XFILERIFF
     XFILERIFF_LIST*                 GetList                   (bool search_chunk, XFILERIFF_LIST_NODE* listnode, XDWORD type, XDWORD fathertypelist);
     XFILERIFF_LIST_NODE*            GetListNode               (bool search_chunk, XFILERIFF_LIST_NODE* listnode, XDWORD type, XDWORD fathertypelist);
 
-   
+
     void                            Clean                     ();
 
     XFILE*                          xfilebase; 
@@ -146,11 +146,5 @@ class XFILERIFF
 };
 
 
-
-
 /*---- INLINE FUNCTIONS + PROTOTYPES ---------------------------------------------------------------------------------*/
-
-
-
-
 

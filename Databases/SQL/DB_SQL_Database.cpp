@@ -13,10 +13,10 @@
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
 * the rights to use, copy, modify, merge, publish, distribute, sublicense, and/ or sell copies of the Software,
 * and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
-* 
+*
 * The above copyright notice and this permission notice shall be included in all copies or substantial portions of
 * the Software.
-* 
+*
 * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO
 * THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.IN NO EVENT SHALL THE
 * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
@@ -29,7 +29,6 @@
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
 #include "GEN_Defines.h"
-
 
 
 #ifdef DB_SQL_ACTIVE
@@ -47,16 +46,12 @@
 #include "DB_SQL_Database.h"
 
 
-
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
 #include "GEN_Control.h"
 
 
-
-
 /*---- GENERAL VARIABLE ----------------------------------------------------------------------------------------------*/
-
 
 
 /*---- CLASS MEMBERS -------------------------------------------------------------------------------------------------*/
@@ -479,20 +474,16 @@ bool DB_SQL_DATABASE::Table_IsThere(XCHAR* nametable, XCHAR* constfield, bool& i
     {
       isexist = true;
 
-      /*
-      DB_SQL_RESULT* result =  query->GetResult();
-      if(!result) return false;
-
-      result->First();
-      result->ProcessRow();
-
-      DB_SQL_ROW* row = result->GetRow();
-      if(row)
-        {
-          int found = (row->Get(0));
-          isexist = (found!=0)?true:false;
-        }
-      */
+      // DB_SQL_RESULT* result =  query->GetResult();
+      // if(!result) return false;
+      // result->First();
+      // result->ProcessRow();
+      // DB_SQL_ROW* row = result->GetRow();
+      // if(row)
+      // {
+      // int found = (row->Get(0));
+      // isexist = (found!=0)?true:false;
+      // }
 
     }
 
@@ -554,7 +545,7 @@ bool DB_SQL_DATABASE::Table_Create(XCHAR* nametable, XCHAR* fields[], int nfield
     }
 
   querystring.Add(NL(");"));
-  
+
   query->Set(querystring.Get());
 
   status = Execute(query);
@@ -750,8 +741,6 @@ void DB_SQL_DATABASE::Clean()
   status                  = DB_SQL_DATABASE_FLAGS_UNKNOWN;
   encodingtype            = DB_SQL_DATABASE_ENCODING_UNKNOWN;
 }
-
-
 
 
 #endif

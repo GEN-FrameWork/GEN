@@ -13,10 +13,10 @@
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
 * the rights to use, copy, modify, merge, publish, distribute, sublicense, and/ or sell copies of the Software,
 * and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
-* 
+*
 * The above copyright notice and this permission notice shall be included in all copies or substantial portions of
 * the Software.
-* 
+*
 * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO
 * THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.IN NO EVENT SHALL THE
 * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
@@ -31,7 +31,6 @@
 #include "GEN_Defines.h"
 
 
-
 #if defined(DB_SQL_ACTIVE) && defined(DB_MYSQL_ACTIVE)
 
 
@@ -43,16 +42,12 @@
 #include "MySQL_Query.h"
 
 
-
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
 #include "GEN_Control.h"
 
 
-
-
 /*---- GENERAL VARIABLE ----------------------------------------------------------------------------------------------*/
-
 
 
 /*---- CLASS MEMBERS -------------------------------------------------------------------------------------------------*/
@@ -224,9 +219,9 @@ bool MYSQL_DATABASE::Rollback(XCHAR* savepointname)
         {
           DB_SQL_STRING text;
           text.Format(NL("ROLLBACK TO SAVEPOINT %s"), savepointname);
-          
+
           XBUFFER rollbacktext;
-          
+
           text.ConvertToASCII(rollbacktext);
           int rc = mysql_query(conn, rollbacktext.GetPtrChar());
 
@@ -267,10 +262,10 @@ bool MYSQL_DATABASE::Savepoint(XCHAR* savepoint)
   text.Format(NL("SAVEPOINT %s"), savepoint);
 
   XBUFFER savetext;
-  
+
   text.ConvertToASCII(savetext); 
   int rc = mysql_query(conn, savetext.GetPtrChar());
-  
+
   if(rc != DB_SQL_MYSQL_OK)
     {
       Error((char*)mysql_error(conn));
@@ -301,10 +296,10 @@ bool MYSQL_DATABASE::ReleaseSavepoint(XCHAR* savepoint)
   text.Format(NL("RELEASE %s"), savepoint);
 
   XBUFFER savetext;
-  
+
   text.ConvertToASCII(savetext); 
   int rc = mysql_query(conn, savetext.GetPtrChar());
-  
+
   if(rc != DB_SQL_MYSQL_OK)
     {
       Error((char*)mysql_error(conn));
@@ -522,8 +517,6 @@ void MYSQL_DATABASE::Clean()
   connection  = NULL;
   isnull      = false;
 }
-
-
 
 
 #endif

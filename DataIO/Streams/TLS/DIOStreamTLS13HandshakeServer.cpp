@@ -1,13 +1,13 @@
 /**-------------------------------------------------------------------------------------------------------------------
-*
+* 
 * @file       DIOStreamTLS13HandshakeServer.cpp
-*
+* 
 * @class      DIOSTREAMTLS13HANDSHAKESERVER
 * @brief      Data Input/Output Stream TLS 1.3 Server Handshake class
 * @ingroup    DATAIO
-*
+* 
 * @copyright  EndoraSoft. All rights reserved.
-*
+* 
 * @cond
 * Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
@@ -23,13 +23,12 @@
 * TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 * SOFTWARE.
 * @endcond
-*
+* 
 * --------------------------------------------------------------------------------------------------------------------*/
 
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
 #include "GEN_Defines.h"
-
 
 
 /*---- INCLUDES ------------------------------------------------------------------------------------------------------*/
@@ -49,12 +48,9 @@
 #include "XFactory.h"
 
 
-
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
 #include "GEN_Control.h"
-
-
 
 
 /*---- GENERAL VARIABLE ----------------------------------------------------------------------------------------------*/
@@ -71,21 +67,6 @@ static XBYTE DIOSTREAMTLS13_HANDSHAKESERVER_HELLORETRYREQUEST_RANDOM[DIOSTREAMTL
 
 static const XWORD DIOSTREAMTLS13_HANDSHAKESERVER_EXTENSION_PADDING    = 0x0015;
 static const XWORD DIOSTREAMTLS13_HANDSHAKESERVER_EXTENSION_EARLYDATA  = 0x002A;
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 /*---- CLASS MEMBERS -------------------------------------------------------------------------------------------------*/
@@ -2682,6 +2663,7 @@ bool DIOSTREAMTLS13HANDSHAKESERVER::DIOSTREAMTLS13_HANDSHAKESERVER_ServerNameMat
   return !hostnamesuffix.Compare(patternsuffix, true);
 }
 
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         bool DIOSTREAMTLS13HANDSHAKESERVER::DIOSTREAMTLS13_HANDSHAKESERVER_SignatureSchemeOffered(XVECTOR<XWORD>& offered, XWORD scheme)
@@ -2703,6 +2685,7 @@ bool DIOSTREAMTLS13HANDSHAKESERVER::DIOSTREAMTLS13_HANDSHAKESERVER_SignatureSche
 
   return false;
 }
+
 
 /**-------------------------------------------------------------------------------------------------------------------
 * 
@@ -2746,6 +2729,7 @@ XWORD DIOSTREAMTLS13HANDSHAKESERVER::DIOSTREAMTLS13_HANDSHAKESERVER_CertificateS
 
   return 0;
 }
+
 
 /**-------------------------------------------------------------------------------------------------------------------
 * 
@@ -2796,6 +2780,7 @@ bool DIOSTREAMTLS13HANDSHAKESERVER::DIOSTREAMTLS13_HANDSHAKESERVER_CertificateCh
   return true;
 }
 
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         bool DIOSTREAMTLS13HANDSHAKESERVER::DIOSTREAMTLS13_HANDSHAKESERVER_OCSPRequest_Parse(XBUFFER* data, bool& requested)
@@ -2841,6 +2826,7 @@ bool DIOSTREAMTLS13HANDSHAKESERVER::DIOSTREAMTLS13_HANDSHAKESERVER_OCSPRequest_P
   return true;
 }
 
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         DIOSTREAMTLS_ALERT_DESCRIPTION DIOSTREAMTLS13HANDSHAKESERVER::DIOSTREAMTLS13_HANDSHAKESERVER_CertificateAlert(CIPHERCERTIFICATEX509VALIDATOR_ERROR error)
@@ -2868,6 +2854,7 @@ DIOSTREAMTLS_ALERT_DESCRIPTION DIOSTREAMTLS13HANDSHAKESERVER::DIOSTREAMTLS13_HAN
     }
 }
 
+
 bool DIOSTREAMTLS13HANDSHAKESERVER::DIOSTREAMTLS13_HANDSHAKESERVER_ExtensionIsEqual(DIOSTREAMTLS_MSG_EXTENSION* first, DIOSTREAMTLS_MSG_EXTENSION* second)
 {
   XBUFFER firstbuffer;
@@ -2884,6 +2871,8 @@ bool DIOSTREAMTLS13HANDSHAKESERVER::DIOSTREAMTLS13_HANDSHAKESERVER_ExtensionIsEq
 
   return !memcmp(firstbuffer.Get(), secondbuffer.Get(), firstbuffer.GetSize());
 }
+
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         bool DIOSTREAMTLS13HANDSHAKESERVER::DIOSTREAMTLS13_HANDSHAKESERVER_ExtensionIsEqual(DIOSTREAMTLS_MSG_EXTENSION* first, DIOSTREAMTLS_MSG_EXTENSION* second)

@@ -13,10 +13,10 @@
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
 * the rights to use, copy, modify, merge, publish, distribute, sublicense, and/ or sell copies of the Software,
 * and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
-* 
+*
 * The above copyright notice and this permission notice shall be included in all copies or substantial portions of
 * the Software.
-* 
+*
 * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO
 * THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.IN NO EVENT SHALL THE
 * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
@@ -32,7 +32,6 @@
 
 #include "XBuffer.h"
 #include "XMap.h"
-
 
 
 /*---- DEFINES & ENUMS  ----------------------------------------------------------------------------------------------*/
@@ -71,11 +70,11 @@ enum DIOMODBUS_CLIENT_FUNCTION
 #define DIOMODBUS_CLIENTMODE_SIZEANSWERFIX                     sizeanswer =    2                                     /* Size Head (Address +  Function Code  */             \
                                                                              + 2                                     /* Addres                               */             \
                                                                              + 2                                     /* Value                                */             \
-                                                                             + 2                                     /* Size CRC                             */
+                                                                             + 2 // Size CRC
 
 #define DIOMODBUS_CLIENTMODE_SIZEANSWERVAR                     sizeanswer =    3                                     /* Size Head (Address +  Function Code + Size data */  \
                                                                              + diostream->GetInXBuffer()->GetByte(2) /* Size data */                                        \
-                                                                             + 2                                     /* Size CRC */
+                                                                             + 2 // Size CRC
 
 /*---- CLASS ---------------------------------------------------------------------------------------------------------*/
 
@@ -121,10 +120,5 @@ class DIOMODBUS_CLIENT
 };
 
 
-
-
 /*---- INLINE FUNCTIONS + PROTOTYPES ---------------------------------------------------------------------------------*/
-
-
-
 

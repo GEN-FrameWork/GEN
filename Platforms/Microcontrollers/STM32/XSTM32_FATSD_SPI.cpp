@@ -5,7 +5,7 @@
 * @class      XSTM32_FATSD_SPI
 * @brief      eXtended STM32 FAT SD cards by SPI class
 * @ingroup    PLATFORM_STM32
-*
+* 
 * @copyright  EndoraSoft. All rights reserved.
 * 
 * @cond
@@ -13,10 +13,10 @@
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
 * the rights to use, copy, modify, merge, publish, distribute, sublicense, and/ or sell copies of the Software,
 * and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
-* 
+*
 * The above copyright notice and this permission notice shall be included in all copies or substantial portions of
 * the Software.
-* 
+*
 * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO
 * THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.IN NO EVENT SHALL THE
 * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
@@ -24,7 +24,7 @@
 * SOFTWARE.
 * @endcond
 * 
-* ---------------------------------------------------------------------------------------------------------------------*/
+* --------------------------------------------------------------------------------------------------------------------*/
 
 /*---- PRECOMPILATION CONTROL ----------------------------------------------------------------------------------------*/
 
@@ -40,8 +40,6 @@
 /*---- GENERAL VARIABLE ----------------------------------------------------------------------------------------------*/
 
 /*---- CLASS MEMBERS -------------------------------------------------------------------------------------------------*/
-
-
 
 
 /**-------------------------------------------------------------------------------------------------------------------
@@ -234,14 +232,14 @@ DSTATUS XSTM32_FATSD_SPI::Disk_Initialize(XBYTE drive)
 
   // SPI Chip Select 
   CS_Select();
-  
+
   type = 0;
 
   // Idle 
   if(SD_SendCmd(XSTM32_FATSD_SPI_CMD0, 0) == 1)
     {    
       timer1 = 100;
-    
+
       if(SD_SendCmd(XSTM32_FATSD_SPI_CMD8, 0x1AA) == 1)
         {
           // SDC Ver2+ 
@@ -403,7 +401,7 @@ DRESULT XSTM32_FATSD_SPI::Disk_Write(XBYTE pdrive, const XBYTE* buffer, XDWORD s
 
   if(status & STA_PROTECT)  return RES_WRPRT;
 
-  if(!(cardtype & 4))     sector *= 512; /* 지정 sector를 Byte addresultsing 단위로 변경 */
+  if(!(cardtype & 4))     sector *= 512; // 지정 sector를 Byte addresultsing 단위로 변경
 
   CS_Select();
 
@@ -416,7 +414,7 @@ DRESULT XSTM32_FATSD_SPI::Disk_Write(XBYTE pdrive, const XBYTE* buffer, XDWORD s
       if(cardtype & 2)
         {
           SD_SendCmd(XSTM32_FATSD_SPI_CMD55, 0);
-          SD_SendCmd(XSTM32_FATSD_SPI_CMD23, count); /* ACMD23 */
+          SD_SendCmd(XSTM32_FATSD_SPI_CMD23, count); // ACMD23
         }
 
       if(SD_SendCmd(XSTM32_FATSD_SPI_CMD25, sector) == 0)
@@ -639,7 +637,7 @@ XBYTE XSTM32_FATSD_SPI::SPI_ReadByte()
 bool XSTM32_FATSD_SPI::SPI_WriteByte(XBYTE data)
 {
   if(!handleSPI) return false;
-  
+
   while(HAL_SPI_GetState(handleSPI) != HAL_SPI_STATE_READY);
 
   HAL_SPI_Transmit(handleSPI, &data, 1, timeout);
@@ -701,7 +699,7 @@ void XSTM32_FATSD_SPI::SD_PowerOn()
 {
   XBYTE     cmd_arg[6];
   XDWORD    count = 0x1FFF;
-  
+
   CS_Deselect();
 
   for(int c=0; c<10; c++)
@@ -720,19 +718,19 @@ void XSTM32_FATSD_SPI::SD_PowerOn()
   cmd_arg[4] = 0;
   cmd_arg[5] = 0x95;
 
-  
+
   for(int c=0; c<6; c++)
     {
       SPI_WriteByte(cmd_arg[c]);
     }
-  
+
   while((SPI_ReadByte() != 0x01) && count)
     {
       count--;
     }
 
   CS_Deselect();
-  
+
   SPI_WriteByte(0XFF);
 
   powerflag = true;
@@ -785,7 +783,7 @@ bool XSTM32_FATSD_SPI::SD_ReadDataBlock(XBYTE* buffer, XDWORD btr)
 
   // 100ms 
   timer1 = 10;
-  
+
   do{ token = SPI_ReadByte();
 
     } while((token == 0xFF) && timer1);
@@ -795,7 +793,7 @@ bool XSTM32_FATSD_SPI::SD_ReadDataBlock(XBYTE* buffer, XDWORD btr)
 
   do{ SPI_ReadBytePtr(buffer++);
       SPI_ReadBytePtr(buffer++);
-  
+
     } while(btr -= 2);
 
   SPI_ReadByte(); // CRC
@@ -825,7 +823,7 @@ bool XSTM32_FATSD_SPI::SD_WriteDataBlock(const XBYTE* buffer, XBYTE token)
 
   // SD 
   if (SD_ReadyWait() != 0xFF) return FALSE;
-  
+
   SPI_WriteByte(token);
 
   if(token != 0xFD)
@@ -840,11 +838,11 @@ bool XSTM32_FATSD_SPI::SD_WriteDataBlock(const XBYTE* buffer, XBYTE token)
 
       SPI_ReadByte();       // CRC 
       SPI_ReadByte();
-    
+
       while(i <= 64)
         {
           resultponse = SPI_ReadByte();
-    
+
           if((resultponse & 0x1F) == 0x05) break;
 
           i++;
@@ -855,7 +853,7 @@ bool XSTM32_FATSD_SPI::SD_WriteDataBlock(const XBYTE* buffer, XBYTE token)
     }
 
   if((resultponse & 0x1F) == 0x05) return TRUE;  
-  
+
   return FALSE;
 }
 
@@ -879,7 +877,7 @@ XBYTE XSTM32_FATSD_SPI::SD_SendCmd(XBYTE cmd, XDWORD arg)
 
   // SD 
   if(SD_ReadyWait() != 0xFF) return 0xFF;
-  
+
   SPI_WriteByte(cmd); 			            // Command 
   SPI_WriteByte((XBYTE) (arg >> 24)); 	// Argument[31..24] 
   SPI_WriteByte((XBYTE) (arg >> 16)); 	// Argument[23..16] 
@@ -896,7 +894,7 @@ XBYTE XSTM32_FATSD_SPI::SD_SendCmd(XBYTE cmd, XDWORD arg)
 
   // CMD12 Stop Reading 
   if (cmd == XSTM32_FATSD_SPI_CMD12) SPI_ReadByte();
-  
+
   XBYTE n = 10;
   do{
       resultult = SPI_ReadByte();

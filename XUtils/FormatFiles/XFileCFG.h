@@ -13,10 +13,10 @@
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
 * the rights to use, copy, modify, merge, publish, distribute, sublicense, and/ or sell copies of the Software,
 * and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
-* 
+*
 * The above copyright notice and this permission notice shall be included in all copies or substantial portions of
 * the Software.
-* 
+*
 * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO
 * THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.IN NO EVENT SHALL THE
 * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
@@ -36,7 +36,6 @@
 #include "XVector.h"
 #include "XVariant.h"
 #include "XFileTXT.h"
-
 
 
 /*---- DEFINES & ENUMS  ----------------------------------------------------------------------------------------------*/
@@ -95,14 +94,14 @@ class XFILECFGVALUE
 
     int                                 GetIndexSecuence          ();
     void                                SetIndexSecuence          (int index = XFILECFG_INVALIDINDEXSECUENCE);
-   
+
     XDWORD                              GetNSecuences             ();
     void                                SetNSecuences             (XDWORD nsecuences = 0);
-    
+
     XSTRING*                            GetRemarkText             ();
     XDWORD                              GetRemarkXPos             ();
     void                                SetRemarkXPos             (XDWORD remark_xpos);
-    
+
     void*                               GetValuesVector           ();
     void                                SetValuesVector           (void* valuesvector);
 
@@ -161,7 +160,7 @@ class XFILECFG : public XSUBJECT
 
     bool                                Load                      ();
     virtual bool                        Load                      (XPATH& xpath);
-    
+
     bool                                Save                      (XFILETXTFORMATCHAR formatchar = XFILETXTFORMATCHAR_UNKNOWN);
     virtual bool                        Save                      (XPATH& xpath, XFILETXTFORMATCHAR formatchar = XFILETXTFORMATCHAR_UNKNOWN);
 
@@ -169,7 +168,7 @@ class XFILECFG : public XSUBJECT
 
     XPATH*                              GetPathFile               ();
     XFILEINI*                           GetFileINI                ();
-    
+
     XFILECFGVALUE*                      AddValue                  (XFILECFG_VALUETYPE type, XCHAR* group, XCHAR* ID, void* value, XCHAR* remark_text = NULL, XDWORD remark_xpos = 0);
     XVECTOR<XFILECFGVALUE*>*            GetValues                 ();   
     XVARIANT*                           GetValue                  (XCHAR* group, XCHAR* ID);
@@ -177,14 +176,14 @@ class XFILECFG : public XSUBJECT
     XFILECFGVALUE*                      GetCFGValue               (XCHAR* group, XCHAR* ID);
     bool                                SetValue                  (XFILECFGVALUE* CFGvalue, XVARIANT* value);
     bool                                DeleteAllValues           ();
-    
+
     bool                                AddRemark                 (XCHAR* group, XCHAR* text, XDWORD xpos, XDWORD relativeypos);
     bool                                AddRemark                 (XCHAR* group, XCHAR* ID, XCHAR* text, XDWORD xpos, XDWORD relativeypos);
     XVECTOR<XFILEINIREMARK*>*           GetRemarks                ();
 
     bool                                DelCFGValue               (XCHAR* group, XCHAR* ID);
     bool                                DeleteAllRemarks          ();  
-    
+
     bool                                IniFile                   (XPATH& xpath);
     bool                                EndFile                   ();
     bool                                AjustRemarks              (); 
@@ -196,9 +195,9 @@ class XFILECFG : public XSUBJECT
                                         {
                                           XSTRING         key;
                                           XFILECFGVALUE*  CFGvalue = NULL;
-                                                                                 
+
                                           nkeys = GetCountKeys(group, IDbasic, mask, maxcount);    
-                                        
+
                                           if(nkeys < mincount)  nkeys = mincount;
 
                                           values.DeleteContents();
@@ -215,9 +214,9 @@ class XFILECFG : public XSUBJECT
                                                   return NULL;
 
                                                 } else values.Add(value);
-       
+
                                               GenerateKeySecuence(IDbasic, mask, c, key);
-                                              
+
                                               AddValue(type , group, key.Get(), value, remark_text, remark_xpos);
 
                                               XFILECFGVALUE* _CFGvalue = GetCFGValue(group, key.Get()); 
@@ -238,7 +237,7 @@ class XFILECFG : public XSUBJECT
                                           for(int c=1; c<nkeys+1; c++)
                                             {
                                               XSTRING key;
-                                               
+
                                               GenerateKeySecuence(IDbasic, mask, c, key);
 
                                               XFILECFGVALUE* _CFGvalue = GetCFGValue(group, key.Get()); 
@@ -251,7 +250,7 @@ class XFILECFG : public XSUBJECT
 
                                           return CFGvalue;
                                         }     
-    
+
   protected:
 
     bool                                GenerateKeySecuence       (XCHAR* IDbase, XCHAR* mask, int index, XSTRING& key);
@@ -261,19 +260,13 @@ class XFILECFG : public XSUBJECT
     XFILEINI*                           fileini;
 
   private:
-       
+
     void                                Clean                     ();
- 
+
     XVECTOR<XFILECFGVALUE*>             values;
     XVECTOR<XFILEINIREMARK*>            remarks;
 };
 
 
-
-
 /*---- INLINE FUNCTIONS + PROTOTYPES ---------------------------------------------------------------------------------*/
-
-
-
-
 

@@ -1,13 +1,13 @@
 /**-------------------------------------------------------------------------------------------------------------------
-*
+* 
 * @file       UI_StyleSheet.cpp
-*
+* 
 * @class      UI_STYLESHEET
 * @brief      User Interface : parsed CSS stylesheet (rule set + selector-based resolver over UI_STYLE bag).
 * @ingroup    USERINTERFACE
-*
+* 
 * @copyright  EndoraSoft. All rights reserved.
-*
+* 
 * @cond
 * Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
@@ -23,7 +23,7 @@
 * TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 * SOFTWARE.
 * @endcond
-*
+* 
 * --------------------------------------------------------------------------------------------------------------------*/
 
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
@@ -409,8 +409,6 @@ void UI_CSSSELECTOR::Clean()
 }
 
 
-
-
 /*---- CLASS MEMBERS (UI_CSSANCESTORSTEP) ----------------------------------------------------------------------------*/
 
 
@@ -550,8 +548,6 @@ bool UI_CSSRULE::MatchesMediaViewport(int viewport_w) const
   if(media_max_width >= 0 && viewport_w > media_max_width) return false;
   return true;
 }
-
-
 
 
 /*---- CLASS MEMBERS (UI_CSSINDEXBUCKET) -----------------------------------------------------------------------------*/
@@ -925,7 +921,7 @@ bool UI_STYLESHEET::Resolve(XSTRING& elementtype, XSTRING& elementid, XVECTOR<XS
   XVECTOR<int>          match_index;
   XVECTOR<UI_CSSRULE*>  match_rule;
 
-  // Phase 2 ("índice de reglas por id/tipo/clase"): candidates is a superset of every rule that could possibly
+  // Phase 2 ("rule index by id/type/class"): candidates is a superset of every rule that could possibly
   // match (see CollectCandidateRules()'s doc comment), so scanning it instead of the full `rules` list is a
   // pure performance change -- the Match() call below still makes every accept/reject decision exactly as
   // before.
@@ -1306,7 +1302,7 @@ bool UI_STYLESHEET::HasPseudoRulesFor(XSTRING& elementtype, XSTRING& elementid, 
   UI_CSS_PROBEANCESTORPROVIDER probeancestors(ancestors, &allpseudos);
   UI_CSSANCESTORPROVIDER*      matchancestors = ancestors ? (UI_CSSANCESTORPROVIDER*)&probeancestors : NULL;
 
-  // Phase 2 ("índice de reglas por id/tipo/clase"): same superset-candidate optimization as Resolve(), see
+  // Phase 2 ("rule index by id/type/class"): same superset-candidate optimization as Resolve(), see
   // CollectCandidateRules()'s doc comment.
   XVECTOR<UI_CSSRULE*> candidates;
   CollectCandidateRules(elementtype, elementid, elementclasses, candidates);

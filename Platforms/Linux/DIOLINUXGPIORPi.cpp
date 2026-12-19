@@ -13,10 +13,10 @@
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
 * the rights to use, copy, modify, merge, publish, distribute, sublicense, and/ or sell copies of the Software,
 * and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
-* 
+*
 * The above copyright notice and this permission notice shall be included in all copies or substantial portions of
 * the Software.
-* 
+*
 * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO
 * THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.IN NO EVENT SHALL THE
 * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
@@ -29,7 +29,6 @@
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
 #include "GEN_Defines.h"
-
 
 
 #ifdef HW_RASPBERRYPI
@@ -45,18 +44,14 @@
 #include "XTrace.h"
 
 
-
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
 #include "GEN_Control.h"
 
 
-
-
 /*---- GENERAL VARIABLE ----------------------------------------------------------------------------------------------*/
 
 //static uint32_t* RPI_GPIO_map  = NULL;
-
 
 
 /*---- CLASS MEMBERS -------------------------------------------------------------------------------------------------*/
@@ -104,82 +99,177 @@ bool DIOLINUXGPIORPI::Ini()
   RPI_MODEL     model = IDpi.GetModel();
 
 
-  /*
-  switch(model)
-    {
-      case RPI_MODEL_UNKNOWN        :
-      case RPI_MODEL_A              :
-      case RPI_MODEL_B              :
-      case RPI_MODEL_A_PLUS         :
-      case RPI_MODEL_B_PLUS         :
-      case RPI_MODEL_COMPUTERMODULE :
-      case RPI_MODEL_ZERO           : RPI_map_base   = (RPI_BCM2708_PERI_BASE + 0x200000);
-                                      RPI_map_base64 = 0;
-                                      break;
-      case RPI_MODEL_B_2            :
-      case RPI_MODEL_B_3            : 
-      case RPI_MODEL_CM3P           :
-      case RPI_MODEL_B_3P           : RPI_map_base   = (RPI_BCM2709_PERI_BASE + 0x200000);
-                                      RPI_map_base64 = 0;
-                                      break;
+  // switch(model)
+  // {
+  // case RPI_MODEL_UNKNOWN        :
+  // case RPI_MODEL_A              :
+  // case RPI_MODEL_B              :
+  // case RPI_MODEL_A_PLUS         :
+  // case RPI_MODEL_B_PLUS         :
+  // case RPI_MODEL_COMPUTERMODULE :
+  // case RPI_MODEL_ZERO           : RPI_map_base   = (RPI_BCM2708_PERI_BASE + 0x200000);
+  // RPI_map_base64 = 0;
+  // break;
+  // case RPI_MODEL_B_2            :
+  // case RPI_MODEL_B_3            :
+  // case RPI_MODEL_CM3P           :
+  // case RPI_MODEL_B_3P           : RPI_map_base   = (RPI_BCM2709_PERI_BASE + 0x200000);
+  // RPI_map_base64 = 0;
+  // break;
+  // case RPI_MODEL_B_4            : RPI_map_base   = (RPI_BCM2711_PERI_BASE + 0x200000);
+  // RPI_map_base64 = 0;
+  // break;
+  // case RPI_MODEL_B_5            : RPI_map_base   = 0;
+  // RPI_map_base64 = RPI_BCM2712_PERI_BASE;
+  // break;
+  // }
 
-      case RPI_MODEL_B_4            : RPI_map_base   = (RPI_BCM2711_PERI_BASE + 0x200000);
-                                      RPI_map_base64 = 0;
-                                      break;
-                                                                                      
-      case RPI_MODEL_B_5            : RPI_map_base   = 0;
-                                      RPI_map_base64 = RPI_BCM2712_PERI_BASE;
-                                      break;
-    }
-  */
-  
 
   // ------------- All Common ---------------------------------------------------------
 
   if(model == RPI_MODEL_B_5)  
     {
-      GPIOEntry_Create(DIOGPIO_ID_NOTDEFINED, 1, DIOGPIO_INVALID);     /* 01 - Not available (3v3 Power)   */      GPIOEntry_Create(DIOGPIO_ID_NOTDEFINED, 2, DIOGPIO_INVALID);     /* 02 - Not available (5v  Power) */
-      GPIOEntry_Create(DIOGPIO_ID_NOTDEFINED, 3, 401);     /* 03 - I2C (SDA)                   */      GPIOEntry_Create(DIOGPIO_ID_NOTDEFINED, 4, DIOGPIO_INVALID);     /* 04 - Not available (5v  Power) */
-      GPIOEntry_Create(DIOGPIO_ID_NOTDEFINED, 5, 402);     /* 05 - I2C (SDL)                   */      GPIOEntry_Create(DIOGPIO_ID_NOTDEFINED, 6, DIOGPIO_INVALID);     /* 06 - Not available (Ground)    */
-      GPIOEntry_Create(DIOGPIO_ID_NOTDEFINED, 7, 403);     /* 07 - GPCLK0                      */      GPIOEntry_Create(DIOGPIO_ID_NOTDEFINED, 8, 413);     /* 08 - UART TXD                  */
-      GPIOEntry_Create(DIOGPIO_ID_NOTDEFINED, 9, DIOGPIO_INVALID);     /* 09 - Not available (Ground)      */      GPIOEntry_Create(DIOGPIO_ID_NOTDEFINED, 10, 414);     /* 10 - UART RXD                  */
-      GPIOEntry_Create(DIOGPIO_ID_NOTDEFINED, 11, 416);     /* 11 - Generic I/O                 */      GPIOEntry_Create(DIOGPIO_ID_NOTDEFINED, 12, 417);     /* 12 - PCM_CLK                   */
-      GPIOEntry_Create(DIOGPIO_ID_NOTDEFINED, 13, 426);     /* 13 - PCM_DOUT                    */      GPIOEntry_Create(DIOGPIO_ID_NOTDEFINED, 14, DIOGPIO_INVALID);     /* 14 - Not available (Ground)    */
-      GPIOEntry_Create(DIOGPIO_ID_NOTDEFINED, 15, 421);     /* 15 - Generic I/O                 */      GPIOEntry_Create(DIOGPIO_ID_NOTDEFINED, 16, 422);     /* 16 - Generic I/O               */
-      GPIOEntry_Create(DIOGPIO_ID_NOTDEFINED, 17, DIOGPIO_INVALID);     /* 17 - Not available (3v3 Power)   */      GPIOEntry_Create(DIOGPIO_ID_NOTDEFINED, 18, 423);     /* 18 - Generic I/O               */
-      GPIOEntry_Create(DIOGPIO_ID_NOTDEFINED, 19, 409);     /* 19 - SPI MOSI                    */      GPIOEntry_Create(DIOGPIO_ID_NOTDEFINED, 20, DIOGPIO_INVALID);     /* 20 - Not available (Ground)    */
-      GPIOEntry_Create(DIOGPIO_ID_NOTDEFINED, 21, 408);     /* 21 - SPI MISO                    */      GPIOEntry_Create(DIOGPIO_ID_NOTDEFINED, 22, 423);     /* 22 - Generic I/O               */
-      GPIOEntry_Create(DIOGPIO_ID_NOTDEFINED, 23, 410);     /* 23 - SPI SCLK                    */      GPIOEntry_Create(DIOGPIO_ID_NOTDEFINED, 24, 407);     /* 24 - SPI CE0                   */
-      GPIOEntry_Create(DIOGPIO_ID_NOTDEFINED, 25, DIOGPIO_INVALID);     /* 25 - Not available               */      GPIOEntry_Create(DIOGPIO_ID_NOTDEFINED, 26, 406);     /* 26 - SPI CE1                   */
+      // 01 - Not available (3v3 Power)
+      // 02 - Not available (5v  Power)
+      GPIOEntry_Create(DIOGPIO_ID_NOTDEFINED, 1, DIOGPIO_INVALID);
+      GPIOEntry_Create(DIOGPIO_ID_NOTDEFINED, 2, DIOGPIO_INVALID);
+      // 03 - I2C (SDA)
+      // 04 - Not available (5v  Power)
+      GPIOEntry_Create(DIOGPIO_ID_NOTDEFINED, 3, 401);
+      GPIOEntry_Create(DIOGPIO_ID_NOTDEFINED, 4, DIOGPIO_INVALID);
+      // 05 - I2C (SDL)
+      // 06 - Not available (Ground)
+      GPIOEntry_Create(DIOGPIO_ID_NOTDEFINED, 5, 402);
+      GPIOEntry_Create(DIOGPIO_ID_NOTDEFINED, 6, DIOGPIO_INVALID);
+      // 07 - GPCLK0
+      // 08 - UART TXD
+      GPIOEntry_Create(DIOGPIO_ID_NOTDEFINED, 7, 403);
+      GPIOEntry_Create(DIOGPIO_ID_NOTDEFINED, 8, 413);
+      // 09 - Not available (Ground)
+      // 10 - UART RXD
+      GPIOEntry_Create(DIOGPIO_ID_NOTDEFINED, 9, DIOGPIO_INVALID);
+      GPIOEntry_Create(DIOGPIO_ID_NOTDEFINED, 10, 414);
+      // 11 - Generic I/O
+      // 12 - PCM_CLK
+      GPIOEntry_Create(DIOGPIO_ID_NOTDEFINED, 11, 416);
+      GPIOEntry_Create(DIOGPIO_ID_NOTDEFINED, 12, 417);
+      // 13 - PCM_DOUT
+      // 14 - Not available (Ground)
+      GPIOEntry_Create(DIOGPIO_ID_NOTDEFINED, 13, 426);
+      GPIOEntry_Create(DIOGPIO_ID_NOTDEFINED, 14, DIOGPIO_INVALID);
+      // 15 - Generic I/O
+      // 16 - Generic I/O
+      GPIOEntry_Create(DIOGPIO_ID_NOTDEFINED, 15, 421);
+      GPIOEntry_Create(DIOGPIO_ID_NOTDEFINED, 16, 422);
+      // 17 - Not available (3v3 Power)
+      // 18 - Generic I/O
+      GPIOEntry_Create(DIOGPIO_ID_NOTDEFINED, 17, DIOGPIO_INVALID);
+      GPIOEntry_Create(DIOGPIO_ID_NOTDEFINED, 18, 423);
+      // 19 - SPI MOSI
+      // 20 - Not available (Ground)
+      GPIOEntry_Create(DIOGPIO_ID_NOTDEFINED, 19, 409);
+      GPIOEntry_Create(DIOGPIO_ID_NOTDEFINED, 20, DIOGPIO_INVALID);
+      // 21 - SPI MISO
+      // 22 - Generic I/O
+      GPIOEntry_Create(DIOGPIO_ID_NOTDEFINED, 21, 408);
+      GPIOEntry_Create(DIOGPIO_ID_NOTDEFINED, 22, 423);
+      // 23 - SPI SCLK
+      // 24 - SPI CE0
+      GPIOEntry_Create(DIOGPIO_ID_NOTDEFINED, 23, 410);
+      GPIOEntry_Create(DIOGPIO_ID_NOTDEFINED, 24, 407);
+      // 25 - Not available
+      // 26 - SPI CE1
+      GPIOEntry_Create(DIOGPIO_ID_NOTDEFINED, 25, DIOGPIO_INVALID);
+      GPIOEntry_Create(DIOGPIO_ID_NOTDEFINED, 26, 406);
     }
    else
     {      
-      GPIOEntry_Create(DIOGPIO_ID_NOTDEFINED, 1, DIOGPIO_INVALID);     /* 01 - Not available (3v3 Power)   */      GPIOEntry_Create(DIOGPIO_ID_NOTDEFINED, 2, DIOGPIO_INVALID);     /* 02 - Not available (5v  Power) */
-      GPIOEntry_Create(DIOGPIO_ID_NOTDEFINED, 3, 2);     /* 03 - I2C (SDA)                   */      GPIOEntry_Create(DIOGPIO_ID_NOTDEFINED, 4, DIOGPIO_INVALID);     /* 04 - Not available (5v  Power) */
-      GPIOEntry_Create(DIOGPIO_ID_NOTDEFINED, 5, 3);     /* 05 - I2C (SDL)                   */      GPIOEntry_Create(DIOGPIO_ID_NOTDEFINED, 6, DIOGPIO_INVALID);     /* 06 - Not available (Ground)    */
-      GPIOEntry_Create(DIOGPIO_ID_NOTDEFINED, 7, 4);     /* 07 - GPCLK0                      */      GPIOEntry_Create(DIOGPIO_ID_NOTDEFINED, 8, 14);     /* 08 - UART TXD                  */
-      GPIOEntry_Create(DIOGPIO_ID_NOTDEFINED, 9, DIOGPIO_INVALID);     /* 09 - Not available (Ground)      */      GPIOEntry_Create(DIOGPIO_ID_NOTDEFINED, 10, 15);     /* 10 - UART RXD                  */
-      GPIOEntry_Create(DIOGPIO_ID_NOTDEFINED, 11, 17);     /* 11 - Generic I/O                 */      GPIOEntry_Create(DIOGPIO_ID_NOTDEFINED, 12, 18);     /* 12 - PCM_CLK                   */
-      GPIOEntry_Create(DIOGPIO_ID_NOTDEFINED, 13, 27);     /* 13 - PCM_DOUT                    */      GPIOEntry_Create(DIOGPIO_ID_NOTDEFINED, 14, DIOGPIO_INVALID);     /* 14 - Not available (Ground)    */
-      GPIOEntry_Create(DIOGPIO_ID_NOTDEFINED, 15, 22);     /* 15 - Generic I/O                 */      GPIOEntry_Create(DIOGPIO_ID_NOTDEFINED, 16, 23);     /* 16 - Generic I/O               */
-      GPIOEntry_Create(DIOGPIO_ID_NOTDEFINED, 17, DIOGPIO_INVALID);     /* 17 - Not available (3v3 Power)   */      GPIOEntry_Create(DIOGPIO_ID_NOTDEFINED, 18, 24);     /* 18 - Generic I/O               */
-      GPIOEntry_Create(DIOGPIO_ID_NOTDEFINED, 19, 10);     /* 19 - SPI MOSI                    */      GPIOEntry_Create(DIOGPIO_ID_NOTDEFINED, 20, DIOGPIO_INVALID);     /* 20 - Not available (Ground)    */
-      GPIOEntry_Create(DIOGPIO_ID_NOTDEFINED, 21, 9);     /* 21 - SPI MISO                    */      GPIOEntry_Create(DIOGPIO_ID_NOTDEFINED, 22, 25);     /* 22 - Generic I/O               */
-      GPIOEntry_Create(DIOGPIO_ID_NOTDEFINED, 23, 11);     /* 23 - SPI SCLK                    */      GPIOEntry_Create(DIOGPIO_ID_NOTDEFINED, 24, 8);     /* 24 - SPI CE0                   */
-      GPIOEntry_Create(DIOGPIO_ID_NOTDEFINED, 25, DIOGPIO_INVALID);     /* 25 - Not available               */      GPIOEntry_Create(DIOGPIO_ID_NOTDEFINED, 26, 7);     /* 26 - SPI CE1                   */      
+      // 01 - Not available (3v3 Power)
+      // 02 - Not available (5v  Power)
+      GPIOEntry_Create(DIOGPIO_ID_NOTDEFINED, 1, DIOGPIO_INVALID);
+      GPIOEntry_Create(DIOGPIO_ID_NOTDEFINED, 2, DIOGPIO_INVALID);
+      // 03 - I2C (SDA)
+      // 04 - Not available (5v  Power)
+      GPIOEntry_Create(DIOGPIO_ID_NOTDEFINED, 3, 2);
+      GPIOEntry_Create(DIOGPIO_ID_NOTDEFINED, 4, DIOGPIO_INVALID);
+      // 05 - I2C (SDL)
+      // 06 - Not available (Ground)
+      GPIOEntry_Create(DIOGPIO_ID_NOTDEFINED, 5, 3);
+      GPIOEntry_Create(DIOGPIO_ID_NOTDEFINED, 6, DIOGPIO_INVALID);
+      // 07 - GPCLK0
+      // 08 - UART TXD
+      GPIOEntry_Create(DIOGPIO_ID_NOTDEFINED, 7, 4);
+      GPIOEntry_Create(DIOGPIO_ID_NOTDEFINED, 8, 14);
+      // 09 - Not available (Ground)
+      // 10 - UART RXD
+      GPIOEntry_Create(DIOGPIO_ID_NOTDEFINED, 9, DIOGPIO_INVALID);
+      GPIOEntry_Create(DIOGPIO_ID_NOTDEFINED, 10, 15);
+      // 11 - Generic I/O
+      // 12 - PCM_CLK
+      GPIOEntry_Create(DIOGPIO_ID_NOTDEFINED, 11, 17);
+      GPIOEntry_Create(DIOGPIO_ID_NOTDEFINED, 12, 18);
+      // 13 - PCM_DOUT
+      // 14 - Not available (Ground)
+      GPIOEntry_Create(DIOGPIO_ID_NOTDEFINED, 13, 27);
+      GPIOEntry_Create(DIOGPIO_ID_NOTDEFINED, 14, DIOGPIO_INVALID);
+      // 15 - Generic I/O
+      // 16 - Generic I/O
+      GPIOEntry_Create(DIOGPIO_ID_NOTDEFINED, 15, 22);
+      GPIOEntry_Create(DIOGPIO_ID_NOTDEFINED, 16, 23);
+      // 17 - Not available (3v3 Power)
+      // 18 - Generic I/O
+      GPIOEntry_Create(DIOGPIO_ID_NOTDEFINED, 17, DIOGPIO_INVALID);
+      GPIOEntry_Create(DIOGPIO_ID_NOTDEFINED, 18, 24);
+      // 19 - SPI MOSI
+      // 20 - Not available (Ground)
+      GPIOEntry_Create(DIOGPIO_ID_NOTDEFINED, 19, 10);
+      GPIOEntry_Create(DIOGPIO_ID_NOTDEFINED, 20, DIOGPIO_INVALID);
+      // 21 - SPI MISO
+      // 22 - Generic I/O
+      GPIOEntry_Create(DIOGPIO_ID_NOTDEFINED, 21, 9);
+      GPIOEntry_Create(DIOGPIO_ID_NOTDEFINED, 22, 25);
+      // 23 - SPI SCLK
+      // 24 - SPI CE0
+      GPIOEntry_Create(DIOGPIO_ID_NOTDEFINED, 23, 11);
+      GPIOEntry_Create(DIOGPIO_ID_NOTDEFINED, 24, 8);
+      // 25 - Not available
+      // 26 - SPI CE1
+      GPIOEntry_Create(DIOGPIO_ID_NOTDEFINED, 25, DIOGPIO_INVALID);
+      GPIOEntry_Create(DIOGPIO_ID_NOTDEFINED, 26, 7);
     }
 
   // ------------- Extended PI2 -------------------------------------------------------
 
   if(model == RPI_MODEL_B_5)  
     {
-      GPIOEntry_Create(DIOGPIO_ID_NOTDEFINED, 27, DIOGPIO_INVALID);     /* 27 - I2C ID EEProm SC            */      GPIOEntry_Create(DIOGPIO_ID_NOTDEFINED, 28, DIOGPIO_INVALID);     /* 28 - I2C ID EEProm SD          */
-      GPIOEntry_Create(DIOGPIO_ID_NOTDEFINED, 29, 404);     /* 29 - Generic I/O                 */      GPIOEntry_Create(DIOGPIO_ID_NOTDEFINED, 30, DIOGPIO_INVALID);     /* 30 - Not available  (Ground)   */
-      GPIOEntry_Create(DIOGPIO_ID_NOTDEFINED, 31, 405);     /* 31 - Generic I/O                 */      GPIOEntry_Create(DIOGPIO_ID_NOTDEFINED, 32, 411);     /* 32 - Generic I/O               */
-      GPIOEntry_Create(DIOGPIO_ID_NOTDEFINED, 33, 412);     /* 33 - Generic I/O                 */      GPIOEntry_Create(DIOGPIO_ID_NOTDEFINED, 34, DIOGPIO_INVALID);     /* 34 - Not available (Ground)    */
-      GPIOEntry_Create(DIOGPIO_ID_NOTDEFINED, 35, 418);     /* 35 - Generic I/O                 */      GPIOEntry_Create(DIOGPIO_ID_NOTDEFINED, 36, 415);     /* 36 - Generic I/O               */
-      GPIOEntry_Create(DIOGPIO_ID_NOTDEFINED, 37, 425);     /* 37 - Generic I/O                 */      GPIOEntry_Create(DIOGPIO_ID_NOTDEFINED, 38, 419);     /* 38 - Generic I/O               */
-      GPIOEntry_Create(DIOGPIO_ID_NOTDEFINED, 39, DIOGPIO_INVALID);     /* 39 - Not available (Ground)      */      GPIOEntry_Create(DIOGPIO_ID_NOTDEFINED, 40, 420);     /* 40 - Generic I/O               */
+      // 27 - I2C ID EEProm SC
+      // 28 - I2C ID EEProm SD
+      GPIOEntry_Create(DIOGPIO_ID_NOTDEFINED, 27, DIOGPIO_INVALID);
+      GPIOEntry_Create(DIOGPIO_ID_NOTDEFINED, 28, DIOGPIO_INVALID);
+      // 29 - Generic I/O
+      // 30 - Not available  (Ground)
+      GPIOEntry_Create(DIOGPIO_ID_NOTDEFINED, 29, 404);
+      GPIOEntry_Create(DIOGPIO_ID_NOTDEFINED, 30, DIOGPIO_INVALID);
+      // 31 - Generic I/O
+      // 32 - Generic I/O
+      GPIOEntry_Create(DIOGPIO_ID_NOTDEFINED, 31, 405);
+      GPIOEntry_Create(DIOGPIO_ID_NOTDEFINED, 32, 411);
+      // 33 - Generic I/O
+      // 34 - Not available (Ground)
+      GPIOEntry_Create(DIOGPIO_ID_NOTDEFINED, 33, 412);
+      GPIOEntry_Create(DIOGPIO_ID_NOTDEFINED, 34, DIOGPIO_INVALID);
+      // 35 - Generic I/O
+      // 36 - Generic I/O
+      GPIOEntry_Create(DIOGPIO_ID_NOTDEFINED, 35, 418);
+      GPIOEntry_Create(DIOGPIO_ID_NOTDEFINED, 36, 415);
+      // 37 - Generic I/O
+      // 38 - Generic I/O
+      GPIOEntry_Create(DIOGPIO_ID_NOTDEFINED, 37, 425);
+      GPIOEntry_Create(DIOGPIO_ID_NOTDEFINED, 38, 419);
+      // 39 - Not available (Ground)
+      // 40 - Generic I/O
+      GPIOEntry_Create(DIOGPIO_ID_NOTDEFINED, 39, DIOGPIO_INVALID);
+      GPIOEntry_Create(DIOGPIO_ID_NOTDEFINED, 40, 420);
 
     }
 
@@ -191,15 +281,36 @@ bool DIOLINUXGPIORPI::Ini()
      (model == RPI_MODEL_B_4)                   
     )
     {
-      GPIOEntry_Create(DIOGPIO_ID_NOTDEFINED, 27, DIOGPIO_INVALID);     /* 27 - I2C ID EEProm SC            */      GPIOEntry_Create(DIOGPIO_ID_NOTDEFINED, 28, DIOGPIO_INVALID);     /* 28 - I2C ID EEProm SD          */
-      GPIOEntry_Create(DIOGPIO_ID_NOTDEFINED, 29, 5);     /* 29 - Generic I/O                 */      GPIOEntry_Create(DIOGPIO_ID_NOTDEFINED, 30, DIOGPIO_INVALID);     /* 30 - Not available  (Ground)   */
-      GPIOEntry_Create(DIOGPIO_ID_NOTDEFINED, 31, 6);     /* 31 - Generic I/O                 */      GPIOEntry_Create(DIOGPIO_ID_NOTDEFINED, 32, 12);     /* 32 - Generic I/O               */
-      GPIOEntry_Create(DIOGPIO_ID_NOTDEFINED, 33, 13);     /* 33 - Generic I/O                 */      GPIOEntry_Create(DIOGPIO_ID_NOTDEFINED, 34, DIOGPIO_INVALID);     /* 34 - Not available (Ground)    */
-      GPIOEntry_Create(DIOGPIO_ID_NOTDEFINED, 35, 19);     /* 35 - Generic I/O                 */      GPIOEntry_Create(DIOGPIO_ID_NOTDEFINED, 36, 16);     /* 36 - Generic I/O               */
-      GPIOEntry_Create(DIOGPIO_ID_NOTDEFINED, 37, 26);     /* 37 - Generic I/O                 */      GPIOEntry_Create(DIOGPIO_ID_NOTDEFINED, 38, 20);     /* 38 - Generic I/O               */
-      GPIOEntry_Create(DIOGPIO_ID_NOTDEFINED, 39, DIOGPIO_INVALID);     /* 39 - Not available (Ground)      */      GPIOEntry_Create(DIOGPIO_ID_NOTDEFINED, 40, 21);     /* 40 - Generic I/O               */
+      // 27 - I2C ID EEProm SC
+      // 28 - I2C ID EEProm SD
+      GPIOEntry_Create(DIOGPIO_ID_NOTDEFINED, 27, DIOGPIO_INVALID);
+      GPIOEntry_Create(DIOGPIO_ID_NOTDEFINED, 28, DIOGPIO_INVALID);
+      // 29 - Generic I/O
+      // 30 - Not available  (Ground)
+      GPIOEntry_Create(DIOGPIO_ID_NOTDEFINED, 29, 5);
+      GPIOEntry_Create(DIOGPIO_ID_NOTDEFINED, 30, DIOGPIO_INVALID);
+      // 31 - Generic I/O
+      // 32 - Generic I/O
+      GPIOEntry_Create(DIOGPIO_ID_NOTDEFINED, 31, 6);
+      GPIOEntry_Create(DIOGPIO_ID_NOTDEFINED, 32, 12);
+      // 33 - Generic I/O
+      // 34 - Not available (Ground)
+      GPIOEntry_Create(DIOGPIO_ID_NOTDEFINED, 33, 13);
+      GPIOEntry_Create(DIOGPIO_ID_NOTDEFINED, 34, DIOGPIO_INVALID);
+      // 35 - Generic I/O
+      // 36 - Generic I/O
+      GPIOEntry_Create(DIOGPIO_ID_NOTDEFINED, 35, 19);
+      GPIOEntry_Create(DIOGPIO_ID_NOTDEFINED, 36, 16);
+      // 37 - Generic I/O
+      // 38 - Generic I/O
+      GPIOEntry_Create(DIOGPIO_ID_NOTDEFINED, 37, 26);
+      GPIOEntry_Create(DIOGPIO_ID_NOTDEFINED, 38, 20);
+      // 39 - Not available (Ground)
+      // 40 - Generic I/O
+      GPIOEntry_Create(DIOGPIO_ID_NOTDEFINED, 39, DIOGPIO_INVALID);
+      GPIOEntry_Create(DIOGPIO_ID_NOTDEFINED, 40, 21);
     }
-    
+
 
   //return RPI_Ini();
 
@@ -251,7 +362,7 @@ bool DIOLINUXGPIORPI::GetValue(DIOGPIO_ENTRY* entry)
 {  
   if(!entry) return false;
   if(entry->GetGPIO() == DIOGPIO_INVALID) return false;
-  
+
   return RPI_GPIORead(entry->GetGPIO());
 }
 
@@ -307,7 +418,7 @@ bool DIOLINUXGPIORPI::RPI_Ini()
   int       fd;
 
   initialization = false;
-  
+
   if((fd = open ("/dev/mem", O_RDWR | O_SYNC | O_CLOEXEC)) < 0) 
     {
       return false;
@@ -330,7 +441,7 @@ bool DIOLINUXGPIORPI::RPI_Ini()
   RPI_GPIO_map  = map;
 
   initialization = true;
-   
+
   return true;
 }
 
@@ -400,7 +511,7 @@ bool DIOLINUXGPIORPI::RPI_GPIOMode(XQWORD GPIO, bool isinput)
     {
       return false;
     }
-  
+
   if(model != RPI_MODEL_B_5)
     {
       uint8_t gpiotoGPFsel[] = {  0,0,0,0,0,0,0,0,0,0,
@@ -420,7 +531,7 @@ bool DIOLINUXGPIORPI::RPI_GPIOMode(XQWORD GPIO, bool isinput)
       int     gpiopin;
       int     fsel;
       int     shift;
-  
+
       fsel  = gpiotoGPFsel[GPIO];
       shift = gpiotoshift[GPIO];
 
@@ -437,7 +548,7 @@ bool DIOLINUXGPIORPI::RPI_GPIOMode(XQWORD GPIO, bool isinput)
     {
       // XTRACE_PRINTCOLOR(XTRACE_COLOR_BLUE, NL("RPI 5 Data Port Mode: GPIO %lld -> %s "), GPIO, isinput?NL("input"):NL("output"));
     }
-  
+
   return true;
 }
 
@@ -534,10 +645,10 @@ bool DIOLINUXGPIORPI::RPI_GPIOWrite(XQWORD GPIO, bool isactive)
       uint32_t* RIObase    = PERIbase + 0XE0000 / 4;
       uint32_t* PADbase    = PERIbase + 0XF0000 / 4;
       uint32_t* pad        = PADbase  + 1;   
-    
+
       uint32_t pin         = GPIO;
       uint32_t fn          = 5;
-     
+
       RPI5_GPIO[pin].ctrl  = fn;
       pad[pin]             = 0x10;
       RPI5_RIOSET->oe      = 0x01<<pin;
@@ -564,16 +675,11 @@ bool DIOLINUXGPIORPI::RPI_GPIOWrite(XQWORD GPIO, bool isactive)
 void DIOLINUXGPIORPI::Clean()
 {
   model               = RPI_MODEL_UNKNOWN;
-  
-  /*
-  RPI_map_base        = 0;
-  RPI_map_base64      = 0;
 
-  initialization      = false;
-  */
+  // RPI_map_base        = 0;
+  // RPI_map_base64      = 0;
+  // initialization      = false;
 }
-
-
 
 
 #endif

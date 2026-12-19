@@ -13,10 +13,10 @@
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
 * the rights to use, copy, modify, merge, publish, distribute, sublicense, and/ or sell copies of the Software,
 * and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
-* 
+*
 * The above copyright notice and this permission notice shall be included in all copies or substantial portions of
 * the Software.
-* 
+*
 * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO
 * THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.IN NO EVENT SHALL THE
 * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
@@ -29,7 +29,6 @@
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
 #include "GEN_Defines.h"
-
 
 
 #if defined(DIO_ACTIVE) && (defined(DIO_STREAMBLUETOOTH_ACTIVE) || defined(DIO_STREAMBLUETOOTHLE_ACTIVE))
@@ -57,20 +56,15 @@
 #include "DIOStreamBluetoothConfig.h"
 
 
-
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
 #include "GEN_Control.h"
 
 
-
-
 /*---- GENERAL VARIABLE ----------------------------------------------------------------------------------------------*/
 
 
-
 /*---- CLASS MEMBERS -------------------------------------------------------------------------------------------------*/
-
 
 
 /**-------------------------------------------------------------------------------------------------------------------
@@ -542,12 +536,12 @@ void DIOWINDOWSSTREAMBLUETOOTH::ThreadConnection(void* param)
                                                                       WCHAR pass[BLUETOOTH_MAX_PASSKEY_SIZE];
 
                                                                       memset(pass, 0 , (BLUETOOTH_MAX_PASSKEY_SIZE*sizeof(WCHAR)));
-                                                                      
+
                                                                       XBUFFER xbufferexchange;
 
                                                                       diostream->config->GetPIN()->ConvertToExchangeXBuffer(xbufferexchange);
                                                                       wcsncpy_s(pass, (WCHAR*)xbufferexchange.Get(), BLUETOOTH_MAX_PASSKEY_SIZE-sizeof(WCHAR));
-                                                                      
+
                                                                       BLUETOOTH_DEVICE_INFO btdi;
 
                                                                       ZeroMemory(&btdi, sizeof(BLUETOOTH_DEVICE_INFO));
@@ -632,8 +626,6 @@ void DIOWINDOWSSTREAMBLUETOOTH::ThreadConnection(void* param)
         }
     }
 }
-
-
 
 
 #endif

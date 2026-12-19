@@ -13,10 +13,10 @@
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
 * the rights to use, copy, modify, merge, publish, distribute, sublicense, and/ or sell copies of the Software,
 * and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
-* 
+*
 * The above copyright notice and this permission notice shall be included in all copies or substantial portions of
 * the Software.
-* 
+*
 * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO
 * THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.IN NO EVENT SHALL THE
 * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
@@ -31,7 +31,6 @@
 #include "GEN_Defines.h"
 
 
-
 /*---- INCLUDES ------------------------------------------------------------------------------------------------------*/
 
 #include "GRPVectorFileDXFTextSectionEntities.h"
@@ -44,12 +43,9 @@
 #include "GRPVectorFileDXF.h"
 
 
-
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
 #include "GEN_Control.h"
-
-
 
 
 /*---- GENERAL VARIABLE ----------------------------------------------------------------------------------------------*/
@@ -208,7 +204,7 @@ GRPVECTORFILEDXFTEXTSECTIONENTITYDEF GRPVECTORFILEDXFTEXTSECTIONENTITIES::defent
    { NL("MLEADER")           ,  1 , { {   0 , NL(""), NL("") } } },   
    { NL("MLEADERSTYLE")      ,  1 , { {   0 , NL(""), NL("") } } },
    { NL("MLINE")             ,  1 , { {   0 , NL(""), NL("") } } },
-   
+
    { NL("MTEXT")             , 51 , { { 100 , VFDXF_SUBCLASS                       , NL("Subclass marker (AcDbMText)") },
                                        {  10 , VFDXF_INSERTION_POINT_X             , NL("Insertion point DXF: X value; APP: 3D point") },
                                        {  20 , VFDXF_INSERTION_POINT_Y             , NL("DXF: Y and Z values of insertion point") },
@@ -557,7 +553,7 @@ bool GRPVECTORFILEDXFTEXTSECTIONENTITIES::IsKnownEntity(XSTRING& namevar)
             }    
         }
     }
-  
+
   return false;
 }
 
@@ -597,7 +593,7 @@ GRPVECTORFILEDXFTEXTSECTIONENTITYDEFTYPE* GRPVECTORFILEDXFTEXTSECTIONENTITIES::I
             }    
         }
     }
-  
+
   return NULL;
 }
 
@@ -624,7 +620,7 @@ bool GRPVECTORFILEDXFTEXTSECTIONENTITIES::AddEntity(GRPVECTORFILEDXFENTITY* enti
     {
       return false;
     }
-   
+
   if(entities.Add(entity))
     {
       AddEntityEnum(entity->GetName()->Get());
@@ -686,7 +682,7 @@ GRPVECTORFILEDXFENTITY* GRPVECTORFILEDXFTEXTSECTIONENTITIES::GetEntity (XCHAR* n
             }
         }    
     }
-  
+
   return NULL;
 }
 
@@ -755,7 +751,7 @@ bool GRPVECTORFILEDXFTEXTSECTIONENTITIES::DeleteAllEntities(XCHAR* nameentity)
         {
           index++;
         }
-   
+
     } while(entity);
 
   return true;
@@ -801,8 +797,8 @@ XMAP<XSTRING*, int>* GRPVECTORFILEDXFTEXTSECTIONENTITIES::GetEnumEntitys()
 {
   return &enumentities;
 }
-    
-    
+
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         int GRPVECTORFILEDXFTEXTSECTIONENTITIES::GetNEntitys(XCHAR* nameentity)
@@ -909,10 +905,10 @@ GRPVECTORFILERESULT GRPVECTORFILEDXFTEXTSECTIONENTITIES::ParserTextSection(XFILE
                           if(part && (part->iniline != -1))
                             {               
                               part->endline = indexline-1;                      // previous entity ends just before this "0"
-                                    
+
                               parts.Add(part); 
                               part = NULL;
-                      
+
                               part = GEN_NEW GRPVECTORFILEDXFTEXTPART ();
                             }
 
@@ -927,7 +923,7 @@ GRPVECTORFILERESULT GRPVECTORFILEDXFTEXTSECTIONENTITIES::ParserTextSection(XFILE
                           XSTRING message;
 
                           message.Format(NL("entity %s Unknown"), line->Get());
-                                   
+
                           GRPVECTORFILE_XEVENT vfevent(GetGrpVectorFile(), GRPVECTORFILE_XEVENTTYPE_PARTUNKNOWN);
 
                           vfevent.SetType(GRPVECTORFILETYPE_DXF);
@@ -940,7 +936,7 @@ GRPVECTORFILERESULT GRPVECTORFILEDXFTEXTSECTIONENTITIES::ParserTextSection(XFILE
                 }
             } 
         }
-                           
+
       indexline += 2;                                                           // advance a full (group code, value) pair : value lines are never scanned as delimiters
 
     } while(indexline < endline);
@@ -948,7 +944,7 @@ GRPVECTORFILERESULT GRPVECTORFILEDXFTEXTSECTIONENTITIES::ParserTextSection(XFILE
   if(part && (part->iniline != -1))
     {               
       part->endline = indexline-1; 
-      
+
       parts.Add(part); 
       part = NULL;           
     }
@@ -972,7 +968,7 @@ GRPVECTORFILERESULT GRPVECTORFILEDXFTEXTSECTIONENTITIES::ParserTextSection(XFILE
               entity->GetName()->Set(part->name);
 
               indexline = part->iniline;
-                  
+
               do{ line = fileTXT->GetLine(indexline);      
                   if(line) 
                     {  
@@ -980,8 +976,8 @@ GRPVECTORFILERESULT GRPVECTORFILEDXFTEXTSECTIONENTITIES::ParserTextSection(XFILE
                       GRPVECTORFILEDXF::ParserTextFilePrepareLine(line);                  
 
                       int type = line->ConvertToInt();
-                  
-                               
+
+
                       GRPVECTORFILEDXFVALUE* value = GEN_NEW GRPVECTORFILEDXFVALUE();
                       if(value)
                         {      
@@ -989,11 +985,11 @@ GRPVECTORFILERESULT GRPVECTORFILEDXFTEXTSECTIONENTITIES::ParserTextSection(XFILE
                           if(!defType)
                             {      
                               #ifdef TEST_ONLY_DEFINE_IN_ENTITITES
-                           
+
                               XSTRING message;
 
                               message.Format(NL("type data of entitity %s not register in definition [%d]"), part->name.Get(), type);
-                               
+
                               GRPVECTORFILE_XEVENT vfevent(GetGrpVectorFile(), GRPVECTORFILE_XEVENTTYPE_PartUnknown);
 
                               vfevent.SetType(GRPVECTORFILETYPE_DXF);
@@ -1006,7 +1002,7 @@ GRPVECTORFILERESULT GRPVECTORFILEDXFTEXTSECTIONENTITIES::ParserTextSection(XFILE
                               continue;
 
                               #else
-                           
+
                               GRPVECTORFILEDXFTEXTSECTIONGENERICDEFTYPE* genDefType = GetGenericDefType(type);
                               if(genDefType)
                                 {
@@ -1019,7 +1015,7 @@ GRPVECTORFILERESULT GRPVECTORFILEDXFTEXTSECTIONENTITIES::ParserTextSection(XFILE
                                   XSTRING message;
 
                                   message.Format(NL("type data of entitity %s not register in definition [%d]"), part->name.Get(), type);
-                               
+
                                   GRPVECTORFILE_XEVENT vfevent(GetGrpVectorFile(), GRPVECTORFILE_XEVENTTYPE_PARTUNKNOWN);
 
                                   vfevent.SetType(GRPVECTORFILETYPE_DXF);
@@ -1027,7 +1023,7 @@ GRPVECTORFILERESULT GRPVECTORFILEDXFTEXTSECTIONENTITIES::ParserTextSection(XFILE
                                   vfevent.GetMsg()->Set(message);
 
                                   PostEvent(&vfevent, GetGrpVectorFile());
-                            
+
                                   indexline++;
                                   continue;
                                 }
@@ -1066,7 +1062,7 @@ GRPVECTORFILERESULT GRPVECTORFILEDXFTEXTSECTIONENTITIES::ParserTextSection(XFILE
                                                                                                 {
                                                                                                   XSTRING name;
                                                                                                   line->Copy(1, name);
-                                                                                       
+
                                                                                                   xdatactrl->GetName()->Set(name);
                                                                                                 }
                                                                                             }
@@ -1079,8 +1075,8 @@ GRPVECTORFILERESULT GRPVECTORFILEDXFTEXTSECTIONENTITIES::ParserTextSection(XFILE
                                                                                             }                              
                                                                                           break;
                                }
- 
-                           
+
+
                               if(value) 
                                 {  
                                   entity->AddValue(value);
@@ -1088,11 +1084,11 @@ GRPVECTORFILERESULT GRPVECTORFILEDXFTEXTSECTIONENTITIES::ParserTextSection(XFILE
                             }   
                         }               
                     }
-         
+
                   indexline++;
 
                 } while(indexline < part->endline); 
-               
+
               AddEntity(entity);
 
               { GRPVECTORFILEDXFENTITYOBJ* entitybbj = GRPVECTORFILEDXFENTITYOBJ::CreateInstance(entity);
@@ -1104,14 +1100,14 @@ GRPVECTORFILERESULT GRPVECTORFILEDXFTEXTSECTIONENTITIES::ParserTextSection(XFILE
             }
         }
     }
-   
+
   parts.DeleteContents();
   parts.DeleteAll();
 
   #ifdef XTRACE_ACTIVE
   //ShowTraceAllEntities();
   #endif
-   
+
   return GRPVECTORFILERESULT_OK;
 }
 
@@ -1140,8 +1136,8 @@ int GRPVECTORFILEDXFTEXTSECTIONENTITIES::GetEntityEnumIndex(XCHAR* nameentity)
 
   return -1;
 }
-   
-   
+
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         bool GRPVECTORFILEDXFTEXTSECTIONENTITIES::AddEntityEnum(XCHAR* nameentity)
@@ -1296,6 +1292,6 @@ bool GRPVECTORFILEDXFTEXTSECTIONENTITIES::ShowTraceAllEntities()
 * --------------------------------------------------------------------------------------------------------------------*/
 void GRPVECTORFILEDXFTEXTSECTIONENTITIES::Clean()
 {
-  
+
 }
 

@@ -1,13 +1,13 @@
 /**-------------------------------------------------------------------------------------------------------------------
-*
+* 
 * @file       DIOStreamTLSRecord.cpp
-*
+* 
 * @class      DIOSTREAMTLSRECORD
 * @brief      Data Input/Output Stream TLS Record Layer (TLS 1.3, RFC 8446 section 5) class
 * @ingroup    DATAIO
-*
+* 
 * @copyright  EndoraSoft. All rights reserved.
-*
+* 
 * @cond
 * Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
@@ -23,13 +23,12 @@
 * TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 * SOFTWARE.
 * @endcond
-*
+* 
 * --------------------------------------------------------------------------------------------------------------------*/
 
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
 #include "GEN_Defines.h"
-
 
 
 /*---- INCLUDES ------------------------------------------------------------------------------------------------------*/
@@ -40,19 +39,12 @@
 #include "XTrace.h"
 
 
-
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
 #include "GEN_Control.h"
 
 
-
-
 /*---- GENERAL VARIABLE ----------------------------------------------------------------------------------------------*/
-
-
-
-
 
 
 /*---- CLASS MEMBERS -------------------------------------------------------------------------------------------------*/
@@ -294,10 +286,10 @@ bool DIOSTREAMTLSRECORD::SetKeys(DIOSTREAMTLS13KEYSCHEDULE_LEVEL level, DIOSTREA
   sequence[direction]    = 0;
   isprotected[direction] = true;
 
-  /* XTRACE_PRINTCOLOR(XTRACE_COLOR_BLUE, NL("[TLS Record] Keys of the %s direction installed: %s level, key %d, iv %d"),
-                                       (direction == DIOSTREAMTLSKEYSCHEDULE_DIRECTION_LOCAL)?NL("local"):NL("remote"),
-                                       (level == DIOSTREAMTLS13KEYSCHEDULE_LEVEL_HANDSHAKE)?NL("handshake"):NL("application"),
-                                       trafficzkey.GetSize(), IV[direction].GetSize()); */
+  // XTRACE_PRINTCOLOR(XTRACE_COLOR_BLUE, NL("[TLS Record] Keys of the %s direction installed: %s level, key %d, iv %d"),
+  // (direction == DIOSTREAMTLSKEYSCHEDULE_DIRECTION_LOCAL)?NL("local"):NL("remote"),
+  // (level == DIOSTREAMTLS13KEYSCHEDULE_LEVEL_HANDSHAKE)?NL("handshake"):NL("application"),
+  // trafficzkey.GetSize(), IV[direction].GetSize());
 
   return true;
 }
@@ -869,7 +861,7 @@ bool DIOSTREAMTLSRECORD::Protect_OneRecord(DIOSTREAMTLS_CONTENTTYPE contenttype,
       return false;
     }
 
-  /* XTRACE_PRINTCOLOR(XTRACE_COLOR_BLUE, NL("[TLS Record] Out %llu: type %02X, %d bytes"), sequence[direction], (XBYTE)contenttype, size); */
+  // XTRACE_PRINTCOLOR(XTRACE_COLOR_BLUE, NL("[TLS Record] Out %llu: type %02X, %d bytes"), sequence[direction], (XBYTE)contenttype, size);
 
   XBUFFER encodedrecord;
 
@@ -902,6 +894,7 @@ void DIOSTREAMTLSRECORD::DIOStreamTLS_BufferErase(XBUFFER& buffer)
 
   buffer.Delete();
 }
+
 
 /**-------------------------------------------------------------------------------------------------------------------
 *

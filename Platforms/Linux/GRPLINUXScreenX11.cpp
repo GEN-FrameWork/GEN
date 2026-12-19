@@ -13,10 +13,10 @@
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
 * the rights to use, copy, modify, merge, publish, distribute, sublicense, and/ or sell copies of the Software,
 * and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
-* 
+*
 * The above copyright notice and this permission notice shall be included in all copies or substantial portions of
 * the Software.
-* 
+*
 * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO
 * THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.IN NO EVENT SHALL THE
 * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
@@ -74,16 +74,10 @@
 #include "GEN_Control.h"
 
 
-
-
 /*---- GENERAL VARIABLE ----------------------------------------------------------------------------------------------*/
 
 
-
 /*---- CLASS MEMBERS -------------------------------------------------------------------------------------------------*/
-
-
-
 
 
 /**-------------------------------------------------------------------------------------------------------------------
@@ -107,7 +101,7 @@ GRPLINUXSCREENX11::GRPLINUXSCREENX11(): GRPSCREEN()
     }
 
   XSetErrorHandler(ErrorHandler);
-    
+
   int width  = DisplayWidth  (display, DefaultScreen (display));
   int height = DisplayHeight (display, DefaultScreen (display));
   int depth  = DefaultDepth  (display, DefaultScreen (display));
@@ -115,20 +109,18 @@ GRPLINUXSCREENX11::GRPLINUXSCREENX11(): GRPSCREEN()
   SetSize(width, height);
   SetMaxSize(width, height);
 
-  /*
-  switch(depth)
-    {
-      case   8 : SetMode(GRPPROPERTYMODE_08_INDEX);     break;
-      case  16 : SetMode(GRPPROPERTYMODE_16_RGB_565);   break;
-      case  24 : SetMode(GRPPROPERTYMODE_24_BGR_888);   break;
-      case  32 : SetMode(GRPPROPERTYMODE_32_BGRA_8888); break;
-    }
-  */
+  // switch(depth)
+  // {
+  // case   8 : SetMode(GRPPROPERTYMODE_08_INDEX);     break;
+  // case  16 : SetMode(GRPPROPERTYMODE_16_RGB_565);   break;
+  // case  24 : SetMode(GRPPROPERTYMODE_24_BGR_888);   break;
+  // case  32 : SetMode(GRPPROPERTYMODE_32_BGRA_8888); break;
+  // }
 
   SetMode(GRPPROPERTYMODE_32_BGRA_8888);
 
   SetIsBufferInverse(true);
-    
+
 }
 
 
@@ -146,7 +138,7 @@ GRPLINUXSCREENX11::~GRPLINUXSCREENX11()
     {
       return;
     }
-      
+
   //ScreenResolution(display, root, originalwidth, originalheight, 60, false);
 
   Delete();
@@ -158,7 +150,7 @@ GRPLINUXSCREENX11::~GRPLINUXSCREENX11()
     }
 
   //XCloseDisplay(display);
- 
+
   Clean();
 }
 
@@ -647,7 +639,7 @@ bool GRPLINUXSCREENX11::Set_Position(int x, int y)
           totaloffsetx += currentattr.x;
           totaloffsety += currentattr.y;
         }
-      
+
       current  = parent;
       towindow = current;
     }
@@ -685,7 +677,7 @@ bool GRPLINUXSCREENX11::Set_Position(int x, int y)
         towinpid = (long)(*(unsigned long*)proplinux);
         XFree(proplinux);
       }
-   
+
   }
   #endif
 
@@ -1463,7 +1455,7 @@ Window* GRPLINUXSCREENX11::GetWindowRoot()
 {
   return &root;
 }
-    
+
 
 /**-------------------------------------------------------------------------------------------------------------------
 * 
@@ -2010,12 +2002,12 @@ bool GRPLINUXSCREENX11::Create_Window(bool show)
     {
       alldesktoprect = GetDesktopManager()->GetDesktopMonitors()->GetMonitorsRects()->Get(screenselected);       
     }
-  
+
   if(!alldesktoprect)
     {
       return false;          
     }            
-   
+
    int winw = (int)GetPresentationWidth();
    int winh = (int)GetPresentationHeight();
 
@@ -2075,8 +2067,8 @@ bool GRPLINUXSCREENX11::Create_Window(bool show)
       posx  += alldesktoprect->x1;
       posy  += alldesktoprect->y1;       
     } 
-  
-  
+
+
   #ifndef GRP_OPENGL_ACTIVE
 
   XMatchVisualInfo(display, DefaultScreen(display), 32, TrueColor, &vinfo);
@@ -2155,7 +2147,7 @@ bool GRPLINUXSCREENX11::Create_Window(bool show)
       attr.background_pixel = Style_Is(GRPSCREENSTYLE_TRANSPARENT)?0x00000000:0xFFFFFFFF;
       window = XCreateWindow(display, root, posx, posy, winw, winh, 0, vinfo.depth, InputOutput, vinfo.visual, CWColormap | CWBorderPixel | CWBackPixel, &attr);        
     }
- 
+
   if(!window)
     {
       return false;
@@ -2168,35 +2160,32 @@ bool GRPLINUXSCREENX11::Create_Window(bool show)
         {
           long shadowoff = 0;
           XChangeProperty(display, window, comptonshadow, XA_CARDINAL, 32, PropModeReplace, (unsigned char*)&shadowoff, 1);
-          
+
           //XTRACE_PRINTCOLOR(XTRACE_COLOR_BLUE, NL("[Screen X11] _COMPTON_SHADOW=0 set (no compositor shadow on transparent window)"));
         }
-     
+
         XSetWindowAttributes swa;
         swa.override_redirect = True;
         XChangeWindowAttributes(display, window, CWOverrideRedirect, &swa);
-        
+
         //XTRACE_PRINTCOLOR(XTRACE_COLOR_BLUE, NL("[Screen X11] override_redirect set on transparent window (no WM/WSLg frame shadow)"));
-      
+
     }
 
-  /*
-  if(Style_Is(GRPSCREENSTYLE_FULLSCREEN))
-    {
-      Atom wm_state            = XInternAtom (display, "_NET_WM_STATE", true );
-      Atom wm_state_fullscreen = XInternAtom (display, "_NET_WM_STATE_FULLSCREEN", true);  
+  // if(Style_Is(GRPSCREENSTYLE_FULLSCREEN))
+  // {
+  // Atom wm_state            = XInternAtom (display, "_NET_WM_STATE", true );
+  // Atom wm_state_fullscreen = XInternAtom (display, "_NET_WM_STATE_FULLSCREEN", true);
+  // if(wm_state == None || wm_state_fullscreen == None)
+  // {
+  // XTRACE_PRINTCOLOR(XTRACE_COLOR_RED, NL("[Screen X11] Error Atom FULLSCREEN  (fullscreen)"));
+  // }
+  // else
+  // {
+  // XChangeProperty(display, window, wm_state, XA_ATOM, 32, PropModeReplace, (unsigned char *)&wm_state_fullscreen, 1);
+  // }
+  // }
 
-      if(wm_state == None || wm_state_fullscreen == None)        
-        {
-          XTRACE_PRINTCOLOR(XTRACE_COLOR_RED, NL("[Screen X11] Error Atom FULLSCREEN  (fullscreen)"));
-        }
-       else
-        {           
-          XChangeProperty(display, window, wm_state, XA_ATOM, 32, PropModeReplace, (unsigned char *)&wm_state_fullscreen, 1);          
-        }
-    }
-  */
- 
 
   // NOTE: Fullscreen and Transparent styles are prioritary over any Chromes configuration (see below).
   bool usecfgchromesnative = (IsCFGChromesActive()                       &&
@@ -2344,7 +2333,7 @@ bool GRPLINUXSCREENX11::Create_Window(bool show)
       Atom wm_state_skiptaskbar = XInternAtom(display , "_NET_WM_STATE_SKIP_TASKBAR", True);
 
       XTRACE_PRINTCOLOR(XTRACE_COLOR_BLUE, NL("[Screen X11] Atom SKIP_TASKBAR active"));
-        
+
       if(wm_state == None || wm_state_skiptaskbar == None)
         {
           XTRACE_PRINTCOLOR(XTRACE_COLOR_RED, NL("[Screen X11] Error Atom SKIP_TASKBAR (No Icon Taskbar)"));
@@ -2375,41 +2364,33 @@ bool GRPLINUXSCREENX11::Create_Window(bool show)
 
   if(Style_Is(GRPSCREENSTYLE_TRANSPARENT))
     {       
-      /*
-      Atom wm_opacity = XInternAtom(display, "_NET_WM_WINDOW_OPACITY", True);
-      unsigned long opacity = (unsigned long)(0x01010101);
+      // Atom wm_opacity = XInternAtom(display, "_NET_WM_WINDOW_OPACITY", True);
+      // unsigned long opacity = (unsigned long)(0x01010101);
+      // XTRACE_PRINTCOLOR(XTRACE_COLOR_BLUE, NL("[Screen X11] Atom OPACITY active"));
+      // if(wm_opacity == None)
+      // {
+      // XTRACE_PRINTCOLOR(XTRACE_COLOR_RED, NL("[Screen X11] Error Atom OPACITY (Transparent)"));
+      // }
+      // else
+      // {
+      // XChangeProperty(display, window, wm_opacity, XA_CARDINAL, 32, PropModeReplace, (unsigned char *)&opacity, 1L);
+      // }
 
-      XTRACE_PRINTCOLOR(XTRACE_COLOR_BLUE, NL("[Screen X11] Atom OPACITY active"));
-
-      if(wm_opacity == None)
-        {
-          XTRACE_PRINTCOLOR(XTRACE_COLOR_RED, NL("[Screen X11] Error Atom OPACITY (Transparent)"));
-        }
-       else
-        {
-          XChangeProperty(display, window, wm_opacity, XA_CARDINAL, 32, PropModeReplace, (unsigned char *)&opacity, 1L);
-        }
-      */
-
-      /*
-      Atom           wm_opacity = XInternAtom(display, "_NET_WM_WINDOW_OPACITY", True);      
-      int            alpha = 0;
-          
-      XTRACE_PRINTCOLOR(XTRACE_COLOR_BLUE, NL("[Screen X11] Atom OPACITY active"));
-
-      if(wm_opacity == None)
-        {
-          XTRACE_PRINTCOLOR(XTRACE_COLOR_RED, NL("[Screen X11] Error Atom OPACITY (Transparent)"));
-        }
-       else
-        {
-          XChangeProperty (display, window, wm_opacity, XA_CARDINAL, 32, PropModeReplace, (unsigned char *)&alpha, 1);          
-          XFlush(display);
-        }
-      */
+      // Atom           wm_opacity = XInternAtom(display, "_NET_WM_WINDOW_OPACITY", True);
+      // int            alpha = 0;
+      // XTRACE_PRINTCOLOR(XTRACE_COLOR_BLUE, NL("[Screen X11] Atom OPACITY active"));
+      // if(wm_opacity == None)
+      // {
+      // XTRACE_PRINTCOLOR(XTRACE_COLOR_RED, NL("[Screen X11] Error Atom OPACITY (Transparent)"));
+      // }
+      // else
+      // {
+      // XChangeProperty (display, window, wm_opacity, XA_CARDINAL, 32, PropModeReplace, (unsigned char *)&alpha, 1);
+      // XFlush(display);
+      // }
     }
-  
-  
+
+
   wmdeletewindow = XInternAtom(display, "WM_DELETE_WINDOW", False);
   if(wmdeletewindow != None)
     {
@@ -2493,10 +2474,10 @@ bool GRPLINUXSCREENX11::ChangeScreenResolution(int width, int height)
   short                   original_rate;
   Rotation                original_rotation;
   SizeID                  original_size_id;
- 
+
   root  = RootWindow(display, 0);
   xrrs  = XRRSizes(display, 0, &num_sizes);
- 
+
   for(int c=0; c<num_sizes; c++) 
     {
       if((xrrs[c].width  == width) && (xrrs[c].height == height))
@@ -2505,11 +2486,11 @@ bool GRPLINUXSCREENX11::ChangeScreenResolution(int width, int height)
           int     num_rates;
 
           rates = XRRRates(display, 0, c, &num_rates);
-                      
+
           conf             = XRRGetScreenInfo(display, root);
           original_rate    = XRRConfigCurrentRate(conf);
           original_size_id = XRRConfigCurrentConfiguration(conf, &original_rotation);
-              
+
           int status = XRRSetScreenConfigAndRate(display, conf, root, c, original_rotation, rates[0], CurrentTime);
 
           return true;        
@@ -2709,7 +2690,7 @@ int GRPLINUXSCREENX11::GetTaskBarHeight()
   int screen_width        = DisplayWidth(display, screen);
   int screen_height       = DisplayHeight(display, screen);
 
-    
+
   Atom atomworkarea = XInternAtom(display, "_NET_WORKAREA", True);
   if(atomworkarea == None) 
     {
@@ -2729,7 +2710,7 @@ int GRPLINUXSCREENX11::GetTaskBarHeight()
       //XTRACE_PRINTCOLOR(XTRACE_COLOR_RED, NL("[Screen X11] Error XGetWindowProperty (Get Taskbar height)"));     
       return 0;
     }
-    
+
   long*   workarea        = reinterpret_cast<long*>(data);
   int     work_width      = workarea[2];
   int     work_height     = workarea[3];
@@ -2774,7 +2755,7 @@ bool GRPLINUXSCREENX11::ShowDebugNetSupportedPropertys()
         {
           XFree(atoms);
         }
-        
+
       return 1;
     }
 
@@ -2791,7 +2772,7 @@ bool GRPLINUXSCREENX11::ShowDebugNetSupportedPropertys()
           _atomname = atomname;
 
           XTRACE_PRINTCOLOR(XTRACE_COLOR_BLUE, NL("%s"), _atomname.Get());
-          
+
           XFree(atomname);
         }
     }
@@ -2876,6 +2857,7 @@ bool GRPLINUXSCREENX11::IsRunningOnWSL()
   return (strstr(buf, "microsoft") != NULL || strstr(buf, "Microsoft") != NULL || strstr(buf, "WSL") != NULL);
 }
 
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         void GRPLINUXSCREENX11::Clean()
@@ -2908,7 +2890,6 @@ void GRPLINUXSCREENX11::Clean()
   blitgles  = NULL;
   #endif
 }
-
 
 
 #endif

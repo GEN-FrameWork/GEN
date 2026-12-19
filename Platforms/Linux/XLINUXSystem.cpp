@@ -13,10 +13,10 @@
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
 * the rights to use, copy, modify, merge, publish, distribute, sublicense, and/ or sell copies of the Software,
 * and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
-* 
+*
 * The above copyright notice and this permission notice shall be included in all copies or substantial portions of
 * the Software.
-* 
+*
 * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO
 * THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.IN NO EVENT SHALL THE
 * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
@@ -29,7 +29,6 @@
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
 #include "GEN_Defines.h"
-
 
 
 /*---- INCLUDES ------------------------------------------------------------------------------------------------------*/
@@ -84,12 +83,9 @@
 #include "XProcessManager.h"
 
 
-
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
 #include "GEN_Control.h"
-
-
 
 
 /*---- GENERAL VARIABLE ----------------------------------------------------------------------------------------------*/
@@ -97,7 +93,6 @@
 char*   whom;	
 char	  message[90];
 int	    timeout    = 0;	
-
 
 
 /*---- CLASS MEMBERS -------------------------------------------------------------------------------------------------*/
@@ -221,7 +216,7 @@ XSYSTEM_HARDWARETYPE XLINUXSYSTEM::GetTypeHardware(int* revision)
   #ifdef HW_BEAGLEBONE
   return XSYSTEM_HARDWARETYPE_BEAGLEBONE;
   #endif
-  
+
   #ifdef HW_ARM
   return XSYSTEM_HARDWARETYPE_NXP_IMX6;
   #endif
@@ -247,7 +242,7 @@ XSYSTEM_HARDWARETYPE XLINUXSYSTEM::GetTypeHardware(int* revision)
 * --------------------------------------------------------------------------------------------------------------------*/
 XSYSTEM_PLATFORM XLINUXSYSTEM::GetPlatform(XSTRING* namestring)
 {
- 
+
   #ifdef HW_INTEL
   if(namestring)  namestring->Set(NL("Linux"));
   return XSYSTEM_PLATFORM_LINUX;
@@ -304,7 +299,7 @@ bool XLINUXSYSTEM::GetOperativeSystemID(XSTRING& ID)
   ID.Empty();
 
   struct utsname details;
-    
+
   int ret = uname(&details);    
   if(ret != 0) return false;
 
@@ -313,7 +308,7 @@ bool XLINUXSYSTEM::GetOperativeSystemID(XSTRING& ID)
   ID += details.sysname;      ID += NL(" ");
   ID += details.release;      ID += NL(" ");
   ID += details.machine;
-  
+
   return true;
 }
 
@@ -377,7 +372,8 @@ XSTRING* XLINUXSYSTEM::GetCPUSerialNumber()
 {
   #ifdef HW_INTEL
   unsigned int level = 1;
-  unsigned eax = 3 /* processor serial number */, ebx = 0, ecx = 0, edx = 0;
+  // processor serial number
+  unsigned eax = 3 , ebx = 0, ecx = 0, edx = 0;
 
   __get_cpuid(level, &eax, &ebx, &ecx, &edx);
 
@@ -389,10 +385,6 @@ XSTRING* XLINUXSYSTEM::GetCPUSerialNumber()
 
   return &CPUserialnumber;
 }
-
-
-
-
 
 
 /**-------------------------------------------------------------------------------------------------------------------
@@ -605,7 +597,7 @@ int XLINUXSYSTEM::GetCPUUsageTotal()
   int                 intpercent;     
   FILE*               file;
   unsigned long long  totaluser, totaluserlow, totalsys, totalidle, total;
-     
+
   file = fopen("/proc/stat", "r");
   if(!file)
     {
@@ -630,7 +622,7 @@ int XLINUXSYSTEM::GetCPUUsageTotal()
     }
 
   fclose(file);
-     
+
   if(totaluser < lasttotaluser || totaluserlow < lasttotaluserlow || totalsys < lasttotalsys || totalidle < lasttotalidle)
     {
       // Overflow detection. Just skip this value.
@@ -643,19 +635,19 @@ int XLINUXSYSTEM::GetCPUUsageTotal()
       total   += (totalidle - lasttotalidle);
       percent /= total;
     }
-     
+
   lasttotaluser    = totaluser;
   lasttotaluserlow = totaluserlow;
   lasttotalsys     = totalsys;
   lasttotalidle    = totalidle;
-     
+
   intpercent = percent;
 
   if(xmutexcheckCPUusage)
     {
       xmutexcheckCPUusage->UnLock();
     }
-    		
+
   return intpercent;
 }
 
@@ -676,7 +668,7 @@ int XLINUXSYSTEM::GetCPUUsageForProcessName(XCHAR* processname)
   XSTRING command;
   XSTRING result;
   XBUFFER charcmd;
-  
+
   command.Format(NL("ps -C %s -o %%cpu"), processname);
 
   command.ConvertToASCII(charcmd);  
@@ -687,7 +679,7 @@ int XLINUXSYSTEM::GetCPUUsageForProcessName(XCHAR* processname)
     {
        return 0; // Error
     }
-   
+
   char buffer[128];    
   while(!feof(pipe)) 
     {
@@ -696,7 +688,7 @@ int XLINUXSYSTEM::GetCPUUsageForProcessName(XCHAR* processname)
           result += buffer;
         }
     }
-  
+
   pclose(pipe);
 
   // Extract the CPU usage percentage from the result
@@ -723,7 +715,7 @@ int XLINUXSYSTEM::GetCPUUsageForProcessID(XDWORD processID)
   XSTRING command;
   XSTRING result;
   XBUFFER charcmd;
-  
+
   command.Format(NL("ps -C -p %d -o %%cpu"), processID);
 
   command.ConvertToASCII(charcmd);  
@@ -734,7 +726,7 @@ int XLINUXSYSTEM::GetCPUUsageForProcessID(XDWORD processID)
     {
        return 0; // Error
     }
-   
+
   char buffer[128];    
   while(!feof(pipe)) 
     {
@@ -743,7 +735,7 @@ int XLINUXSYSTEM::GetCPUUsageForProcessID(XDWORD processID)
           result += buffer;
         }
     }
-  
+
   pclose(pipe);
 
   // Extract the CPU usage percentage from the result
@@ -771,10 +763,10 @@ XCHAR* XLINUXSYSTEM::GetEnviromentVariable(XCHAR* name)
   static XSTRING result;
 
   XBUFFER charstr;
-  
+
   _variablename.ConvertToASCII(charstr); 
   result = getenv(charstr.GetPtrChar());
-  
+
   return result.Get();
 }
 
@@ -801,12 +793,12 @@ bool XLINUXSYSTEM::SetEnviromentVariable(XCHAR* name, XCHAR* value)
 
   XBUFFER charstr1;  
   XBUFFER charstr2;
-  
+
   _name.ConvertToASCII(charstr1);  
   _value.ConvertToASCII(charstr2);
 
   int status = setenv(charstr1.GetPtrChar(), charstr2.GetPtrChar(), 1);
-  
+
   return status?false:true;
 }
 
@@ -829,11 +821,11 @@ bool XLINUXSYSTEM::DelEnviromentVariable(XCHAR* name)
   _name = name;
 
   XBUFFER charstr;
-  
+
   _name.ConvertToASCII(charstr);
 
   int status = unsetenv(charstr.GetPtrChar());
-  
+
   return status?false:true;
 }
 
@@ -862,7 +854,7 @@ bool XLINUXSYSTEM::ShutDown(XSYSTEM_CHANGESTATUSTYPE type)
     }
 
   setpriority(PRIO_PROCESS, 0, PRIO_MIN);
-	                                                    
+
   whom = getlogin();
 
   setpriority(PRIO_PROCESS, 0, PRIO_MIN);
@@ -877,7 +869,7 @@ bool XLINUXSYSTEM::ShutDown(XSYSTEM_CHANGESTATUSTYPE type)
 	signal(SIGINT, SIG_IGN);   // now there's no turning back... 
 
 	kill(1, SIGTSTP);	          // tell init not to spawn more getty's 
-		
+
 	sync();
 
 	signal(SIGTERM, SIG_IGN);
@@ -885,10 +877,10 @@ bool XLINUXSYSTEM::ShutDown(XSYSTEM_CHANGESTATUSTYPE type)
 	if(fork() > 0) sleep(1000); // the parent will die soon... 
 
 	setpgrp();		              // so the shell wont kill us in the fall 
-	
+
   kill(-1, SIGTERM);          // a gentle kill of all other processes except init 
 	sleep(2);
-	
+
 	kill(-1, SIGKILL);          // now use brute force... 
 
 	acct(NULL);	                // turn off accounting 
@@ -955,8 +947,6 @@ bool XLINUXSYSTEM::Sound_SetLevel(int level)
 
   return Sound_SetLevel(false, &_level);
 }
-
-
 
 
   if(on)
@@ -1048,6 +1038,7 @@ bool XLINUXSYSTEM::XLINUXSYSTEM_ReadThermalZoneTemperature(float& outcelsius)
   return true;
 }
 
+
 bool XLINUXSYSTEM::XLINUXSYSTEM_ReadHWMonTemperature(float& outcelsius)
 {
   static const char* preferreddrivernames[] = { "coretemp", "k10temp", "cpu_thermal", NULL };
@@ -1099,6 +1090,7 @@ bool XLINUXSYSTEM::XLINUXSYSTEM_ReadHWMonTemperature(float& outcelsius)
   return false;
 }
 
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         bool XLINUXSYSTEM::Sound_SetMutex(bool on)
@@ -1126,6 +1118,8 @@ bool XLINUXSYSTEM::Sound_SetMutex(bool on)
 
   return false;
 }
+
+
 /**-------------------------------------------------------------------------------------------------------------------
 *
 * @fn         bool XLINUXSYSTEM::XLINUXSYSTEM_ReadHWMonTemperature(float& outcelsius)
@@ -1283,7 +1277,7 @@ void unmount_disks_ourselves()
 	int             i;
 	int             n;
 	char*           filesys;
-	
+
 	sync();
 
 	if(!(mtab = setmntent(_PATH_MTAB, "r"))) 
@@ -1382,7 +1376,7 @@ bool XLINUXSYSTEM::Sound_SetLevel(bool read, long* level)
     {
       snd_mixer_selem_id_set_index(sid  , mix_index);
       snd_mixer_selem_id_set_name(sid   , mix_name2);
-      
+
       elem = snd_mixer_find_selem(handle, sid);
       if(!elem) 
         {
@@ -1396,7 +1390,7 @@ bool XLINUXSYSTEM::Sound_SetLevel(bool read, long* level)
   long minv, maxv;
 
   snd_mixer_selem_get_playback_volume_range(elem, &minv, &maxv);
-  
+
   XTRACE_PRINTCOLOR(XTRACE_COLOR_BLUE, NL("[Alsa volume] Volume range <%i,%i>"), minv, maxv);
 
   if(read) 
@@ -1414,7 +1408,7 @@ bool XLINUXSYSTEM::Sound_SetLevel(bool read, long* level)
       *level  -= minv;
       maxv    -= minv;
       minv     = 0;
-     
+
       *level = 100 * (*level) / maxv; // make the value bound from 0 to 100
     }    
    else   
@@ -1428,9 +1422,9 @@ bool XLINUXSYSTEM::Sound_SetLevel(bool read, long* level)
       //minv = 0;
       //maxv = 100;
 
-     
+
       *level = (*level * (maxv - minv) / (100-1)) + minv;
-      
+
       if(snd_mixer_selem_set_playback_volume_range(elem, minv, maxv) < 0)
         {
           XTRACE_PRINTCOLOR(XTRACE_COLOR_RED, NL("[Alsa volume] snd_mixer_selem_set_playback_volume_range: error"));
@@ -1438,7 +1432,7 @@ bool XLINUXSYSTEM::Sound_SetLevel(bool read, long* level)
           snd_mixer_close(handle);
           return false;
         }
-         
+
       if(snd_mixer_selem_set_playback_volume_all(elem, *level) < 0) 
         {
           XTRACE_PRINTCOLOR(XTRACE_COLOR_RED, NL("[Alsa volume] snd_mixer_selem_set_playback_volume_all: error"));
@@ -1446,24 +1440,19 @@ bool XLINUXSYSTEM::Sound_SetLevel(bool read, long* level)
           snd_mixer_close(handle);
           return false;
         }
-   
-      /*
-      if(snd_mixer_selem_set_playback_volume(elem, (snd_mixer_selem_channel_id_t)0, *level) < 0) 
-        {
-          XTRACE_PRINTCOLOR(XTRACE_COLOR_RED, NL("[Alsa volume] snd_mixer_selem_set_playback_volume: error"));
 
-          snd_mixer_close(handle);
-          return false;
-        }
-
-      if(snd_mixer_selem_set_playback_volume(elem, (snd_mixer_selem_channel_id_t)1, *level) < 0) 
-        {
-          XTRACE_PRINTCOLOR(XTRACE_COLOR_RED, NL("[Alsa volume] snd_mixer_selem_set_playback_volume: error"));
-
-          snd_mixer_close(handle);
-          return false;
-        }
-       */
+      // if(snd_mixer_selem_set_playback_volume(elem, (snd_mixer_selem_channel_id_t)0, *level) < 0)
+      // {
+      // XTRACE_PRINTCOLOR(XTRACE_COLOR_RED, NL("[Alsa volume] snd_mixer_selem_set_playback_volume: error"));
+      // snd_mixer_close(handle);
+      // return false;
+      // }
+      // if(snd_mixer_selem_set_playback_volume(elem, (snd_mixer_selem_channel_id_t)1, *level) < 0)
+      // {
+      // XTRACE_PRINTCOLOR(XTRACE_COLOR_RED, NL("[Alsa volume] snd_mixer_selem_set_playback_volume: error"));
+      // snd_mixer_close(handle);
+      // return false;
+      // }
 
       XTRACE_PRINTCOLOR(XTRACE_COLOR_BLUE, NL("[Alsa volume] Set volume %i with status %i"), *level, ret);        
     }
@@ -1475,13 +1464,10 @@ bool XLINUXSYSTEM::Sound_SetLevel(bool read, long* level)
   return true;
 
 
-
   #else
 
   return false;
 
   #endif 
 }
-
-
 

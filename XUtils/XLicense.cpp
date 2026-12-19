@@ -13,10 +13,10 @@
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
 * the rights to use, copy, modify, merge, publish, distribute, sublicense, and/ or sell copies of the Software,
 * and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
-* 
+*
 * The above copyright notice and this permission notice shall be included in all copies or substantial portions of
 * the Software.
-* 
+*
 * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO
 * THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.IN NO EVENT SHALL THE
 * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
@@ -29,7 +29,6 @@
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
 #include "GEN_Defines.h"
-
 
 
 /*---- INCLUDES ------------------------------------------------------------------------------------------------------*/
@@ -55,21 +54,15 @@
 #include "DIOStreamIPLocalEnumDevices.h"
 
 
-
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
 #include "GEN_Control.h"
 
 
-
-
 /*---- GENERAL VARIABLE ----------------------------------------------------------------------------------------------*/
 
 
-
 /*---- CLASS MEMBERS -------------------------------------------------------------------------------------------------*/
-
-
 
 
 /**-------------------------------------------------------------------------------------------------------------------
@@ -187,12 +180,12 @@ bool XLICENSE::GenerateMachineID(XLICENSEID& licenseID)
   ID.Empty();
 
   //GEN_XSYSTEM.GetOperativeSystemID(origin);
-  
+
   origin.AddFormat(NL(" %s"), GEN_XSYSTEM.GetBIOSSerialNumber()->Get());
   origin.AddFormat(NL(" %s"), GEN_XSYSTEM.GetCPUSerialNumber()->Get());
 
   origin.ConvertToUTF8(originbuffer);
-    
+
   sha2 = GEN_NEW HASHSHA2(HASHSHA2TYPE_256);
   if(!sha2)
     {
@@ -311,9 +304,9 @@ bool XLICENSE::GetBufferKeyFromMachineID(XSTRING& applicationID, XBUFFER& xbuffe
   HASHSHA1 sha1;
 
   xbufferkey.Delete();
-  
+
   XBUFFER charstr;
-    
+
   applicationID.ConvertToASCII(charstr);
   xbufferkey.Add((XBYTE*)charstr.Get(), applicationID.GetSize());
 
@@ -362,9 +355,9 @@ bool XLICENSE::CipherExpirationDate(bool cipher, XSTRING& applicationID, XSTRING
   if(cipher)
     {
       XBUFFER charstr;
-      
+
       expirationdate.ConvertToASCII(charstr);
-   
+
       status = cipherAES.Cipher((XBYTE*)charstr.Get(), expirationdate.GetSize());
       if(status)
         {
@@ -376,7 +369,7 @@ bool XLICENSE::CipherExpirationDate(bool cipher, XSTRING& applicationID, XSTRING
    else
     {
       XBUFFER xbuffer;
-      
+
       xbuffer.ConvertFromBase64(expirationdate);
 
       status = cipherAES.Uncipher(xbuffer);
@@ -746,8 +739,4 @@ void XLICENSE::Clean()
 {
   license = NULL;
 }
-
-
-
-
 

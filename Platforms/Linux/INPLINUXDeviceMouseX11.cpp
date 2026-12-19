@@ -13,10 +13,10 @@
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
 * the rights to use, copy, modify, merge, publish, distribute, sublicense, and/ or sell copies of the Software,
 * and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
-* 
+*
 * The above copyright notice and this permission notice shall be included in all copies or substantial portions of
 * the Software.
-* 
+*
 * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO
 * THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.IN NO EVENT SHALL THE
 * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
@@ -29,7 +29,6 @@
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
 #include "GEN_Defines.h"
-
 
 
 #ifdef LINUX_X11_ACTIVE
@@ -52,16 +51,12 @@
 #include "INPCursor.h"
 
 
-
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
 #include "GEN_Control.h"
 
 
-
-
 /*---- GENERAL VARIABLE ----------------------------------------------------------------------------------------------*/
-
 
 
 /*---- CLASS MEMBERS -------------------------------------------------------------------------------------------------*/
@@ -104,7 +99,7 @@ INPLINUXDEVICEMOUSEX11::~INPLINUXDEVICEMOUSEX11()
 {  
   // Window root = DefaultRootWindow(grpscreenx11->GetDisplay());
   // XUngrabButton(grpscreenx11->GetDisplay(), AnyButton, AnyModifier, root);
- 
+
   SetEnabled(false);
   created = false;
 
@@ -214,7 +209,7 @@ bool INPLINUXDEVICEMOUSEX11::Update()
             }
         }
     }
-    
+
   XEvent event; 
 
   // XCheckWindowEvent only dequeues events matching this mask for this
@@ -287,7 +282,7 @@ bool INPLINUXDEVICEMOUSEX11::SetScreen(void* screenhandle)
     {
       return false;
     }
-    
+
   XSelectInput(grpscreenx11->GetDisplay(), (*grpscreenx11->GetWindow()), KeyPressMask | KeyReleaseMask);
 
   // Grab on our own window, not on the X11 root window. Grabbing on root
@@ -296,7 +291,7 @@ bool INPLINUXDEVICEMOUSEX11::SetScreen(void* screenhandle)
   // never reach the WM. Grabbing on our window only captures clicks that
   // land on our client area.
   XGrabButton(grpscreenx11->GetDisplay(), AnyButton, AnyModifier, (*grpscreenx11->GetWindow()), False, ButtonPressMask | ButtonReleaseMask, GrabModeAsync, GrabModeAsync, None, None);  
-   
+
   XFlush(grpscreenx11->GetDisplay());
 
   return true;
@@ -362,8 +357,6 @@ bool INPLINUXDEVICEMOUSEX11::CreateAllCursors()
 
   return true;
 }
-
-
 
 
 #endif

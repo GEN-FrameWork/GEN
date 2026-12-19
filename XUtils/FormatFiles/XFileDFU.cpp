@@ -13,10 +13,10 @@
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
 * the rights to use, copy, modify, merge, publish, distribute, sublicense, and/ or sell copies of the Software,
 * and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
-* 
+*
 * The above copyright notice and this permission notice shall be included in all copies or substantial portions of
 * the Software.
-* 
+*
 * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO
 * THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.IN NO EVENT SHALL THE
 * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
@@ -31,7 +31,6 @@
 #include "GEN_Defines.h"
 
 
-
 /*---- INCLUDES ------------------------------------------------------------------------------------------------------*/
 
 #include "XFileDFU.h"
@@ -39,12 +38,9 @@
 #include "XFactory.h"
 
 
-
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
 #include "GEN_Control.h"
-
-
 
 
 /*---- GENERAL VARIABLE ----------------------------------------------------------------------------------------------*/
@@ -81,10 +77,7 @@ XDWORD XFILEDFU::CRCtable[256] =   {  0x00000000, 0x77073096, 0xee0e612c, 0x9909
                                     };
 
 
-
 /*---- CLASS MEMBERS -------------------------------------------------------------------------------------------------*/
-
-
 
 
 /**-------------------------------------------------------------------------------------------------------------------
@@ -142,7 +135,7 @@ XFILEDFU_IMAGE::XFILEDFU_IMAGE()
 {
   Clean();
 }
- 
+
 
 /**-------------------------------------------------------------------------------------------------------------------
 * 
@@ -176,7 +169,7 @@ void XFILEDFU_IMAGE::Clean()
 
   targetnameexist  = 0;
   memset(targetname, 0, XFILEDFU_IMAGEPREFIX_NAME_MAX);
-      
+
   targetsize       = 0;
   nelements        = 0;    
 }
@@ -193,7 +186,7 @@ XFILEDFU_ELEMENT::XFILEDFU_ELEMENT()
 {
   Clean();
 }
- 
+
 
 /**-------------------------------------------------------------------------------------------------------------------
 * 
@@ -235,7 +228,7 @@ XFILEDFU_SUFFIX::XFILEDFU_SUFFIX()
 {
   Clean();
 }
- 
+
 
 /**-------------------------------------------------------------------------------------------------------------------
 * 
@@ -378,9 +371,9 @@ bool XFILEDFU::ReadAll()
 
   //--------------------------------------------
   // Check CRC used in DFU.
-  
+
   status = CheckCRC();
-   
+
   return status;
 }
 
@@ -540,7 +533,7 @@ bool XFILEDFU::CheckCRC()
 
   xfilebase->SetPosition(0);
   buffer.Resize((XDWORD)(xfilebase->GetSize() - sizeof(XDWORD)));
-      
+
   status = xfilebase->Read(buffer.Get(), buffer.GetSize());
   if(status)
     {
@@ -569,8 +562,4 @@ void XFILEDFU::Clean()
 {
   xfilebase     = NULL;
 }
-
-
-
-
 

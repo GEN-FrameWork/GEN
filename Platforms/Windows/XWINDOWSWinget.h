@@ -1,13 +1,13 @@
 /**-------------------------------------------------------------------------------------------------------------------
-*
+* 
 * @file       XWINDOWSWinget.h
-*
+* 
 * @class      XWINDOWSWINGET
 * @brief      WINDOWS eXtended Utils WinGet API class
 * @ingroup    PLATFORM_WINDOWS
-*
+* 
 * @copyright  EndoraSoft. All rights reserved.
-*
+* 
 * @cond
 * Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
@@ -23,7 +23,7 @@
 * TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 * SOFTWARE.
 * @endcond
-*
+* 
 * --------------------------------------------------------------------------------------------------------------------*/
 
 #pragma once
@@ -42,9 +42,6 @@ enum XWINDOWSWINGET_APPLICATIONOPERATION
   XWINDOWSWINGET_APPLICATIONOPERATION_UPDATEVERSION         ,
   XWINDOWSWINGET_APPLICATIONOPERATION_UNINSTALL             ,  
 };
-
-
-
 
 
 /*---- CLASS ---------------------------------------------------------------------------------------------------------*/
@@ -102,14 +99,14 @@ class XWINDOWSWINGET
     bool                                        Find                          (XCHAR* search, XSTRING& jsonresult);
 
     bool                                        ApplicationOperation          (XWINDOWSWINGET_APPLICATIONOPERATION appoper, XCHAR* ID, bool force = true);
-           
+
   private:                                             
                                                 XWINDOWSWINGET                ();
                                                 XWINDOWSWINGET                (XWINDOWSWINGET const&);
     virtual                                    ~XWINDOWSWINGET                ();
 
     void                                        operator =                    (XWINDOWSWINGET const&);
-    
+
     bool                                        Exec                          (XCHAR* params, XBUFFER& output);
 
     int                                         LooksLikeUTF16                (XBYTE* buffer, int size);
@@ -117,10 +114,10 @@ class XWINDOWSWINGET
     void                                        ConvertUTF16ToUTF8            (XBYTE* data);
     void                                        CP437ToASCII                  (XBYTE* dst, const XBYTE* src, int max);
     void                                        NormalizeUnicode              (XBYTE* data);
-    
+
     bool                                        GenerateColumnList            (XCHAR* ask, XVECTOR<XSTRING*>* list);
     bool                                        GenerateList                  (XSTRING& string, XVECTOR<XSTRING*>* list);
-    
+
     void                                        Clean                         ();
 
     static XWINDOWSWINGET*                      instance;
@@ -128,6 +125,4 @@ class XWINDOWSWINGET
 
 
 /*---- INLINE FUNCTIONS + PROTOTYPES ---------------------------------------------------------------------------------*/
-
-
 

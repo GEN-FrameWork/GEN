@@ -13,10 +13,10 @@
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
 * the rights to use, copy, modify, merge, publish, distribute, sublicense, and/ or sell copies of the Software,
 * and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
-* 
+*
 * The above copyright notice and this permission notice shall be included in all copies or substantial portions of
 * the Software.
-* 
+*
 * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO
 * THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.IN NO EVENT SHALL THE
 * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
@@ -29,7 +29,6 @@
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
 #include "GEN_Defines.h"
-
 
 
 /*---- INCLUDES ------------------------------------------------------------------------------------------------------*/
@@ -56,16 +55,12 @@
 #include "XTrace.h"
 
 
-
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
 #include "GEN_Control.h"
 
 
-
-
 /*---- GENERAL VARIABLE ----------------------------------------------------------------------------------------------*/
-
 
 
 /*---- CLASS MEMBERS -------------------------------------------------------------------------------------------------*/
@@ -246,16 +241,6 @@ bool XLINUXCONSOLE::Minimize()
 
 
 #ifdef LINUX_X11_ACTIVE
-
-
-
-
-
-
-
-
-
-
 
 
 #endif // LINUX_X11_ACTIVE
@@ -443,7 +428,7 @@ bool XLINUXCONSOLE::Clear(bool fill)
   //printf("\e[3J");
 
   //printf("\033c");    // KDE
- 
+
   //system("clear");
 
   #endif
@@ -465,36 +450,25 @@ bool XLINUXCONSOLE::KBHit(void)
 {
 
   #ifndef APPFLOW_GRAPHICS_NOTCONSOLE_ACTIVE
-  /*
-  struct termios oldt;
-  struct termios newt;
-  int            ch;
-  int            oldf;
-
-  tcgetattr(STDIN_FILENO, &oldt);
-
-  newt          = oldt;
-  newt.c_lflag &= ~(ICANON | ECHO);
-
-  tcsetattr(STDIN_FILENO, TCSANOW, &newt);
-
-  oldf = fcntl(STDIN_FILENO, F_GETFL, 0);
-
-  fcntl(STDIN_FILENO, F_SETFL, oldf | O_NONBLOCK);
-
-  ch = getchar();
-
-  tcsetattr(STDIN_FILENO, TCSANOW, &oldt);
-  fcntl(STDIN_FILENO, F_SETFL, oldf);
-
-  if(ch != EOF)
-    {
-      ungetc(ch, stdin);
-      return true;
-    }
-
-  return false;
-  */
+  // struct termios oldt;
+  // struct termios newt;
+  // int            ch;
+  // int            oldf;
+  // tcgetattr(STDIN_FILENO, &oldt);
+  // newt          = oldt;
+  // newt.c_lflag &= ~(ICANON | ECHO);
+  // tcsetattr(STDIN_FILENO, TCSANOW, &newt);
+  // oldf = fcntl(STDIN_FILENO, F_GETFL, 0);
+  // fcntl(STDIN_FILENO, F_SETFL, oldf | O_NONBLOCK);
+  // ch = getchar();
+  // tcsetattr(STDIN_FILENO, TCSANOW, &oldt);
+  // fcntl(STDIN_FILENO, F_SETFL, oldf);
+  // if(ch != EOF)
+  // {
+  // ungetc(ch, stdin);
+  // return true;
+  // }
+  // return false;
 
   int byteswaiting;
   ioctl(0, FIONREAD, &byteswaiting);
@@ -527,16 +501,16 @@ int XLINUXCONSOLE::GetChar()
   struct termios oldt, newt;
   int ch;
 
-  tcgetattr( STDIN_FILENO, &oldt );               /* Obtenemos atributos del terminal */
+  tcgetattr( STDIN_FILENO, &oldt ); // Get the terminal attributes
   newt = oldt;
   newt.c_lflag &= ~ICANON;
-  newt.c_lflag &= ~ECHO;                          /* Eliminamos el Echo */
+  newt.c_lflag &= ~ECHO; // Disable echo
 
-  tcsetattr( STDIN_FILENO, TCSANOW, &newt );      /* Definimos los nuevos atributos al terminal */
+  tcsetattr( STDIN_FILENO, TCSANOW, &newt ); // Apply the new terminal attributes
 
   ch = getchar();
 
-  tcsetattr( STDIN_FILENO, TCSANOW, &oldt );      /* Ponemos los atributos como estaban al principio */
+  tcsetattr( STDIN_FILENO, TCSANOW, &oldt ); // Restore the original terminal attributes
 
   return ch;
 
@@ -581,7 +555,7 @@ void XLINUXCONSOLE::RawModeDisable()
   #ifndef APPFLOW_GRAPHICS_NOTCONSOLE_ACTIVE
 
   termios term;
-  
+
   tcgetattr(0, &term);
   term.c_lflag |= ICANON | ECHO;
   tcsetattr(0, TCSANOW, &term);
@@ -590,13 +564,13 @@ void XLINUXCONSOLE::RawModeDisable()
 }
 
 
-
-
-
-int XLINUXCONSOLE::XLINUXConsole_XErrorIgnore(Display* /*display*/, XErrorEvent* /*event*/)
+// display
+// event
+int XLINUXCONSOLE::XLINUXConsole_XErrorIgnore(Display* , XErrorEvent* )
 {
   return 0;
 }
+
 
 bool XLINUXCONSOLE::XLINUXConsole_ActivateWindow(Display* display, Window window)
 {
@@ -626,6 +600,7 @@ bool XLINUXCONSOLE::XLINUXConsole_ActivateWindow(Display* display, Window window
   return true;
 }
 
+
 bool XLINUXCONSOLE::XLINUXConsole_GetWindowPid(Display* display, Window window, pid_t& outpid)
 {
   outpid = 0;
@@ -654,6 +629,7 @@ bool XLINUXCONSOLE::XLINUXConsole_GetWindowPid(Display* display, Window window, 
   if(prop) XFree(prop);
   return ok;
 }
+
 
 Window XLINUXCONSOLE::XLINUXConsole_FindWindowByPid(Display* display, Window window, pid_t target, int depth)
 {
@@ -686,6 +662,7 @@ Window XLINUXCONSOLE::XLINUXConsole_FindWindowByPid(Display* display, Window win
   return found;
 }
 
+
 pid_t XLINUXCONSOLE::XLINUXConsole_GetPpid(pid_t pid)
 {
   if(pid <= 1) return 0;
@@ -707,6 +684,7 @@ pid_t XLINUXCONSOLE::XLINUXConsole_GetPpid(pid_t pid)
   fclose(fp);
   return (pid_t)ppid;
 }
+
 
 Window XLINUXCONSOLE::XLINUXConsole_ResolveTerminalWindow(Display* display)
 {

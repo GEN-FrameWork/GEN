@@ -13,10 +13,10 @@
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
 * the rights to use, copy, modify, merge, publish, distribute, sublicense, and/ or sell copies of the Software,
 * and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
-* 
+*
 * The above copyright notice and this permission notice shall be included in all copies or substantial portions of
 * the Software.
-* 
+*
 * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO
 * THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.IN NO EVENT SHALL THE
 * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
@@ -24,15 +24,15 @@
 * SOFTWARE.
 * @endcond
 * 
-* XML v1 attributes (in addition to the shared element chrome):
-*   path="videos/clip.mp4"   relative or absolute file path (also Open() at runtime)
-*   autoplay="true|false"    start in PLAY after a successful Open from XML (default false)
-*   loop="true|false"        restart at frame 0 when the clip ends (default false → STOP at 0)
-*   fit="contain"            letterbox into the authored AABB
-*   fit="cover"              fill AABB and crop overflow
-*   alpha="0..100"           optional fade of the blitted frame
-* 
 * --------------------------------------------------------------------------------------------------------------------*/
+
+// XML v1 attributes (in addition to the shared element chrome):
+// path="videos/clip.mp4"   relative or absolute file path (also Open() at runtime)
+// autoplay="true|false"    start in PLAY after a successful Open from XML (default false)
+// loop="true|false"        restart at frame 0 when the clip ends (default false → STOP at 0)
+// fit="contain"            letterbox into the authored AABB
+// fit="cover"              fill AABB and crop overflow
+// alpha="0..100"           optional fade of the blitted frame
 
 #pragma once
 
@@ -103,19 +103,16 @@ class UI_ELEMENT_VIDEO : public UI_ELEMENT
     GRPBITMAP*                            GetFrameBitmap                  ();
     GRPBITMAP*                            GetScaledBitmap                 ();
 
-    // Advance PLAY timeline; returns true when the cached frame changed (caller should redraw).
     bool                                  AdvancePlayback                 ();
 
     bool                                  GetExternalClock                ();
     void                                  SetExternalClock                (bool on);
 
-    // Letterbox scale into (box_w, box_h); caches result. Updates blit rect.
     bool                                  RebuildScaledBitmap             (int box_w, int box_h);
 
     void                                  GetBlitRect                     (double& x, double& y, double& w, double& h);
     void                                  SetBlitRect                     (double x, double y, double w, double h);
 
-    // H4: Draw_Video sets this when the plate was actually blitted this frame (overlay gate).
     void                                  ClearDrewThisFrame              ();
     void                                  SetDrewThisFrame                (bool drew);
     bool                                  DrewThisFrame                   ();
@@ -155,8 +152,6 @@ class UI_ELEMENT_VIDEO : public UI_ELEMENT
     double                                blit_w;
     double                                blit_h;
 };
-
-
 
 
 /*---- INLINE FUNCTIONS + PROTOTYPES ---------------------------------------------------------------------------------*/

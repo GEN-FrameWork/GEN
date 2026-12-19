@@ -13,10 +13,10 @@
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
 * the rights to use, copy, modify, merge, publish, distribute, sublicense, and/ or sell copies of the Software,
 * and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
-* 
+*
 * The above copyright notice and this permission notice shall be included in all copies or substantial portions of
 * the Software.
-* 
+*
 * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO
 * THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.IN NO EVENT SHALL THE
 * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
@@ -34,7 +34,6 @@
 
 #include "INPButton.h"
 #include "INPCursor.h"
-
 
 
 /*---- DEFINES & ENUMS  ----------------------------------------------------------------------------------------------*/
@@ -100,17 +99,10 @@ class INPDEVICE
     virtual bool                    Release             ();
     virtual bool                    Update              ();
 
-    /**
-     * @brief Translate a platform key code to Unicode text using the active keyboard layout
-     *        and current modifier state (Windows: ToUnicodeEx; other platforms stub/xkb later).
-     */
     virtual bool                    TranslateKeyCodeToUnicode (XWORD keycode, XSTRING& outtext);
 
-    /**
-     * @brief Translate an INPBUTTON via its platform key code (layout-aware).
-     */
     virtual bool                    TranslateButtonToUnicode  (INPBUTTON* button, XSTRING& outtext);
-  
+
   protected:
 
     bool                            created;
@@ -129,9 +121,5 @@ class INPDEVICE
 };
 
 
-
 /*---- INLINE FUNCTIONS + PROTOTYPES ---------------------------------------------------------------------------------*/
-
-
-
 

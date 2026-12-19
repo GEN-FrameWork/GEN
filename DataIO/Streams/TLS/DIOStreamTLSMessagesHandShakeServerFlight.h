@@ -1,13 +1,13 @@
 /**-------------------------------------------------------------------------------------------------------------------
-*
+* 
 * @file       DIOStreamTLSMessagesHandShakeServerFlight.h
-*
+* 
 * @class      DIOSTREAMTLSMESSAGESHANDSHAKESERVERFLIGHT
 * @brief      Data Input/Output Stream TLS 1.3 Handshake Server Flight Messages classes
 * @ingroup    DATAIO
-*
+* 
 * @copyright  EndoraSoft. All rights reserved.
-*
+* 
 * @cond
 * Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
@@ -23,7 +23,7 @@
 * TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 * SOFTWARE.
 * @endcond
-*
+* 
 * --------------------------------------------------------------------------------------------------------------------*/
 
 #pragma once
@@ -39,7 +39,6 @@
 
 // Size in bytes of a TLS handshake 24-bit ("uint24") length field (e.g. Certificate.certificate_list entry length).
 #define DIOSTREAMTLS_MSG_LENGTH24_SIZE                                      (sizeof(XBYTE) * 3)
-
 
 
 /*---- CLASS ---------------------------------------------------------------------------------------------------------*/
@@ -226,10 +225,5 @@ class DIOSTREAMTLS_MSG_HANDSHAKE_NEWSESSIONTICKET : public DIOSTREAMTLS_MSG_INTE
 };
 
 
-
 /*---- INLINE FUNCTIONS + PROTOTYPES ---------------------------------------------------------------------------------*/
-
-
-
-
 

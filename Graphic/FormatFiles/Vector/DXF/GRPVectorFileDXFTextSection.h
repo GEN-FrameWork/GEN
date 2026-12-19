@@ -13,10 +13,10 @@
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
 * the rights to use, copy, modify, merge, publish, distribute, sublicense, and/ or sell copies of the Software,
 * and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
-* 
+*
 * The above copyright notice and this permission notice shall be included in all copies or substantial portions of
 * the Software.
-* 
+*
 * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO
 * THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.IN NO EVENT SHALL THE
 * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
@@ -35,7 +35,6 @@
 
 #include "GRPVectorFile.h"
 #include "GRPVectorFileDXFTextPart.h"
-
 
 
 /*---- DEFINES & ENUMS  ----------------------------------------------------------------------------------------------*/
@@ -76,8 +75,6 @@ enum GRPVECTORFILEDXFTEXTSECTION_TYPESECTION
 #define GRPVECTORFILEDXFTEXTSECTION_MAXNGENERICDEFTYPES       93
 
 
-
-
 /*---- CLASS ---------------------------------------------------------------------------------------------------------*/
 
 class XFILETXT;
@@ -86,7 +83,7 @@ typedef struct
 {
    XCHAR*                                               name;
    GRPVECTORFILEDXFTEXTSECTION_TYPESECTION              type;
-   
+
 } GRPVECTORFILEDXFDEFTEXTSECTION;
 
 typedef struct
@@ -104,14 +101,14 @@ class GRPVECTORFILEDXFTEXTSECTION : public XSUBJECT, public GRPVECTORFILEDXFTEXT
 
                                                         GRPVECTORFILEDXFTEXTSECTION         ();
     virtual                                            ~GRPVECTORFILEDXFTEXTSECTION         ();    
-   
+
     GRPVECTORFILE*                                      GetGrpVectorFile                    ();  
     void                                                SetGrpVectorFile                    (GRPVECTORFILE* vectorFile);  
 
     static GRPVECTORFILEDXFTEXTSECTION*                 CreateInstance                      (GRPVECTORFILEDXFTEXTSECTION_TYPESECTION type);   
-    
+
     static GRPVECTORFILEDXFTEXTSECTION_TYPESECTION      GetTypeSection                      (XSTRING& namesection);
-    
+
     static GRPVECTORFILEDXFTEXTSECTION_BASICTYPE        GetTypeBasic                        (int type);    
     GRPVECTORFILEDXFTEXTSECTIONGENERICDEFTYPE*          GetGenericDefType                   (int type);
     static void                                         GetVariableFromLine                 (XCHAR* namevar, int type, XSTRING* line, XVARIANT& variant);  
@@ -119,24 +116,18 @@ class GRPVECTORFILEDXFTEXTSECTION : public XSUBJECT, public GRPVECTORFILEDXFTEXT
 
 
     virtual GRPVECTORFILERESULT                         ParserTextSection                   (XFILETXT* filetxt);
-    
+
     GRPVECTORFILEDXFTEXTSECTION_TYPESECTION             type;
     static GRPVECTORFILEDXFDEFTEXTSECTION               defsection[GRPVECTORFILEDXFTEXTSECTION_MAXNDEFSECTIONS];
     static GRPVECTORFILEDXFTEXTSECTIONGENERICDEFTYPE    genericdef[GRPVECTORFILEDXFTEXTSECTION_MAXNGENERICDEFTYPES];
 
   private:
-    
+
     void                                                Clean                               ();
 
     GRPVECTORFILE*                                      vectorfile;
 };
 
 
-
-
 /*---- INLINE FUNCTIONS + PROTOTYPES ---------------------------------------------------------------------------------*/
-
-
-
-
 

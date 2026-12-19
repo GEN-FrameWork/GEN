@@ -13,10 +13,10 @@
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
 * the rights to use, copy, modify, merge, publish, distribute, sublicense, and/ or sell copies of the Software,
 * and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
-* 
+*
 * The above copyright notice and this permission notice shall be included in all copies or substantial portions of
 * the Software.
-* 
+*
 * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO
 * THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.IN NO EVENT SHALL THE
 * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
@@ -29,7 +29,6 @@
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
 #include "GEN_Defines.h"
-
 
 
 /*---- INCLUDES ------------------------------------------------------------------------------------------------------*/
@@ -55,8 +54,11 @@
 
 #ifndef XTRANSLATION_ACTIVE
 /**-------------------------------------------------------------------------------------------------------------------
-* Fallback for TL() when XTRANSLATION.cpp is not linked into the binary.
-* Read the GEN catalogue in its active language; otherwise return empty.
+*
+* @fn         XCHAR* XTRANSLATION_TL_Fallback(XDWORD ID)
+* @brief      Fallback for TL when XTRANSLATION.cpp is not linked into the binary
+* @ingroup    XUTILS
+*
 * --------------------------------------------------------------------------------------------------------------------*/
 XCHAR* XTRANSLATION_TL_Fallback(XDWORD ID)
 {
@@ -70,12 +72,9 @@ XCHAR* XTRANSLATION_TL_Fallback(XDWORD ID)
 #endif
 
 
-
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
 #include "GEN_Control.h"
-
-
 
 
 /*---- GENERAL VARIABLE ----------------------------------------------------------------------------------------------*/
@@ -581,9 +580,6 @@ ASCCICODEENTRY    asccicodeentrys[]             = { { 0x00000080,	0x00,	0x00,	0x
                                                   };
 
 
-
-
-
 /*---- CLASS MEMBERS -------------------------------------------------------------------------------------------------*/
 
 
@@ -730,7 +726,7 @@ XSTRING::~XSTRING()
   FreeBuffer();
 
   GEN_XFACTORY.Delete_Mutex(xmutexfreemen);
-  
+
   Clean();
 }
 
@@ -1398,6 +1394,7 @@ bool XSTRING::Add(XBUFFER& buffer)
 
 /**-------------------------------------------------------------------------------------------------------------------
 * 
+* @fn         void XSTRING::operator = (const char* string)
 * @brief      operator =
 * @ingroup    XUTILS
 * 
@@ -1413,6 +1410,7 @@ void XSTRING::operator =  (const char* string)
 
 /**-------------------------------------------------------------------------------------------------------------------
 * 
+* @fn         void XSTRING::operator = (const XCHAR* string)
 * @brief      operator =
 * @ingroup    XUTILS
 * 
@@ -1428,6 +1426,7 @@ void XSTRING::operator =  (const XCHAR* string)
 
 /**-------------------------------------------------------------------------------------------------------------------
 * 
+* @fn         void XSTRING::operator = (const XSTRING& string)
 * @brief      operator =
 * @ingroup    XUTILS
 * 
@@ -1443,6 +1442,7 @@ void XSTRING::operator =  (const XSTRING& string)
 
 /**-------------------------------------------------------------------------------------------------------------------
 * 
+* @fn         void XSTRING::operator = (XWORD* string)
 * @brief      operator =
 * @ingroup    XUTILS
 * 
@@ -1458,6 +1458,7 @@ void XSTRING::operator =  (XWORD* string)
 
 /**-------------------------------------------------------------------------------------------------------------------
 * 
+* @fn         void XSTRING::operator = (XBUFFER& string)
 * @brief      operator =
 * @ingroup    XUTILS
 * 
@@ -1473,6 +1474,7 @@ void XSTRING::operator =  (XBUFFER& string)
 
 /**-------------------------------------------------------------------------------------------------------------------
 * 
+* @fn         void XSTRING::operator += (const char* string)
 * @brief      operator +=
 * @ingroup    XUTILS
 * 
@@ -1488,6 +1490,7 @@ void XSTRING::operator += (const char* string)
 
 /**-------------------------------------------------------------------------------------------------------------------
 * 
+* @fn         void XSTRING::operator += (const XCHAR* string)
 * @brief      operator +=
 * @ingroup    XUTILS
 * 
@@ -1503,6 +1506,7 @@ void XSTRING::operator += (const XCHAR* string)
 
 /**-------------------------------------------------------------------------------------------------------------------
 * 
+* @fn         void XSTRING::operator += (XSTRING& string)
 * @brief      operator +=
 * @ingroup    XUTILS
 * 
@@ -1518,6 +1522,7 @@ void XSTRING::operator += (XSTRING& string)
 
 /**-------------------------------------------------------------------------------------------------------------------
 * 
+* @fn         void XSTRING::operator += (XCHAR character)
 * @brief      operator +=
 * @ingroup    XUTILS
 * 
@@ -1533,6 +1538,7 @@ void XSTRING::operator += (XCHAR character)
 
 /**-------------------------------------------------------------------------------------------------------------------
 * 
+* @fn         bool XSTRING::operator < (const XSTRING& string) const
 * @brief      operator <
 * @ingroup    XUTILS
 * 
@@ -1549,6 +1555,7 @@ bool XSTRING::operator <  (const XSTRING& string) const
 
 /**-------------------------------------------------------------------------------------------------------------------
 * 
+* @fn         bool XSTRING::operator > (XSTRING& string)
 * @brief      operator >
 * @ingroup    XUTILS
 * 
@@ -1565,6 +1572,7 @@ bool XSTRING::operator >  (XSTRING& string)
 
 /**-------------------------------------------------------------------------------------------------------------------
 * 
+* @fn         bool XSTRING::operator <= (XSTRING& string)
 * @brief      operator <=
 * @ingroup    XUTILS
 * 
@@ -1581,6 +1589,7 @@ bool XSTRING::operator <= (XSTRING& string)
 
 /**-------------------------------------------------------------------------------------------------------------------
 * 
+* @fn         bool XSTRING::operator >= (XSTRING& string)
 * @brief      operator >=
 * @ingroup    XUTILS
 * 
@@ -1597,6 +1606,7 @@ bool XSTRING::operator >= (XSTRING& string)
 
 /**-------------------------------------------------------------------------------------------------------------------
 * 
+* @fn         bool XSTRING::operator == (const XSTRING& string) const
 * @brief      operator ==
 * @ingroup    XUTILS
 * 
@@ -1613,6 +1623,7 @@ bool XSTRING::operator == (const XSTRING& string) const
 
 /**-------------------------------------------------------------------------------------------------------------------
 * 
+* @fn         bool XSTRING::operator != (XSTRING& string)
 * @brief      operator !=
 * @ingroup    XUTILS
 * 
@@ -1629,6 +1640,7 @@ bool XSTRING::operator != (XSTRING& string)
 
 /**-------------------------------------------------------------------------------------------------------------------
 * 
+* @fn         XCHAR XSTRING::operator [] (int position)
 * @brief      operator []
 * @ingroup    XUTILS
 * 
@@ -2047,7 +2059,6 @@ bool XSTRING::DeleteLastCharacter()
 }
 
 
-
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         bool XSTRING::DeleteLastZeros()
@@ -2385,7 +2396,7 @@ bool XSTRING::IsDecimalNumber(int* ndecimals)
     {
       return false;
     }
-  
+
   bool found = false;
 
   for(XDWORD c=0;c<size;c++)
@@ -3292,7 +3303,7 @@ bool XSTRING::ConvertFromBoolean(bool boolean, XBYTE mode)
     {
       Set(boolean ? NL("true") : NL("false"));
     }
-    
+
   if((mode & XSTRINGBOOLEANMODE_HUMAN) == XSTRINGBOOLEANMODE_HUMAN)
     {
       Set(boolean ? NL("yes") : NL("no"));
@@ -3337,10 +3348,10 @@ bool XSTRING::ConvertFromShort(short value, const XCHAR* mask)
   if(mask) _mask = mask; else _mask = NL("%hd");
 
   XBUFFER charstr;
-  
+
   _mask.ConvertToASCII(charstr);
   SPRINTF(str, charstr.GetPtrChar(), value);
-  
+
   Set(str);
 
   GEN_DELETE_ARRAY str;
@@ -3374,10 +3385,10 @@ bool XSTRING::ConvertFromWord(XWORD value, const XCHAR* mask)
   if(mask) _mask = mask; else _mask = NL("%hu");
 
   XBUFFER charstr;
-  
+
   _mask.ConvertToASCII(charstr);
   SPRINTF(str, charstr.GetPtrChar(), value);
-  
+
   Set(str);
 
   GEN_DELETE_ARRAY str;
@@ -3412,10 +3423,10 @@ bool XSTRING::ConvertFromInt(int value, const XCHAR* mask)
 
 
   XBUFFER charstr;
-  
+
   _mask.ConvertToASCII(charstr);
   SPRINTF(str, charstr.GetPtrChar(), value);
-  
+
   Set(str);
 
   GEN_DELETE_ARRAY str;
@@ -3449,7 +3460,7 @@ bool XSTRING::ConvertFromDWord(XDWORD value, const XCHAR* mask)
   if(mask) _mask = mask; else _mask = NL("%d");
 
   XBUFFER charstr;
-  
+
   _mask.ConvertToASCII(charstr);
   SPRINTF(str, charstr.GetPtrChar(), value);
 
@@ -3486,10 +3497,10 @@ bool XSTRING::ConvertFromLongLong(long long value, const XCHAR* mask)
   if(mask) _mask = mask; else _mask = NL("%lld");
 
   XBUFFER charstr;
-  
+
   _mask.ConvertToASCII(charstr); 
   SPRINTF(str, charstr.GetPtrChar(), (long long)value);
-  
+
   Set(str);
 
   GEN_DELETE_ARRAY str;
@@ -3523,7 +3534,7 @@ bool XSTRING::ConvertFromQWord(XQWORD value, const XCHAR* mask)
   if(mask) _mask = mask; else _mask = NL("%llu");
 
   XBUFFER charstr;
-  
+
   _mask.ConvertToASCII(charstr);
   SPRINTF(str, charstr.GetPtrChar(), value);
 
@@ -3560,10 +3571,10 @@ bool XSTRING::ConvertFromFloat(float value, const XCHAR* mask)
   if(mask) _mask = mask; else _mask = NL("%f");
 
   XBUFFER charstr;
-  
+
   _mask.ConvertToASCII(charstr); 
   SPRINTF(str, charstr.GetPtrChar(), value);
-  
+
   Set(str);
 
   GEN_DELETE_ARRAY str;
@@ -3600,12 +3611,12 @@ bool XSTRING::ConvertFromDouble(double value, const XCHAR* mask)
   memset(str, 0, XSTRING_MAXTEMPOSTR);
 
   if(mask) _mask = mask; else _mask = NL("%lf");
-  
+
   XBUFFER charstr;
-  
+
   _mask.ConvertToASCII(charstr); 
   SPRINTF(str, charstr.GetPtrChar(), value);
-  
+
   Set(str);
 
   GEN_DELETE_ARRAY str;
@@ -3841,16 +3852,16 @@ int XSTRING::ConvertToInt(int index, const XCHAR* mask, bool checkvalidchars)
   if(mask)
          _mask = mask;
     else _mask = NL("%d");
-    
-    
+
+
   XBUFFER charstr;
   XBUFFER charstr2;
-  
+
   _mask.ConvertToASCII(charstr);     
   (*this).ConvertToASCII(charstr2);         
-  
+
   SSCANF(&charstr2.GetPtrChar()[index], charstr.GetPtrChar(), &data);
- 
+
   return data;
 }
 
@@ -3883,10 +3894,10 @@ XDWORD XSTRING::ConvertToDWord(int index, const XCHAR* mask, bool checkvalidchar
   XDWORD   data = 0;
 
   if(mask) _mask = mask; else _mask = NL("%d");
-  
+
   XBUFFER charstr;
   XBUFFER charstr2;
-  
+
   _mask.ConvertToASCII(charstr);     
   (*this).ConvertToASCII(charstr2);   
 
@@ -3927,7 +3938,7 @@ long long XSTRING::ConvertToLongLong(int index, const XCHAR* mask, bool checkval
 
   XBUFFER charstr;
   XBUFFER charstr2;
-  
+
   _mask.ConvertToASCII(charstr);     
   (*this).ConvertToASCII(charstr2);   
 
@@ -3968,7 +3979,7 @@ XQWORD XSTRING::ConvertToQWord(int index, const XCHAR* mask, bool checkvalidchar
 
   XBUFFER charstr;
   XBUFFER charstr2;
-  
+
   _mask.ConvertToASCII(charstr);     
   (*this).ConvertToASCII(charstr2);   
 
@@ -4009,7 +4020,7 @@ float XSTRING::ConvertToFloat(int index, const XCHAR* mask, bool checkvalidchars
 
   XBUFFER charstr;
   XBUFFER charstr2;
-  
+
   _mask.ConvertToASCII(charstr);     
   (*this).ConvertToASCII(charstr2);   
 
@@ -4050,7 +4061,7 @@ double XSTRING::ConvertToDouble(int index, const XCHAR* mask, bool checkvalidcha
 
   XBUFFER charstr;
   XBUFFER charstr2;
-  
+
   _mask.ConvertToASCII(charstr);     
   (*this).ConvertToASCII(charstr2);   
 
@@ -4160,7 +4171,7 @@ bool XSTRING::ConvertASCIICharacterToUnicode(XBYTE asciicharacter, XCHAR& charac
         {
                                 default      : character = asccicodeentrys[c].character;
                                                break;
-   
+
           case XSTRINGASCIICODE_7BIT         : if(asccicodeentrys[c].code7bit == asciicharacter)
                                                  {
                                                    character = asccicodeentrys[c].character;
@@ -4245,7 +4256,7 @@ bool XSTRING::ConvertASCIICharacterToUnicode(XBYTE asciicharacter, XCHAR& charac
                                                  }
                                                break;
         }
-      
+
       if(character)  
         {
           break;
@@ -4276,27 +4287,22 @@ bool XSTRING::ConvertASCIICharacterToUnicode(XBYTE asciicharacter, XCHAR& charac
 * --------------------------------------------------------------------------------------------------------------------*/
 bool XSTRING::ConvertToASCII(XBUFFER& xbuffer, XSTRINGASCIICODE asccicode)
 {   
-  /*
-  xbuffer.Empty();
+  // xbuffer.Empty();
+  // for(XDWORD c=0; c<size; c++)
+  // {
+  // if(text[c]<0x80)
+  // {
+  // xbuffer.Add((XBYTE)(text[c]));
+  // }
+  // else
+  // {
+  // xbuffer.Add((XBYTE)'_');
+  // }
+  // }
+  // xbuffer.Add((XBYTE)0x00);
+  // return true;
 
-  for(XDWORD c=0; c<size; c++)
-    {    
-      if(text[c]<0x80) 
-        {                    
-          xbuffer.Add((XBYTE)(text[c]));
-        }
-       else
-        {
-          xbuffer.Add((XBYTE)'_');
-        } 
-    }
 
-  xbuffer.Add((XBYTE)0x00);
-
-  return true;
-  */
-
-  
   xbuffer.Empty();
 
   for(XDWORD c=0; c<size; c++)
@@ -4319,7 +4325,7 @@ bool XSTRING::ConvertToASCII(XBUFFER& xbuffer, XSTRINGASCIICODE asccicode)
 
   return true;    
 }
- 
+
 
 /**-------------------------------------------------------------------------------------------------------------------
 * 
@@ -4335,20 +4341,14 @@ bool XSTRING::ConvertToASCII(XBUFFER& xbuffer, XSTRINGASCIICODE asccicode)
 * --------------------------------------------------------------------------------------------------------------------*/
 bool XSTRING::ConvertFromASCII(XBUFFER& xbuffer, XSTRINGASCIICODE asccicode)
 {
-  /*
-  if(xbuffer.IsEmpty()) return false;
-
-  Empty();
-
-  for(XDWORD c=0; c<xbuffer.GetSize()-1; c++)
-    {
-      XCHAR character = (XCHAR)(xbuffer.Get()[c]);
-
-      Add((XCHAR)character);      
-    }
-  
-  return true;
-  */
+  // if(xbuffer.IsEmpty()) return false;
+  // Empty();
+  // for(XDWORD c=0; c<xbuffer.GetSize()-1; c++)
+  // {
+  // XCHAR character = (XCHAR)(xbuffer.Get()[c]);
+  // Add((XCHAR)character);
+  // }
+  // return true;
 
   Empty();
 
@@ -4393,7 +4393,7 @@ XSTRINGASCIICODE XSTRING::ConsoleCodePageToConvertASCII(XDWORD symbolused)
       case XCONSOLE_SYMBOLSUSED_NOTCONSOLE     : ASCIIcode = XSTRINGASCIICODE_NONE;           break;
       case XCONSOLE_SYMBOLSUSED_UNKNWON        : ASCIIcode = XSTRINGASCIICODE_7BIT;           break; ;
       case XCONSOLE_SYMBOLSUSED_NOTSUPPORTED   : ASCIIcode = XSTRINGASCIICODE_7BIT;           break; 
-      
+
       case XCONSOLE_SYMBOLSUSED_CODEPAGE_437   : ASCIIcode = XSTRINGASCIICODE_CODEPAGE_437;   break; 
       case XCONSOLE_SYMBOLSUSED_CODEPAGE_850   : ASCIIcode = XSTRINGASCIICODE_CODEPAGE_850;   break; 
       case XCONSOLE_SYMBOLSUSED_CODEPAGE_852   : ASCIIcode = XSTRINGASCIICODE_CODEPAGE_852;   break;  
@@ -4409,7 +4409,7 @@ XSTRINGASCIICODE XSTRING::ConsoleCodePageToConvertASCII(XDWORD symbolused)
       case XCONSOLE_SYMBOLSUSED_WINDOWS_1252   : ASCIIcode = XSTRINGASCIICODE_WINDOWS_1252;   break;  
       case XCONSOLE_SYMBOLSUSED_WINDOWS_1253   : ASCIIcode = XSTRINGASCIICODE_WINDOWS_1253;   break;    
       case XCONSOLE_SYMBOLSUSED_WINDOWS_1254   : ASCIIcode = XSTRINGASCIICODE_WINDOWS_1254;   break;  
-                                               
+
       case XCONSOLE_SYMBOLSUSED_UNICODE_UTF8   : ASCIIcode = XSTRINGASCIICODE_NONE;           break;
       case XCONSOLE_SYMBOLSUSED_UNICODE_UTF16  : ASCIIcode = XSTRINGASCIICODE_NONE;           break; 
     }
@@ -4443,7 +4443,7 @@ bool XSTRING::ConvertToXBuffer(XBUFFER& xbuffer)
                                       {
                                         xbuffer.Add((XWORD)text[c]);
                                       }
-                                  
+
                                     status = true;  
                                   }
                                   break;  
@@ -4452,11 +4452,11 @@ bool XSTRING::ConvertToXBuffer(XBUFFER& xbuffer)
                                       {
                                         xbuffer.Add((XDWORD)text[c]);
                                       }
-                                  
+
                                     status = true;  
                                   }
                                   break;
-  
+
                    default      : break; 
     }
 
@@ -4551,7 +4551,7 @@ bool XSTRING::ConvertFromXBuffer(XBUFFER& xbuffer, XSTRINGCODING buffercoding)
 
                                     }
                                   break;
-  
+
       case XSTRINGCODING_UTF32  : switch(buffercoding)
                                     {
                                       case XSTRINGCODING_UNKWOWN  :
@@ -5021,11 +5021,11 @@ bool XSTRING::ConvertToUTF16(XBUFFER& xbuffer)
                                       {
                                         xbuffer.Add((XWORD)text[c]);
                                       }
-                                  
+
                                     status = true;  
                                   }
                                   break;  
-  
+
       case XSTRINGCODING_UTF32  : { for(size_t c=0; c<size; c++) 
                                       {
                                         XDWORD value = text[c];
@@ -5047,7 +5047,7 @@ bool XSTRING::ConvertToUTF16(XBUFFER& xbuffer)
 
                    default      : break; 
     }
- 
+
   return status;
 }
 
@@ -5113,7 +5113,7 @@ bool XSTRING::ConvertToUTF32(XBUFFER& xbuffer)
                                   }
                                   status = true;  
                                   break;
-  
+
       case XSTRINGCODING_UTF32  : { for(XDWORD c=0; c<size; c++)
                                       {
                                         xbuffer.Add((XDWORD)text[c]);
@@ -5124,7 +5124,7 @@ bool XSTRING::ConvertToUTF32(XBUFFER& xbuffer)
 
                    default      : break; 
     }
-   
+
   return status;
 }
 
@@ -5146,10 +5146,10 @@ bool XSTRING::ConvertToBase64(XSTRING& string)
   XBUFFER charstr;
 
   string.Empty();
- 
+
   (*this).ConvertToASCII(charstr);  
   data.Add((XBYTE*)charstr.Get(), GetSize());  
-  
+
   string.ConvertBinaryToBase64(data);
 
   return string.GetSize()?true:false;
@@ -5187,13 +5187,13 @@ bool XSTRING::ConvertBinaryToBase64(XBUFFER& inbuffer)
 bool XSTRING::ConvertBase64ToBinary(XBUFFER& outbuffer)
 {
   int size  = GetSize();
-  
+
   if(!size) return false;
-  
+
   XBUFFER charstr;
- 
+
   (*this).ConvertToASCII(charstr); 
-  
+
   return Base64_Decode(charstr.GetPtrChar(), GetSize(), outbuffer); 
 }
 
@@ -5216,10 +5216,10 @@ bool XSTRING::ConvertToPascal(SHORTSTRING& pascalstring)
   pascalstring.size = (XBYTE)(GetSize()>255)?255:GetSize();
 
   XBUFFER charstr;
-  
+
   (*this).ConvertToASCII(charstr); 
   memcpy(&pascalstring.data, charstr.Get(), pascalstring.size);
-  
+
   return true;
 }
 
@@ -5563,14 +5563,15 @@ bool XSTRING::FormatArg(const XCHAR* mask, va_list* arg, bool isspecialweb)
                                                               #if defined(LINUX) || defined(ANDROID) || defined(MICROCONTROLLER)
                                                               character = (XCHAR)va_arg((*arg), XDWORD);
                                                               #else
-                                                              character = (XCHAR)va_arg((*arg), int /*XCHAR*/);
+                                                              // XCHAR
+                                                              character = (XCHAR)va_arg((*arg), int );
                                                               #endif
 
                                                               str.Set(character);
                                                               end  = true ;
                                                             }
                                                             break;
-   
+
                                           case _C('i')   :
                                           case _C('o')   :                                         
                                           case _C('x')   :
@@ -5597,7 +5598,7 @@ bool XSTRING::FormatArg(const XCHAR* mask, va_list* arg, bool isspecialweb)
                                           case _C('d')   :                                       
                                           case _C('u')   : { bool large    = false;
                                                               bool shortint = false;
-    
+
                                                               for(int d=0; d<(int)XSTRING::GetSize(param); d++)
                                                                 {
                                                                   if(param[d] == _C('l')) 
@@ -5653,7 +5654,7 @@ bool XSTRING::FormatArg(const XCHAR* mask, va_list* arg, bool isspecialweb)
                                                                       str.ConvertFromLongLong(value, param);
                                                                       end  = true;
                                                                     }
-                                                              
+
                                                                   if(mask[c] == _C('u')) 
                                                                     {
                                                                       XQWORD value = va_arg((*arg), long long);
@@ -5935,7 +5936,7 @@ bool XSTRING::UnFormat(const XCHAR* mask, ...)
                                         case _C('d')   :                                       
                                         case _C('u')   : { bool large    = false;
                                                             bool shortint = false;
-    
+
                                                             for(int d=0; d<(int)XSTRING::GetSize(param); d++)
                                                               {
                                                                 if(param[d] == _C('l')) 
@@ -6055,7 +6056,8 @@ bool XSTRING::UnFormat(const XCHAR* mask, ...)
                                                             XSTRING string;
 
                                                             int d = 0;
-                                                            while(text[d+indextext]!=mask[c+1] /*&& text[d+indextext]!=_C(' ')*/)
+                                                            // && text[d+indextext]!=_C(' ')
+                                                            while(text[d+indextext]!=mask[c+1] )
                                                               {
                                                                 if(!text[indextext+d]) break;
                                                                 d++;
@@ -6552,13 +6554,13 @@ bool XSTRING::ConvertStringWithMask(XCHAR* mask, XCHAR* string, XCHAR* result)
   if(!resultchar) return false;
 
   memset(resultchar, 0, XSTRING_MAXTEMPOSTR);
-  
+
   XBUFFER maskchar;
   XBUFFER stringchar;
- 
+
   _mask.ConvertToASCII(maskchar);
   _string.ConvertToASCII(stringchar);
- 
+
   SSCANF(stringchar.GetPtrChar(), maskchar.GetPtrChar(), resultchar, XSTRING_MAXTEMPOSTR);
 
   _result = resultchar;
@@ -6771,8 +6773,4 @@ void XSTRING::Clean()
   value_double    = NULL;
   value_xchar     = NULL;
 }
-
-
-
-
 

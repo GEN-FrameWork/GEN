@@ -13,10 +13,10 @@
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
 * the rights to use, copy, modify, merge, publish, distribute, sublicense, and/ or sell copies of the Software,
 * and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
-* 
+*
 * The above copyright notice and this permission notice shall be included in all copies or substantial portions of
 * the Software.
-* 
+*
 * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO
 * THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.IN NO EVENT SHALL THE
 * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
@@ -31,7 +31,6 @@
 #include "GEN_Defines.h"
 
 
-
 /*---- INCLUDES ------------------------------------------------------------------------------------------------------*/
 
 #include "CipherAES.h"
@@ -43,12 +42,9 @@
 #include "CipherKeySymmetrical.h"
 
 
-
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
 #include "GEN_Control.h"
-
-
 
 
 /*---- GENERAL VARIABLE ----------------------------------------------------------------------------------------------*/
@@ -58,6 +54,7 @@
                                                         | ( (XDWORD) (b)[(i) + 2] << 16 )     \
                                                         | ( (XDWORD) (b)[(i) + 3] << 24 );    \
                                               }
+
 
 /**-------------------------------------------------------------------------------------------------------------------
 * 
@@ -76,6 +73,7 @@
                                                   (b)[(i) + 2] = (XBYTE) ( (n) >> 16 );       \
                                                   (b)[(i) + 3] = (XBYTE) ( (n) >> 24 );       \
                                               }
+
 
 /**-------------------------------------------------------------------------------------------------------------------
 * 
@@ -105,6 +103,7 @@
                                                                FT2[ ( Y1 >> 16 ) & 0xFF ] ^   \
                                                                FT3[ ( Y2 >> 24 ) & 0xFF ];    \
                                               }
+
 
 /**-------------------------------------------------------------------------------------------------------------------
 * 
@@ -136,7 +135,6 @@
                                               }
 
 
-
 #define ROTL8(x)  (( x << 8 ) & 0xFFFFFFFF ) | ( x >> 24 )
 #define XTIME(x)  (( x << 1 ) ^ ( ( x & 0x80 ) ? 0x1B : 0x00 ))
 #define MUL(x,y)  (( x && y ) ? pow[(log[x]+log[y]) % 255] : 0)
@@ -155,7 +153,6 @@ XDWORD  CIPHERAES::RT2[256];
 XDWORD  CIPHERAES::RT3[256];
 
 XDWORD  CIPHERAES::RCON[10];
-
 
 
 /*---- CLASS MEMBERS -------------------------------------------------------------------------------------------------*/
@@ -905,6 +902,4 @@ void CIPHERAES::Clean()
 {
 
 }
-
-
 

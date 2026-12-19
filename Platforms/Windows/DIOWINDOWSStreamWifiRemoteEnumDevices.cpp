@@ -13,10 +13,10 @@
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
 * the rights to use, copy, modify, merge, publish, distribute, sublicense, and/ or sell copies of the Software,
 * and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
-* 
+*
 * The above copyright notice and this permission notice shall be included in all copies or substantial portions of
 * the Software.
-* 
+*
 * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO
 * THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.IN NO EVENT SHALL THE
 * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
@@ -29,7 +29,6 @@
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
 #include "GEN_Defines.h"
-
 
 
 #if defined(DIO_ACTIVE) && defined(DIO_STREAMTWIFI_ACTIVE)
@@ -55,16 +54,12 @@
 #include "DIOStreamDeviceWifi.h"
 
 
-
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
 #include "GEN_Control.h"
 
 
-
-
 /*---- GENERAL VARIABLE ----------------------------------------------------------------------------------------------*/
-
 
 
 /*---- CLASS MEMBERS -------------------------------------------------------------------------------------------------*/
@@ -140,7 +135,8 @@ bool DIOWINDOWSSTREAMWIFIREMOTEENUMDEVICES::Search()
     {
       interfacelinfo = (WLAN_INTERFACE_INFO *) &interfacelist->InterfaceInfo[i];
 
-      /* ireturn = */ StringFromGUID2(interfacelinfo->InterfaceGuid, (LPOLESTR) &GUIDstring, sizeof(GUIDstring)/sizeof(*GUIDstring));
+      // ireturn =
+       StringFromGUID2(interfacelinfo->InterfaceGuid, (LPOLESTR) &GUIDstring, sizeof(GUIDstring)/sizeof(*GUIDstring));
 
       XSTRING line;
 
@@ -160,14 +156,13 @@ bool DIOWINDOWSSTREAMWIFIREMOTEENUMDEVICES::Search()
      // XTRACE_PRINTCOLOR(XTRACE_COLOR_BLUE, NL("[Wi-Fi enum] Interface State[%d]: %s"), i, line.Get());
 
 
-
       // Scan the connected SSID
       result = WlanScan(handleclient, &interfacelinfo->InterfaceGuid, NULL, NULL, NULL);
       if(result != ERROR_SUCCESS)
         {
           return false;
         }
-      
+
 
       WLAN_CALLBACK_INFO callbackinfo;                                            
 
@@ -175,9 +170,9 @@ bool DIOWINDOWSSTREAMWIFIREMOTEENUMDEVICES::Search()
 
       callbackinfo.interfaceGUID      = interfacelist->InterfaceInfo[i].InterfaceGuid;
       callbackinfo.scanevent          = CreateEvent( NULL, FALSE, FALSE, NULL);           
-      
+
       WlanRegisterNotification(handleclient, WLAN_NOTIFICATION_SOURCE_ALL, TRUE, (WLAN_NOTIFICATION_CALLBACK)WLanCallback, (PVOID)&callbackinfo, NULL, NULL);  
-      
+
       DWORD waitresult = WaitForSingleObject(callbackinfo.scanevent, 20000);       
       if(waitresult == WAIT_OBJECT_0)
         {          
@@ -189,7 +184,7 @@ bool DIOWINDOWSSTREAMWIFIREMOTEENUMDEVICES::Search()
             {
               if(callbackinfo.callbackreason == wlan_notification_acm_scan_fail)
                 {
-                   
+
                 }
             }
         }
@@ -203,7 +198,7 @@ bool DIOWINDOWSSTREAMWIFIREMOTEENUMDEVICES::Search()
 
       CloseHandle(callbackinfo.scanevent);
 
-      
+
       // Get the BSS Entry
       result = WlanGetNetworkBssList(handleclient, &interfacelinfo->InterfaceGuid, NULL, dot11_BSS_type_any, TRUE, NULL, &bsslist);
       if(result != ERROR_SUCCESS)
@@ -303,7 +298,8 @@ bool DIOWINDOWSSTREAMWIFIREMOTEENUMDEVICES::SetAllConnectionInAutomaticMode(bool
     {
       interfacelinfo = (WLAN_INTERFACE_INFO *) &interfacelist->InterfaceInfo[i];
 
-      /* ireturn = */ StringFromGUID2(interfacelinfo->InterfaceGuid, (LPOLESTR) &GUIDstring, sizeof(GUIDstring)/sizeof(*GUIDstring));
+      // ireturn =
+       StringFromGUID2(interfacelinfo->InterfaceGuid, (LPOLESTR) &GUIDstring, sizeof(GUIDstring)/sizeof(*GUIDstring));
 
       result = WlanGetProfileList(handleclient, &interfacelinfo->InterfaceGuid, NULL, &profilelist);
       if(result != ERROR_SUCCESS)
@@ -388,7 +384,7 @@ bool DIOWINDOWSSTREAMWIFIREMOTEENUMDEVICES::SetAllConnectionStatus(bool activate
   PWLAN_INTERFACE_INFO_LIST   interfacelist       = NULL;
   PWLAN_INTERFACE_INFO        interfacelinfo      = NULL;  
   PWLAN_INTERFACE_CAPABILITY  interfacecapability = NULL;
-  
+
   result = WlanOpenHandle(max_client, NULL, &current_version, &handleclient);
   if(result != ERROR_SUCCESS) return false;
 
@@ -401,7 +397,7 @@ bool DIOWINDOWSSTREAMWIFIREMOTEENUMDEVICES::SetAllConnectionStatus(bool activate
       bool needactivated = false;
 
       interfacelinfo = (WLAN_INTERFACE_INFO*)&interfacelist->InterfaceInfo[c];
-      
+
       switch(interfacelinfo->isState) 
         {
           case wlan_interface_state_not_ready             : break;  // Not ready
@@ -434,7 +430,7 @@ bool DIOWINDOWSSTREAMWIFIREMOTEENUMDEVICES::SetAllConnectionStatus(bool activate
               for(DWORD d=0; d<interfacecapability->dwNumberOfSupportedPhys; d++)
                 {
                   WLAN_PHY_RADIO_STATE  wlanphyradiostate;
-                  
+
                   // set radio state on every PHY   
                   wlanphyradiostate.dwPhyIndex = d;
 
@@ -450,7 +446,7 @@ bool DIOWINDOWSSTREAMWIFIREMOTEENUMDEVICES::SetAllConnectionStatus(bool activate
                     }    
 
                   PVOID pdata = &wlanphyradiostate;
-    
+
                   result = WlanSetInterface(handleclient, &interfacelinfo->InterfaceGuid, wlan_intf_opcode_radio_state, sizeof(WLAN_PHY_RADIO_STATE), pdata, NULL);
                   if(result == ERROR_SUCCESS)
                     {
@@ -464,7 +460,7 @@ bool DIOWINDOWSSTREAMWIFIREMOTEENUMDEVICES::SetAllConnectionStatus(bool activate
             }         
         }
     }
-  
+
   if(interfacelist != NULL)
     {
       WlanFreeMemory(interfacelist);
@@ -631,8 +627,6 @@ void DIOWINDOWSSTREAMWIFIREMOTEENUMDEVICES::Clean()
 {
   issearching = false;
 }
-
-
 
 
 #endif

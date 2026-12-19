@@ -13,10 +13,10 @@
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
 * the rights to use, copy, modify, merge, publish, distribute, sublicense, and/ or sell copies of the Software,
 * and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
-* 
+*
 * The above copyright notice and this permission notice shall be included in all copies or substantial portions of
 * the Software.
-* 
+*
 * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO
 * THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.IN NO EVENT SHALL THE
 * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
@@ -36,12 +36,10 @@
 #include "DIOCameraUSB.h"
 
 
-
 /*---- DEFINES & ENUMS  ----------------------------------------------------------------------------------------------*/
 
 struct IMFSourceReader;
 struct IMFMediaSource;
-
 
 
 /*---- CLASS ---------------------------------------------------------------------------------------------------------*/
@@ -69,17 +67,13 @@ class DIOWINDOWSCAMERAMF : public DIOCAMERAUSB
     XDWORD                  width;
     XDWORD                  height;
     bool                    mfstarted;
-    bool                    outputisrgb32;   // true: MF RGB32 (BGRA); false: MF RGB24 (BGR)
-    int                     outputstride;    // signed MF_MT_DEFAULT_STRIDE (neg = bottom-up)
-    XDWORD                  outputrotation;  // MF_MT_VIDEO_ROTATION degrees CCW (0/90/180/270)
+    bool                    outputisrgb32;
+    int                     outputstride;
+    XDWORD                  outputrotation;
 };
 
 
-
 /*---- INLINE FUNCTIONS + PROTOTYPES ---------------------------------------------------------------------------------*/
-
-
-
 
 
 #endif

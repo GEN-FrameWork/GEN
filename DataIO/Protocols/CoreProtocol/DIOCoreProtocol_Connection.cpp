@@ -13,10 +13,10 @@
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
 * the rights to use, copy, modify, merge, publish, distribute, sublicense, and/ or sell copies of the Software,
 * and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
-* 
+*
 * The above copyright notice and this permission notice shall be included in all copies or substantial portions of
 * the Software.
-* 
+*
 * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO
 * THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.IN NO EVENT SHALL THE
 * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
@@ -29,7 +29,6 @@
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
 #include "GEN_Defines.h"
-
 
 
 /*---- INCLUDES ------------------------------------------------------------------------------------------------------*/
@@ -64,23 +63,15 @@
 #include "CipherECDSAX25519.h"
 
 
-
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
 #include "GEN_Control.h"
 
 
-
-
 /*---- GENERAL VARIABLE ----------------------------------------------------------------------------------------------*/
 
 
-
 /*---- CLASS MEMBERS -------------------------------------------------------------------------------------------------*/
-
-
-
-
 
 
 /**-------------------------------------------------------------------------------------------------------------------
@@ -363,8 +354,6 @@ void DIOCOREPROTOCOL_CHUNKASSEMBLY::Clean()
 }
 
 
-
-
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         DIOCOREPROTOCOL_CONNECTION::DIOCOREPROTOCOL_CONNECTION() : XFSMACHINE(0)
@@ -522,7 +511,7 @@ bool DIOCOREPROTOCOL_CONNECTION::InitFSMachine()
                 DIOCOREPROTOCOL_CONNECTION_XFSMEVENT_ACTIVE             ,  DIOCOREPROTOCOL_CONNECTION_XFSMSTATE_ACTIVE              ,
                 DIOCOREPROTOCOL_CONNECTION_XFSMEVENT_DISCONNECTED       ,  DIOCOREPROTOCOL_CONNECTION_XFSMSTATE_DISCONNECTED        ,                
                 XFSMACHINESTATE_EVENTDEFEND)) return false;
-  
+
   if(!AddState( DIOCOREPROTOCOL_CONNECTION_XFSMSTATE_DISCONNECTED       ,
                 DIOCOREPROTOCOL_CONNECTION_XFSMEVENT_NONE               ,  DIOCOREPROTOCOL_CONNECTION_XFSMSTATE_NONE                ,                
                 XFSMACHINESTATE_EVENTDEFEND)) return false;
@@ -1155,7 +1144,7 @@ bool DIOCOREPROTOCOL_CONNECTION::Command_Do(XUUID* ID_message, XDWORD command_ty
 {
   XSTRING commandstr;
   bool    status;
-  
+
   if(!protocol)
     {
       return false;
@@ -1186,7 +1175,7 @@ bool DIOCOREPROTOCOL_CONNECTION::Command_Do(XUUID* ID_message, XDWORD command_ty
     }
 
   status = SendMsg(ID_message, DIOCOREPROTOCOL_HEADER_OPERATION_COMMAND, coreprotocol_command->GetTypeString()->Get());
- 
+
   return status;
 }
 
@@ -1208,12 +1197,12 @@ bool DIOCOREPROTOCOL_CONNECTION::Command_Do(XUUID* ID_message, XDWORD command_ty
 {
   XSTRING commandstr;
   bool    status;
-  
+
   if(!protocol)
     {
       return false;
     }
- 
+
   DIOCOREPROTOCOL_COMMAND* coreprotocol_command = protocol->Commands_GetCoreProtocol(command_type);
   if(!coreprotocol_command)
     {
@@ -1239,7 +1228,7 @@ bool DIOCOREPROTOCOL_CONNECTION::Command_Do(XUUID* ID_message, XDWORD command_ty
     }
 
   status = SendMsg(ID_message, DIOCOREPROTOCOL_HEADER_OPERATION_COMMAND, coreprotocol_command->GetTypeString()->Get(), params);
- 
+
   return status;
 }
 
@@ -1261,7 +1250,7 @@ bool DIOCOREPROTOCOL_CONNECTION::Command_Do(XUUID* ID_message, XDWORD command_ty
 {
   XSTRING commandstr;
   bool    status;
-  
+
   if(!protocol)
     {
       return false;
@@ -1314,7 +1303,7 @@ bool DIOCOREPROTOCOL_CONNECTION::Command_Do(XUUID* ID_message, XDWORD command_ty
 {
   XSTRING commandstr;
   bool    status;
-  
+
   if(!protocol)
     {
       return false;
@@ -1507,7 +1496,7 @@ bool DIOCOREPROTOCOL_CONNECTION::UpdateClass_DoAsk(XCHAR* classname, XSERIALIZAB
 bool DIOCOREPROTOCOL_CONNECTION::UpdateClass_Do(XUUID* ID_message, XCHAR* classname, XFILEJSON* classcontent)
 {
   bool status = false;
-  
+
   if(!protocol)
     {
       return false;
@@ -1520,7 +1509,7 @@ bool DIOCOREPROTOCOL_CONNECTION::UpdateClass_Do(XUUID* ID_message, XCHAR* classn
           //return false;
         }
     }
-  
+
   status = SendMsg(ID_message, DIOCOREPROTOCOL_HEADER_OPERATION_UPDATECLASS, classname, classcontent);
 
   return status; 
@@ -1880,7 +1869,7 @@ bool DIOCOREPROTOCOL_CONNECTION::File_Ask(XUUID* ID_message, XBUFFER* content)
 {
   return SendMsg(ID_message, DIOCOREPROTOCOL_HEADER_OPERATION_FILEASK, NL(""), content);
 }
-#endif /* DIO_COREPROTOCOL_FILETRANSFER_ACTIVE */
+#endif // DIO_COREPROTOCOL_FILETRANSFER_ACTIVE
 
 
 #ifdef DIO_COREPROTOCOL_MEDIAFRAME_ACTIVE
@@ -2066,7 +2055,7 @@ bool DIOCOREPROTOCOL_CONNECTION::MediaFrame_StoreLast(DIOCOREPROTOCOL_MEDIAFRAME
   mediaframe_last_valid = true;
   return true;
 }
-#endif /* DIO_COREPROTOCOL_MEDIAFRAME_ACTIVE */
+#endif // DIO_COREPROTOCOL_MEDIAFRAME_ACTIVE
 
 
 /**-------------------------------------------------------------------------------------------------------------------
@@ -2085,7 +2074,7 @@ bool DIOCOREPROTOCOL_CONNECTION::MediaFrame_StoreLast(DIOCOREPROTOCOL_MEDIAFRAME
 bool DIOCOREPROTOCOL_CONNECTION::UpdateClass_DoAsk(XUUID* ID_message, XCHAR* classname, XSTRING* classcontent)
 {
   bool status = false;
-  
+
   if(!protocol)
     {
       return false;
@@ -2098,7 +2087,7 @@ bool DIOCOREPROTOCOL_CONNECTION::UpdateClass_DoAsk(XUUID* ID_message, XCHAR* cla
           //return false;
         }
     }
-  
+
   status = SendMsg(ID_message, DIOCOREPROTOCOL_HEADER_OPERATION_ASKUPDATECLASS, classname, classcontent);
 
   return status; 
@@ -2149,7 +2138,7 @@ bool DIOCOREPROTOCOL_CONNECTION::GetResult(XUUID* ID_message, XBUFFER& result, X
           XTRACE_PRINTCOLOR(XTRACE_COLOR_RED, NL("[DIO Core Protocol] GetResult aborted (RX desync / framing loss)"));
           break;
         }
-      
+
       if(xtimer->GetMeasureSeconds() >= timeout)
         {
           break;
@@ -2158,7 +2147,7 @@ bool DIOCOREPROTOCOL_CONNECTION::GetResult(XUUID* ID_message, XBUFFER& result, X
       // Yield so UART read / HALF flush threads are not starved by this wait.
       GEN_XSLEEP.MilliSeconds(20);
     }
-  
+
   GEN_XFACTORY.DeleteTimer(xtimer);
 
   return status;
@@ -2204,7 +2193,7 @@ bool DIOCOREPROTOCOL_CONNECTION::GetResult(XUUID* ID_message, XSTRING& result, X
         {
           break;
         }
-      
+
       if(xtimer->GetMeasureSeconds() >= timeout)
         {
           break;
@@ -2212,7 +2201,7 @@ bool DIOCOREPROTOCOL_CONNECTION::GetResult(XUUID* ID_message, XSTRING& result, X
 
       GEN_XSLEEP.MilliSeconds(20);
     }
-  
+
   GEN_XFACTORY.DeleteTimer(xtimer);
 
   return status;
@@ -2259,7 +2248,7 @@ bool DIOCOREPROTOCOL_CONNECTION::GetResult(XUUID* ID_message, XFILEJSON& result,
         {
           break;
         }
-      
+
       if(xtimer->GetMeasureSeconds() >= timeout)
         {
           break;
@@ -2267,7 +2256,7 @@ bool DIOCOREPROTOCOL_CONNECTION::GetResult(XUUID* ID_message, XFILEJSON& result,
 
       GEN_XSLEEP.MilliSeconds(20);
     }
-  
+
   GEN_XFACTORY.DeleteTimer(xtimer);
 
   return status;
@@ -2879,7 +2868,7 @@ XDWORD DIOCOREPROTOCOL_CONNECTION::GetHeartBetsCounter()
   return heartbetscounter;
 }
 
-    
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         void DIOCOREPROTOCOL_CONNECTION::SetHeartBetsCounter(XDWORD heartbetscounter)
@@ -3342,9 +3331,9 @@ bool DIOCOREPROTOCOL_CONNECTION::RemoteDisconnect()
 {
   XUUID  ID_message;                                        
   bool   status      = false;
-  
+
   status = Command_Do(&ID_message, DIOCOREPROTOCOL_COMMAND_TYPE_DISCONNECT);   
-                     
+
   return status;
 }
 
@@ -3408,12 +3397,10 @@ bool DIOCOREPROTOCOL_CONNECTION::Mutex_Activate(XMUTEX* mutex, bool activate)
       return false;
     }
 
-  /*
-  if(!protocol->GetProtocolCFG()->BusMode_IsActive())
-    {
-      return true;
-    }
-  */
+  // if(!protocol->GetProtocolCFG()->BusMode_IsActive())
+  // {
+  // return true;
+  // }
 
   bool status = false;
 
@@ -3425,7 +3412,7 @@ bool DIOCOREPROTOCOL_CONNECTION::Mutex_Activate(XMUTEX* mutex, bool activate)
     {
       status = mutex->UnLock();
     }
-    
+
   return true;  
 }
 
@@ -3458,12 +3445,10 @@ bool DIOCOREPROTOCOL_CONNECTION::Mutex_IsActive(XMUTEX* mutex)
       return false;
     }
 
-  /*
-  if(!protocol->GetProtocolCFG()->BusMode_IsActive())
-    {
-      return true;
-    }
-  */
+  // if(!protocol->GetProtocolCFG()->BusMode_IsActive())
+  // {
+  // return true;
+  // }
 
   return mutex->IsLock();  
 }
@@ -3497,14 +3482,14 @@ bool DIOCOREPROTOCOL_CONNECTION::CreateIDConnection(XUUID& ID)
 
       GEN_XFACTORY.DeleteDateTime(datetime);
     }
-  
+
   ID.Empty();
-  
+
   origin.AddFormat(NL(" %s"), this);
   origin.AddFormat(NL(" %s"), timestr.Get());
 
   origin.ConvertToUTF8(originbuffer);
-    
+
   sha2 = GEN_NEW HASHSHA2(HASHSHA2TYPE_256);
   if(!sha2)
     {
@@ -3572,7 +3557,7 @@ bool DIOCOREPROTOCOL_CONNECTION::SendMsg(XUUID* ID_message, DIOCOREPROTOCOL_HEAD
     {
       return false;  
     }  
-   
+
   if(ID_message)
     {    
       if(ID_message->IsEmpty())
@@ -3638,7 +3623,7 @@ bool DIOCOREPROTOCOL_CONNECTION::SendMsg(XUUID* ID_message, DIOCOREPROTOCOL_HEAD
     }
 
   GEN_DELETE header;
-           
+
   return (sendsize != 0);
 }
 
@@ -3669,7 +3654,7 @@ bool DIOCOREPROTOCOL_CONNECTION::SendMsg(XUUID* ID_message, DIOCOREPROTOCOL_HEAD
     {
       return false;  
     }  
-   
+
   if(ID_message)
     {    
       if(ID_message->IsEmpty())
@@ -3754,7 +3739,7 @@ bool DIOCOREPROTOCOL_CONNECTION::SendMsg(XUUID* ID_message, DIOCOREPROTOCOL_HEAD
     }
 
   GEN_DELETE header;
-           
+
   return (sendsize != 0);
 }
 
@@ -3785,7 +3770,7 @@ bool DIOCOREPROTOCOL_CONNECTION::SendMsg(XUUID* ID_message, DIOCOREPROTOCOL_HEAD
     {
       return false;  
     } 
- 
+
   if(ID_message)
     {    
       if(ID_message->IsEmpty())
@@ -3797,7 +3782,7 @@ bool DIOCOREPROTOCOL_CONNECTION::SendMsg(XUUID* ID_message, DIOCOREPROTOCOL_HEAD
     {
       return false;
     }
-  
+
   if(!BeginSendApplicationRequest(ID_message, operation, IDmsgempty, as_request))
     {
       return false;
@@ -3813,7 +3798,7 @@ bool DIOCOREPROTOCOL_CONNECTION::SendMsg(XUUID* ID_message, DIOCOREPROTOCOL_HEAD
     {
       header->SetMessageType(DIOCOREPROTOCOL_HEADER_MESSAGETYPE_REQUEST);
     }
-  
+
   XDWORD sendsize = protocol->SendMsg(header, contentresult);
   if(sendsize)
     {
@@ -3851,7 +3836,7 @@ bool DIOCOREPROTOCOL_CONNECTION::SendMsg(XUUID* ID_message, DIOCOREPROTOCOL_HEAD
     }
 
   GEN_DELETE header;
-   
+
   return (sendsize != 0);
 }
 
@@ -3921,7 +3906,7 @@ bool DIOCOREPROTOCOL_CONNECTION::SendMsg(XUUID* ID_message, DIOCOREPROTOCOL_HEAD
           message->GetHeader()->CopyFrom(header);
           message->GetContent()->CopyFrom(contentresult);  
           message->SetSizeAllMessage(sendsize);
-           
+
           DIOCOREPROTOCOL_CONNECTIONSMANAGER_XEVENT xevent(this, DIOCOREPROTOCOL_CONNECTIONSMANAGER_XEVENT_TYPE_WRITEMSG);
           xevent.SetConnection(this);
           xevent.SetActualStatus(Status_Get());                      
@@ -3948,7 +3933,7 @@ bool DIOCOREPROTOCOL_CONNECTION::SendMsg(XUUID* ID_message, DIOCOREPROTOCOL_HEAD
     }
 
   GEN_DELETE header;
-               
+
   return (sendsize != 0);
 }
 
@@ -4012,7 +3997,7 @@ bool DIOCOREPROTOCOL_CONNECTION::GetMsg(bool isrequest, DIOCOREPROTOCOL_HEADER_O
   return true;
 }
 
- 
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         bool DIOCOREPROTOCOL_CONNECTION::GetMsg(bool isrequest, DIOCOREPROTOCOL_HEADER_OPERATION operation, XCHAR* operation_param, DIOCOREPROTOCOL_HEADER& header, XFILEJSON& content)
@@ -5186,6 +5171,7 @@ XBUFFER* DIOCOREPROTOCOL_CONNECTION::DIOCOREPROTOCOL_WireContent(XBUFFER* conten
   return content;
 }
 
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         void DIOCOREPROTOCOL_CONNECTION::Clean()
@@ -5219,7 +5205,7 @@ void DIOCOREPROTOCOL_CONNECTION::Clean()
   handshake_keyexchange_sended    = false;
   handshake_keyexchange_done      = false;
   handshake_keyexchange_confirmed = false;
-  
+
   operation_mutex                 = NULL;
   insidecommand_mutex             = NULL;  
 
@@ -5246,6 +5232,4 @@ void DIOCOREPROTOCOL_CONNECTION::Clean()
   mediaframe_last_valid           = false;
   #endif
 }
-
-
 
