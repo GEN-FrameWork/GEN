@@ -72,6 +72,9 @@ class SCRIPT_LIB_FILECSV : public SCRIPT_LIB
 
     static bool           GetShortDateTime        (XSTRING& stamp);
 
+    static bool           ScriptLibFileCSV_CollectElements(SCRIPT_LIB* library, XVECTOR<XVARIANT*>* params, int startindex, XVECTOR<XSTRING*>* elements);
+    static void           ScriptLibFileCSV_DeleteElements(XVECTOR<XSTRING*>* elements);
+
   private:
 
     bool                  EnsureInstance          ();
@@ -80,8 +83,6 @@ class SCRIPT_LIB_FILECSV : public SCRIPT_LIB
 
 
     static bool ScriptLibFileCSV_VariantToElement(XVARIANT* variant, XSTRING& element);
-    static bool ScriptLibFileCSV_CollectElements(SCRIPT_LIB* library, XVECTOR<XVARIANT*>* params, int startindex, XVECTOR<XSTRING*>* elements);
-    static void ScriptLibFileCSV_DeleteElements(XVECTOR<XSTRING*>* elements);
 
     void                  Clean                   ();
 

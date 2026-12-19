@@ -2726,6 +2726,7 @@ LRESULT CALLBACK GRPWINDOWSSCREEN::BaseWndProc(HWND hwnd, UINT msg, WPARAM wpara
 }
 
 
+#ifdef GRP_OPENGL_ACTIVE
 int GRPWINDOWSSCREEN::GRPWINDOWS_BlitGLES_SEHFilter(unsigned int code)
 {
   switch(code)
@@ -2796,6 +2797,7 @@ void GRPWINDOWSSCREEN::GRPWINDOWS_BlitGLES_DeleteSafe(GRPWINDOWSBLITGLES*& blitg
 
   GEN_DELETE local;
 }
+#endif
 
 
 /**-------------------------------------------------------------------------------------------------------------------

@@ -121,9 +121,11 @@ class GRPWINDOWSSCREEN : public GRPSCREEN
     static  LRESULT CALLBACK              BaseWndProc                         (HWND hwnd, UINT msg, WPARAM wparam, LPARAM lparam);
 
 
+    #ifdef GRP_OPENGL_ACTIVE
     static int GRPWINDOWS_BlitGLES_SEHFilter(unsigned int code);
     static bool GRPWINDOWS_BlitGLES_CreateAndBlankSafe(GRPWINDOWSBLITGLES* blitgles, GRPWINDOWSSCREEN* screen, unsigned int* sehcode);
     static void GRPWINDOWS_BlitGLES_DeleteSafe(GRPWINDOWSBLITGLES*& blitgles);
+    #endif
 
     void                                  Clean                               ();
 
