@@ -105,6 +105,12 @@ class DIOCAMERACONFIG
     XDWORD                  GetFPS                        ();
     void                    SetFPS                        (XDWORD fps);
 
+    /**
+    * @brief      Requested delivery format for CaptureOneFrame / GetLastFrame.
+    *             Default RGB24 (preview, motion, ROI). MJPEG_COMPRESSED asks native
+    *             JPEG passthrough when the backend can (V4L2 MJPEG, IP); otherwise
+    *             backends keep RGB24 (Windows MF in v1).
+    */
     DIOCAMERA_PIXELFORMAT   GetPixelFormat                ();
     void                    SetPixelFormat                (DIOCAMERA_PIXELFORMAT pixelformat);
 

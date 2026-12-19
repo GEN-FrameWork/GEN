@@ -57,6 +57,7 @@ class XTIMER;
 
 /**
 * @brief Optional analyzer: app feeds RGB24 frames via ProcessFrame (never runs inside CaptureOneFrame).
+*        MJPEG_COMPRESSED frames are rejected (return false).
 *        Downscales + grayscale differencing; posts DIOCAMERA_XEVENT_TYPE_MOTION when triggered.
 */
 class DIOCAMERAMOTIONDETECT : public XSUBJECT

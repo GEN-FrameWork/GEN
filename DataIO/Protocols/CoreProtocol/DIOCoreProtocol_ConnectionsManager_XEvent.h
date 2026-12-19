@@ -55,6 +55,10 @@ enum DIOCOREPROTOCOL_CONNECTIONSMANAGER_XEVENT_TYPE
                                                                                                                               ,
   DIOCOREPROTOCOL_CONNECTIONSMANAGER_XEVENT_TYPE_FILETRANSFER
   #endif
+  #ifdef DIO_COREPROTOCOL_MEDIAFRAME_ACTIVE
+                                                                                                                              ,
+  DIOCOREPROTOCOL_CONNECTIONSMANAGER_XEVENT_TYPE_MEDIAFRAME
+  #endif
 };
 
 /*---- CLASS ---------------------------------------------------------------------------------------------------------*/

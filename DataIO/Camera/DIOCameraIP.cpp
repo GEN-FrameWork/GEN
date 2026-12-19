@@ -238,6 +238,19 @@ bool DIOCAMERAIP::CaptureOneFrame(DIOCAMERAFRAME& frame)
   jpeg.Add(data + start, end - start);
   readcache.Extract(NULL, 0, end);
 
+  const bool want_mjpeg = (config && config->GetPixelFormat() == DIOCAMERA_PIXELFORMAT_MJPEG_COMPRESSED);
+
+  if(want_mjpeg)
+    {
+      frame.SetWidth(config ? config->GetWidth() : 0);
+      frame.SetHeight(config ? config->GetHeight() : 0);
+      frame.SetStride(0);
+      frame.SetPixelFormat(DIOCAMERA_PIXELFORMAT_MJPEG_COMPRESSED);
+      frame.GetBuffer()->Delete();
+      frame.GetBuffer()->Add(jpeg);
+      return true;
+    }
+
   #ifdef THIRDPARTYLIBRARIES_JPEGLIB_ACTIVE
   return DecodeJPEGToRGB24(jpeg, frame);
   #else

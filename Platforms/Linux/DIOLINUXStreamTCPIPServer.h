@@ -76,6 +76,7 @@ class DIOLINUXSTREAMTCPIPSERVER : public DIOSTREAMTCPIPSERVER , public XFSMACHIN
 
     bool                      Open                                    ();
     bool                      Disconnect                              ();
+    bool                      HaltThreads                             ();
     bool                      Close                                   ();
 
   protected:
@@ -95,7 +96,8 @@ class DIOLINUXSTREAMTCPIPSERVER : public DIOSTREAMTCPIPSERVER , public XFSMACHIN
 
     void                      Clean                                   ();
 
-    XTHREADCOLLECTED*         threadconnection;    
+    XTHREADCOLLECTED*         threadconnection;
+    bool                      closing;
 };
 
 

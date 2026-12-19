@@ -123,6 +123,10 @@ class DIOCOREPROTOCOL_CONNECTIONSMANAGER : public XOBSERVER, public XSUBJECT
     static void                               ThreadFileAskResponse                          (void* param);
     #endif
 
+    #ifdef DIO_COREPROTOCOL_MEDIAFRAME_ACTIVE
+    bool                                      Received_AllFrameSendMessages                  (DIOCOREPROTOCOL_CONNECTION* connection, DIOCOREPROTOCOL_MESSAGE* message);
+    #endif
+
     bool                                      GenerateResponseUpdateClass                    (XFILEJSON& xfileJSON, bool statusresponse);
 
     bool                                      ManagerUpdateClasses                           ();

@@ -348,49 +348,94 @@ bool DIOLINUXSTREAMTCPIP::SocketBuffers_Exchange()
 
   if(FD_ISSET(handlesocket, &read_flags))
     {
-      XBYTE buffer[DIOSTREAM_MAXBUFFER];
+      XBYTE  buffer[DIOSTREAM_MAXBUFFER];
+      XDWORD drained = 0;
 
-      int size = (int)recv(handlesocket, (char*)buffer, DIOSTREAM_MAXBUFFER, 0);
-      if(size < 0)
+      while(drained < (4 * 1024 * 1024))
         {
-          if((errno == EAGAIN) || (errno == EWOULDBLOCK)) return true;
-          return false;
-        }
+          int size = (int)recv(handlesocket, (char*)buffer, DIOSTREAM_MAXBUFFER, 0);
+          if(size < 0)
+            {
+              if((errno == EAGAIN) || (errno == EWOULDBLOCK))
+                {
+                  break;
+                }
 
-      if(!size)
-        {
-          return false;
-        }
+              return false;
+            }
 
-      if(inbuffer)
-        {
-          inbuffer->Add(buffer, (XDWORD)size);
-          AddNBytesRead((XDWORD)size);
+          if(!size)
+            {
+              return false;
+            }
+
+          if(inbuffer)
+            {
+              inbuffer->Add(buffer, (XDWORD)size);
+              AddNBytesRead((XDWORD)size);
+            }
+
+          drained += (XDWORD)size;
+          if(size < DIOSTREAM_MAXBUFFER)
+            {
+              break;
+            }
         }
     }
 
   if(FD_ISSET(handlesocket, &write_flags) && outbuffer)
     {
-      int esize = (int)outbuffer->GetSize();
-      if(esize > DIOSTREAM_MAXBUFFER) esize = DIOSTREAM_MAXBUFFER;
+      XDWORD pending   = outbuffer->GetSize();
+      XDWORD senttotal = 0;
+      bool   broken    = false;
 
-      if(esize)
+      if(pending > (4 * 1024 * 1024))
         {
-          outbuffer->SetBlocked(true);
-          int size = (int)send(handlesocket, (char*)outbuffer->Get(), esize, 0);
-          outbuffer->SetBlocked(false);
+          pending = (4 * 1024 * 1024);
+        }
 
+      outbuffer->SetBlocked(true);
+
+      XBYTE* outptr = outbuffer->Get();
+      while(outptr && (senttotal < pending))
+        {
+          int chunk = (int)(pending - senttotal);
+          if(chunk > DIOSTREAM_MAXBUFFER) chunk = DIOSTREAM_MAXBUFFER;
+
+          int size = (int)send(handlesocket, (char*)(outptr + senttotal), chunk, 0);
           if(size < 0)
             {
-              if((errno == EAGAIN) || (errno == EWOULDBLOCK)) return true;
-              return false;
+              if((errno != EAGAIN) && (errno != EWOULDBLOCK))
+                {
+                  broken = true;
+                }
+
+              break;
             }
 
-          if(size)
+          if(!size)
             {
-              outbuffer->Extract(NULL, 0, (XDWORD)size);
-              AddNBytesWrite((XDWORD)size);
+              break;
             }
+
+          senttotal += (XDWORD)size;
+          if(size < chunk)
+            {
+              break;
+            }
+        }
+
+      outbuffer->SetBlocked(false);
+
+      if(broken)
+        {
+          return false;
+        }
+
+      if(senttotal)
+        {
+          outbuffer->Extract(NULL, 0, senttotal);
+          AddNBytesWrite(senttotal);
         }
     }
 
@@ -850,22 +895,42 @@ void DIOLINUXSTREAMTCPIP::ThreadConnection(void* data)
 
                                                             if(FD_ISSET(diostream->handlesocket, &read_flags))  //Socket ready for reading
                                                               {
-                                                                XBYTE buffer[DIOSTREAM_MAXBUFFER];
+                                                                XBYTE  buffer[DIOSTREAM_MAXBUFFER];
+                                                                XDWORD drained = 0;
+                                                                bool   broken  = false;
 
                                                                 FD_CLR(diostream->handlesocket, &read_flags);
 
-                                                                XDWORD size = recv(diostream->handlesocket, (char*)buffer, DIOSTREAM_MAXBUFFER, 0);
-                                                                if(size==-1)
+                                                                while(drained < (4 * 1024 * 1024))
                                                                   {
-                                                                    diostream->SetEvent(DIOLINUXTCPIPFSMEVENT_DISCONNECTING);
-                                                                    break;
+                                                                    int size = (int)recv(diostream->handlesocket, (char*)buffer, DIOSTREAM_MAXBUFFER, 0);
+                                                                    if(size < 0)
+                                                                      {
+                                                                        if((errno == EAGAIN) || (errno == EWOULDBLOCK))
+                                                                          {
+                                                                            break;
+                                                                          }
+
+                                                                        broken = true;
+                                                                        break;
+                                                                      }
+
+                                                                    if(!size)
+                                                                      {
+                                                                        broken = true;
+                                                                        break;
+                                                                      }
+
+                                                                    diostream->inbuffer->Add(buffer, (XDWORD)size);
+                                                                    drained += (XDWORD)size;
+
+                                                                    if(size < DIOSTREAM_MAXBUFFER)
+                                                                      {
+                                                                        break;
+                                                                      }
                                                                   }
 
-                                                                if(size)
-                                                                  {
-                                                                    diostream->inbuffer->Add(buffer, size);
-                                                                  }
-                                                                 else
+                                                                if(broken)
                                                                   {
                                                                     diostream->SetEvent(DIOLINUXTCPIPFSMEVENT_DISCONNECTING);
                                                                     break;
@@ -874,24 +939,59 @@ void DIOLINUXSTREAMTCPIP::ThreadConnection(void* data)
 
                                                             if(FD_ISSET(diostream->handlesocket, &write_flags))  //Socket ready for writing
                                                               {
+                                                                XDWORD pending   = diostream->outbuffer->GetSize();
+                                                                XDWORD senttotal = 0;
+                                                                bool   broken    = false;
+
                                                                 FD_CLR(diostream->handlesocket, &write_flags);
 
-                                                                int esize = diostream->outbuffer->GetSize();
-                                                                if(esize>DIOSTREAM_MAXBUFFER) esize = DIOSTREAM_MAXBUFFER;
-
-                                                                if(esize)
+                                                                if(pending > (4 * 1024 * 1024))
                                                                   {
-                                                                    diostream->outbuffer->SetBlocked(true);
-                                                                    XDWORD size = send(diostream->handlesocket, (char*)diostream->outbuffer->Get(), esize, 0);
-                                                                    diostream->outbuffer->SetBlocked(false);
+                                                                    pending = (4 * 1024 * 1024);
+                                                                  }
 
-                                                                    if(size == -1)
+                                                                diostream->outbuffer->SetBlocked(true);
+
+                                                                XBYTE* outptr = diostream->outbuffer->Get();
+                                                                while(outptr && (senttotal < pending))
+                                                                  {
+                                                                    int chunk = (int)(pending - senttotal);
+                                                                    if(chunk > DIOSTREAM_MAXBUFFER) chunk = DIOSTREAM_MAXBUFFER;
+
+                                                                    int size = (int)send(diostream->handlesocket, (char*)(outptr + senttotal), chunk, 0);
+                                                                    if(size < 0)
                                                                       {
-                                                                        diostream->SetEvent(DIOLINUXTCPIPFSMEVENT_DISCONNECTING);
+                                                                        if((errno != EAGAIN) && (errno != EWOULDBLOCK))
+                                                                          {
+                                                                            broken = true;
+                                                                          }
+
                                                                         break;
                                                                       }
 
-                                                                    if(size) diostream->outbuffer->Extract(NULL, 0, size);
+                                                                    if(!size)
+                                                                      {
+                                                                        break;
+                                                                      }
+
+                                                                    senttotal += (XDWORD)size;
+                                                                    if(size < chunk)
+                                                                      {
+                                                                        break;
+                                                                      }
+                                                                  }
+
+                                                                diostream->outbuffer->SetBlocked(false);
+
+                                                                if(broken)
+                                                                  {
+                                                                    diostream->SetEvent(DIOLINUXTCPIPFSMEVENT_DISCONNECTING);
+                                                                    break;
+                                                                  }
+
+                                                                if(senttotal)
+                                                                  {
+                                                                    diostream->outbuffer->Extract(NULL, 0, senttotal);
                                                                   }
                                                               }
                                                           }

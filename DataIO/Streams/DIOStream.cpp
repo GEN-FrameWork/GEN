@@ -74,6 +74,11 @@ DIOSTREAM::DIOSTREAM()
   inbuffer  = GEN_NEW XBUFFER();
   outbuffer = GEN_NEW XBUFFER();
 
+  // Media frames arrive in large socket reads. The default 128-byte growth
+  // reallocates and copies the whole backlog on almost every append.
+  if(inbuffer)  inbuffer->SetAddBlockMemSize(256 * 1024);
+  if(outbuffer) outbuffer->SetAddBlockMemSize(256 * 1024);
+
   xmutextimerout=GEN_XFACTORY.Create_Mutex();
   xtimerconnection=GEN_XFACTORY.CreateTimer();
   xtimernotactivity=GEN_XFACTORY.CreateTimer();
@@ -720,6 +725,21 @@ void DIOSTREAM::SetIsBlockWrite(bool isblockwrite)
 bool DIOSTREAM::IsTLSClientAuthenticated()
 {
   return false;
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @fn         bool DIOSTREAM::HaltThreads()
+* @brief      Stop stream worker threads without destroying the stream
+* @ingroup    DATAIO
+* 
+* @return     bool : true if the operation is successful; otherwise false.
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
+bool DIOSTREAM::HaltThreads()
+{
+  return true;
 }
 
 

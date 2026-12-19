@@ -49,6 +49,8 @@
 
 #include "DIOWINDOWSCameraMF.h"
 
+#include "XTrace.h"
+
 
 
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
@@ -102,6 +104,13 @@ DIOWINDOWSCAMERAMF::~DIOWINDOWSCAMERAMF()
 * --------------------------------------------------------------------------------------------------------------------*/
 bool DIOWINDOWSCAMERAMF::OpenDevice()
 {
+  // Phase-1: MF path always converts to RGB24. MJPEG request is accepted as config
+  // intent for senders, but delivery remains RGB24 (no encode yet).
+  if(config && config->GetPixelFormat() == DIOCAMERA_PIXELFORMAT_MJPEG_COMPRESSED)
+    {
+      XTRACE_PRINTCOLOR(XTRACE_COLOR_WARNING, NL("[DIOCAMERA MF] MJPEG_COMPRESSED requested; delivering RGB24 (no native JPEG encode)."));
+    }
+
   if(!config) return false;
 
   HRESULT hr = S_OK;

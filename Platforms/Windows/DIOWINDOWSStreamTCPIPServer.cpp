@@ -181,6 +181,8 @@ DIOWINDOWSSTREAMTCPIPSERVER::DIOWINDOWSSTREAMTCPIPSERVER() : DIOSTREAMTCPIPSERVE
 * --------------------------------------------------------------------------------------------------------------------*/
 DIOWINDOWSSTREAMTCPIPSERVER::~DIOWINDOWSSTREAMTCPIPSERVER()
 {
+  HaltThreads();
+
   if(threadconnection)
     {
       DELETEXTHREAD(XTHREADGROUPID_DIOSTREAMTCPIP, threadconnection);
@@ -205,6 +207,8 @@ bool DIOWINDOWSSTREAMTCPIPSERVER::Open()
    {
       return false;
    }
+
+  closing = false;
 
   if(!CreateStream())
     {
@@ -251,6 +255,45 @@ bool DIOWINDOWSSTREAMTCPIPSERVER::Disconnect()
 
 /**-------------------------------------------------------------------------------------------------------------------
 * 
+* @fn         bool DIOWINDOWSSTREAMTCPIPSERVER::HaltThreads()
+* @brief      Stop the accept thread without destroying session streams
+* @ingroup    PLATFORM_WINDOWS
+* 
+* @return     bool : true if the accept thread has ended; otherwise false.
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
+bool DIOWINDOWSSTREAMTCPIPSERVER::HaltThreads()
+{
+  closing = true;
+
+  if(!threadconnection)
+    {
+      return true;
+    }
+
+  threadconnection->End();
+
+  XDWORD waited = 0;
+#ifdef XTHREADCOLLECTED_ACTIVE
+  while((threadconnection->GetStatus() != XTHREADSTATUS_END) && (waited < 30000))
+#else
+  while((threadconnection->GetStatusFunc() != XTHREADSTATUS_END) && (waited < 30000))
+#endif
+    {
+      threadconnection->Wait(10);
+      waited += 10;
+    }
+
+#ifdef XTHREADCOLLECTED_ACTIVE
+  return (threadconnection->GetStatus() == XTHREADSTATUS_END);
+#else
+  return (threadconnection->GetStatusFunc() == XTHREADSTATUS_END);
+#endif
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
+* 
 * @fn         bool DIOWINDOWSSTREAMTCPIPSERVER::Close()
 * @brief      Close
 * @ingroup    PLATFORM_WINDOWS
@@ -265,7 +308,10 @@ bool DIOWINDOWSSTREAMTCPIPSERVER::Close()
       return false;
     }
 
-  threadconnection->End();
+  if(!HaltThreads())
+    {
+      return false;
+    }
 
   Disconnect();
 
@@ -657,6 +703,11 @@ bool DIOWINDOWSSTREAMTCPIPSERVER::GetHandleServer(DIOSTREAMTCPIP* diostream)
 
   // ------------------------------------------------------------------------------------------  
 
+  if(closing)
+    {
+      return false;
+    }
+
   if(handleserver == INVALID_SOCKET)
     {
       config->GetXMutexMultiServer()->Lock();
@@ -801,6 +852,11 @@ void DIOWINDOWSSTREAMTCPIPSERVER::ThreadConnection(void* data)
       return;
     }
 
+  if(diostreamserver->closing)
+    {
+      return;
+    }
+
   diostreamserver->DeleteAllStreamDisconnected();
 
   bool needacceptslot = false;
@@ -887,27 +943,44 @@ void DIOWINDOWSSTREAMTCPIPSERVER::ThreadConnection(void* data)
 
                                                                             if(FD_ISSET(diostream->GetHandleSocket(), &read_flags))  //Socket ready for reading
                                                                               {
-                                                                                XBYTE buffer[DIOSTREAM_MAXBUFFER];
+                                                                                XBYTE  buffer[DIOSTREAM_MAXBUFFER];
+                                                                                XDWORD drained = 0;
+                                                                                bool   broken  = false;
 
                                                                                 FD_CLR(diostream->GetHandleSocket(), &read_flags);
 
-                                                                                memset(buffer, 0, DIOSTREAM_MAXBUFFER);
-
-                                                                                XDWORD size = recv(diostream->GetHandleSocket(), (char*)buffer, DIOSTREAM_MAXBUFFER, 0);
-                                                                                if(size==SOCKET_ERROR)
+                                                                                while(drained < (4 * 1024 * 1024))
                                                                                   {
-                                                                                    diostream->SetEvent(DIOWINDOWSTCPIPSERVERFSMEVENT_DISCONNECTING);
-                                                                                    break;
+                                                                                    int size = recv(diostream->GetHandleSocket(), (char*)buffer, DIOSTREAM_MAXBUFFER, 0);
+                                                                                    if(size == SOCKET_ERROR)
+                                                                                      {
+                                                                                        if(WSAGetLastError() == WSAEWOULDBLOCK)
+                                                                                          {
+                                                                                            break;
+                                                                                          }
+
+                                                                                        broken = true;
+                                                                                        break;
+                                                                                      }
+
+                                                                                    if(!size)
+                                                                                      {
+                                                                                        broken = true;
+                                                                                        break;
+                                                                                      }
+
+                                                                                    diostream->inbuffer->Add(buffer, (XDWORD)size);
+                                                                                    diostream->AddNBytesRead((XDWORD)size);
+                                                                                    diostreamserver->nbytesread += (XDWORD)size;
+                                                                                    drained += (XDWORD)size;
+
+                                                                                    if(size < DIOSTREAM_MAXBUFFER)
+                                                                                      {
+                                                                                        break;
+                                                                                      }
                                                                                   }
 
-                                                                                if(size)
-                                                                                  {
-                                                                                    diostream->inbuffer->Add(buffer, size);
-
-                                                                                    diostream->AddNBytesRead(size);
-                                                                                    diostreamserver->nbytesread += size;
-                                                                                  }
-                                                                                 else
+                                                                                if(broken)
                                                                                   {
                                                                                     diostream->SetEvent(DIOWINDOWSTCPIPSERVERFSMEVENT_DISCONNECTING);
                                                                                     break;
@@ -916,29 +989,61 @@ void DIOWINDOWSSTREAMTCPIPSERVER::ThreadConnection(void* data)
 
                                                                             if(FD_ISSET(diostream->GetHandleSocket(), &write_flags))  //Socket ready for writing
                                                                               {
+                                                                                XDWORD pending   = diostream->outbuffer->GetSize();
+                                                                                XDWORD senttotal = 0;
+                                                                                bool   broken    = false;
+
                                                                                 FD_CLR(diostream->GetHandleSocket(), &write_flags);
 
-                                                                                int esize = diostream->outbuffer->GetSize();
-                                                                                if(esize>DIOSTREAM_MAXBUFFER) esize = DIOSTREAM_MAXBUFFER;
-
-                                                                                if(esize)
+                                                                                if(pending > (4 * 1024 * 1024))
                                                                                   {
-                                                                                    diostream->outbuffer->SetBlocked(true);
-                                                                                    XDWORD size = send(diostream->GetHandleSocket(), (char*)diostream->outbuffer->Get(), esize, 0);
-                                                                                    diostream->outbuffer->SetBlocked(false);
-                                                                                    if(size==SOCKET_ERROR)
+                                                                                    pending = (4 * 1024 * 1024);
+                                                                                  }
+
+                                                                                diostream->outbuffer->SetBlocked(true);
+
+                                                                                XBYTE* outptr = diostream->outbuffer->Get();
+                                                                                while(outptr && (senttotal < pending))
+                                                                                  {
+                                                                                    int chunk = (int)(pending - senttotal);
+                                                                                    if(chunk > DIOSTREAM_MAXBUFFER) chunk = DIOSTREAM_MAXBUFFER;
+
+                                                                                    int size = send(diostream->GetHandleSocket(), (char*)(outptr + senttotal), chunk, 0);
+                                                                                    if(size == SOCKET_ERROR)
                                                                                       {
-                                                                                        diostream->SetEvent(DIOWINDOWSTCPIPSERVERFSMEVENT_DISCONNECTING);
+                                                                                        if(WSAGetLastError() != WSAEWOULDBLOCK)
+                                                                                          {
+                                                                                            broken = true;
+                                                                                          }
+
                                                                                         break;
                                                                                       }
 
-                                                                                    if(size)
+                                                                                    if(!size)
                                                                                       {
-                                                                                        diostream->outbuffer->Extract(NULL, 0, size);
-
-                                                                                        diostream->AddNBytesWrite(size);
-                                                                                        diostreamserver->nbyteswrite += size;
+                                                                                        break;
                                                                                       }
+
+                                                                                    senttotal += (XDWORD)size;
+                                                                                    if(size < chunk)
+                                                                                      {
+                                                                                        break;
+                                                                                      }
+                                                                                  }
+
+                                                                                diostream->outbuffer->SetBlocked(false);
+
+                                                                                if(broken)
+                                                                                  {
+                                                                                    diostream->SetEvent(DIOWINDOWSTCPIPSERVERFSMEVENT_DISCONNECTING);
+                                                                                    break;
+                                                                                  }
+
+                                                                                if(senttotal)
+                                                                                  {
+                                                                                    diostream->outbuffer->Extract(NULL, 0, senttotal);
+                                                                                    diostream->AddNBytesWrite(senttotal);
+                                                                                    diostreamserver->nbyteswrite += senttotal;
                                                                                   }
                                                                               }
                                                                           }
@@ -1023,7 +1128,8 @@ void DIOWINDOWSSTREAMTCPIPSERVER::ThreadConnection(void* data)
 * --------------------------------------------------------------------------------------------------------------------*/
 void DIOWINDOWSSTREAMTCPIPSERVER::Clean()
 {
-  threadconnection   = NULL;                                
+  threadconnection   = NULL;
+  closing            = false;
 }
 
 

@@ -40,6 +40,10 @@
 #include "DIOCoreProtocol_RegisterData.h"
 #include "DIOCoreProtocol_Serialization.h"
 
+#ifdef DIO_COREPROTOCOL_MEDIAFRAME_ACTIVE
+#include "DIOCoreProtocol_MediaFrame.h"
+#endif
+
 
 
 
@@ -312,6 +316,16 @@ class DIOCOREPROTOCOL_CONNECTION : public XFSMACHINE, public XSUBJECT
     bool                                  File_Send                             (XUUID* ID_message, XBUFFER* content);
     bool                                  File_Ask                              (XUUID* ID_message, XBUFFER* content);
     #endif
+
+    #ifdef DIO_COREPROTOCOL_MEDIAFRAME_ACTIVE
+    bool                                  Frame_Send                            (DIOCOREPROTOCOL_MEDIAFRAME& frame);
+    bool                                  Frame_Send                            (XBUFFER* envelope, XCHAR* stream_param);
+    bool                                  Frame_FlushPending                    ();
+    bool                                  GetLastMediaFrame                     (DIOCOREPROTOCOL_MEDIAFRAME& frame);
+    bool                                  GetLastMediaFrame                     (XDWORD stream_id, DIOCOREPROTOCOL_MEDIAFRAME& frame);
+    bool                                  GetLastMediaFrameInfo                 (XDWORD& stream_id, XDWORD& width, XDWORD& height, XQWORD& sequence, XDWORD& payloadsize);
+    bool                                  MediaFrame_StoreLast                  (DIOCOREPROTOCOL_MEDIAFRAME& frame);
+    #endif
  
     bool                                  GetResult                             (XUUID* ID_message, XBUFFER& result, XDWORD timeout);
     bool                                  GetResult                             (XUUID* ID_message, XSTRING& result, XDWORD timeout);
@@ -387,6 +401,7 @@ class DIOCOREPROTOCOL_CONNECTION : public XFSMACHINE, public XSUBJECT
     bool                                  HalfDuplex_ExpireIfNeeded             ();
     bool                                  BeginSendApplicationRequest           (XUUID* ID_message, DIOCOREPROTOCOL_HEADER_OPERATION operation, bool IDmsgempty, bool& as_request);
     XDWORD                                GetContentMaxChunkSize                ();
+    XDWORD                                GetContentMaxChunkSize                (DIOCOREPROTOCOL_HEADER_OPERATION operation);
     XDWORD                                FileTransfer_ResolveTimeout           (XDWORD payloadhint, XDWORD usertimeout);
     bool                                  SendContentChunked                    (XUUID* ID_message, DIOCOREPROTOCOL_HEADER_OPERATION operation, XCHAR* operation_param, XBUFFER* content, bool isrequest);
     DIOCOREPROTOCOL_SERIALIZATIONFORMAT   GetWireFormat                         ();
@@ -450,6 +465,14 @@ class DIOCOREPROTOCOL_CONNECTION : public XFSMACHINE, public XSUBJECT
     bool                                  completedinitialupdateclasses;
 
     bool                                  isreceivedcommand;
+
+    #ifdef DIO_COREPROTOCOL_MEDIAFRAME_ACTIVE
+    bool                                  mediaframe_pending;
+    XBUFFER                               mediaframe_pending_envelope;
+    XSTRING                               mediaframe_pending_param;
+    DIOCOREPROTOCOL_MEDIAFRAME            mediaframe_last;
+    bool                                  mediaframe_last_valid;
+    #endif
 };
 
 

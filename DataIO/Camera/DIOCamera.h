@@ -97,7 +97,7 @@ class DIOCAMERA : public XSUBJECT
 
     /**
     * @brief      Enables/disables capture clipping (ROI). When enabled, `GetLastFrame()` returns only
-    *             that cropped rectangle (RGB24 path).
+    *             that cropped rectangle (RGB24 path only; ignored for MJPEG_COMPRESSED frames).
     *
     *             Coordinates are expressed in *raw camera frame pixels* (before UI rotation).
     */

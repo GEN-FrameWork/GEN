@@ -369,12 +369,28 @@ XDWORD DIOCOREPROTOCOL_MESSAGES::DeleteConsumedPairs()
       DIOCOREPROTOCOL_MESSAGE* request  = allmessages.GetKey(c);
       DIOCOREPROTOCOL_MESSAGE* response = allmessages.GetElement(c);
 
-      if(request && response && request->IsConsumed() && response->IsConsumed())
+      bool framesend_noreply = false;
+
+      #ifdef DIO_COREPROTOCOL_MEDIAFRAME_ACTIVE
+      // FRAMESEND is fire-and-forget: the request is stored with a NULL response.
+      // Waiting RPC requests also sit as (consumed, NULL) until the reply arrives,
+      // so only the media operation can be released without a response.
+      if(request && !response && request->IsConsumed() && request->GetHeader() &&
+         (request->GetHeader()->GetOperation() == DIOCOREPROTOCOL_HEADER_OPERATION_FRAMESEND))
+        {
+          framesend_noreply = true;
+        }
+      #endif
+
+      if(request && request->IsConsumed() && ((response && response->IsConsumed()) || framesend_noreply))
         {
           if(allmessages.Delete(request, response))
             {
               GEN_DELETE request;
-              GEN_DELETE response;
+              if(response)
+                {
+                  GEN_DELETE response;
+                }
               removed++;
               continue;
             }

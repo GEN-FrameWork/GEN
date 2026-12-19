@@ -54,6 +54,11 @@
 #define DIOCOREPROTOCOL_CFG_DEFAULT_HALF_TIMEOUTSENDDATA                    DIOCOREPROTOCOL_CFG_DEFAULT_MODEBUS_TIMEOUTSENDDATA
 #define DIOCOREPROTOCOL_CFG_DEFAULT_HALF_MAXRETRIES                         3
 #define DIOCOREPROTOCOL_CFG_DEFAULT_HALF_MAXFRAMESIZE                       200
+#define DIOCOREPROTOCOL_CFG_DEFAULT_MAXFRAMESIZE                            (64u * 1024u)
+
+#ifdef DIO_COREPROTOCOL_MEDIAFRAME_ACTIVE
+#define DIOCOREPROTOCOL_CFG_DEFAULT_MEDIA_MAXFRAMESIZE                      (256u * 1024u)
+#endif
 
 #define DIOCOREPROTOCOL_CFG_DEFAULT_TIMESYNCENABLE                          false
 #define DIOCOREPROTOCOL_CFG_DEFAULT_TIMESYNCINTERVAL                        3600
@@ -160,6 +165,13 @@ class DIOCOREPROTOCOL_CFG
     void                                      SetHalfMaxRetries                          (XDWORD half_maxretries);
     XDWORD                                    GetHalfMaxFrameSize                        ();
     void                                      SetHalfMaxFrameSize                        (XDWORD half_maxframesize);
+    XDWORD                                    GetMaxFrameSize                            ();
+    void                                      SetMaxFrameSize                            (XDWORD maxframesize);
+
+    #ifdef DIO_COREPROTOCOL_MEDIAFRAME_ACTIVE
+    XDWORD                                    GetMediaMaxFrameSize                       ();
+    void                                      SetMediaMaxFrameSize                       (XDWORD media_maxframesize);
+    #endif
 
     bool                                      GetTimeSyncEnable                          ();
     void                                      SetTimeSyncEnable                          (bool timesyncenable);
@@ -204,6 +216,11 @@ class DIOCOREPROTOCOL_CFG
     XDWORD                                    half_timeoutsenddata;
     XDWORD                                    half_maxretries;
     XDWORD                                    half_maxframesize;
+    XDWORD                                    maxframesize;
+
+    #ifdef DIO_COREPROTOCOL_MEDIAFRAME_ACTIVE
+    XDWORD                                    media_maxframesize;
+    #endif
 
     bool                                      timesyncenable;
     XDWORD                                    timesyncinterval;

@@ -2148,19 +2148,26 @@ bool XBUFFER::Resize(XDWORD newsize, bool setblocked)
     {     
       if(newsize > sizeassign)
         { 
-          XBYTE* newbuffer = NULL;         
+          XBYTE* newbuffer = NULL;
+          XDWORD oldsize   = size;
 
           sizeassign = (newsize + addblockmemsize); 
 
           newbuffer = GEN_NEW XBYTE[sizeassign];
           if(newbuffer)
             {             
-              memset(newbuffer, 0, sizeassign);
+              if(buffer && oldsize)
+                {
+                  memcpy(newbuffer, buffer, oldsize);
+                }
+
+              if(sizeassign > oldsize)
+                {
+                  memset(&newbuffer[oldsize], 0, (sizeassign - oldsize));
+                }
 
               if(buffer)
                 {
-                  memcpy(newbuffer , buffer, size);
-
                   GEN_DELETE_ARRAY buffer;
 
                   buffer   = NULL;
@@ -2179,12 +2186,14 @@ bool XBUFFER::Resize(XDWORD newsize, bool setblocked)
         }
        else
         {
+          XDWORD oldsize = size;
+
           size        = newsize;
           position    = 0;
 
-          if(sizeassign > size)
+          if(buffer && (oldsize > size))
             {
-              memset(&buffer[size], 0, (sizeassign-size));
+              memset(&buffer[size], 0, (oldsize - size));
             }
         }
 

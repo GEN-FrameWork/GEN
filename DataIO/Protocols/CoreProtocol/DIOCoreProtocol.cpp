@@ -828,6 +828,36 @@ XDWORD DIOCOREPROTOCOL::SendMsg(DIOCOREPROTOCOL_HEADER* header, XBUFFER& content
 * @return     XDWORD : Requested value.
 * 
 * --------------------------------------------------------------------------------------------------------------------*/
+static bool DIOCOREPROTOCOL_CopyReadBufferBytes(XBUFFER* readbuffer, XBUFFER& dest, XDWORD nbytes)
+{
+  dest.Empty();
+
+  if(!readbuffer || !nbytes)
+    {
+      return false;
+    }
+
+  // GetSize() takes the buffer mutex, and that mutex is not recursive.
+  // Lock first, then copy. The socket thread only appends, so a length
+  // sampled before this call stays inside the locked buffer.
+  bool locked = readbuffer->SetBlocked(true);
+  XBYTE* data = readbuffer->Get();
+  bool   status = false;
+
+  if(data)
+    {
+      status = dest.Add(data, nbytes);
+    }
+
+  if(locked)
+    {
+      readbuffer->SetBlocked(false);
+    }
+
+  return status;
+}
+
+
 XDWORD DIOCOREPROTOCOL::ReceivedMsg(DIOCOREPROTOCOL_HEADER& header, XBUFFER& content)
 {
   if(!protocolCFG)
@@ -854,7 +884,68 @@ XDWORD DIOCOREPROTOCOL::ReceivedMsg(DIOCOREPROTOCOL_HEADER& header, XBUFFER& con
   XBUFFER dataread;
   XDWORD  encapsulatedsize = 0;
 
-  dataread.CopyFrom((*readbuffer));
+  if(protocolCFG->GetIsEncapsulatedBase64())
+    {
+      dataread.CopyFrom((*readbuffer));
+    }
+   else
+    {
+      // Copy only the next complete frame. Copying the whole RX backlog on
+      // every poll makes a slow consumer fall further behind the socket.
+      XBUFFER                             probe;
+      XBUFFER                             probeheaderbytes;
+      DIOCOREPROTOCOL_HEADER              probeheader;
+      DIOCOREPROTOCOL_SERIALIZATIONFORMAT probeformat = protocolCFG->GetSerializationFormat();
+      XDWORD                              available   = readbuffer->GetSize();
+      XDWORD                              window      = (available < 8192) ? available : 8192;
+      XDWORD                              probeconsumed = 0;
+      XDWORD                              probebody   = 0;
+      XDWORD                              framesize   = 0;
+
+      if(!DIOCOREPROTOCOL_CopyReadBufferBytes(readbuffer, probe, window))
+        {
+          return 0;
+        }
+
+      if(!DIOCOREPROTOCOL_SERIALIZATION::TryConsumeOneHeaderRoot(probeformat, probe, probeheaderbytes, probeconsumed))
+        {
+          if(window >= available)
+            {
+              return 0;
+            }
+
+          available = readbuffer->GetSize();
+          if(!DIOCOREPROTOCOL_CopyReadBufferBytes(readbuffer, probe, available))
+            {
+              return 0;
+            }
+
+          if(!DIOCOREPROTOCOL_SERIALIZATION::TryConsumeOneHeaderRoot(probeformat, probe, probeheaderbytes, probeconsumed))
+            {
+              return 0;
+            }
+        }
+
+      if(!probeheader.SetSerializationFormat(probeformat) ||
+         !DIOCOREPROTOCOL_SERIALIZATION::DeserializeFromBuffer(probeformat, &probeheader, probeheaderbytes))
+        {
+          return 0;
+        }
+
+      probebody = probeheader.GetContentCompressSize() ? probeheader.GetContentCompressSize() : probeheader.GetContentSize();
+      framesize = probeconsumed + probebody;
+
+      available = readbuffer->GetSize();
+      if(!framesize || (framesize > available))
+        {
+          return 0;
+        }
+
+      if(!DIOCOREPROTOCOL_CopyReadBufferBytes(readbuffer, dataread, framesize))
+        {
+          return 0;
+        }
+    }
 
   if(protocolCFG->GetIsEncapsulatedBase64())
     {

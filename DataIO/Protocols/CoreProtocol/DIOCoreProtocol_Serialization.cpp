@@ -139,6 +139,95 @@ bool DIOCOREPROTOCOL_SERIALIZATION::ConsumedFromTextSpan(XSTRING& text, int endi
 * @ingroup    DATAIO
 *
 *---------------------------------------------------------------------------------------------------------------------*/
+static bool FindJSONObjectEndBytes(XBUFFER& instream, int& endinclusive)
+{
+  int     depth    = 0;
+  bool    instring = false;
+  bool    escape   = false;
+  int     start    = -1;
+  XDWORD  size     = instream.GetSize();
+  XBYTE*  data     = instream.Get();
+
+  endinclusive = -1;
+
+  if(!data || !size)
+    {
+      return false;
+    }
+
+  for(XDWORD c=0; c<size; c++)
+    {
+      XBYTE ch = data[c];
+
+      if(start < 0)
+        {
+          if((ch == ' ') || (ch == '\t') || (ch == '\r') || (ch == '\n'))
+            {
+              continue;
+            }
+
+          if(ch != '{')
+            {
+              return false;
+            }
+        }
+
+      if(instring)
+        {
+          if(escape)
+            {
+              escape = false;
+            }
+           else if(ch == '\\')
+            {
+              escape = true;
+            }
+           else if(ch == '\"')
+            {
+              instring = false;
+            }
+
+          continue;
+        }
+
+      if(ch == '\"')
+        {
+          instring = true;
+          continue;
+        }
+
+      if(ch == '{')
+        {
+          if(start < 0)
+            {
+              start = (int)c;
+            }
+
+          depth++;
+          continue;
+        }
+
+      if(ch == '}')
+        {
+          if(start < 0)
+            {
+              return false;
+            }
+
+          depth--;
+
+          if(depth == 0)
+            {
+              endinclusive = (int)c;
+              return true;
+            }
+        }
+    }
+
+  return false;
+}
+
+
 bool DIOCOREPROTOCOL_SERIALIZATION::FindJSONObjectEnd(XSTRING& text, int& endinclusive)
 {
   int  depth    = 0;
@@ -726,21 +815,21 @@ bool DIOCOREPROTOCOL_SERIALIZATION::TryConsumeOneHeaderRoot(DIOCOREPROTOCOL_SERI
     {
       case DIOCOREPROTOCOL_SERIALIZATIONFORMAT_JSON    :
             {
-              XSTRING text;
-              int     endinclusive = -1;
+              int endinclusive = -1;
 
-              if(!text.ConvertFromUTF8(instream))
+              // Scan the raw bytes. The JSON header is followed by a binary body, and a
+              // UTF-8 decode of that body changes the byte count, so the header end must
+              // be measured on the wire buffer itself.
+              if(!FindJSONObjectEndBytes(instream, endinclusive))
                 {
                   return false;
                 }
 
-              if(!FindJSONObjectEnd(text, endinclusive))
+              consumed = (XDWORD)endinclusive + 1;
+              if(!consumed || (consumed > instream.GetSize()) || !headerbytes.Add(instream.Get(), consumed))
                 {
-                  return false;
-                }
-
-              if(!ConsumedFromTextSpan(text, endinclusive, instream, headerbytes, consumed))
-                {
+                  headerbytes.Empty();
+                  consumed = 0;
                   return false;
                 }
 

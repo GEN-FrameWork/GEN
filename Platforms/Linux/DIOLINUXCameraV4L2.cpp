@@ -732,12 +732,27 @@ bool DIOLINUXCAMERAV4L2::CaptureOneFrame(DIOCAMERAFRAME& frame)
   bool ok = false;
   if(buf.index < nbuffers && buffers[buf.index] && buf.bytesused)
     {
+      const bool want_mjpeg = (config && config->GetPixelFormat() == DIOCAMERA_PIXELFORMAT_MJPEG_COMPRESSED);
+
       if(pixelformat == V4L2_PIX_FMT_MJPEG)
         {
-          ok = MJPEGToRGB24((XBYTE*)buffers[buf.index], buf.bytesused, frame);
+          if(want_mjpeg)
+            {
+              frame.SetWidth(width);
+              frame.SetHeight(height);
+              frame.SetStride(0);
+              frame.SetPixelFormat(DIOCAMERA_PIXELFORMAT_MJPEG_COMPRESSED);
+              frame.GetBuffer()->Delete();
+              ok = frame.GetBuffer()->Add((XBYTE*)buffers[buf.index], buf.bytesused);
+            }
+           else
+            {
+              ok = MJPEGToRGB24((XBYTE*)buffers[buf.index], buf.bytesused, frame);
+            }
         }
       else if(pixelformat == V4L2_PIX_FMT_YUYV)
         {
+          // No native JPEG path from YUYV; always deliver RGB24 (even if MJPEG was requested).
           const XDWORD need = bytesperline ? (bytesperline * height) : (width * height * 2);
           if(buf.bytesused >= need)
             {

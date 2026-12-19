@@ -302,6 +302,7 @@ bool DIOCOREPROTOCOL_HEADER::GetOperationToString(XSTRING& operationstr)
       case DIOCOREPROTOCOL_HEADER_OPERATION_ASKUPDATECLASS  : operationstr = DIOCOREPROTOCOL_HEADER_OPERATION_STRING_ASKUPDATECLASS;              break;
       case DIOCOREPROTOCOL_HEADER_OPERATION_FILESEND        : operationstr = DIOCOREPROTOCOL_HEADER_OPERATION_STRING_FILESEND;                    break;
       case DIOCOREPROTOCOL_HEADER_OPERATION_FILEASK         : operationstr = DIOCOREPROTOCOL_HEADER_OPERATION_STRING_FILEASK;                     break;
+      case DIOCOREPROTOCOL_HEADER_OPERATION_FRAMESEND       : operationstr = DIOCOREPROTOCOL_HEADER_OPERATION_STRING_FRAMESEND;                   break;
     }
 
   return operationstr.IsEmpty()?false:true;
@@ -382,6 +383,11 @@ bool DIOCOREPROTOCOL_HEADER::GetOperationFromString(XSTRING* operationstr, DIOCO
   if(!operationstr->Compare(DIOCOREPROTOCOL_HEADER_OPERATION_STRING_FILEASK))
     {
       operation = DIOCOREPROTOCOL_HEADER_OPERATION_FILEASK;
+    }
+
+  if(!operationstr->Compare(DIOCOREPROTOCOL_HEADER_OPERATION_STRING_FRAMESEND))
+    {
+      operation = DIOCOREPROTOCOL_HEADER_OPERATION_FRAMESEND;
     }
 
   return operation;

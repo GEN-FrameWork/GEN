@@ -51,6 +51,9 @@
 #ifdef DIO_COREPROTOCOL_FILETRANSFER_ACTIVE
 #include "DIOCoreProtocol_FileTransfer.h"
 #endif
+#ifdef DIO_COREPROTOCOL_MEDIAFRAME_ACTIVE
+#include "DIOCoreProtocol_MediaFrame.h"
+#endif
 #include "DIOCoreProtocol_Serialization.h"
 #include "DIOCoreProtocol_ConnectionsManager_XEvent.h"
 #include "DIOCoreProtocol_Messages.h"
@@ -93,6 +96,9 @@ DIOCOREPROTOCOL_CONNECTIONSMANAGER::DIOCOREPROTOCOL_CONNECTIONSMANAGER()
   RegisterEvent(DIOCOREPROTOCOL_CONNECTIONSMANAGER_XEVENT_TYPE_COMMANDRESPONSE);
   RegisterEvent(DIOCOREPROTOCOL_CONNECTIONSMANAGER_XEVENT_TYPE_UPDATECLASS); 
   RegisterEvent(DIOCOREPROTOCOL_CONNECTIONSMANAGER_XEVENT_TYPE_ASKUPDATECLASS); 
+  #ifdef DIO_COREPROTOCOL_MEDIAFRAME_ACTIVE
+  RegisterEvent(DIOCOREPROTOCOL_CONNECTIONSMANAGER_XEVENT_TYPE_MEDIAFRAME);
+  #endif
 }
 
 
@@ -111,6 +117,9 @@ DIOCOREPROTOCOL_CONNECTIONSMANAGER::~DIOCOREPROTOCOL_CONNECTIONSMANAGER()
   DeRegisterEvent(DIOCOREPROTOCOL_CONNECTIONSMANAGER_XEVENT_TYPE_COMMANDRESPONSE);
   DeRegisterEvent(DIOCOREPROTOCOL_CONNECTIONSMANAGER_XEVENT_TYPE_UPDATECLASS);
   DeRegisterEvent(DIOCOREPROTOCOL_CONNECTIONSMANAGER_XEVENT_TYPE_ASKUPDATECLASS);
+  #ifdef DIO_COREPROTOCOL_MEDIAFRAME_ACTIVE
+  DeRegisterEvent(DIOCOREPROTOCOL_CONNECTIONSMANAGER_XEVENT_TYPE_MEDIAFRAME);
+  #endif
 
   Clean();
 }
@@ -221,7 +230,7 @@ bool DIOCOREPROTOCOL_CONNECTIONSMANAGER::End()
 { 
   leavingactive = true;
 
-  // Abort in-flight RPCs/File_* before tearing down threads (prevents AV on ESC mid-transfer).
+  // Abort in-flight RPCs/File_* so waiters can leave before threads are joined.
   for(XDWORD c=0; c<connections.GetSize(); c++)
     {
       DIOCOREPROTOCOL_CONNECTION* connection = connections.Get(c);
@@ -229,10 +238,6 @@ bool DIOCOREPROTOCOL_CONNECTIONSMANAGER::End()
         {
           connection->Channel_AbortPendingResult();
           connection->Channel_ClearChunkAssemblies();
-          if(connection->Status_Get() != DIOCOREPROTOCOL_CONNECTION_STATUS_DISCONNECTED)
-            {
-              connection->SetEvent(DIOCOREPROTOCOL_CONNECTION_XFSMEVENT_DISCONNECTED);
-            }
         }
     }
 
@@ -274,7 +279,28 @@ bool DIOCOREPROTOCOL_CONNECTIONSMANAGER::End()
       connections_xthread->End();
       DELETEXTHREAD(XTHREADGROUPID_DIOPROTOCOL_CONNECTIONMANAGER, connections_xthread);
       connections_xthread = NULL;
-    }  
+    }
+
+  // Stop listen/accept threads before connections or child streams are destroyed.
+  // The accept thread walks multisocketstreams; freeing that vector while it runs
+  // is an access violation (debug heap 0xDDDDDDDD) when a peer is connected.
+  for(XDWORD c=0; c<diostreams.GetSize(); c++)
+    {
+      DIOSTREAM* diostream = diostreams.GetElement(c);
+      if(diostream)
+        {
+          diostream->HaltThreads();
+        }
+    }
+
+  for(XDWORD c=0; c<connections.GetSize(); c++)
+    {
+      DIOCOREPROTOCOL_CONNECTION* connection = connections.Get(c);
+      if(connection && (connection->Status_Get() != DIOCOREPROTOCOL_CONNECTION_STATUS_DISCONNECTED))
+        {
+          connection->SetEvent(DIOCOREPROTOCOL_CONNECTION_XFSMEVENT_DISCONNECTED);
+        }
+    }
   
   Connections_DeleteAll();
 
@@ -1032,6 +1058,18 @@ bool DIOCOREPROTOCOL_CONNECTIONSMANAGER::Connections_ReadMessages()
                                                                                                   break;
 
                                           case DIOCOREPROTOCOL_HEADER_OPERATION_FILEASK          : if(Received_AllFileAskMessages(connection, message[0]))
+                                                                                                    {
+                                                                                                      message[1] = messages->GetAll()->GetElement(indexmsg);
+                                                                                                      if(message[1])
+                                                                                                        {
+                                                                                                          message[1]->SetIsConsumed(true);
+                                                                                                        }
+                                                                                                    }
+                                                                                                  break;
+#endif
+
+#ifdef DIO_COREPROTOCOL_MEDIAFRAME_ACTIVE
+                                          case DIOCOREPROTOCOL_HEADER_OPERATION_FRAMESEND        : if(Received_AllFrameSendMessages(connection, message[0]))
                                                                                                     {
                                                                                                       message[1] = messages->GetAll()->GetElement(indexmsg);
                                                                                                       if(message[1])
@@ -1870,7 +1908,54 @@ void DIOCOREPROTOCOL_CONNECTIONSMANAGER::ThreadFileAskResponse(void* param)
 #endif /* DIO_COREPROTOCOL_FILETRANSFER_ACTIVE */
 
 
+#ifdef DIO_COREPROTOCOL_MEDIAFRAME_ACTIVE
 /**-------------------------------------------------------------------------------------------------------------------
+* 
+* @fn         bool DIOCOREPROTOCOL_CONNECTIONSMANAGER::Received_AllFrameSendMessages(DIOCOREPROTOCOL_CONNECTION* connection, DIOCOREPROTOCOL_MESSAGE* message)
+* @brief      Received media frame (no confirm; latest-wins store + event)
+* @ingroup    DATAIO
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
+bool DIOCOREPROTOCOL_CONNECTIONSMANAGER::Received_AllFrameSendMessages(DIOCOREPROTOCOL_CONNECTION* connection, DIOCOREPROTOCOL_MESSAGE* message)
+{
+  DIOCOREPROTOCOL_MEDIAFRAME frame;
+
+  if(!connection || !message || !message->GetHeader() || !message->GetContent())
+    {
+      return false;
+    }
+
+  if(message->GetHeader()->GetOperation() != DIOCOREPROTOCOL_HEADER_OPERATION_FRAMESEND)
+    {
+      return false;
+    }
+
+  message->SetIsConsumed(true);
+  connection->SetHeartBetsCounter(0);
+
+  // Deserialize consumes the envelope. The message is marked consumed below,
+  // so the extra full-frame copy is unnecessary on the receive path.
+  if(!frame.DeserializeEnvelope((*message->GetContent())))
+    {
+      return false;
+    }
+
+  connection->MediaFrame_StoreLast(frame);
+
+  {
+    DIOCOREPROTOCOL_CONNECTIONSMANAGER_XEVENT xevent(this, DIOCOREPROTOCOL_CONNECTIONSMANAGER_XEVENT_TYPE_MEDIAFRAME);
+    xevent.SetConnection(connection);
+    xevent.SetMsg(message);
+    PostEvent(&xevent);
+  }
+
+  return true;
+}
+#endif /* DIO_COREPROTOCOL_MEDIAFRAME_ACTIVE */
+
+
+/**-------------------------------------------------------------------------------------------------------------------
+* 
 * 
 * @fn         bool DIOCOREPROTOCOL_CONNECTIONSMANAGER::GenerateResponseUpdateClass(XFILEJSON& xfileJSON, bool statusresponse)
 * @brief      Generate response update class
@@ -2389,6 +2474,10 @@ void DIOCOREPROTOCOL_CONNECTIONSMANAGER::ThreadConnections(void* param)
             {   
               if(connection->GetCoreProtocol())
                 {
+                  // A camera frame is several protocol chunks. Reading one message per
+                  // 10 ms tick leaves the socket buffer growing behind the capture rate.
+                  for(XDWORD rxn=0; rxn<32; rxn++)
+                    {
                   DIOCOREPROTOCOL_HEADER  header;
                   XBUFFER                 content;
                   XDWORD                  sizeread;
@@ -2403,6 +2492,8 @@ void DIOCOREPROTOCOL_CONNECTIONSMANAGER::ThreadConnections(void* param)
                           connection->Channel_AbortPendingResult();
                           XTRACE_PRINTCOLOR(XTRACE_COLOR_RED, NL("[DIO Core Protocol] HALF RX desync: assembly dropped, pending result aborted (retry or cut)"));
                         }
+
+                      break;
                     }
                    else
                     {
@@ -2512,7 +2603,8 @@ void DIOCOREPROTOCOL_CONNECTIONSMANAGER::ThreadConnections(void* param)
                         {                   
                           GEN_DELETE message;
                         }                       
-                    }  
+                    }
+                    }
                 } 
             }            
         }      

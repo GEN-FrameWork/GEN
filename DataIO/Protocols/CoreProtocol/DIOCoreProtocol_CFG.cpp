@@ -825,6 +825,68 @@ void DIOCOREPROTOCOL_CFG::SetHalfMaxFrameSize(XDWORD half_maxframesize)
 
 
 /**-------------------------------------------------------------------------------------------------------------------
+*
+* @fn         XDWORD DIOCOREPROTOCOL_CFG::GetMaxFrameSize()
+* @brief      Get max frame size
+* @ingroup    DATAIO
+*
+* @return     XDWORD : Max content bytes per normal duplex frame before chunking.
+*
+* --------------------------------------------------------------------------------------------------------------------*/
+XDWORD DIOCOREPROTOCOL_CFG::GetMaxFrameSize()
+{
+  return maxframesize;
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
+*
+* @fn         void DIOCOREPROTOCOL_CFG::SetMaxFrameSize(XDWORD maxframesize)
+* @brief      Set max frame size
+* @ingroup    DATAIO
+*
+* @param[in]  maxframesize : Max content bytes per normal duplex frame before chunking.
+*
+* --------------------------------------------------------------------------------------------------------------------*/
+void DIOCOREPROTOCOL_CFG::SetMaxFrameSize(XDWORD maxframesize)
+{
+  this->maxframesize = maxframesize;
+}
+
+
+#ifdef DIO_COREPROTOCOL_MEDIAFRAME_ACTIVE
+/**-------------------------------------------------------------------------------------------------------------------
+*
+* @fn         XDWORD DIOCOREPROTOCOL_CFG::GetMediaMaxFrameSize()
+* @brief      Get media max frame size
+* @ingroup    DATAIO
+*
+* @return     XDWORD : Max content bytes per FRAMESEND before chunking.
+*
+* --------------------------------------------------------------------------------------------------------------------*/
+XDWORD DIOCOREPROTOCOL_CFG::GetMediaMaxFrameSize()
+{
+  return media_maxframesize;
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
+*
+* @fn         void DIOCOREPROTOCOL_CFG::SetMediaMaxFrameSize(XDWORD media_maxframesize)
+* @brief      Set media max frame size
+* @ingroup    DATAIO
+*
+* @param[in]  media_maxframesize : Max content bytes per FRAMESEND before chunking.
+*
+* --------------------------------------------------------------------------------------------------------------------*/
+void DIOCOREPROTOCOL_CFG::SetMediaMaxFrameSize(XDWORD media_maxframesize)
+{
+  this->media_maxframesize = media_maxframesize;
+}
+#endif /* DIO_COREPROTOCOL_MEDIAFRAME_ACTIVE */
+
+
+/**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         bool DIOCOREPROTOCOL_CFG::GetTimeSyncEnable()
 * @brief      Get time sync enable
@@ -954,6 +1016,11 @@ void DIOCOREPROTOCOL_CFG::Clean()
   half_timeoutsenddata                  = DIOCOREPROTOCOL_CFG_DEFAULT_HALF_TIMEOUTSENDDATA;
   half_maxretries                       = DIOCOREPROTOCOL_CFG_DEFAULT_HALF_MAXRETRIES;
   half_maxframesize                     = DIOCOREPROTOCOL_CFG_DEFAULT_HALF_MAXFRAMESIZE;
+  maxframesize                          = DIOCOREPROTOCOL_CFG_DEFAULT_MAXFRAMESIZE;
+
+  #ifdef DIO_COREPROTOCOL_MEDIAFRAME_ACTIVE
+  media_maxframesize                    = DIOCOREPROTOCOL_CFG_DEFAULT_MEDIA_MAXFRAMESIZE;
+  #endif
 
   timesyncenable                        = DIOCOREPROTOCOL_CFG_DEFAULT_TIMESYNCENABLE;
   timesyncinterval                      = DIOCOREPROTOCOL_CFG_DEFAULT_TIMESYNCINTERVAL;

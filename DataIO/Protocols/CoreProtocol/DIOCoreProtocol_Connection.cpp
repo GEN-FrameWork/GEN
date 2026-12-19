@@ -53,6 +53,9 @@
 #ifdef DIO_COREPROTOCOL_FILETRANSFER_ACTIVE
 #include "DIOCoreProtocol_FileTransfer.h"
 #endif
+#ifdef DIO_COREPROTOCOL_MEDIAFRAME_ACTIVE
+#include "DIOCoreProtocol_MediaFrame.h"
+#endif
 #include "DIOCoreProtocol_ConnectionsManager.h"
 #include "DIOCoreProtocol_ConnectionsManager_XEvent.h"
 #include "DIOCoreProtocol_Serialization.h"
@@ -1876,6 +1879,192 @@ bool DIOCOREPROTOCOL_CONNECTION::File_Ask(XUUID* ID_message, XBUFFER* content)
 #endif /* DIO_COREPROTOCOL_FILETRANSFER_ACTIVE */
 
 
+#ifdef DIO_COREPROTOCOL_MEDIAFRAME_ACTIVE
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @fn         bool DIOCOREPROTOCOL_CONNECTION::Frame_Send(DIOCOREPROTOCOL_MEDIAFRAME& frame)
+* @brief      Queue or send one media frame (fire-and-forget, latest-wins when busy)
+* @ingroup    DATAIO
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
+bool DIOCOREPROTOCOL_CONNECTION::Frame_Send(DIOCOREPROTOCOL_MEDIAFRAME& frame)
+{
+  XBUFFER envelope;
+  XSTRING streamparam;
+
+  if(!frame.SerializeEnvelope(envelope))
+    {
+      return false;
+    }
+
+  streamparam.Format(NL("%u"), frame.GetStreamID());
+  return Frame_Send(&envelope, streamparam.Get());
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @fn         bool DIOCOREPROTOCOL_CONNECTION::Frame_Send(XBUFFER* envelope, XCHAR* stream_param)
+* @brief      Queue or send media envelope (fire-and-forget)
+* @ingroup    DATAIO
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
+bool DIOCOREPROTOCOL_CONNECTION::Frame_Send(XBUFFER* envelope, XCHAR* stream_param)
+{
+  XUUID ID_message;
+
+  if(!envelope || !Status_IsOperational())
+    {
+      return false;
+    }
+
+  // Control / file / half-duplex traffic has priority: stash latest frame only.
+  if(Channel_IsBusyTraffic() || HalfDuplex_HasPendingRequest() || Channel_IsLongOperation())
+    {
+      mediaframe_pending_envelope.Delete();
+      mediaframe_pending_envelope.Add((*envelope));
+      mediaframe_pending_param.Empty();
+      if(stream_param) mediaframe_pending_param = stream_param;
+      mediaframe_pending = true;
+      return true;
+    }
+
+  ID_message.Empty();
+  if(!SendMsg(&ID_message, DIOCOREPROTOCOL_HEADER_OPERATION_FRAMESEND, stream_param ? stream_param : NL(""), envelope))
+    {
+      mediaframe_pending_envelope.Delete();
+      mediaframe_pending_envelope.Add((*envelope));
+      mediaframe_pending_param.Empty();
+      if(stream_param) mediaframe_pending_param = stream_param;
+      mediaframe_pending = true;
+      return true;
+    }
+
+  return true;
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @fn         bool DIOCOREPROTOCOL_CONNECTION::Frame_FlushPending()
+* @brief      Send stashed media frame when the channel is free
+* @ingroup    DATAIO
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
+bool DIOCOREPROTOCOL_CONNECTION::Frame_FlushPending()
+{
+  XUUID ID_message;
+
+  if(!mediaframe_pending)
+    {
+      return false;
+    }
+
+  if(!Status_IsOperational())
+    {
+      return false;
+    }
+
+  if(Channel_IsBusyTraffic() || HalfDuplex_HasPendingRequest() || Channel_IsLongOperation())
+    {
+      return false;
+    }
+
+  ID_message.Empty();
+  if(!SendMsg(&ID_message, DIOCOREPROTOCOL_HEADER_OPERATION_FRAMESEND, mediaframe_pending_param.Get(), &mediaframe_pending_envelope))
+    {
+      return false;
+    }
+
+  mediaframe_pending = false;
+  mediaframe_pending_envelope.Delete();
+  mediaframe_pending_param.Empty();
+  return true;
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @fn         bool DIOCOREPROTOCOL_CONNECTION::GetLastMediaFrame(DIOCOREPROTOCOL_MEDIAFRAME& frame)
+* @brief      Get last received media frame (any stream)
+* @ingroup    DATAIO
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
+bool DIOCOREPROTOCOL_CONNECTION::GetLastMediaFrame(DIOCOREPROTOCOL_MEDIAFRAME& frame)
+{
+  if(!mediaframe_last_valid)
+    {
+      return false;
+    }
+
+  return frame.CopyFrom(mediaframe_last);
+}
+
+
+bool DIOCOREPROTOCOL_CONNECTION::GetLastMediaFrameInfo(XDWORD& stream_id, XDWORD& width, XDWORD& height, XQWORD& sequence, XDWORD& payloadsize)
+{
+  if(!mediaframe_last_valid)
+    {
+      return false;
+    }
+
+  stream_id   = mediaframe_last.GetStreamID();
+  width       = mediaframe_last.GetWidth();
+  height      = mediaframe_last.GetHeight();
+  sequence    = mediaframe_last.GetSequence();
+  payloadsize = mediaframe_last.GetPayload() ? mediaframe_last.GetPayload()->GetSize() : 0;
+
+  return true;
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @fn         bool DIOCOREPROTOCOL_CONNECTION::GetLastMediaFrame(XDWORD stream_id, DIOCOREPROTOCOL_MEDIAFRAME& frame)
+* @brief      Get last received media frame for stream_id
+* @ingroup    DATAIO
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
+bool DIOCOREPROTOCOL_CONNECTION::GetLastMediaFrame(XDWORD stream_id, DIOCOREPROTOCOL_MEDIAFRAME& frame)
+{
+  if(!mediaframe_last_valid)
+    {
+      return false;
+    }
+
+  if(mediaframe_last.GetStreamID() != stream_id)
+    {
+      return false;
+    }
+
+  return frame.CopyFrom(mediaframe_last);
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @fn         bool DIOCOREPROTOCOL_CONNECTION::MediaFrame_StoreLast(DIOCOREPROTOCOL_MEDIAFRAME& frame)
+* @brief      Store last received media frame (drop-old per connection)
+* @ingroup    DATAIO
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
+bool DIOCOREPROTOCOL_CONNECTION::MediaFrame_StoreLast(DIOCOREPROTOCOL_MEDIAFRAME& frame)
+{
+  // Latest-wins: newer sequence for same stream replaces; different stream also replaces (v1 single slot).
+  if(mediaframe_last_valid &&
+     (mediaframe_last.GetStreamID() == frame.GetStreamID()) &&
+     (frame.GetSequence() < mediaframe_last.GetSequence()))
+    {
+      return false;
+    }
+
+  mediaframe_last.CopyFrom(frame);
+  mediaframe_last_valid = true;
+  return true;
+}
+#endif /* DIO_COREPROTOCOL_MEDIAFRAME_ACTIVE */
+
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         bool DIOCOREPROTOCOL_CONNECTION::UpdateClass_DoAsk(XUUID* ID_message, XCHAR* classname, XSTRING* classcontent)
@@ -2092,6 +2281,13 @@ bool DIOCOREPROTOCOL_CONNECTION::GetResult(XUUID* ID_message, XFILEJSON& result,
 * --------------------------------------------------------------------------------------------------------------------*/
 bool DIOCOREPROTOCOL_CONNECTION::Update()
 {
+  #ifdef DIO_COREPROTOCOL_MEDIAFRAME_ACTIVE
+  if(Status_IsOperational())
+    {
+      Frame_FlushPending();
+    }
+  #endif
+
   if(GetEvent() == DIOCOREPROTOCOL_CONNECTION_XFSMEVENT_NONE)
     {
       switch(GetCurrentState())
@@ -3487,7 +3683,7 @@ bool DIOCOREPROTOCOL_CONNECTION::SendMsg(XUUID* ID_message, DIOCOREPROTOCOL_HEAD
       return false;
     }
 
-  if(content && (content->GetSize() > GetContentMaxChunkSize()))
+  if(content && (content->GetSize() > GetContentMaxChunkSize(operation)))
     {
       return SendContentChunked(ID_message, operation, operation_param, content, as_request);
     }
@@ -3959,14 +4155,44 @@ bool DIOCOREPROTOCOL_CONNECTION::BeginSendApplicationRequest(XUUID* ID_message, 
 * --------------------------------------------------------------------------------------------------------------------*/
 XDWORD DIOCOREPROTOCOL_CONNECTION::GetContentMaxChunkSize()
 {
-  XDWORD maxchunk = DIOCOREPROTOCOL_CONTENT_MAXCHUNK;
+  return GetContentMaxChunkSize(DIOCOREPROTOCOL_HEADER_OPERATION_UNKNOWN);
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
+*
+* @fn         XDWORD DIOCOREPROTOCOL_CONNECTION::GetContentMaxChunkSize(DIOCOREPROTOCOL_HEADER_OPERATION operation)
+* @brief      Get content max chunk size
+* @ingroup    DATAIO
+*
+* @param[in]  operation : Operation whose frame size limit is requested.
+*
+* @return     XDWORD : Max content bytes per frame for normal send, media or HALF.
+*
+* --------------------------------------------------------------------------------------------------------------------*/
+XDWORD DIOCOREPROTOCOL_CONNECTION::GetContentMaxChunkSize(DIOCOREPROTOCOL_HEADER_OPERATION operation)
+{
+  XDWORD maxchunk = DIOCOREPROTOCOL_CFG_DEFAULT_MAXFRAMESIZE;
+
+  if(protocol && protocol->GetProtocolCFG() && protocol->GetProtocolCFG()->GetMaxFrameSize())
+    {
+      maxchunk = protocol->GetProtocolCFG()->GetMaxFrameSize();
+    }
+
+  #ifdef DIO_COREPROTOCOL_MEDIAFRAME_ACTIVE
+  if((operation == DIOCOREPROTOCOL_HEADER_OPERATION_FRAMESEND) &&
+     protocol && protocol->GetProtocolCFG() && protocol->GetProtocolCFG()->GetMediaMaxFrameSize())
+    {
+      maxchunk = protocol->GetProtocolCFG()->GetMediaMaxFrameSize();
+    }
+  #endif
 
   if(protocol && protocol->GetProtocolCFG() &&
      (protocol->GetProtocolCFG()->GetChannelMode() == DIOCOREPROTOCOL_CHANNELMODE_HALF))
     {
       XDWORD halfmax = protocol->GetProtocolCFG()->GetHalfMaxFrameSize();
 
-      if(halfmax && (halfmax < maxchunk))
+      if(halfmax)
         {
           maxchunk = halfmax;
         }
@@ -4311,22 +4537,30 @@ bool DIOCOREPROTOCOL_CONNECTION::SendContentChunked(XUUID* ID_message, DIOCOREPR
       return false;
     }
 
-  if(!DIOCOREPROTOCOL_CHUNKASSEMBLY::Split((*content), GetContentMaxChunkSize(), chunks))
+  if(!DIOCOREPROTOCOL_CHUNKASSEMBLY::Split((*content), GetContentMaxChunkSize(operation), chunks))
     {
       return false;
     }
 
-  // Whole chunked transfer counts as busy traffic (suppresses idle heartbeats).
-  // TimeSync-due may still probe; send_xmutex keeps frames atomic on SERIAL and TCP.
-  Channel_BeginLongOperation();
+  // Whole chunked transfer counts as busy traffic (suppresses idle heartbeats),
+  // except FRAMESEND: media must not hold the long-op lock over control traffic.
+  bool is_mediaframe = false;
+  #ifdef DIO_COREPROTOCOL_MEDIAFRAME_ACTIVE
+  is_mediaframe = (operation == DIOCOREPROTOCOL_HEADER_OPERATION_FRAMESEND);
+  #endif
+
+  if(!is_mediaframe)
+    {
+      Channel_BeginLongOperation();
+    }
 
   // HALF pacing: protocol init (RegisterData / UpdateClass / AskUpdateClass) stays snappy.
   // Long settle+gap only for File_* (CRC storm avoidance on LoRa/UART).
   XDWORD nchunks_total = chunks.GetSize();
   bool   half_file     = (operation == DIOCOREPROTOCOL_HEADER_OPERATION_FILESEND) ||
                          (operation == DIOCOREPROTOCOL_HEADER_OPERATION_FILEASK);
-  XDWORD half_settle_ms = half_file ? 2000 : 200;
-  XDWORD half_gap_ms    = half_file ? 3000 : 250;
+  XDWORD half_settle_ms = half_file ? 2000 : (is_mediaframe ? 0 : 200);
+  XDWORD half_gap_ms    = half_file ? 3000 : (is_mediaframe ? 0 : 250);
 
   if(protocol->GetProtocolCFG() && protocol->GetProtocolCFG()->Channel_IsHalf() && nchunks_total > 1)
     {
@@ -4471,7 +4705,10 @@ bool DIOCOREPROTOCOL_CONNECTION::SendContentChunked(XUUID* ID_message, DIOCOREPR
     chunks.DeleteContents();
     chunks.DeleteAll();
 
-    Channel_EndLongOperation();
+    if(!is_mediaframe)
+      {
+        Channel_EndLongOperation();
+      }
 
     if(!status)
       {
@@ -4951,6 +5188,13 @@ void DIOCOREPROTOCOL_CONNECTION::Clean()
   completedinitialupdateclasses   = false;
 
   isreceivedcommand               = false;
+
+  #ifdef DIO_COREPROTOCOL_MEDIAFRAME_ACTIVE
+  mediaframe_pending              = false;
+  mediaframe_pending_envelope.Delete();
+  mediaframe_pending_param.Empty();
+  mediaframe_last_valid           = false;
+  #endif
 }
 
 

@@ -127,6 +127,8 @@ class DIOSTREAM : public XSUBJECT
 
     virtual bool                IsTLSClientAuthenticated        ();
 
+    virtual bool                HaltThreads                     ();
+
     virtual bool                Close                           ()                          = 0;
 
     DIOSTREAMTYPE               GetType                         ();
