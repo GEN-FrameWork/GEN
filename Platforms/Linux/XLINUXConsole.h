@@ -30,6 +30,10 @@
 
 /*---- INCLUDES ------------------------------------------------------------------------------------------------------*/
 
+#ifdef LINUX_X11_ACTIVE
+#include <X11/Xlib.h>
+#endif
+
 #include "XConsole.h"
 
 /*---- DEFINES & ENUMS  ----------------------------------------------------------------------------------------------*/
@@ -66,13 +70,15 @@ class XLINUXCONSOLE : public XCONSOLE
     void                  RawModeEnable         ();
     void                  RawModeDisable        ();
 
+    static pid_t          XLINUXConsole_GetPpid (pid_t pid);
 
-    static int XLINUXConsole_XErrorIgnore(Display* , XErrorEvent* );
-    static bool XLINUXConsole_ActivateWindow(Display* display, Window window);
-    static bool XLINUXConsole_GetWindowPid(Display* display, Window window, pid_t& outpid);
-    static Window XLINUXConsole_FindWindowByPid(Display* display, Window window, pid_t target, int depth);
-    static pid_t XLINUXConsole_GetPpid(pid_t pid);
-    static Window XLINUXConsole_ResolveTerminalWindow(Display* display);
+    #ifdef LINUX_X11_ACTIVE
+    static int            XLINUXConsole_XErrorIgnore(Display* display, XErrorEvent* event);
+    static bool           XLINUXConsole_ActivateWindow(Display* display, Window window);
+    static bool           XLINUXConsole_GetWindowPid(Display* display, Window window, pid_t& outpid);
+    static Window         XLINUXConsole_FindWindowByPid(Display* display, Window window, pid_t target, int depth);
+    static Window         XLINUXConsole_ResolveTerminalWindow(Display* display);
+    #endif
 };
 
 

@@ -30,6 +30,10 @@
 
 /*---- INCLUDES ------------------------------------------------------------------------------------------------------*/
 
+#ifdef LINUX_X11_ACTIVE
+#include <X11/Xlib.h>
+#endif
+
 #include "XVector.h"
 #include "XString.h"
 #include "XProcessManager.h"
@@ -62,12 +66,14 @@ class XLINUXPROCESSMANAGER : public XPROCESSMANAGER
   private:
 
 
-    static int XLINUXProcessManager_XErrorIgnore(Display* , XErrorEvent* );
-    static bool XLINUXProcessManager_GetWindowPid(Display* display, Window window, XDWORD& outpid);
-    static bool XLINUXProcessManager_GetWindowTitle(Display* display, Window window, XSTRING& title);
-    static bool XLINUXProcessManager_GetWindowRect(Display* display, Window window, GRPRECTINT& rect);
-    static void XLINUXProcessManager_CollectWindows(Display* display, Window window, XVECTOR<Window>& windows, int depth);
-    static bool XLINUXProcessManager_FillFromWindow(Display* display, Window window, XPROCESS& process);
+    #ifdef LINUX_X11_ACTIVE
+    static int              XLINUXProcessManager_XErrorIgnore(Display* display, XErrorEvent* event);
+    static bool             XLINUXProcessManager_GetWindowPid(Display* display, Window window, XDWORD& outpid);
+    static bool             XLINUXProcessManager_GetWindowTitle(Display* display, Window window, XSTRING& title);
+    static bool             XLINUXProcessManager_GetWindowRect(Display* display, Window window, GRPRECTINT& rect);
+    static void             XLINUXProcessManager_CollectWindows(Display* display, Window window, XVECTOR<Window>& windows, int depth);
+    static bool             XLINUXProcessManager_FillFromWindow(Display* display, Window window, XPROCESS& process);
+    #endif
 
     void                    Clean                           ();
 };

@@ -564,9 +564,10 @@ void XLINUXCONSOLE::RawModeDisable()
 }
 
 
-// display
-// event
-int XLINUXCONSOLE::XLINUXConsole_XErrorIgnore(Display* , XErrorEvent* )
+#ifdef LINUX_X11_ACTIVE
+
+
+int XLINUXCONSOLE::XLINUXConsole_XErrorIgnore(Display* display, XErrorEvent* event)
 {
   return 0;
 }
@@ -663,6 +664,9 @@ Window XLINUXCONSOLE::XLINUXConsole_FindWindowByPid(Display* display, Window win
 }
 
 
+#endif // LINUX_X11_ACTIVE
+
+
 pid_t XLINUXCONSOLE::XLINUXConsole_GetPpid(pid_t pid)
 {
   if(pid <= 1) return 0;
@@ -684,6 +688,9 @@ pid_t XLINUXCONSOLE::XLINUXConsole_GetPpid(pid_t pid)
   fclose(fp);
   return (pid_t)ppid;
 }
+
+
+#ifdef LINUX_X11_ACTIVE
 
 
 Window XLINUXCONSOLE::XLINUXConsole_ResolveTerminalWindow(Display* display)
@@ -711,4 +718,7 @@ Window XLINUXCONSOLE::XLINUXConsole_ResolveTerminalWindow(Display* display)
 
   return None;
 }
+
+
+#endif // LINUX_X11_ACTIVE
 

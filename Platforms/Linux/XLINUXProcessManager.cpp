@@ -825,9 +825,10 @@ bool XLINUXPROCESSMANAGER::Application_Terminate(XDWORD processID, XDWORD exitco
 }
 
 
-// display
-// event
-int XLINUXPROCESSMANAGER::XLINUXProcessManager_XErrorIgnore(Display* , XErrorEvent* )
+#ifdef LINUX_X11_ACTIVE
+
+
+int XLINUXPROCESSMANAGER::XLINUXProcessManager_XErrorIgnore(Display* display, XErrorEvent* event)
 {
   return 0;
 }
@@ -1055,6 +1056,9 @@ bool XLINUXPROCESSMANAGER::XLINUXProcessManager_FillFromWindow(Display* display,
 
   return !process.GetName()->IsEmpty() && (process.GetWindowHandle() != NULL);
 }
+
+
+#endif // LINUX_X11_ACTIVE
 
 
 /**-------------------------------------------------------------------------------------------------------------------

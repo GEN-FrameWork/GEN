@@ -61,6 +61,10 @@ class CIPHERTRUSTPROVIDERX509
     bool                  SetLimits                          (XDWORD maximumroots, XDWORD maximumcertificatesize, XDWORD maximumtotalsize);
     XDWORD                GetTotalSize                       ();
 
+    static bool           CIPHERTRUSTPROVIDERX509_LoadFile   (CIPHERTRUSTPROVIDERX509* provider, const char* path, bool remove = false);
+    static bool           CIPHERTRUSTPROVIDERX509_LoadDirectory(CIPHERTRUSTPROVIDERX509* provider, const char* directorypath, bool remove = false);
+    static bool           CIPHERTRUSTPROVIDERX509_LoadDirectoryList(CIPHERTRUSTPROVIDERX509* provider, const char* paths);
+
   private:
 
     XVECTOR<XBUFFER*>     roots;
@@ -68,11 +72,6 @@ class CIPHERTRUSTPROVIDERX509
     XDWORD                maximumcertificatesize;
     XDWORD                maximumtotalsize;
     XDWORD                totalsize;
-
-
-    static bool CIPHERTRUSTPROVIDERX509_LoadFile(CIPHERTRUSTPROVIDERX509* provider, const char* path, bool remove = false);
-    static bool CIPHERTRUSTPROVIDERX509_LoadDirectory(CIPHERTRUSTPROVIDERX509* provider, const char* directorypath, bool remove = false);
-    static bool CIPHERTRUSTPROVIDERX509_LoadDirectoryList(CIPHERTRUSTPROVIDERX509* provider, const char* paths);
 };
 
 class CIPHERTRUSTPROVIDERX509GEN : public CIPHERTRUSTPROVIDERX509

@@ -949,20 +949,6 @@ bool XLINUXSYSTEM::Sound_SetLevel(int level)
 }
 
 
-  if(on)
-    {
-      old_level = Sound_GetLevel();
-      Sound_SetLevel(0);      
-    }
-   else
-    {
-      Sound_SetLevel(old_level);
-    }
-
-  return false;
-}
-
-
 /**-------------------------------------------------------------------------------------------------------------------
 *
 * @fn         bool XLINUXSYSTEM::XLINUXSYSTEM_ReadThermalZoneTemperature(float& outcelsius)
