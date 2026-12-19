@@ -43,7 +43,6 @@
 #include "DIOStream.h"
 
 #include "DIOWebHeader.h"
-#include <atomic>
 #include "DIOWebClient.h"
 
 #include "DIOWebServer_Plugin.h"
@@ -327,6 +326,8 @@ class DIOWEBSERVER_REQUEST
     XBUFFER*                                    data;
 };
 
+class XMUTEX;
+
 class DIOWEBSERVER_CONNECTION
 {
   public:
@@ -399,7 +400,8 @@ class DIOWEBSERVER_CONNECTION
     XSTRING                                     origin;
 
     XBUFFER                                     websocket_xbufferframepart;
-    std::atomic<int>                            websocketreferences;
+    int                                         websocketreferences;
+    XMUTEX*                                     xmutexreferences;
 
   private:
 

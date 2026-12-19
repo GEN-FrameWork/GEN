@@ -49,7 +49,6 @@
 
 #include "XMemory_Control.h"
 
-using namespace std;
 #pragma comment(lib, "wbemuuid.lib")
 
 
@@ -1211,16 +1210,16 @@ bool XWINDOWSWMIINTERFACE::NetWorkInterfaceSetMetric(int metric)
   
 			    // Set up the query string with the adapter index we obtained above.
 
-			    wchar_t dest[10];
+          XSTRING indextext;
+          XSTRING objpath;
 
-			    memset((char*)dest, 0, 20);
-			    _itow(index, dest, 10);
+          indextext.ConvertFromInt((int)index);
 
-			    wstring objPath = L"Win32_NetWorkAdapterConfiguration.Index='" + wstring(dest);
+          objpath  = NL("Win32_NetWorkAdapterConfiguration.Index='");
+          objpath += indextext;
+          objpath += NL("'");
 
-			    objPath = objPath + L"'";
-
-			    BSTR bstrObjPath = SysAllocString(objPath.c_str());
+			    BSTR bstrObjPath = SysAllocString(objpath.Get());
 
 		      VARIANT varArg1;
 

@@ -2517,7 +2517,7 @@ void DIOCOREPROTOCOL_CONNECTIONSMANAGER::ThreadConnections(void* param)
                             }
                            else
                             {
-                              content.CopyFrom(assembled);
+                              content.SwapWith(assembled);
                               header.SetBlockIndex(1);
                               header.SetBlockAmount(1);
                               header.SetContentSize(content.GetSize());
@@ -2549,7 +2549,7 @@ void DIOCOREPROTOCOL_CONNECTIONSMANAGER::ThreadConnections(void* param)
                                                                                   {
                                                                                     message->SetAcquisitionType(DIOCOREPROTOCOL_MESSAGE_TYPE_ACQUISITION_READ);
                                                                                     message->GetHeader()->CopyFrom(&header);
-                                                                                    message->GetContent()->CopyFrom(content);  
+                                                                                    message->GetContent()->SwapWith(content);  
                                                                                     message->SetSizeAllMessage(sizeread);
 
                                                                                     status = connection->Messages_GetAll()->AddRequest(message);
@@ -2568,7 +2568,7 @@ void DIOCOREPROTOCOL_CONNECTIONSMANAGER::ThreadConnections(void* param)
                                                                                   {                                                                               
                                                                                     message->SetAcquisitionType(DIOCOREPROTOCOL_MESSAGE_TYPE_ACQUISITION_READ);
                                                                                     message->GetHeader()->CopyFrom(&header);
-                                                                                    message->GetContent()->CopyFrom(content);  
+                                                                                    message->GetContent()->SwapWith(content);  
                                                                                     message->SetSizeAllMessage(sizeread);
 
                                                                                     status = connection->Messages_GetAll()->AddResponse(message);                                                                                

@@ -252,6 +252,9 @@ class DIOWEBCLIENT : public XSUBJECT
     bool                                      Post                              (XCHAR* url, XBUFFER& tobuffer, XBUFFER* postdata = NULL, XCHAR* addheader = NULL, int timeout = DIOWEBCLIENT_TIMEOUT, XSTRING* localIP = NULL);
     bool                                      Post                              (DIOURL& url, XPATH& pathfile, XBUFFER* postdata = NULL, XCHAR* addheader = NULL, int timeout = DIOWEBCLIENT_TIMEOUT, XSTRING* localIP = NULL);
     bool                                      Post                              (XCHAR* url, XPATH& pathfile, XBUFFER* postdata = NULL, XCHAR* addheader = NULL, int timeout = DIOWEBCLIENT_TIMEOUT, XSTRING* localIP = NULL);
+
+    DIOSTREAMTCPIP*                           OpenConnection                    (DIOURL& url, int timeout = DIOWEBCLIENT_TIMEOUT, XSTRING* localIP = NULL);
+    DIOSTREAMTCPIP*                           OpenConnection                    (XCHAR* url, int timeout = DIOWEBCLIENT_TIMEOUT, XSTRING* localIP = NULL);
    
   private:
 

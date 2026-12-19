@@ -2405,6 +2405,82 @@ bool XBUFFER::Swap()
 
 /**-------------------------------------------------------------------------------------------------------------------
 * 
+* @fn         bool XBUFFER::SwapWith(XBUFFER& other)
+* @brief      Exchange buffer ownership with another buffer
+* @ingroup    XUTILS
+* 
+* @param[in]  other : Buffer that receives this storage and gives its own.
+* 
+* @return     bool : true if the operation is successful; otherwise false.
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
+bool XBUFFER::SwapWith(XBUFFER& other)
+{
+  if(this == &other)
+    {
+      return true;
+    }
+
+  XBUFFER* first  = this;
+  XBUFFER* second = &other;
+
+  if(first > second)
+    {
+      first  = &other;
+      second = this;
+    }
+
+  if(first->xmutex)  first->SetBlocked(true);
+  if(second->xmutex) second->SetBlocked(true);
+
+  XBYTE*                        tmpbuffer   = buffer;
+  XDWORD                        tmpsize     = size;
+  XDWORD                        tmpsizeassign = sizeassign;
+  XDWORD                        tmpposition = position;
+  XDWORD                        tmpaddblock = addblockmemsize;
+  XBYTE                         tmpnbits    = nbits;
+  XBYTE                         tmpnbitsfree = nbitsfree;
+  XBUFFER_PADDINGTYPE           tmppaddingtype = paddingtype;
+  bool                          tmppaddinghas = paddinghas;
+  XBYTE                         tmppaddingbitadjust = paddingbitadjust;
+  XBYTE                         tmppaddingsize = paddingsize;
+  bool                          tmpendian   = localhardwareuselittleendian;
+
+  buffer                         = other.buffer;
+  size                           = other.size;
+  sizeassign                     = other.sizeassign;
+  position                       = other.position;
+  addblockmemsize                = other.addblockmemsize;
+  nbits                          = other.nbits;
+  nbitsfree                      = other.nbitsfree;
+  paddingtype                    = other.paddingtype;
+  paddinghas                     = other.paddinghas;
+  paddingbitadjust               = other.paddingbitadjust;
+  paddingsize                    = other.paddingsize;
+  localhardwareuselittleendian   = other.localhardwareuselittleendian;
+
+  other.buffer                       = tmpbuffer;
+  other.size                         = tmpsize;
+  other.sizeassign                   = tmpsizeassign;
+  other.position                     = tmpposition;
+  other.addblockmemsize              = tmpaddblock;
+  other.nbits                        = tmpnbits;
+  other.nbitsfree                    = tmpnbitsfree;
+  other.paddingtype                  = tmppaddingtype;
+  other.paddinghas                   = tmppaddinghas;
+  other.paddingbitadjust             = tmppaddingbitadjust;
+  other.paddingsize                  = tmppaddingsize;
+  other.localhardwareuselittleendian = tmpendian;
+
+  if(second->xmutex) second->SetBlocked(false);
+  if(first->xmutex)  first->SetBlocked(false);
+
+  return true;
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
+* 
 * @fn         bool XBUFFER::Compare(XBYTE* pbuffer, XDWORD psize)
 * @brief      Compare
 * @ingroup    XUTILS

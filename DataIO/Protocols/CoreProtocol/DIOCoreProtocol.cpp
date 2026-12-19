@@ -800,6 +800,39 @@ XDWORD DIOCOREPROTOCOL::SendMsg(DIOCOREPROTOCOL_HEADER* header, XBUFFER& content
     {
       return 0;
     }
+
+  // Duplex binary frames keep the body in the caller buffer and queue header
+  // and body as two writes. HALF and Base64 still send one prepared buffer.
+  if(protocolCFG &&
+     !protocolCFG->GetIsEncapsulatedBase64() &&
+     !protocolCFG->Channel_IsHalf())
+    {
+      bool   locked = false;
+      bool   status = false;
+      XDWORD size   = headersize + contentresult.GetSize();
+
+      if(send_xmutex)
+        {
+          send_xmutex->Lock();
+          locked = true;
+        }
+
+      if(diostream && size)
+        {
+          XDWORD wroteheader = diostream->Write(senddata);
+          XDWORD wrotebody   = contentresult.GetSize() ? diostream->Write(contentresult) : 0;
+
+          status = (wroteheader == senddata.GetSize()) &&
+                   (!contentresult.GetSize() || (wrotebody == contentresult.GetSize()));
+        }
+
+      if(locked)
+        {
+          send_xmutex->UnLock();
+        }
+
+      return status ? size : 0;
+    }
            
   senddata.Add(contentresult);
 
@@ -1121,6 +1154,27 @@ XDWORD DIOCOREPROTOCOL::ReceivedMsg(DIOCOREPROTOCOL_HEADER& header, XBUFFER& con
               return 0;
             }
         }
+       else if(dataread.GetSize() == (consumed + bodysize))
+        {
+          // The read buffer already holds this frame. Drop the header and keep
+          // the body instead of copying the payload into a second buffer.
+          status = content.SwapWith(dataread);
+          if(status && consumed)
+            {
+              status = (content.Extract(NULL, 0, consumed) == consumed);
+            }
+
+          if(status)
+            {
+              status = (content.GetSize() == header.GetContentSize());
+            }
+
+          if(!status)
+            {
+              XTRACE_PRINTCOLOR(XTRACE_COLOR_RED, NL("[DIO Core Protocol Header] Error to read msg: to get content"));
+              return 0;
+            }
+        }
        else
         {
           status = content.Add(ptrcontent, header.GetContentSize());
@@ -1282,27 +1336,40 @@ DIOCOREPROTOCOL_HEADER* DIOCOREPROTOCOL::CreateHeader(XUUID* ID_message, DIOCORE
           header->SetContentType(DIOCOREPROTOCOL_HEADER_CONTENTTYPE_BINARY);
           header->SetContentSize(content->GetSize()); 
 
-          if(FastCipher_ShouldProtect(operation) || !CompressContent(header, (*content), (*contentresult)))
-            {                  
-              contentresult->CopyFrom((*content));
-              header->SetContentCompressSize(0);
-            }
-
+          // Unchanged content stays in the caller buffer. A copy is only required
+          // when compression or the fast cipher produces a different wire payload.
           if(FastCipher_ShouldProtect(operation))
             {
+              contentresult->CopyFrom((*content));
+              header->SetContentCompressSize(0);
+
               if(!FastCipher_ProtectContent((*contentresult)))
                 {
                   GEN_DELETE header;
                   return NULL;
                 }
 
-              header->SetContentCompressSize(0);
               header->SetContentSize(contentresult->GetSize());
+            }
+           else if(!CompressContent(header, (*content), (*contentresult)))
+            {
+              // Compression can leave a rejected result in contentresult.
+              // Drop it so the sender uses the original content buffer.
+              contentresult->Delete();
+              header->SetContentCompressSize(0);
             }
   
           HASHCRC32 hashCRC32;
 
-          hashCRC32.Do((*contentresult));  
+          if(contentresult->GetSize())
+            {
+              hashCRC32.Do((*contentresult));
+            }
+           else
+            {
+              hashCRC32.Do((*content));
+            }
+
           header->SetContentCRC32(hashCRC32.GetResultCRC32());
 
           havecontent = true;

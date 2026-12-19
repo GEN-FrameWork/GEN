@@ -125,6 +125,41 @@ bool DIOCOREPROTOCOL_MEDIAFRAME::CopyFrom(DIOCOREPROTOCOL_MEDIAFRAME& other)
 
 /**-------------------------------------------------------------------------------------------------------------------
 * 
+* @fn         bool DIOCOREPROTOCOL_MEDIAFRAME::MoveFrom(DIOCOREPROTOCOL_MEDIAFRAME& other)
+* @brief      Move metadata and payload ownership from another frame
+* @ingroup    DATAIO
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
+bool DIOCOREPROTOCOL_MEDIAFRAME::MoveFrom(DIOCOREPROTOCOL_MEDIAFRAME& other)
+{
+  if(this == &other)
+    {
+      return true;
+    }
+
+  stream_id   = other.stream_id;
+  pixelformat = other.pixelformat;
+  width       = other.width;
+  height      = other.height;
+  sequence    = other.sequence;
+  timestamp   = other.timestamp;
+
+  payload.Delete();
+  payload.SwapWith(other.payload);
+
+  other.stream_id   = 0;
+  other.pixelformat = 0;
+  other.width       = 0;
+  other.height      = 0;
+  other.sequence    = 0;
+  other.timestamp   = 0;
+
+  return true;
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
+* 
 * @fn         XDWORD DIOCOREPROTOCOL_MEDIAFRAME::GetStreamID()
 * @brief      Get stream ID
 * @ingroup    DATAIO
@@ -432,6 +467,25 @@ bool DIOCOREPROTOCOL_MEDIAFRAME::DeserializeEnvelope(XBUFFER& in)
   if(size > (insize - headersize))
     {
       return false;
+    }
+
+  // The pixel payload is the bulk of the envelope. When the buffer holds only
+  // this envelope, drop the fixed header and take the remaining bytes instead of
+  // copying them into the frame.
+  if(insize == (headersize + size))
+    {
+      if(in.Extract(NULL, 0, headersize) != headersize)
+        {
+          return false;
+        }
+
+      payload.Delete();
+      if(!payload.SwapWith(in))
+        {
+          return false;
+        }
+
+      return true;
     }
 
   if(size)

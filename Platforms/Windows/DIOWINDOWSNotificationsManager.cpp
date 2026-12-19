@@ -221,14 +221,11 @@ bool DIOWINDOWSNOTIFICATIONSMANAGER::Do(DIONOTIFICATION* notification)
 
   WinToastTemplate::AudioOption audiooption = WinToastTemplate::AudioOption::Default;
   WinToastTemplate              toast_template(WinToastTemplate::Text01);
-  std::wstring                  text        = notification->Get_Message()->Get();
-  std::wstring                  imagepath   = L"";
-  std::wstring                  attribute   = L"default";
 
-  toast_template.setTextField(text, WinToastTemplate::FirstLine);
+  if(!notification->Get_Message()) return false;
+
+  toast_template.setTextField(notification->Get_Message()->Get(), WinToastTemplate::FirstLine);
   toast_template.setAudioOption(audiooption);
-  //toast_template.setAttributionText(attribute);
-  //toast_template.setImagePath(imagepath);
 
   if(WinToast::instance()->showToast(toast_template, GEN_NEW DIOWINDOWSNOTIFICATIONSMANAGER_HANDLER() /*handler*/) < 0) 
     {

@@ -2917,6 +2917,210 @@ bool DIOWEBCLIENT::MakeOperation(DIOWEBHEADER_METHOD method, DIOURL& url, XBUFFE
 
 
 /**-------------------------------------------------------------------------------------------------------------------
+*
+* @fn         DIOSTREAMTCPIP* DIOWEBCLIENT::OpenConnection(DIOURL& url, int timeout, XSTRING* localIP)
+* @brief      Open a persistent TCP/IP or TLS connection and transfer the stream to the caller
+* @ingroup    DATAIO
+*
+* @param[in]  url : URL to use. Accepts http, https, ws and wss schemes.
+* @param[in]  timeout : Timeout value.
+* @param[in]  localIP : Local IP pointer to use.
+*
+* @return     DIOSTREAMTCPIP* : Connected stream owned by the caller; NULL if the connection failed.
+*
+* --------------------------------------------------------------------------------------------------------------------*/
+DIOSTREAMTCPIP* DIOWEBCLIENT::OpenConnection(DIOURL& url, int timeout, XSTRING* localIP)
+{
+  DIOURL                  transporturl;
+  DIOURL                  workurl;
+  XSTRING                 server;
+  XSTRING                 resourcelogin;
+  XSTRING                 resourcepassword;
+  bool                    isTLS;
+  int                     defaultport;
+  int                     operationport;
+  DIOSTREAMTCPIPPROXYCFG* proxycfg;
+  DIOSTREAMTCPIP*         connectedstream;
+
+  OperationError_Reset();
+
+  if(!diostreamcfg)
+    {
+      OperationError_Set(DIOWEBCLIENT_ERROR_INVALIDARGUMENT);
+      return NULL;
+    }
+
+  if(url.Find(NL("wss://"), true) == 0)
+    {
+      XSTRING remainder;
+
+      url.Copy(6, remainder);
+      transporturl  = DIOURL_WEBURLID_SECURE;
+      transporturl += remainder.Get();
+    }
+   else if(url.Find(NL("ws://"), true) == 0)
+    {
+      XSTRING remainder;
+
+      url.Copy(5, remainder);
+      transporturl  = DIOURL_WEBURLID;
+      transporturl += remainder.Get();
+    }
+   else if((url.Find(DIOURL_WEBURLID_SECURE, true) == 0) || (url.Find(DIOURL_WEBURLID, true) == 0))
+    {
+      transporturl = url;
+    }
+   else
+    {
+      OperationError_Set(DIOWEBCLIENT_ERROR_INVALIDURL);
+      return NULL;
+    }
+
+  isTLS       = IsSecureURL(transporturl);
+  defaultport = isTLS?DIOWEBCLIENT_DEFAULTSECUREPORT:DIOWEBCLIENT_DEFAULTPORT;
+
+  diostreamcfg->SetRemotePort(0);
+  if(!diostreamcfg->SetFromString(transporturl.Get()))
+    {
+      OperationError_Set(DIOWEBCLIENT_ERROR_INVALIDURL);
+      return NULL;
+    }
+
+  workurl = diostreamcfg->GetRemoteURL()->Get();
+  if(diostreamcfg->GetRemotePort()) operationport = diostreamcfg->GetRemotePort();
+                              else operationport = isportconfigured?port:defaultport;
+
+  workurl.GetHTTPServer(server, resourcelogin, resourcepassword);
+  if(server.IsEmpty())
+    {
+      OperationError_Set(DIOWEBCLIENT_ERROR_INVALIDURL);
+      return NULL;
+    }
+
+  diostreamcfg->SetMode(DIOSTREAMMODE_CLIENT);
+  if(localIP)
+    {
+      if(!localIP->IsEmpty()) diostreamcfg->GetLocalIP()->Set(localIP->Get());
+    }
+
+  diostreamcfg->GetRemoteURL()->Set(server.Get());
+  diostreamcfg->SetRemotePort(operationport);
+
+  proxycfg = diostreamcfg->GetProxyCFG();
+  if(proxycfg && !proxycfg->GetURL()->IsEmpty() && (proxycfg->GetPort() > 0))
+    {
+      if(proxycfg->GetType() == DIOSTREAMTCPIPPROXYTYPE_NONE) proxycfg->SetType(DIOSTREAMTCPIPPROXYTYPE_HTTP);
+      proxycfg->SetMode(DIOSTREAMTCPIPPROXYMODE_TUNNEL);
+    }
+   else
+    {
+      if(proxycfg) proxycfg->SetMode(DIOSTREAMTCPIPPROXYMODE_NONE);
+    }
+
+  #ifdef DIO_STREAMTLS_ACTIVE
+
+  if(isTLS)
+    {
+      DIOSTREAMTLSCONFIG* tlsconfig = GetStreamTLSCFG();
+      XBUFFER             applicationprotocol;
+      static const XBYTE  HTTP11ALPN[] = { 'h','t','t','p','/','1','.','1' };
+
+      if(!tlsconfig)
+        {
+          OperationError_Set(DIOWEBCLIENT_ERROR_TLSCONFIGURATION, DIOSTREAMERROR_TLSCONFIGURATION);
+          return NULL;
+        }
+
+      if((tlsconfig->GetApplicationProtocolsCount() != 1) ||
+         !tlsconfig->GetApplicationProtocol(0, applicationprotocol) ||
+         !applicationprotocol.Compare((XBYTE*)HTTP11ALPN, (XDWORD)sizeof(HTTP11ALPN)))
+        {
+          OperationError_Set(DIOWEBCLIENT_ERROR_TLSCONFIGURATION, DIOSTREAMERROR_TLSCONFIGURATION);
+          return NULL;
+        }
+    }
+
+  #endif
+
+  if(!Stream_Create(isTLS))
+    {
+      #ifndef DIO_STREAMTLS_ACTIVE
+
+      OperationError_Set(isTLS?DIOWEBCLIENT_ERROR_TRANSPORTUNAVAILABLE:DIOWEBCLIENT_ERROR_TCPCONNECTION);
+
+      #else
+
+      OperationError_Set(isTLS?DIOWEBCLIENT_ERROR_TLSCONFIGURATION:DIOWEBCLIENT_ERROR_TCPCONNECTION, isTLS?DIOSTREAMERROR_TLSCONFIGURATION:DIOSTREAMERROR_TCPCONNECTION);
+      #endif
+
+      return NULL;
+    }
+
+  if(!diostream->Open())
+    {
+      OperationError_FromStream(isTLS?DIOWEBCLIENT_ERROR_TLSPROTOCOL:DIOWEBCLIENT_ERROR_TCPCONNECTION);
+      diostream->Close();
+      return NULL;
+    }
+
+  if(!diostream->WaitToConnected(timeout))
+    {
+      if(diostream->PeekLastDIOError() == DIOSTREAMERROR_NONE)
+        {
+          diostream->SetLastDIOError(DIOSTREAMERROR_TCPTIMEOUT);
+        }
+      OperationError_FromStream(DIOWEBCLIENT_ERROR_TCPTIMEOUT);
+      diostream->Close();
+      return NULL;
+    }
+
+  if(!isTLS)
+    {
+      if(!diostream->Proxy_Connect(timeout))
+        {
+          OperationError_Set(DIOWEBCLIENT_ERROR_PROXY, DIOSTREAMERROR_TCPIPPROXY);
+          diostream->Close();
+          return NULL;
+        }
+    }
+
+  connectedstream = diostream;
+  diostream       = NULL;
+
+  return connectedstream;
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
+*
+* @fn         DIOSTREAMTCPIP* DIOWEBCLIENT::OpenConnection(XCHAR* url, int timeout, XSTRING* localIP)
+* @brief      Open a persistent TCP/IP or TLS connection and transfer the stream to the caller
+* @ingroup    DATAIO
+*
+* @param[in]  url : URL to use.
+* @param[in]  timeout : Timeout value.
+* @param[in]  localIP : Local IP pointer to use.
+*
+* @return     DIOSTREAMTCPIP* : Connected stream owned by the caller; NULL if the connection failed.
+*
+* --------------------------------------------------------------------------------------------------------------------*/
+DIOSTREAMTCPIP* DIOWEBCLIENT::OpenConnection(XCHAR* url, int timeout, XSTRING* localIP)
+{
+  DIOURL diourl;
+
+  if(!url) 
+    {
+      OperationError_Set(DIOWEBCLIENT_ERROR_INVALIDARGUMENT);
+      return NULL;
+    }
+
+  diourl = url;
+
+  return OpenConnection(diourl, timeout, localIP);
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         bool DIOWEBCLIENT::Stream_Create(bool isTLS)
 * @brief      Create the transport required by the URL scheme

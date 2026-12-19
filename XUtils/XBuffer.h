@@ -176,6 +176,7 @@ class GEN_API_LIB_EXP XBUFFER
     bool                     FillBuffer                           (XBYTE fillchar = 0);
     bool                     Empty                                ();
     bool                     Swap                                 ();
+    bool                     SwapWith                             (XBUFFER& other);
     
     bool                     Compare                              (XBYTE* pbuffer, XDWORD psize);
     bool                     Compare                              (XBUFFER* buffer);

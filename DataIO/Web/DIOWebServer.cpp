@@ -1408,6 +1408,9 @@ bool DIOWEBSERVER_CONNECTION::Ini(DIOWEBSERVER* webserver, DIOSTREAMTCPIPCONFIG*
   threadconnection   = CREATEXTHREAD(XTHREADGROUPID_DIOWEBSERVER, NL("DIOWEBSERVER_CONNECTION::Ini"), ThreadRunFunction, (void*)this);
   if(!threadconnection)   return false;
 
+  xmutexreferences = GEN_XFACTORY.Create_Mutex();
+  if(!xmutexreferences)   return false;
+
   return true;
 }
 
@@ -2002,6 +2005,12 @@ bool DIOWEBSERVER_CONNECTION::End()
       xtimerdisconnection = NULL;
     }
 
+  if(xmutexreferences)
+    {
+      GEN_XFACTORY.Delete_Mutex(xmutexreferences);
+      xmutexreferences = NULL;
+    }
+
   isactive            = false;
   isopening           = false;
   isrequestinprogress = false;
@@ -2021,10 +2030,21 @@ bool DIOWEBSERVER_CONNECTION::End()
 * --------------------------------------------------------------------------------------------------------------------*/
 bool DIOWEBSERVER_CONNECTION::TryAcquireReference()
 {
+  bool acquired = false;
+
   if(!isactive) return false;
-  websocketreferences.fetch_add(1, std::memory_order_acquire);
-  if(!isactive) { websocketreferences.fetch_sub(1, std::memory_order_release); return false; }
-  return true;
+
+  if(xmutexreferences) xmutexreferences->Lock();
+
+  if(isactive)
+    {
+      websocketreferences++;
+      acquired = true;
+    }
+
+  if(xmutexreferences) xmutexreferences->UnLock();
+
+  return acquired;
 }
 
 
@@ -2037,7 +2057,11 @@ bool DIOWEBSERVER_CONNECTION::TryAcquireReference()
 * --------------------------------------------------------------------------------------------------------------------*/
 void DIOWEBSERVER_CONNECTION::ReleaseReference()
 {
-  websocketreferences.fetch_sub(1, std::memory_order_release);
+  if(xmutexreferences) xmutexreferences->Lock();
+
+  if(websocketreferences > 0) websocketreferences--;
+
+  if(xmutexreferences) xmutexreferences->UnLock();
 }
 
 
@@ -2052,7 +2076,15 @@ void DIOWEBSERVER_CONNECTION::ReleaseReference()
 * --------------------------------------------------------------------------------------------------------------------*/
 int DIOWEBSERVER_CONNECTION::GetReferenceCount() const
 {
-  return websocketreferences.load(std::memory_order_acquire);
+  int count = 0;
+
+  if(xmutexreferences) xmutexreferences->Lock();
+
+  count = websocketreferences;
+
+  if(xmutexreferences) xmutexreferences->UnLock();
+
+  return count;
 }
 
 
@@ -2907,7 +2939,8 @@ void DIOWEBSERVER_CONNECTION::ThreadRunFunction(void* param)
 * --------------------------------------------------------------------------------------------------------------------*/
 void DIOWEBSERVER_CONNECTION::Clean()
 {
-  websocketreferences.store(0, std::memory_order_relaxed);
+  websocketreferences   = 0;
+  xmutexreferences      = NULL;
   webserver             = NULL;
   diostreamcfg          = NULL;
   diostream             = NULL;

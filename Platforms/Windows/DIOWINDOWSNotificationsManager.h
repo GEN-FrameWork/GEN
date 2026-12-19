@@ -33,7 +33,6 @@
 //#undef XMEMORY_CONTROL_ACTIVE
 
 #include <windows.h>
-#include <string>
 
 #include <wintoastlib.h>
 

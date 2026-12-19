@@ -69,6 +69,7 @@ class DIOCOREPROTOCOL_MEDIAFRAME : public XSERIALIZABLE
     DIOCOREPROTOCOL_MEDIAFRAME& operator =                  (DIOCOREPROTOCOL_MEDIAFRAME& other);
 
     bool                    CopyFrom                        (DIOCOREPROTOCOL_MEDIAFRAME& other);
+    bool                    MoveFrom                        (DIOCOREPROTOCOL_MEDIAFRAME& other);
 
     XDWORD                  GetStreamID                     ();
     void                    SetStreamID                     (XDWORD stream_id);

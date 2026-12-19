@@ -81,6 +81,27 @@
 
 /**-------------------------------------------------------------------------------------------------------------------
 *
+* @fn         static XBUFFER* DIOCOREPROTOCOL_WireContent(XBUFFER* content, XBUFFER& contentresult)
+* @brief      Select the buffer that CreateHeader left ready to send
+* @note       INTERNAL
+* @ingroup    DATAIO
+*
+* --------------------------------------------------------------------------------------------------------------------*/
+static XBUFFER* DIOCOREPROTOCOL_WireContent(XBUFFER* content, XBUFFER& contentresult)
+{
+  if(contentresult.GetSize())
+    {
+      return &contentresult;
+    }
+
+  return content;
+}
+
+
+
+
+/**-------------------------------------------------------------------------------------------------------------------
+*
 * @fn         DIOCOREPROTOCOL_CHUNKASSEMBLY::DIOCOREPROTOCOL_CHUNKASSEMBLY()
 * @brief      Constructor of class
 * @ingroup    DATAIO
@@ -2058,7 +2079,7 @@ bool DIOCOREPROTOCOL_CONNECTION::MediaFrame_StoreLast(DIOCOREPROTOCOL_MEDIAFRAME
       return false;
     }
 
-  mediaframe_last.CopyFrom(frame);
+  mediaframe_last.MoveFrom(frame);
   mediaframe_last_valid = true;
   return true;
 }
@@ -3699,7 +3720,14 @@ bool DIOCOREPROTOCOL_CONNECTION::SendMsg(XUUID* ID_message, DIOCOREPROTOCOL_HEAD
       header->SetMessageType(DIOCOREPROTOCOL_HEADER_MESSAGETYPE_REQUEST);
     }
 
-  XDWORD sendsize = protocol->SendMsg(header, contentresult);
+  XBUFFER* wirecontent = DIOCOREPROTOCOL_WireContent(content, contentresult);
+  if(!wirecontent)
+    {
+      GEN_DELETE header;
+      return false;
+    }
+
+  XDWORD sendsize = protocol->SendMsg(header, (*wirecontent));
   if(sendsize)
     {
       DIOCOREPROTOCOL_MESSAGE* message = GEN_NEW DIOCOREPROTOCOL_MESSAGE();
@@ -3707,7 +3735,14 @@ bool DIOCOREPROTOCOL_CONNECTION::SendMsg(XUUID* ID_message, DIOCOREPROTOCOL_HEAD
         {
           message->SetAcquisitionType(DIOCOREPROTOCOL_MESSAGE_TYPE_ACQUISITION_WRITE);
           message->GetHeader()->CopyFrom(header);
-          message->GetContent()->CopyFrom(contentresult);  
+          // FRAMESEND is fire-and-forget. Keeping a second copy of the frame
+          // in the write log only adds a full payload copy after the socket queue.
+          #ifdef DIO_COREPROTOCOL_MEDIAFRAME_ACTIVE
+          if(operation != DIOCOREPROTOCOL_HEADER_OPERATION_FRAMESEND)
+          #endif
+            {
+              message->GetContent()->CopyFrom((*wirecontent));
+            }
           message->SetSizeAllMessage(sendsize);
 
           DIOCOREPROTOCOL_CONNECTIONSMANAGER_XEVENT xevent(this, DIOCOREPROTOCOL_CONNECTIONSMANAGER_XEVENT_TYPE_WRITEMSG);
@@ -4594,6 +4629,14 @@ bool DIOCOREPROTOCOL_CONNECTION::SendContentChunked(XUUID* ID_message, DIOCOREPR
           break;
         }
 
+      XBUFFER* wirecontent = DIOCOREPROTOCOL_WireContent(part, contentresult);
+      if(!wirecontent)
+        {
+          GEN_DELETE header;
+          status = false;
+          break;
+        }
+
       if(isrequest)
         {
           header->SetMessageType(DIOCOREPROTOCOL_HEADER_MESSAGETYPE_REQUEST);
@@ -4623,7 +4666,7 @@ bool DIOCOREPROTOCOL_CONNECTION::SendContentChunked(XUUID* ID_message, DIOCOREPR
                   }
               }
 
-            sendsize = protocol->SendMsg(header, contentresult);
+            sendsize = protocol->SendMsg(header, (*wirecontent));
             if(sendsize)
               {
                 break;
@@ -4651,7 +4694,12 @@ bool DIOCOREPROTOCOL_CONNECTION::SendContentChunked(XUUID* ID_message, DIOCOREPR
 
           message->SetAcquisitionType(DIOCOREPROTOCOL_MESSAGE_TYPE_ACQUISITION_WRITE);
           message->GetHeader()->CopyFrom(header);
-          message->GetContent()->CopyFrom(contentresult);
+          #ifdef DIO_COREPROTOCOL_MEDIAFRAME_ACTIVE
+          if(operation != DIOCOREPROTOCOL_HEADER_OPERATION_FRAMESEND)
+          #endif
+            {
+              message->GetContent()->CopyFrom((*wirecontent));
+            }
           message->SetSizeAllMessage(sendsize);
 
           DIOCOREPROTOCOL_CONNECTIONSMANAGER_XEVENT xevent(this, DIOCOREPROTOCOL_CONNECTIONSMANAGER_XEVENT_TYPE_WRITEMSG);
