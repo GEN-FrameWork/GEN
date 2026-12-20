@@ -93,9 +93,6 @@ typedef struct
    long            inputMode;
    unsigned long   status;
 
-
-  private:
-
 } HITNS;
 
 class GRP2DCANVAS;
