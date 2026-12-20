@@ -479,15 +479,25 @@ class DIOSTREAMTLS : public T
 
                                               isclosed = false;
 
-                                              if(!T::WaitToConnected(connectiontimeout))
+                                              // Keep accepting until a client arrives or this stream is closed.
+                                              // A finite accept timeout drops idle listeners while another connection is still inside a slow handshake.
+                                              while(!T::IsConnected())
                                                 {
-                                                  tlserror = DIOSTREAMTLS_ERROR_TRANSPORT;
-                                                  if(T::PeekLastDIOError() == DIOSTREAMERROR_NONE)
+                                                  if(isclosed || (T::GetStatus() == DIOSTREAMSTATUS_DISCONNECTED))
                                                     {
-                                                      T::SetLastDIOError(DIOSTREAMERROR_TCPTIMEOUT);
+                                                      tlserror = DIOSTREAMTLS_ERROR_TRANSPORT;
+                                                      if(T::PeekLastDIOError() == DIOSTREAMERROR_NONE)
+                                                        {
+                                                          T::SetLastDIOError(DIOSTREAMERROR_TCPTIMEOUT);
+                                                        }
+                                                      Close_OnError();
+                                                      return false;
                                                     }
-                                                  Close_OnError();
-                                                  return false;
+
+                                                  int acceptwait = connectiontimeout;
+                                                  if(acceptwait <= 0) acceptwait = 1;
+
+                                                  if(T::WaitToConnected(acceptwait)) break;
                                                 }
 
                                               T::SetStatus(DIOSTREAMSTATUS_GETTINGCONNECTION);

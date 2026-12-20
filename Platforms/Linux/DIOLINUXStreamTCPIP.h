@@ -99,6 +99,7 @@ class DIOLINUXSTREAMTCPIP : public DIOSTREAMTCPIP , public XFSMACHINE
     XTHREADCOLLECTED*         threadconnection;
 
     int                       handlesocket;
+    bool                      countedmultiserver;
 };
 
 

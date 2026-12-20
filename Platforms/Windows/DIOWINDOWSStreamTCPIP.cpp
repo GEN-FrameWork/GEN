@@ -213,33 +213,32 @@ bool DIOWINDOWSSTREAMTCPIP::Close()
       handlesocket  = INVALID_SOCKET;
     }
 
-  if(config && config->IsServer())
-    {
-      SOCKET handleserver = (SOCKET)config->GetHandleMultiServer();
-
-      if(handleserver != INVALID_SOCKET)
-        {
-          config->SetCounterMultiServer(config->GetCounterMultiServer()-1);
-
-          if(config->GetCounterMultiServer() <=0)
-            {
-              closesocket(handleserver);
-
-              if(config->GetXMutexMultiServer())
-                {
-                  config->GetXMutexMultiServer()->Lock();
-                  config->SetHandleMultiServer((int)INVALID_SOCKET);
-                  config->GetXMutexMultiServer()->UnLock();
-                }
-            }
-        }
-    }
-
   status = DIOSTREAMSTATUS_DISCONNECTED;
 
   if(threadconnection)
     {
       threadconnection->End();
+    }
+
+  if(config && config->IsServer() && countedmultiserver)
+    {
+      if(config->GetXMutexMultiServer()) config->GetXMutexMultiServer()->Lock();
+
+      if(countedmultiserver)
+        {
+          SOCKET handleserver = (SOCKET)config->GetHandleMultiServer();
+
+          countedmultiserver = false;
+          config->SetCounterMultiServer(config->GetCounterMultiServer()-1);
+
+          if((config->GetCounterMultiServer() <= 0) && (handleserver != INVALID_SOCKET))
+            {
+              closesocket(handleserver);
+              config->SetHandleMultiServer((int)INVALID_SOCKET);
+            }
+        }
+
+      if(config->GetXMutexMultiServer()) config->GetXMutexMultiServer()->UnLock();
     }
 
   return true;
@@ -548,7 +547,7 @@ int DIOWINDOWSSTREAMTCPIP::IsReadyConnect(SOCKET handlesocket)
 * --------------------------------------------------------------------------------------------------------------------*/
 bool DIOWINDOWSSTREAMTCPIP::GetHandleServer()
 {
-  SOCKET       handleserver = (SOCKET)config->GetHandleMultiServer();
+  SOCKET       handleserver = INVALID_SOCKET;
   SOCKADDR_IN  loc_addr;
   SOCKADDR_IN  rem_addr;
   XSTRING      IPstring;
@@ -556,10 +555,14 @@ bool DIOWINDOWSSTREAMTCPIP::GetHandleServer()
   memset(&loc_addr, 0, sizeof(SOCKADDR_IN));
   memset(&rem_addr, 0, sizeof(SOCKADDR_IN));
 
+  if(!config->GetXMutexMultiServer()) return false;
+
+  config->GetXMutexMultiServer()->Lock();
+
+  handleserver = (SOCKET)config->GetHandleMultiServer();
+
   if(handleserver == INVALID_SOCKET)
     {
-      config->GetXMutexMultiServer()->Lock();
-
       handleserver = socket(AF_INET, SOCK_STREAM, IPPROTO_TCP);
       if(handleserver== INVALID_SOCKET)
         {
@@ -620,10 +623,10 @@ bool DIOWINDOWSSTREAMTCPIP::GetHandleServer()
 
       config->SetHandleMultiServer((int)handleserver);
 
-      config->GetXMutexMultiServer()->UnLock();
-
       //XTRACE_PRINTCOLOR(1, NL("TCPIP: Create Handle BASE %d Port %d"), handleserver, config->GetRemotePort());
     }
+
+  config->GetXMutexMultiServer()->UnLock();
 
   if(enumservers)
     {
@@ -988,9 +991,17 @@ void DIOWINDOWSSTREAMTCPIP::ThreadConnection(void* data)
                                                                     if(diostream->enumservers->GetXTimer()) diostream->enumservers->GetXTimer()->AddSeconds(DIOSTREAMTCPIP_TIMEOUTENUMSERVERSIGNAL);
                                                                   }
 
-                                                                if(diostream->config->IsServer())
+                                                                if(diostream->config->IsServer() && !diostream->countedmultiserver)
                                                                   {
-                                                                    diostream->config->SetCounterMultiServer(diostream->config->GetCounterMultiServer()+1);
+                                                                    if(diostream->config->GetXMutexMultiServer()) diostream->config->GetXMutexMultiServer()->Lock();
+
+                                                                    if(!diostream->countedmultiserver)
+                                                                      {
+                                                                        diostream->config->SetCounterMultiServer(diostream->config->GetCounterMultiServer()+1);
+                                                                        diostream->countedmultiserver = true;
+                                                                      }
+
+                                                                    if(diostream->config->GetXMutexMultiServer()) diostream->config->GetXMutexMultiServer()->UnLock();
                                                                   }
                                                                 break;
 
@@ -1046,4 +1057,5 @@ void  DIOWINDOWSSTREAMTCPIP::Clean()
   threadconnection           = NULL;
   handlesocket               = INVALID_SOCKET;
   servermultisocketsession   = false;
+  countedmultiserver         = false;
 }

@@ -104,6 +104,7 @@ class DIOWINDOWSSTREAMTCPIP : public DIOSTREAMTCPIP , public XFSMACHINE
     XTHREADCOLLECTED*         threadconnection;
     SOCKET                    handlesocket;
     bool                      servermultisocketsession;
+    bool                      countedmultiserver;
 };
 
 

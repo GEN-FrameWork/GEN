@@ -242,28 +242,25 @@ bool DIOLINUXSTREAMTCPIP::Close()
 
   threadconnection->End();
 
-  if(config->IsServer())
+  if(config->IsServer() && countedmultiserver)
     {
-      int handleserver = (int)config->GetHandleMultiServer();
+      if(config->GetXMutexMultiServer()) config->GetXMutexMultiServer()->Lock();
 
-      if(handleserver != -1)
+      if(countedmultiserver)
         {
+          int handleserver = (int)config->GetHandleMultiServer();
+
+          countedmultiserver = false;
           config->SetCounterMultiServer(config->GetCounterMultiServer()-1);
 
-          if(config->GetCounterMultiServer() <= 0)
+          if((config->GetCounterMultiServer() <= 0) && (handleserver != -1))
             {
               close(handleserver);
-
-              if(config->GetXMutexMultiServer())
-                {
-                  config->GetXMutexMultiServer()->Lock();
-                  config->SetHandleMultiServer(-1);
-                  config->GetXMutexMultiServer()->UnLock();
-
-                  //XTRACE_PRINTCOLOR(2, NL("TCPIP: Delete Handle BASE %d Port %d"), handleserver, config->GetRemotePort());
-                }
+              config->SetHandleMultiServer(-1);
             }
         }
+
+      if(config->GetXMutexMultiServer()) config->GetXMutexMultiServer()->UnLock();
     }
 
   if(handlesocket != -1)
@@ -580,6 +577,8 @@ bool DIOLINUXSTREAMTCPIP::GetHandleServer()
     }
 
   config->GetXMutexMultiServer()->Lock();
+
+  handleserver = (int)config->GetHandleMultiServer();
 
   if(handleserver < 0)
     {
@@ -1014,9 +1013,17 @@ void DIOLINUXSTREAMTCPIP::ThreadConnection(void* data)
                                                                   if(diostream->enumservers->GetXTimer()) diostream->enumservers->GetXTimer()->AddSeconds(DIOSTREAMTCPIP_TIMEOUTENUMSERVERSIGNAL);
                                                                 }
 
-                                                              if(diostream->config->IsServer())
+                                                              if(diostream->config->IsServer() && !diostream->countedmultiserver)
                                                                 {
-                                                                  diostream->config->SetCounterMultiServer(diostream->config->GetCounterMultiServer()+1);
+                                                                  if(diostream->config->GetXMutexMultiServer()) diostream->config->GetXMutexMultiServer()->Lock();
+
+                                                                  if(!diostream->countedmultiserver)
+                                                                    {
+                                                                      diostream->config->SetCounterMultiServer(diostream->config->GetCounterMultiServer()+1);
+                                                                      diostream->countedmultiserver = true;
+                                                                    }
+
+                                                                  if(diostream->config->GetXMutexMultiServer()) diostream->config->GetXMutexMultiServer()->UnLock();
                                                                 }
                                                               break;
 
@@ -1058,7 +1065,8 @@ void DIOLINUXSTREAMTCPIP::ThreadConnection(void* data)
 * --------------------------------------------------------------------------------------------------------------------*/
 void DIOLINUXSTREAMTCPIP::Clean()
 {
-  threadconnection   = NULL;
-  handlesocket      = -1;
+  threadconnection     = NULL;
+  handlesocket         = -1;
+  countedmultiserver   = false;
 }
 

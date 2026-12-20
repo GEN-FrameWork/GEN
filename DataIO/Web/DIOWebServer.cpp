@@ -1962,6 +1962,13 @@ XTIMER* DIOWEBSERVER_CONNECTION::GetTimerDisconnection()
 * --------------------------------------------------------------------------------------------------------------------*/
 bool DIOWEBSERVER_CONNECTION::End()
 {
+  // Close the stream before joining the worker. A TLS server Open() stays in accept until a client
+  // arrives or the stream is closed, so the worker cannot finish while the socket is still open.
+  if(diostream)
+    {
+      diostream->Close();
+    }
+
   if(threadconnection)
     {
       threadconnection->End();
@@ -1971,8 +1978,6 @@ bool DIOWEBSERVER_CONNECTION::End()
 
   if(diostream)
     {
-      diostream->Close();
-
       GEN_DIOFACTORY.DeleteStreamIO(diostream);
       diostream = NULL;
     }
