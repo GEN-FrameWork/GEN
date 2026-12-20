@@ -74,6 +74,11 @@ class DIOLINUXFACTORY : public DIOFACTORY
     virtual DIOMICENUMDEVICES*            CreateMicEnumDevices        ();
     virtual DIOMIC*                       CreateMic                   (DIOMICCONFIG* config);
     #endif
+
+    #ifdef DIO_NOTIFICATIONS_MANAGER_ACTIVE
+    DIONOTIFICATIONSMANAGER*              CreateNotificationsManager  ();
+    bool                                  DeleteNotificationsManager  (DIONOTIFICATIONSMANAGER* notificationsmanager);
+    #endif
 };
 
 
