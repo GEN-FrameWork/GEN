@@ -807,7 +807,7 @@ void MAINPROCLINUX::Signal_Handler(int sign)
       case SIGFPE     :
       case SIGABRT    :
       case SIGSTKFLT  :
-      case SIGILL     : { MAINPROCLINUX::Signal_PrintfStackTrace();
+      case SIGILL     : { MAINPROCLINUX::Signal_PrintfStackTrace(stderr, 64);
 
                           string.Format(NL("SIGNAL %s: %s"), signalstr.Get(), description.Get());
 

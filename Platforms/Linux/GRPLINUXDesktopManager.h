@@ -44,17 +44,18 @@ class  GRPLINUXDESKTOPMONITORS : public GRPDESKTOPMONITORS
                                           GRPLINUXDESKTOPMONITORS                     ();
     virtual                              ~GRPLINUXDESKTOPMONITORS                     ();
 
+    #ifdef LINUX_WAYLAND_ACTIVE
+    static void                           grplinuxdesktopmonitors_wloutput_geometry   (void* data, struct wl_output* output, int x, int y, int physicalwidth, int physicalheight, int subpixel, const char* make, const char* model, int transform);
+    static void                           grplinuxdesktopmonitors_wloutput_mode       (void* data, struct wl_output* output, XDWORD flags, int width, int height, int refresh);
+    static void                           grplinuxdesktopmonitors_wloutput_done       (void* data, struct wl_output* output);
+    static void                           grplinuxdesktopmonitors_wloutput_scale      (void* data, struct wl_output* output, int factor);
+    static void                           grplinuxdesktopmonitors_wlregistry_global   (void* data, struct wl_registry* registry, XDWORD name, const char* interface, XDWORD version);
+    static void                           grplinuxdesktopmonitors_wlregistry_globalremove(void* data, struct wl_registry* registry, XDWORD name);
+    #endif
+
   private:
 
     bool                                  MonitorEnum                                 ();
-
-
-    static void grplinuxdesktopmonitors_wloutput_geometry(void* data, struct wl_output* output, int x, int y, int physicalwidth, int physicalheight, int subpixel, const char* make, const char* model, int transform);
-    static void grplinuxdesktopmonitors_wloutput_mode(void* data, struct wl_output* output, XDWORD flags, int width, int height, int refresh);
-    static void grplinuxdesktopmonitors_wloutput_done(void* data, struct wl_output* output);
-    static void grplinuxdesktopmonitors_wloutput_scale(void* data, struct wl_output* output, int factor);
-    static void grplinuxdesktopmonitors_wlregistry_global(void* data, struct wl_registry* registry, XDWORD name, const char* interface, XDWORD version);
-    static void grplinuxdesktopmonitors_wlregistry_globalremove(void* data, struct wl_registry* registry, XDWORD name);
 
     void                                  Clean                                       ();    
 };

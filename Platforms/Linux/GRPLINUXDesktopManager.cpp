@@ -322,6 +322,8 @@ bool GRPLINUXDESKTOPMONITORS::MonitorEnum()
 }
 
 
+#ifdef LINUX_WAYLAND_ACTIVE
+
 /**-------------------------------------------------------------------------------------------------------------------
 *
 * @fn         void GRPLINUXDESKTOPMONITORS::grplinuxdesktopmonitors_wloutput_geometry(void* data, struct wl_output* output, int x, int y, int physicalwidth, int physicalheight, int subpixel, const char* make, const char* model, int transform)
@@ -481,6 +483,9 @@ void GRPLINUXDESKTOPMONITORS::grplinuxdesktopmonitors_wlregistry_globalremove(vo
 * @param[in]  name : Global object numeric name.
 *
 * --------------------------------------------------------------------------------------------------------------------*/
+
+#endif
+
 
 /**-------------------------------------------------------------------------------------------------------------------
 * 
