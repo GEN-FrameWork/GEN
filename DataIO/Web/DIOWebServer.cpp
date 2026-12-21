@@ -232,6 +232,7 @@ bool DIOWEBSERVER_HEADER::CreateContentType(XSTRING* resource, XSTRING& contentt
 * @param[in]  entitytag : Entitytag pointer to use.
 * @param[in]  isplayable : Isplayable value.
 * @param[in]  password : Password text.
+* @param[in]  connectionkeepalive : true to keep the HTTP connection alive; false to close it.
 * 
 * @return     bool : true if the operation is successful; otherwise false.
 * 

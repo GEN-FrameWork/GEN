@@ -2427,6 +2427,8 @@ bool GRPSCREEN::SetScreenCanvas(GRP2DCANVAS* screencanvas)
 }
 
 
+#ifdef GRP_SCREEN_CUSTOMCHROMES_ACTIVE
+
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         void GRPSCREEN::GRPSCREEN_SetElementVisibleRecursive(UI_ELEMENT* element, bool visible)
@@ -2439,8 +2441,6 @@ bool GRPSCREEN::SetScreenCanvas(GRP2DCANVAS* screencanvas)
 * @param[in]  visible : Visible value.
 * 
 * --------------------------------------------------------------------------------------------------------------------*/
-#ifdef GRP_SCREEN_CUSTOMCHROMES_ACTIVE
-
 void GRPSCREEN::GRPSCREEN_SetElementVisibleRecursive(UI_ELEMENT* element, bool visible)
 {
   if(!element) return;
