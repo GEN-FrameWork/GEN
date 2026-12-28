@@ -44,6 +44,7 @@
 #include <tchar.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 #include <errno.h>
 
 #include "DIOWINDOWSStreamBluetooth.h"
@@ -199,9 +200,23 @@ bool DIOWINDOWSSTREAMBLUETOOTH::Close()
 {
   if(!threadconnection) return false;
 
+  if(handleserver!=INVALID_SOCKET)
+    {
+      shutdown(handleserver, SD_BOTH);
+      closesocket(handleserver);
+      handleserver  = INVALID_SOCKET;
+    }
+
+  if(handlesocket!=INVALID_SOCKET)
+    {
+      shutdown(handlesocket, SD_BOTH);
+      closesocket(handlesocket);
+      handlesocket  = INVALID_SOCKET;
+    }
+
   threadconnection->End();
 
-  if(config->IsServer())
+  if(config && config->IsServer())
     {
       if(addr)
         {
@@ -209,26 +224,6 @@ bool DIOWINDOWSSTREAMBLUETOOTH::Close()
 
           GEN_DELETE (SOCKADDR_BTH*)addr;
           addr = NULL;
-        }
-
-      if(handleserver!=INVALID_SOCKET)
-        {
-          shutdown(handleserver, SD_BOTH);
-          closesocket(handleserver);
-          handleserver  = INVALID_SOCKET;
-        }
-    }
-
-
-  if(handlesocket!=INVALID_SOCKET)
-    {
-      DWORD nonblock = 0;
-      if(ioctlsocket(handlesocket, FIONBIO, &nonblock) != SOCKET_ERROR)
-        {
-          shutdown(handlesocket, SD_BOTH);
-          closesocket(handlesocket);
-
-          handlesocket  = INVALID_SOCKET;
         }
     }
 
@@ -313,8 +308,11 @@ bool DIOWINDOWSSTREAMBLUETOOTH::SDP_RegisterService(bool reg, char* service_name
 
   memset(&service, 0, sizeof(service));
 
-  XSTRING stringservicename(service_name);
-  XSTRING stringservicedsc(service_dsc);
+  XSTRING stringservicename;
+  XSTRING stringservicedsc;
+
+  if(service_name) stringservicename = service_name;
+  if(service_dsc)  stringservicedsc  = service_dsc;
 
   service.dwSize                    = sizeof(service);
 
@@ -334,6 +332,86 @@ bool DIOWINDOWSSTREAMBLUETOOTH::SDP_RegisterService(bool reg, char* service_name
   if(WSASetService(&service, reg?RNRSERVICE_REGISTER:RNRSERVICE_DELETE, 0) == SOCKET_ERROR) return false;
 
   return true;
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
+*
+* @fn         int DIOWINDOWSSTREAMBLUETOOTH::ResolveRemoteChannel()
+* @brief      Resolve remote channel
+* @ingroup    PLATFORM_WINDOWS
+*
+* @return     int : Requested value.
+*
+* --------------------------------------------------------------------------------------------------------------------*/
+int DIOWINDOWSSTREAMBLUETOOTH::ResolveRemoteChannel()
+{
+  int          channel = 0;
+  HANDLE       hlookup = NULL;
+  WSAQUERYSET* qs      = NULL;
+  DWORD        qssize  = sizeof(WSAQUERYSET);
+  GUID         serviceid = SerialPortServiceClass_UUID;
+  DWORD        flags   = LUP_FLUSHCACHE | LUP_RETURN_BLOB | LUP_RETURN_ADDR | LUP_RETURN_NAME;
+  XSTRING      macstring;
+  bool         done    = false;
+
+  if(!config) return 0;
+
+  channel = config->GetRemoteChannel();
+  if(channel > 0) return channel;
+
+  qs = (WSAQUERYSET*)GEN_NEW XBYTE[qssize];
+  if(!qs) return 0;
+
+  ZeroMemory(qs, qssize);
+  qs->dwSize            = sizeof(WSAQUERYSET);
+  qs->lpServiceClassId  = &serviceid;
+  qs->dwNameSpace       = NS_BTH;
+  qs->dwNumberOfCsAddrs = 0;
+
+  config->GetRemoteMAC()->GetXString(macstring);
+  qs->lpszContext = (LPWSTR)macstring.Get();
+
+  if(WSALookupServiceBegin(qs, flags, &hlookup) == SOCKET_ERROR)
+    {
+      GEN_DELETE_ARRAY qs;
+      return 0;
+    }
+
+  while(!done)
+    {
+      if(WSALookupServiceNext(hlookup, flags, &qssize, qs) == SOCKET_ERROR)
+        {
+          int error = WSAGetLastError();
+          if(error == WSAEFAULT)
+            {
+              GEN_DELETE_ARRAY qs;
+              qs = (WSAQUERYSET*)GEN_NEW XBYTE[qssize];
+              if(!qs) break;
+            }
+           else
+            {
+              done = true;
+            }
+        }
+       else
+        {
+          if(qs->lpcsaBuffer && qs->lpcsaBuffer->RemoteAddr.lpSockaddr)
+            {
+              SOCKADDR_BTH* remoteaddr = (SOCKADDR_BTH*)qs->lpcsaBuffer->RemoteAddr.lpSockaddr;
+              if(remoteaddr->port > 0)
+                {
+                  channel = (int)remoteaddr->port;
+                  done = true;
+                }
+            }
+        }
+    }
+
+  if(qs) GEN_DELETE_ARRAY qs;
+  WSALookupServiceEnd(hlookup);
+
+  return channel;
 }
 
 
@@ -434,14 +512,22 @@ void DIOWINDOWSSTREAMBLUETOOTH::ThreadConnection(void* param)
                                                             {
                                                               XBYTE buffer[DIOSTREAM_MAXBUFFER];
 
-
-                                                              XDWORD size = recv(diostream->handlesocket, (char*)buffer, DIOSTREAM_MAXBUFFER, 0);
-                                                              if(size<=0)
+                                                              int size = recv(diostream->handlesocket, (char*)buffer, DIOSTREAM_MAXBUFFER, 0);
+                                                              if(size < 0)
+                                                                {
+                                                                  int error = WSAGetLastError();
+                                                                  if((error != WSAEWOULDBLOCK) && (error != WSAEINPROGRESS))
+                                                                    {
+                                                                      diostream->SetEvent(DIOWINDOWSBTFSMEVENT_DISCONNECTING);
+                                                                      break;
+                                                                    }
+                                                                }
+                                                               else if(size == 0)
                                                                 {
                                                                   diostream->SetEvent(DIOWINDOWSBTFSMEVENT_DISCONNECTING);
                                                                   break;
                                                                 }
-                                                               else diostream->inbuffer->Add(buffer, size);
+                                                               else diostream->inbuffer->Add(buffer, (XDWORD)size);
 
                                                               FD_CLR((unsigned int)diostream->handlesocket, &read_flags);
                                                             }
@@ -454,16 +540,24 @@ void DIOWINDOWSSTREAMBLUETOOTH::ThreadConnection(void* param)
                                                               if(esize)
                                                                 {
                                                                   diostream->outbuffer->SetBlocked(true);
-                                                                  XDWORD size = send(diostream->handlesocket, (char*)diostream->outbuffer->Get(), esize, 0);
+                                                                  int size = send(diostream->handlesocket, (char*)diostream->outbuffer->Get(), esize, 0);
                                                                   diostream->outbuffer->SetBlocked(false);
 
-                                                                  if(size<=0)
+                                                                  if(size < 0)
+                                                                    {
+                                                                      int error = WSAGetLastError();
+                                                                      if((error != WSAEWOULDBLOCK) && (error != WSAEINPROGRESS))
+                                                                        {
+                                                                          diostream->SetEvent(DIOWINDOWSBTFSMEVENT_DISCONNECTING);
+                                                                          break;
+                                                                        }
+                                                                    }
+                                                                   else if(size == 0)
                                                                     {
                                                                       diostream->SetEvent(DIOWINDOWSBTFSMEVENT_DISCONNECTING);
                                                                       break;
-
                                                                     }
-                                                                  else diostream->outbuffer->Extract(NULL, 0, size);
+                                                                   else diostream->outbuffer->Extract(NULL, 0, (XDWORD)size);
 
                                                                   FD_CLR((unsigned int)diostream->handlesocket, &write_flags);
                                                                 }
@@ -506,7 +600,11 @@ void DIOWINDOWSSTREAMBLUETOOTH::ThreadConnection(void* param)
                                                                   loc_addr.serviceClassId = GUID_NULL;
                                                                   loc_addr.port           = (ULONG) -1; // config->port & 0xFF;
 
-                                                                  bind(diostream->handleserver, (LPSOCKADDR)&loc_addr, sizeof(SOCKADDR_BTH));
+                                                                  if(bind(diostream->handleserver, (LPSOCKADDR)&loc_addr, sizeof(SOCKADDR_BTH)) == SOCKET_ERROR)
+                                                                    {
+                                                                      diostream->SetEvent(DIOWINDOWSBTFSMEVENT_DISCONNECTING);
+                                                                      break;
+                                                                    }
 
                                                                   int saddr = sizeof(SOCKADDR_BTH);
                                                                   if(getsockname(diostream->handleserver, (sockaddr *)&loc_addr, &saddr)==SOCKET_ERROR)
@@ -515,13 +613,26 @@ void DIOWINDOWSSTREAMBLUETOOTH::ThreadConnection(void* param)
                                                                       break;
                                                                     }
 
+                                                                  if(!diostream->addr) diostream->addr = GEN_NEW SOCKADDR_BTH();
+                                                                  if(!diostream->addr)
+                                                                    {
+                                                                      diostream->SetEvent(DIOWINDOWSBTFSMEVENT_DISCONNECTING);
+                                                                      break;
+                                                                    }
 
-                                                                  diostream->SDP_RegisterService(true, (char*)diostream->config->GetServerPropertys(0), (char*)diostream->config->GetServerPropertys(1), (char*)diostream->config->GetServerPropertys(2), (void* )diostream->addr);
+                                                                  memcpy(diostream->addr, &loc_addr, sizeof(SOCKADDR_BTH));
+
+                                                                  diostream->SDP_RegisterService(true, (char*)diostream->config->GetServerPropertys(0), (char*)diostream->config->GetServerPropertys(1), (char*)diostream->config->GetServerPropertys(2), diostream->addr);
 
                                                                   listen(diostream->handleserver, 5);
 
                                                                   int sizeaddr = sizeof(SOCKADDR_BTH);
                                                                   diostream->handlesocket = accept(diostream->handleserver, (LPSOCKADDR)&rem_addr, &sizeaddr);
+                                                                  if(diostream->handlesocket == INVALID_SOCKET)
+                                                                    {
+                                                                      diostream->SetEvent(DIOWINDOWSBTFSMEVENT_DISCONNECTING);
+                                                                      break;
+                                                                    }
 
                                                                   DWORD nonblock = 1;
                                                                   if(ioctlsocket(diostream->handlesocket, FIONBIO, &nonblock) == SOCKET_ERROR)
@@ -540,7 +651,7 @@ void DIOWINDOWSSTREAMBLUETOOTH::ThreadConnection(void* param)
                                                                       XBUFFER xbufferexchange;
 
                                                                       diostream->config->GetPIN()->ConvertToExchangeXBuffer(xbufferexchange);
-                                                                      wcsncpy_s(pass, (WCHAR*)xbufferexchange.Get(), BLUETOOTH_MAX_PASSKEY_SIZE-sizeof(WCHAR));
+                                                                      wcsncpy_s(pass, BLUETOOTH_MAX_PASSKEY_SIZE, (WCHAR*)xbufferexchange.Get(), _TRUNCATE);
 
                                                                       BLUETOOTH_DEVICE_INFO btdi;
 
@@ -549,7 +660,10 @@ void DIOWINDOWSSTREAMBLUETOOTH::ThreadConnection(void* param)
                                                                       btdi.dwSize           = sizeof(BLUETOOTH_DEVICE_INFO);
                                                                       btdi.Address.ullLong  = diostream->config->GetRemoteMAC()->GetLongNumber();
 
-                                                                      DWORD error = BluetoothAuthenticateDevice(NULL, NULL, &btdi, pass, 4);
+                                                                      ULONG pinlength = (ULONG)diostream->config->GetPIN()->GetSize();
+                                                                      if(pinlength >= BLUETOOTH_MAX_PASSKEY_SIZE) pinlength = BLUETOOTH_MAX_PASSKEY_SIZE-1;
+
+                                                                      DWORD error = BluetoothAuthenticateDevice(NULL, NULL, &btdi, pass, pinlength);
                                                                       if(error != ERROR_SUCCESS)
                                                                         {
                                                                           diostream->SetEvent(DIOWINDOWSBTFSMEVENT_DISCONNECTING);
@@ -584,7 +698,12 @@ void DIOWINDOWSSTREAMBLUETOOTH::ThreadConnection(void* param)
                                                                   rem_addr.addressFamily    = AF_BTH;
                                                                   rem_addr.serviceClassId   = GUID_NULL;
                                                                   rem_addr.btAddr           = diostream->config->GetRemoteMAC()->GetLongNumber();
-                                                                  rem_addr.port             = (diostream->config->GetRemoteChannel() & 0xFF);
+                                                                  rem_addr.port             = (ULONG)diostream->ResolveRemoteChannel();
+                                                                  if(!rem_addr.port)
+                                                                    {
+                                                                      diostream->SetEvent(DIOWINDOWSBTFSMEVENT_DISCONNECTING);
+                                                                      break;
+                                                                    }
 
                                                                   diostream->SetIsRefusedConnection(false);
 

@@ -209,6 +209,23 @@ bool GRPLINUXSCREENFRAMEBUFFER::Update(GRP2DCANVAS* canvas)
 
 
 /**-------------------------------------------------------------------------------------------------------------------
+*
+* @fn         bool GRPLINUXSCREENFRAMEBUFFER::IsPresentBlocking()
+* @brief      Is present blocking: true when the framebuffer present waits for vsync.
+* @ingroup    PLATFORM_LINUX
+*
+* @return     bool : true if the condition is met; otherwise false.
+*
+* --------------------------------------------------------------------------------------------------------------------*/
+bool GRPLINUXSCREENFRAMEBUFFER::IsPresentBlocking()
+{
+  if(handlefb == -1) return false;
+
+  return true;
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         bool GRPLINUXSCREENFRAMEBUFFER::Delete()
 * @brief      Delete resource

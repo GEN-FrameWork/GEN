@@ -38,6 +38,8 @@
 
 #include "DIOANDROIDFactory.h"
 
+#include "XFactoryMacros.h"
+
 #ifdef DIO_STREAMUART_ACTIVE
 #include "DIOStreamUARTConfig.h"
 #include "DIOANDROIDStreamUARTLocalEnumDevices.h"
@@ -73,25 +75,46 @@
 #include "DIOStreamTLS.h"
 #endif
 
-#ifdef DIO_STREAMBLUETOOTH_ACTIVE
+#if defined(DIO_STREAMBLUETOOTH_ACTIVE) || defined(DIO_STREAMBLUETOOTHLE_ACTIVE)
 #include "DIOStreamBluetoothConfig.h"
+#endif
+
+#ifdef DIO_STREAMBLUETOOTH_ACTIVE
 #include "DIOANDROIDStreamBluetoothLocalEnumDevices.h"
 #include "DIOANDROIDStreamBluetoothRemoteEnumDevices.h"
 #include "DIOANDROIDStreamBluetooth.h"
+#endif
+
+#ifdef DIO_STREAMBLUETOOTHLE_ACTIVE
+#include "DIOStreamBluetoothLEConfig.h"
+#include "DIOANDROIDStreamBluetoothLERemoteEnumDevices.h"
+#include "DIOANDROIDStreamBluetoothLE.h"
 #endif
 
 #ifdef DIO_STREAMTWIFI_ACTIVE
 #include "DIOANDROIDStreamWifiRemoteEnumDevices.h"
 #endif
 
+#ifdef DIO_WIFIMANAGERMODE_ACTIVE
+#include "DIOANDROIDWifiManagerMode.h"
+#endif
+
 #ifdef DIO_STREAMSPI_ACTIVE
 #include "DIOStreamSPIConfig.h"
 #include "DIOANDROIDStreamSPI.h"
+#ifdef DIO_STREAMMPSSESPI_ACTIVE
+#include "DIOStreamSPIMPSSE.h"
+#include "DIOMPSSE.h"
+#endif
 #endif
 
 #ifdef DIO_STREAMI2C_ACTIVE
 #include "DIOStreamI2CConfig.h"
 #include "DIOANDROIDStreamI2C.h"
+#ifdef DIO_STREAMMPSSEI2C_ACTIVE
+#include "DIOStreamI2CMPSSE.h"
+#include "DIOMPSSE.h"
+#endif
 #endif
 
 #ifdef DIO_PING_ACTIVE
@@ -170,6 +193,10 @@ DIOSTREAMENUMDEVICES* DIOANDROIDFACTORY::CreateStreamEnumDevices(DIOSTREAMENUMTY
       #ifdef DIO_STREAMBLUETOOTH_ACTIVE
       case DIOSTREAMENUMTYPE_BLUETOOTH_LOCAL    : _class = GEN_NEW DIOANDROIDSTREAMBLUETOOTHLOCALENUMDEVICES();           break;
       case DIOSTREAMENUMTYPE_BLUETOOTH_REMOTE   : _class = GEN_NEW DIOANDROIDSTREAMBLUETOOTHREMOTEENUMDEVICES();          break;
+      #endif
+
+      #ifdef DIO_STREAMBLUETOOTHLE_ACTIVE
+      case DIOSTREAMENUMTYPE_BLUETOOTHLE_REMOTE : _class = GEN_NEW DIOANDROIDSTREAMBLUETOOTHLEREMOTEENUMDEVICES();         break;
       #endif
 
       #ifdef DIO_STREAMTWIFI_ACTIVE
@@ -253,12 +280,32 @@ DIOSTREAM* DIOANDROIDFACTORY::CreateStreamIO(DIOSTREAMCONFIG* config)
           case DIOSTREAMTYPE_BLUETOOTH  : _class = GEN_NEW DIOANDROIDSTREAMBLUETOOTH();   break;
           #endif
 
+          #ifdef DIO_STREAMBLUETOOTHLE_ACTIVE
+          case DIOSTREAMTYPE_BLUETOOTHLE: _class = GEN_NEW DIOANDROIDSTREAMBLUETOOTHLE(); break;
+          #endif
+
           #ifdef DIO_STREAMSPI_ACTIVE
-          case DIOSTREAMTYPE_SPI        : _class = GEN_NEW DIOANDROIDSTREAMSPI();         break;
+          case DIOSTREAMTYPE_SPI        : {
+                                            #ifdef DIO_STREAMMPSSESPI_ACTIVE
+                                            DIOSTREAMSPICONFIG* spicfg = (DIOSTREAMSPICONFIG*)config;
+                                            if(DIOMPSSE::IsCableName(spicfg->GetLocalDeviceName())) _class = GEN_NEW DIOSTREAMSPIMPSSE();
+                                             else
+                                            #endif
+                                              _class = GEN_NEW DIOANDROIDSTREAMSPI();
+                                          }
+                                          break;
           #endif
 
           #ifdef DIO_STREAMI2C_ACTIVE
-          case DIOSTREAMTYPE_I2C        : _class = GEN_NEW DIOANDROIDSTREAMI2C();         break;
+          case DIOSTREAMTYPE_I2C        : {
+                                            #ifdef DIO_STREAMMPSSEI2C_ACTIVE
+                                            DIOSTREAMI2CCONFIG* i2ccfg = (DIOSTREAMI2CCONFIG*)config;
+                                            if(DIOMPSSE::IsCableName(i2ccfg->GetLocalDeviceName())) _class = GEN_NEW DIOSTREAMI2CMPSSE();
+                                             else
+                                            #endif
+                                              _class = GEN_NEW DIOANDROIDSTREAMI2C();
+                                          }
+                                          break;
           #endif
                             default     : break;
         }
@@ -525,6 +572,14 @@ DIOMIC* DIOANDROIDFACTORY::CreateMic(DIOMICCONFIG* config)
 
   return mic;
 }
+
+#endif
+
+
+#ifdef DIO_WIFIMANAGERMODE_ACTIVE
+
+CREATEFUNC(DIOANDROIDFACTORY, DIOWIFIMANAGERMODE  , DIOANDROIDWIFIMANAGERMODE    , CreateWifiManagerMode)
+DELETEFUNC(DIOANDROIDFACTORY, DIOWIFIMANAGERMODE  , DIOANDROIDWIFIMANAGERMODE    , DeleteWifiManagerMode)
 
 #endif
 

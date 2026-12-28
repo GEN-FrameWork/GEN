@@ -41,12 +41,17 @@
 #include <fcntl.h>
 #include <ctype.h>
 #include <signal.h>
+#include <dirent.h>
+#include <string.h>
 #include <sys/time.h>
 #include <sys/types.h>
 #include <sys/stat.h>
 #include <iostream>
 #include <errno.h>
 #include <termios.h>
+#include <sys/ioctl.h>
+#include <linux/usbdevice_fs.h>
+#include <linux/usb/ch9.h>
 
 #include "DIOLINUXStreamUSB.h"
 
@@ -163,6 +168,23 @@ bool DIOLINUXSTREAMUSB::Open()
   fd= open(charstr.GetPtrChar(), O_RDWR | O_NOCTTY | O_NONBLOCK);  
   if(fd<0) return false;
 
+  if(IsRawMode())
+    {
+      if(!ClaimInterface(0))
+        {
+          close(fd);
+          fd = -1;
+          return false;
+        }
+
+      status = DIOSTREAMSTATUS_CONNECTED;
+
+      ResetXBuffers();
+      ResetConnectionStatistics();
+
+      return true;
+    }
+
   //fcntl(fd, F_SETFL, FNDELAY);
   //fcntl(fd, F_SETFL, 0);
 
@@ -204,6 +226,21 @@ bool DIOLINUXSTREAMUSB::Disconnect()
 * --------------------------------------------------------------------------------------------------------------------*/
 bool DIOLINUXSTREAMUSB::Close()
 {
+  if(IsRawMode())
+    {
+      if(isinterfaceclaimed) ReleaseInterface(0);
+
+      if(fd>=0)
+        {
+          close(fd);
+          fd = -1;
+        }
+
+      status = DIOSTREAMSTATUS_DISCONNECTED;
+
+      return true;
+    }
+
   if(!threadconnection) return false;
 
   threadconnection->End();
@@ -416,6 +453,337 @@ XDWORD DIOLINUXSTREAMUSB::WriteBuffer(XBYTE* buffer, XDWORD size)
     }
 
   return (XDWORD)bw;
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @fn         void DIOLINUXSTREAMUSB::Clean()
+* @brief      Clean the attributes of the class: Default initialize
+* @note       INTERNAL
+* @ingroup    PLATFORM_LINUX
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
+static bool LINUXUSB_ReadSysfsInt(const char* path, int* value)
+{
+  FILE* file;
+  int   data = 0;
+
+  if((!path) || (!value)) return false;
+
+  file = fopen(path, "r");
+  if(!file) return false;
+
+  if(fscanf(file, "%d", &data) != 1)
+    {
+      fclose(file);
+      return false;
+    }
+
+  fclose(file);
+  *value = data;
+
+  return true;
+}
+
+
+static bool LINUXUSB_WriteSysfs(const char* path, const char* text)
+{
+  int fdwrite;
+  int size;
+
+  if((!path) || (!text)) return false;
+
+  fdwrite = open(path, O_WRONLY);
+  if(fdwrite < 0) return false;
+
+  size = (int)strlen(text);
+  if(write(fdwrite, text, size) != size)
+    {
+      close(fdwrite);
+      return false;
+    }
+
+  close(fdwrite);
+
+  return true;
+}
+
+
+static bool LINUXUSB_FindInterfaceSysfs(const char* resource, int interfaceindex, char* interfacepath, int interfacepathsize, char* interfacename, int interfacenamesize)
+{
+  int            bus  = 0;
+  int            dev  = 0;
+  DIR*           dir;
+  struct dirent* entry;
+
+  if((!resource) || (!interfacepath) || (!interfacename)) return false;
+  if(sscanf(resource, "/dev/bus/usb/%d/%d", &bus, &dev) != 2) return false;
+
+  dir = opendir("/sys/bus/usb/devices");
+  if(!dir) return false;
+
+  while((entry = readdir(dir)) != NULL)
+    {
+      char devicepath[512];
+      char buspath[576];
+      char devpath[576];
+      int  sysbus = 0;
+      int  sysdev = 0;
+      DIR* devdir;
+      struct dirent* deventry;
+
+      if(entry->d_name[0] == '.') continue;
+
+      snprintf(devicepath, sizeof(devicepath), "/sys/bus/usb/devices/%s", entry->d_name);
+      snprintf(buspath, sizeof(buspath), "%s/busnum", devicepath);
+      snprintf(devpath, sizeof(devpath), "%s/devnum", devicepath);
+
+      if(!LINUXUSB_ReadSysfsInt(buspath, &sysbus)) continue;
+      if(!LINUXUSB_ReadSysfsInt(devpath, &sysdev)) continue;
+      if((sysbus != bus) || (sysdev != dev)) continue;
+
+      devdir = opendir(devicepath);
+      if(!devdir) continue;
+
+      while((deventry = readdir(devdir)) != NULL)
+        {
+          char ifacepath[640];
+          char ifacenumpath[704];
+          int  ifacenum = -1;
+
+          if(deventry->d_name[0] == '.') continue;
+
+          snprintf(ifacepath, sizeof(ifacepath), "%s/%s", devicepath, deventry->d_name);
+          snprintf(ifacenumpath, sizeof(ifacenumpath), "%s/bInterfaceNumber", ifacepath);
+
+          if(!LINUXUSB_ReadSysfsInt(ifacenumpath, &ifacenum)) continue;
+          if(ifacenum != interfaceindex) continue;
+
+          strncpy(interfacepath, ifacepath, interfacepathsize-1);
+          interfacepath[interfacepathsize-1] = 0;
+          strncpy(interfacename, deventry->d_name, interfacenamesize-1);
+          interfacename[interfacenamesize-1] = 0;
+
+          closedir(devdir);
+          closedir(dir);
+          return true;
+        }
+
+      closedir(devdir);
+    }
+
+  closedir(dir);
+
+  return false;
+}
+
+
+static bool LINUXUSB_DisconnectKernelDriver(DIOSTREAMUSBCONFIG* config, int interfaceindex)
+{
+  XBUFFER charstr;
+  char    interfacepath[640];
+  char    interfacename[128];
+  char    driverpath[704];
+  char    driverlink[640];
+  char    unbindpath[768];
+  char*   drivername;
+  ssize_t linksize;
+
+  if(!config) return false;
+  if(!config->GetResource()) return false;
+
+  (*config->GetResource()).ConvertToASCII(charstr);
+  if(!LINUXUSB_FindInterfaceSysfs(charstr.GetPtrChar(), interfaceindex, interfacepath, sizeof(interfacepath), interfacename, sizeof(interfacename))) return false;
+
+  snprintf(driverpath, sizeof(driverpath), "%s/driver", interfacepath);
+  linksize = readlink(driverpath, driverlink, sizeof(driverlink)-1);
+  if(linksize < 0) return true;
+
+  driverlink[linksize] = 0;
+  drivername = strrchr(driverlink, '/');
+  if(drivername) drivername++;
+   else drivername = driverlink;
+
+  snprintf(unbindpath, sizeof(unbindpath), "/sys/bus/usb/drivers/%s/unbind", drivername);
+
+  return LINUXUSB_WriteSysfs(unbindpath, interfacename);
+}
+
+
+static bool LINUXUSB_ConnectKernelDriver(DIOSTREAMUSBCONFIG* config, int interfaceindex)
+{
+  XBUFFER charstr;
+  char    interfacepath[640];
+  char    interfacename[128];
+  char    driverpath[704];
+  char    bindpath[768];
+
+  if(!config) return false;
+  if(!config->GetResource()) return false;
+
+  (*config->GetResource()).ConvertToASCII(charstr);
+  if(!LINUXUSB_FindInterfaceSysfs(charstr.GetPtrChar(), interfaceindex, interfacepath, sizeof(interfacepath), interfacename, sizeof(interfacename))) return false;
+
+  snprintf(driverpath, sizeof(driverpath), "%s/driver", interfacepath);
+  if(access(driverpath, F_OK) == 0) return true;
+
+  snprintf(bindpath, sizeof(bindpath), "/sys/bus/usb/drivers_probe");
+
+  return LINUXUSB_WriteSysfs(bindpath, interfacename);
+}
+
+
+bool DIOLINUXSTREAMUSB::ClaimInterface(int interfaceindex)
+{
+  unsigned int iface = (unsigned int)interfaceindex;
+
+  if(fd<0) return false;
+  if(isinterfaceclaimed) return true;
+
+  if(ioctl(fd, USBDEVFS_CLAIMINTERFACE, &iface) < 0)
+    {
+      if(ioctl(fd, USBDEVFS_DISCONNECT, &iface) < 0)
+        {
+          if(!LINUXUSB_DisconnectKernelDriver(config, interfaceindex)) return false;
+        }
+
+      if(ioctl(fd, USBDEVFS_CLAIMINTERFACE, &iface) < 0) return false;
+    }
+
+  isinterfaceclaimed = true;
+
+  return true;
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @fn         bool DIOLINUXSTREAMUSB::ReleaseInterface(int interfaceindex)
+* @brief      Release interface
+* @ingroup    PLATFORM_LINUX
+* 
+* @param[in]  interfaceindex : Interfaceindex value.
+* 
+* @return     bool : true if the operation is successful; otherwise false.
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
+bool DIOLINUXSTREAMUSB::ReleaseInterface(int interfaceindex)
+{
+  unsigned int iface = (unsigned int)interfaceindex;
+
+  if(fd<0) return false;
+
+  if(ioctl(fd, USBDEVFS_RELEASEINTERFACE, &iface) < 0) return false;
+
+  isinterfaceclaimed = false;
+
+  if(ioctl(fd, USBDEVFS_CONNECT, &iface) < 0) LINUXUSB_ConnectKernelDriver(config, interfaceindex);
+
+  return true;
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @fn         int DIOLINUXSTREAMUSB::ControlTransfer(XBYTE requesttype, XBYTE request, XWORD value, XWORD index, XBYTE* buffer, XWORD size, int timeout)
+* @brief      Control transfer
+* @ingroup    PLATFORM_LINUX
+* 
+* @param[in]  requesttype : Requesttype value.
+* @param[in]  request : Request value.
+* @param[in]  value : Value value.
+* @param[in]  index : Index value.
+* @param[in]  buffer : Buffer to use.
+* @param[in]  size : Size value.
+* @param[in]  timeout : Timeout value.
+* 
+* @return     int : Requested value.
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
+int DIOLINUXSTREAMUSB::ControlTransfer(XBYTE requesttype, XBYTE request, XWORD value, XWORD index, XBYTE* buffer, XWORD size, int timeout)
+{
+  struct usbdevfs_ctrltransfer ctrl;
+
+  if(fd<0) return -1;
+
+  ctrl.bRequestType = requesttype;
+  ctrl.bRequest     = request;
+  ctrl.wValue       = value;
+  ctrl.wIndex       = index;
+  ctrl.wLength      = size;
+  ctrl.timeout      = (timeout > 0) ? (unsigned int)timeout : 1000;
+  ctrl.data         = buffer;
+
+  return ioctl(fd, USBDEVFS_CONTROL, &ctrl);
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @fn         int DIOLINUXSTREAMUSB::BulkWrite(XBYTE endpoint, XBYTE* buffer, XDWORD size, int timeout)
+* @brief      Bulk write
+* @ingroup    PLATFORM_LINUX
+* 
+* @param[in]  endpoint : Endpoint value.
+* @param[in]  buffer : Buffer to use.
+* @param[in]  size : Size value.
+* @param[in]  timeout : Timeout value.
+* 
+* @return     int : Requested value.
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
+int DIOLINUXSTREAMUSB::BulkWrite(XBYTE endpoint, XBYTE* buffer, XDWORD size, int timeout)
+{
+  struct usbdevfs_bulktransfer bulk;
+
+  if(fd<0)    return -1;
+  if(!buffer) return -1;
+
+  bulk.ep      = endpoint ? endpoint : bulkoutendpoint;
+  bulk.len     = size;
+  bulk.timeout = (timeout > 0) ? (unsigned int)timeout : 1000;
+  bulk.data    = buffer;
+
+  return ioctl(fd, USBDEVFS_BULK, &bulk);
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @fn         int DIOLINUXSTREAMUSB::BulkRead(XBYTE endpoint, XBYTE* buffer, XDWORD size, int timeout)
+* @brief      Bulk read
+* @ingroup    PLATFORM_LINUX
+* 
+* @param[in]  endpoint : Endpoint value.
+* @param[in]  buffer : Buffer to use.
+* @param[in]  size : Size value.
+* @param[in]  timeout : Timeout value.
+* 
+* @return     int : Requested value.
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
+int DIOLINUXSTREAMUSB::BulkRead(XBYTE endpoint, XBYTE* buffer, XDWORD size, int timeout)
+{
+  struct usbdevfs_bulktransfer bulk;
+  int                          nread;
+
+  if(fd<0)    return -1;
+  if(!buffer) return -1;
+
+  bulk.ep      = endpoint ? endpoint : bulkinendpoint;
+  bulk.len     = size;
+  bulk.timeout = (timeout > 0) ? (unsigned int)timeout : 1000;
+  bulk.data    = buffer;
+
+  nread = ioctl(fd, USBDEVFS_BULK, &bulk);
+  if(nread < 0)
+    {
+      if(errno == ETIMEDOUT) return 0;
+      return -1;
+    }
+
+  return nread;
 }
 
 

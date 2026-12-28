@@ -800,6 +800,30 @@ bool GRPLINUXSCREENWAYLAND::UpdateTransparent(GRP2DCANVAS* canvas)
 
 /**-------------------------------------------------------------------------------------------------------------------
 *
+* @fn         bool GRPLINUXSCREENWAYLAND::IsPresentBlocking()
+* @brief      Is present blocking: true when a shown GLES present is waiting for vsync.
+* @ingroup    PLATFORM_LINUX
+*
+* @return     bool : true if the condition is met; otherwise false.
+*
+* --------------------------------------------------------------------------------------------------------------------*/
+bool GRPLINUXSCREENWAYLAND::IsPresentBlocking()
+{
+  if(!IsShow()) return false;
+
+  #ifdef GRP_OPENGL_ACTIVE
+  if(blitgles && blitgles->GetUseVSync())
+    {
+      return true;
+    }
+  #endif
+
+  return false;
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
+*
 * @fn         bool GRPLINUXSCREENWAYLAND::Delete()
 * @brief      Delete
 * @ingroup    PLATFORM_LINUX

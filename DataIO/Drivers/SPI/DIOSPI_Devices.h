@@ -36,6 +36,7 @@
 #include "DIOSPIOLEDDisplaySSD1331.h"                   //
 #include "DIOSPITFTDisplayILI9341.h"                    //
 #include "DIOSPITFTDisplayST7789.h"                     //
+#include "DIOSPIEPAPERDisplaySSD1681.h"                 //
 #include "DIOSPITouchScreenSTMPE610.h"                  //
 
 

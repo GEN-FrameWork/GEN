@@ -466,6 +466,31 @@ bool GRPWINDOWSSCREEN::UpdateTransparent(GRP2DCANVAS* canvas)
 
 
 /**-------------------------------------------------------------------------------------------------------------------
+*
+* @fn         bool GRPWINDOWSSCREEN::IsPresentBlocking()
+* @brief      Is present blocking: true when a visible, non-minimized GLES present is waiting for vsync.
+* @ingroup    PLATFORM_WINDOWS
+*
+* @return     bool : true if the condition is met; otherwise false.
+*
+* --------------------------------------------------------------------------------------------------------------------*/
+bool GRPWINDOWSSCREEN::IsPresentBlocking()
+{
+  if(!hwnd) return false;
+  if(!IsWindowVisible(hwnd) || IsIconic(hwnd)) return false;
+
+  #ifdef GRP_OPENGL_ACTIVE
+  if(blitgles && blitgles->GetUseVSync())
+    {
+      return true;
+    }
+  #endif
+
+  return false;
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         bool GRPWINDOWSSCREEN::Delete()
 * @brief      Delete resource

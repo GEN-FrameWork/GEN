@@ -48,6 +48,8 @@ class XANDROIDSYSTEM : public XLINUXSYSTEM
     XSYSTEM_HARDWARETYPE    GetTypeHardware             (int* revision = NULL);
 
     XSYSTEM_PLATFORM        GetPlatform                 (XSTRING* namestring = NULL);
+
+    int                     GetWifiRSSILevel            ();
 };
 
 

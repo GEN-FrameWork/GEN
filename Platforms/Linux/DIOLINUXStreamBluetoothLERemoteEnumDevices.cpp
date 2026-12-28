@@ -44,8 +44,10 @@
 #include "XString.h"
 
 #include "DIOStreamDeviceBluetoothLE.h"
-
 #include "DIOStreamBluetoothLERemoteEnumDevices_XEvent.h"
+
+#include "DIOLINUXDBusBlueZ.h"
+#include "DIOLINUXDBus_XEvent.h"
 
 
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
@@ -60,13 +62,13 @@
 
 
 /**-------------------------------------------------------------------------------------------------------------------
-* 
+*
 * @fn         DIOLINUXSTREAMBLUETOOTHLEREMOTEENUMDEVICES::DIOLINUXSTREAMBLUETOOTHLEREMOTEENUMDEVICES() : DIOSTREAMBLUETOOTHLEREMOTEENUMDEVICES()
 * @brief      Constructor of class
 * @ingroup    PLATFORM_LINUX
-* 
+*
 * --------------------------------------------------------------------------------------------------------------------*/
-DIOLINUXSTREAMBLUETOOTHLEREMOTEENUMDEVICES::DIOLINUXSTREAMBLUETOOTHLEREMOTEENUMDEVICES() : DIOSTREAMBLUETOOTHLEREMOTEENUMDEVICES() 
+DIOLINUXSTREAMBLUETOOTHLEREMOTEENUMDEVICES::DIOLINUXSTREAMBLUETOOTHLEREMOTEENUMDEVICES() : DIOSTREAMBLUETOOTHLEREMOTEENUMDEVICES()
 {
   Clean();
 
@@ -75,12 +77,12 @@ DIOLINUXSTREAMBLUETOOTHLEREMOTEENUMDEVICES::DIOLINUXSTREAMBLUETOOTHLEREMOTEENUMD
 
 
 /**-------------------------------------------------------------------------------------------------------------------
-* 
+*
 * @fn         DIOLINUXSTREAMBLUETOOTHLEREMOTEENUMDEVICES::~DIOLINUXSTREAMBLUETOOTHLEREMOTEENUMDEVICES()
 * @brief      Destructor of class
 * @note       VIRTUAL
 * @ingroup    PLATFORM_LINUX
-* 
+*
 * --------------------------------------------------------------------------------------------------------------------*/
 DIOLINUXSTREAMBLUETOOTHLEREMOTEENUMDEVICES::~DIOLINUXSTREAMBLUETOOTHLEREMOTEENUMDEVICES()
 {
@@ -93,183 +95,257 @@ DIOLINUXSTREAMBLUETOOTHLEREMOTEENUMDEVICES::~DIOLINUXSTREAMBLUETOOTHLEREMOTEENUM
 
 
 /**-------------------------------------------------------------------------------------------------------------------
-* 
-* @fn         bool DIOLINUXSTREAMBLUETOOTHLEREMOTEENUMDEVICES::Search()
-* @brief      Search
+*
+* @fn         bool DIOLINUXSTREAMBLUETOOTHLEREMOTEENUMDEVICES::AddOrUpdateDevice(XCHAR* address, XCHAR* name, int rssi, XBUFFER* advertising)
+* @brief      Add or update device
 * @ingroup    PLATFORM_LINUX
-* 
+*
+* @param[in]  address : address pointer to use.
+* @param[in]  name : name pointer to use.
+* @param[in]  rssi : rssi value.
+* @param[in]  advertising : advertising pointer to use.
+*
 * @return     bool : true if the operation is successful; otherwise false.
-* 
+*
 * --------------------------------------------------------------------------------------------------------------------*/
-bool DIOLINUXSTREAMBLUETOOTHLEREMOTEENUMDEVICES::Search()
+bool DIOLINUXSTREAMBLUETOOTHLEREMOTEENUMDEVICES::AddOrUpdateDevice(XCHAR* address, XCHAR* name, int rssi, XBUFFER* advertising)
 {
-  bool status = false;
+  DIOSTREAMDEVICEBLUETOOTHLE* device     = NULL;
+  bool                        isnewdevice = false;
+  XDWORD                      searchmode  = GetSearchMode();
 
-  if(threadenumdevices)      return false;  
-  if(threadenumdevicesevent) return false;  
+  if(!address) return false;
 
-
-  DelAllDevices();
-
-  memset(&hcidevinfo, 0x00, sizeof(hcidevinfo));
-
-  DIOMAC* MAC = GetDeviceSelect();
-  if(MAC)
+  if(searchmode == DIOSTREAMBLUETOOTHLEREMOTEENUMDEVICES_SEARCHMODE_NONE)
     {
-      if(!MAC->IsZero())
+      searchmode = DIOSTREAMBLUETOOTHLEREMOTEENUMDEVICES_SEARCHMODE_ADDLIST;
+    }
+
+  if(searchmode & DIOSTREAMBLUETOOTHLEREMOTEENUMDEVICES_SEARCHMODE_ADDLIST)
+    {
+      device = (DIOSTREAMDEVICEBLUETOOTHLE*)GetDeviceByMAC(address);
+      if(!device)
         {
-          XSTRING MACstr; 
-
-          MAC->GetXString(MACstr);
-
-          XBUFFER charstr;
-
-          MACstr.ConvertToASCII(charstr);          
-          hcideviceID = hci_devid(charstr.GetPtrChar());
-
-          //XTRACE_PRINTCOLOR(XTRACE_COLOR_BLUE, NL("[Blueooth LE enum Remote]  Select local bluetooth: %s"), MACstr.Get());
+          device = GEN_NEW DIOSTREAMDEVICEBLUETOOTHLE();
+          isnewdevice = true;
         }
-       else 
+
+      if(device)
         {
-          hcideviceID =  hci_get_route(NULL);
-          //XTRACE_PRINTCOLOR(XTRACE_COLOR_BLUE, NL("[Blueooth LE enum Remote]  Default local bluetooth."));
+          XSTRING macstring;
+          macstring = address;
+          device->GetMAC()->Set(macstring);
+          device->SetRSSI(rssi);
+          if(name) device->GetName()->Set(name);
+          if(advertising)
+            {
+              device->GetAdvertisingData()->Delete();
+              device->GetAdvertisingData()->Add((*advertising));
+            }
+
+          device->GetLastScanTimer()->Reset();
+          device->SetIsReadLastScan(false);
+
+          if(isnewdevice) GetDevices()->Add(device);
         }
     }
-   else
+
+  if(searchmode & DIOSTREAMBLUETOOTHLEREMOTEENUMDEVICES_SEARCHMODE_EVENT)
     {
-      hcideviceID =  hci_get_route(NULL);
+      DIOSTREAMDEVICEBLUETOOTHLE* device_event = GEN_NEW DIOSTREAMDEVICEBLUETOOTHLE();
+      if(device_event)
+        {
+          XSTRING macstringevent;
+          macstringevent = address;
+          device_event->GetMAC()->Set(macstringevent);
+          device_event->SetRSSI(rssi);
+          if(name) device_event->GetName()->Set(name);
+          if(advertising) device_event->GetAdvertisingData()->Add((*advertising));
+
+          if(xmutexdevicesevent)
+            {
+              xmutexdevicesevent->Lock();
+              devicesevent.Add(device_event);
+              xmutexdevicesevent->UnLock();
+            }
+           else GEN_DELETE device_event;
+        }
     }
-
-  if(hcideviceID < 0) hcideviceID = 0;        // use device 0, if device id is invalid
-
-  //XTRACE_PRINTCOLOR(XTRACE_COLOR_BLUE, NL("[LE Remote Search] start device [%d]..."), hcideviceID);
-
-  hcisocket = hci_open_dev(hcideviceID);
-  if(hcisocket == -1) 
-    {    
-      XTRACE_PRINTCOLOR(XTRACE_COLOR_RED, NL("[Blueooth LE enum Remote]  error to hci_copen_dev. "));
-      return false;
-    }
-
-  hcidevinfo.dev_id = hcideviceID;
-
-  // ----------------------------------------------------------------------------------------------  
-  // Get old HCI filter
-
-  hci_filter_clear(&old_hcifilter);
-  socklen_t sizefilter = sizeof(old_hcifilter);
-  getsockopt(hcisocket, SOL_HCI, HCI_FILTER, &old_hcifilter, &sizefilter);
-
-
-  // ----------------------------------------------------------------------------------------------  
-  // Setup GEN_NEW HCI filter
-
-  hci_filter_clear(&new_hcifilter);
-  hci_filter_set_ptype(HCI_EVENT_PKT, &new_hcifilter);
-  hci_filter_set_event(EVT_LE_META_EVENT, &new_hcifilter);
-
-  setsockopt(hcisocket, SOL_HCI, HCI_FILTER, &new_hcifilter, sizeof(new_hcifilter));
-
-  // ----------------------------------------------------------------------------------------------  
-  // Activate search
-
-  hci_le_set_scan_enable(hcisocket, 0x00, 0, 1000);
-  hci_le_set_scan_parameters(hcisocket, 0x00, htobs(0x0080), htobs(0x0080), 0x00, 0x00, 1000);    
-  //hci_le_set_scan_parameters(hcisocket, 0x00, htobs(0x0080), htobs(0x0080), 0x00, 0x00, 1000);    
-  //hci_le_set_scan_parameters(hcisocket, 0x00, htobs(0x3E8), htobs(0x3E8), 0x00, 0x00, 100);    
-  hci_le_set_scan_enable(hcisocket, 0x01, 0, 1000);
-
-
-  xmutexdevicesevent=GEN_XFACTORY.Create_Mutex();
-  if(!xmutexdevicesevent) return false;
-
-  threadenumdevices = CREATEXTHREAD(XTHREADGROUPID_DIOSTREAMBLUETOOTH, NL("DIOLINUXSTREAMBLUETOOTHLEREMOTEENUMDEVICES::DIOLINUXSTREAMBLUETOOTHLEREMOTEENUMDEVICES"), ThreadEnumDevices, (void*)this);
-  if(!threadenumdevices)  return false;
-
-  threadenumdevices->SetPriority(XTHREADPRIORITY_REALTIME);
-
-  status = threadenumdevices->Ini();
-
-  if(GetSearchMode() & DIOSTREAMBLUETOOTHLEREMOTEENUMDEVICES_SEARCHMODE_EVENT)
-    {
-      threadenumdevicesevent = CREATEXTHREAD(XTHREADGROUPID_DIOSTREAMBLUETOOTH, NL("DIOLINUXSTREAMBLUETOOTHLEREMOTEENUMDEVICES::DIOLINUXSTREAMBLUETOOTHLEREMOTEENUMDEVICES_EVENT"), ThreadEnumDevicesEvent, (void*)this);
-      if(!threadenumdevicesevent)  return false;
-
-      //threadenumdevicesevent->SetPriority(XTHREADPRIORITY_HIGH);
-
-      status = threadenumdevicesevent->Ini();
-    }
-
-  return status;
-}
-
-
-/**-------------------------------------------------------------------------------------------------------------------
-* 
-* @fn         bool DIOLINUXSTREAMBLUETOOTHLEREMOTEENUMDEVICES::StopSearch(bool waitend)
-* @brief      Stop search
-* @ingroup    PLATFORM_LINUX
-* 
-* @param[in]  waitend : Waitend value.
-* 
-* @return     bool : true if the operation is successful; otherwise false.
-* 
-* --------------------------------------------------------------------------------------------------------------------*/
-bool DIOLINUXSTREAMBLUETOOTHLEREMOTEENUMDEVICES::StopSearch(bool waitend)
-{
-
-  if(threadenumdevicesevent) 
-    {
-      threadenumdevicesevent->End();
-      DELETEXTHREAD(XTHREADGROUPID_DIOSTREAMBLUETOOTH, threadenumdevicesevent);
-
-      threadenumdevicesevent = NULL;
-    } 
-
-  if(threadenumdevices) 
-    {
-      threadenumdevices->End();
-      DELETEXTHREAD(XTHREADGROUPID_DIOSTREAMBLUETOOTH, threadenumdevices);
-
-      threadenumdevices = NULL;
-    } 
-
-  if(xmutexdevicesevent)
-    {
-      GEN_XFACTORY.Delete_Mutex(xmutexdevicesevent);
-      xmutexdevicesevent = NULL;
-    }
-
-
-  // disable LE scan
-  hci_le_set_scan_enable(hcisocket, 0x00, 0, 1000);
-
-  // restore original filter
-  setsockopt(hcisocket, SOL_HCI, HCI_FILTER, &old_hcifilter, sizeof(old_hcifilter));
-
-  close(hcisocket);
-
-  hcisocket = -1;
-
-  // XTRACE_PRINTCOLOR(XTRACE_COLOR_BLUE, NL("[LE Remote Search] stop...."));
 
   return true;
 }
 
 
 /**-------------------------------------------------------------------------------------------------------------------
-* 
+*
+* @fn         bool DIOLINUXSTREAMBLUETOOTHLEREMOTEENUMDEVICES::RefreshDevices()
+* @brief      Refresh devices
+* @ingroup    PLATFORM_LINUX
+*
+* @return     bool : true if the operation is successful; otherwise false.
+*
+* --------------------------------------------------------------------------------------------------------------------*/
+bool DIOLINUXSTREAMBLUETOOTHLEREMOTEENUMDEVICES::RefreshDevices()
+{
+  XVECTOR<DIOLINUXDBUSBLUEZ_DEVICE*> devices;
+
+  if(!dbusbluez) return false;
+  if(!dbusbluez->GetDevices(&devices)) return false;
+
+  for(XDWORD c=0; c<devices.GetSize(); c++)
+    {
+      DIOLINUXDBUSBLUEZ_DEVICE* dbusbluezdevice = devices.Get(c);
+      if(dbusbluezdevice)
+        {
+          AddOrUpdateDevice(dbusbluezdevice->GetAddress()->Get(), dbusbluezdevice->GetName()->Get(), dbusbluezdevice->GetRSSI(), dbusbluezdevice->GetAdvertisingData());
+        }
+    }
+
+  devices.DeleteContents();
+  devices.DeleteAll();
+
+  return true;
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
+*
+* @fn         bool DIOLINUXSTREAMBLUETOOTHLEREMOTEENUMDEVICES::Search()
+* @brief      Search
+* @ingroup    PLATFORM_LINUX
+*
+* @return     bool : true if the operation is successful; otherwise false.
+*
+* --------------------------------------------------------------------------------------------------------------------*/
+bool DIOLINUXSTREAMBLUETOOTHLEREMOTEENUMDEVICES::Search()
+{
+  if(threadenumdevices) return false;
+
+  DelAllDevices();
+
+  dbusbluez = GEN_NEW DIOLINUXDBUSBLUEZ();
+  if(!dbusbluez) return false;
+
+  if(!dbusbluez->Ini())
+    {
+      GEN_DELETE dbusbluez;
+      dbusbluez = NULL;
+      return false;
+    }
+
+  SubscribeEvent(DIOLINUXDBUS_XEVENT_TYPE_SIGNAL, dbusbluez->GetDBus());
+
+  xmutexdevicesevent = GEN_XFACTORY.Create_Mutex();
+  if(!xmutexdevicesevent)
+    {
+      StopSearch(false);
+      return false;
+    }
+
+  RefreshDevices();
+
+  if(!dbusbluez->Adapter_StartDiscovery())
+    {
+      StopSearch(false);
+      return false;
+    }
+
+  threadenumdevices = CREATEXTHREAD(XTHREADGROUPID_DIOSTREAMBLUETOOTH, NL("DIOLINUXSTREAMBLUETOOTHLEREMOTEENUMDEVICES::Search"), ThreadEnumDevices, (void*)this);
+  if(!threadenumdevices)
+    {
+      StopSearch(false);
+      return false;
+    }
+
+  if(!threadenumdevices->Ini())
+    {
+      StopSearch(false);
+      return false;
+    }
+
+  if(GetSearchMode() & DIOSTREAMBLUETOOTHLEREMOTEENUMDEVICES_SEARCHMODE_EVENT)
+    {
+      threadenumdevicesevent = CREATEXTHREAD(XTHREADGROUPID_DIOSTREAMBLUETOOTH, NL("DIOLINUXSTREAMBLUETOOTHLEREMOTEENUMDEVICES::SearchEvent"), ThreadEnumDevicesEvent, (void*)this);
+      if(!threadenumdevicesevent)
+        {
+          StopSearch(false);
+          return false;
+        }
+
+      if(!threadenumdevicesevent->Ini())
+        {
+          StopSearch(false);
+          return false;
+        }
+    }
+
+  return true;
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
+*
+* @fn         bool DIOLINUXSTREAMBLUETOOTHLEREMOTEENUMDEVICES::StopSearch(bool waitend)
+* @brief      Stop search
+* @ingroup    PLATFORM_LINUX
+*
+* @param[in]  waitend : waitend value.
+*
+* @return     bool : true if the operation is successful; otherwise false.
+*
+* --------------------------------------------------------------------------------------------------------------------*/
+bool DIOLINUXSTREAMBLUETOOTHLEREMOTEENUMDEVICES::StopSearch(bool waitend)
+{
+  if(threadenumdevicesevent)
+    {
+      threadenumdevicesevent->End();
+      DELETEXTHREAD(XTHREADGROUPID_DIOSTREAMBLUETOOTH, threadenumdevicesevent);
+      threadenumdevicesevent = NULL;
+    }
+
+  if(threadenumdevices)
+    {
+      threadenumdevices->End();
+      DELETEXTHREAD(XTHREADGROUPID_DIOSTREAMBLUETOOTH, threadenumdevices);
+      threadenumdevices = NULL;
+    }
+
+  if(dbusbluez)
+    {
+      UnSubscribeEvent(DIOLINUXDBUS_XEVENT_TYPE_SIGNAL, dbusbluez->GetDBus());
+      dbusbluez->Adapter_StopDiscovery();
+      dbusbluez->End();
+      GEN_DELETE dbusbluez;
+      dbusbluez = NULL;
+    }
+
+  if(xmutexdevicesevent)
+    {
+      xmutexdevicesevent->Lock();
+      devicesevent.DeleteContents();
+      devicesevent.DeleteAll();
+      xmutexdevicesevent->UnLock();
+
+      GEN_XFACTORY.Delete_Mutex(xmutexdevicesevent);
+      xmutexdevicesevent = NULL;
+    }
+
+  return true;
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
+*
 * @fn         bool DIOLINUXSTREAMBLUETOOTHLEREMOTEENUMDEVICES::IsSearching()
 * @brief      Is searching
 * @ingroup    PLATFORM_LINUX
-* 
-* @return     bool : true if the condition is met; otherwise false.
-* 
+*
+* @return     bool : true if the operation is successful; otherwise false.
+*
 * --------------------------------------------------------------------------------------------------------------------*/
 bool DIOLINUXSTREAMBLUETOOTHLEREMOTEENUMDEVICES::IsSearching()
 {
   if(!threadenumdevices) return false;
-
   if(!threadenumdevices->IsRunning()) return false;
 
   return true;
@@ -277,159 +353,107 @@ bool DIOLINUXSTREAMBLUETOOTHLEREMOTEENUMDEVICES::IsSearching()
 
 
 /**-------------------------------------------------------------------------------------------------------------------
-* 
+*
+* @fn         void DIOLINUXSTREAMBLUETOOTHLEREMOTEENUMDEVICES::HandleEvent(XEVENT* xevent)
+* @brief      Handle event
+* @ingroup    PLATFORM_LINUX
+*
+* @param[in]  xevent : xevent pointer to use.
+*
+* @return     Does not return a value.
+*
+* --------------------------------------------------------------------------------------------------------------------*/
+void DIOLINUXSTREAMBLUETOOTHLEREMOTEENUMDEVICES::HandleEvent(XEVENT* xevent)
+{
+  if(!xevent) return;
+
+  if(xevent->GetEventFamily() == XEVENT_TYPE_LINUX_DBUS)
+    {
+      RefreshDevices();
+    }
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
+*
 * @fn         void DIOLINUXSTREAMBLUETOOTHLEREMOTEENUMDEVICES::ThreadEnumDevices(void* param)
 * @brief      Thread enum devices
 * @ingroup    PLATFORM_LINUX
-* 
-* @param[in]  param : Param pointer to use.
-* 
+*
+* @param[in]  param : param pointer to use.
+*
+* @return     Does not return a value.
+*
 * --------------------------------------------------------------------------------------------------------------------*/
 void DIOLINUXSTREAMBLUETOOTHLEREMOTEENUMDEVICES::ThreadEnumDevices(void* param)
 {
   DIOLINUXSTREAMBLUETOOTHLEREMOTEENUMDEVICES* LEremotedevices = (DIOLINUXSTREAMBLUETOOTHLEREMOTEENUMDEVICES*)param;
   if(!LEremotedevices) return;
 
-  XBYTE                   hcieventbuffer[HCI_MAX_EVENT_SIZE];
-  int                     hcieventsize;
-  evt_le_meta_event*      LEmetaevent;
-  le_advertising_info*    LEadvertisinginfo;
-  char                    LEMACdevicestr[18];
-
-  hcieventsize = read(LEremotedevices->hcisocket, hcieventbuffer, sizeof(hcieventbuffer));
-
-  LEmetaevent   = (evt_le_meta_event *)(hcieventbuffer + (1 + HCI_EVENT_HDR_SIZE));
-  hcieventsize -= (1 + HCI_EVENT_HDR_SIZE);
-
-  if(LEmetaevent->subevent == EVT_LE_ADVERTISING_REPORT) 
-    {    
-      LEadvertisinginfo = (le_advertising_info *)(LEmetaevent->data + 1);
-
-      ba2str(&LEadvertisinginfo->bdaddr, LEMACdevicestr);
-      int8_t rssi = (char)*(LEadvertisinginfo->data + LEadvertisinginfo->length);
-
-
-      XSTRING LEMACdevicestring;      
-
-      LEMACdevicestring.Set(LEMACdevicestr);
-
-      if(LEremotedevices->GetSearchMode() & DIOSTREAMBLUETOOTHLEREMOTEENUMDEVICES_SEARCHMODE_ADDLIST)
-        {     
-
-          bool                        isnewdevice = false;
-          DIOSTREAMDEVICEBLUETOOTHLE* device = (DIOSTREAMDEVICEBLUETOOTHLE*)LEremotedevices->GetDeviceByMAC(LEMACdevicestring.Get());
-          if(!device) 
-            {
-              device = GEN_NEW DIOSTREAMDEVICEBLUETOOTHLE();
-              isnewdevice = true;
-            }       
-
-          if(device)
-            {
-              device->GetMAC()->Set(LEMACdevicestring);
-              device->SetRSSI(rssi);
-              device->GetAdvertisingData()->Delete();
-              device->GetAdvertisingData()->Add(LEadvertisinginfo->data, + LEadvertisinginfo->length);
-
-              //XTRACE_PRINTCOLOR((isnewdevice?XTRACE_COLOR_PURPLE:XTRACE_COLOR_BLUE), NL("MAC %s RSSI: %d"), LEMACdevicestring.Get(), rssi);
-              //XTRACE_PRINTDATABLOCKCOLOR((isnewdevice?XTRACE_COLOR_PURPLE:XTRACE_COLOR_BLUE), (*device->GetAdvertisingData()));
-
-              device->GetLastScanTimer()->Reset();
-              device->SetIsReadLastScan(false);
-
-              if(isnewdevice) LEremotedevices->GetDevices()->Add(device);             
-            }           
-         }
-
-      if(LEremotedevices->GetSearchMode() & DIOSTREAMBLUETOOTHLEREMOTEENUMDEVICES_SEARCHMODE_EVENT)
-        {
-          DIOSTREAMDEVICEBLUETOOTHLE* device_event = GEN_NEW DIOSTREAMDEVICEBLUETOOTHLE();
-          if(device_event)
-            {
-
-              // XTRACE_PRINTCOLOR(XTRACE_COLOR_BLUE, NL("MAC %s RSSI: %d  [%d]"), LEMACdevicestring.Get(), rssi, LEremotedevices->devicesevent.GetSize());
-
-              device_event->GetMAC()->Set(LEMACdevicestring);
-              device_event->SetRSSI(rssi);              
-              device_event->GetAdvertisingData()->Add(LEadvertisinginfo->data, + LEadvertisinginfo->length);
-
-              if(LEremotedevices->xmutexdevicesevent)  
-                {                           
-                  LEremotedevices->xmutexdevicesevent->Lock();
-                  LEremotedevices->devicesevent.Add(device_event);                                    
-                  LEremotedevices->xmutexdevicesevent->UnLock();                                      
-                }             
-            }                     
-        }        
-    }
+  LEremotedevices->RefreshDevices();
+  GEN_XSLEEP.MilliSeconds(250);
 }
 
 
 /**-------------------------------------------------------------------------------------------------------------------
-* 
+*
 * @fn         void DIOLINUXSTREAMBLUETOOTHLEREMOTEENUMDEVICES::ThreadEnumDevicesEvent(void* param)
 * @brief      Thread enum devices event
 * @ingroup    PLATFORM_LINUX
-* 
-* @param[in]  param : Param pointer to use.
-* 
+*
+* @param[in]  param : param pointer to use.
+*
+* @return     Does not return a value.
+*
 * --------------------------------------------------------------------------------------------------------------------*/
 void DIOLINUXSTREAMBLUETOOTHLEREMOTEENUMDEVICES::ThreadEnumDevicesEvent(void* param)
 {
   DIOLINUXSTREAMBLUETOOTHLEREMOTEENUMDEVICES* LEremotedevices = (DIOLINUXSTREAMBLUETOOTHLEREMOTEENUMDEVICES*)param;
   if(!LEremotedevices) return;
-
   if(!LEremotedevices->xmutexdevicesevent) return;
 
   DIOSTREAMDEVICEBLUETOOTHLE* device_event = NULL;
 
   LEremotedevices->xmutexdevicesevent->Lock();
-  device_event = (DIOSTREAMDEVICEBLUETOOTHLE*)LEremotedevices->devicesevent.Get(0);  
+  device_event = (DIOSTREAMDEVICEBLUETOOTHLE*)LEremotedevices->devicesevent.Get(0);
   LEremotedevices->xmutexdevicesevent->UnLock();
 
   if(device_event)
     {
-      DIOSTREAMBLUETOOTHLEREMOTEENUMDEVICES_XEVENT xevent(LEremotedevices, DIOSTREAMBLUETOOTH_XEVENT_TYPE_ENUMREMOTEBLUETOOTHLE_DEVICEFOUND);
+      DIOSTREAMBLUETOOTHLEREMOTEENUMDEVICES_XEVENT xevent(LEremotedevices, XEVENT_TYPE_BLUETOOTH, DIOSTREAMBLUETOOTH_XEVENT_TYPE_ENUMREMOTEBLUETOOTHLE_DEVICEFOUND);
       xevent.SetDeviceSearch(device_event);
 
-      LEremotedevices->PostEvent(&xevent);  
+      LEremotedevices->PostEvent(&xevent);
 
-      LEremotedevices->xmutexdevicesevent->Lock();       
-      LEremotedevices->devicesevent.Delete(device_event);  
-
-      // if(LEremotedevices->devicesevent.GetSize() > 100)
-      // {
-      // LEremotedevices->devicesevent.DeleteContents();
-      // LEremotedevices->devicesevent.DeleteAll();
-      // }
-
+      LEremotedevices->xmutexdevicesevent->Lock();
+      LEremotedevices->devicesevent.Delete(device_event);
       LEremotedevices->xmutexdevicesevent->UnLock();
-    }
 
-  GEN_DELETE device_event;
+      GEN_DELETE device_event;
+    }
+   else
+    {
+      GEN_XSLEEP.MilliSeconds(50);
+    }
 }
 
 
 /**-------------------------------------------------------------------------------------------------------------------
-* 
+*
 * @fn         void DIOLINUXSTREAMBLUETOOTHLEREMOTEENUMDEVICES::Clean()
-* @brief      Clean the attributes of the class: Default initialize
-* @note       INTERNAL
+* @brief      Clean
 * @ingroup    PLATFORM_LINUX
-* 
+*
+* @return     Does not return a value.
+*
 * --------------------------------------------------------------------------------------------------------------------*/
 void DIOLINUXSTREAMBLUETOOTHLEREMOTEENUMDEVICES::Clean()
-{ 
+{
+  dbusbluez                   = NULL;
   threadenumdevices       = NULL;
   threadenumdevicesevent  = NULL;
-
-  hcisocket               = -1;
-  hcideviceID             =  0;
-
-  xmutexdevicesevent      = NULL;  
-
+  xmutexdevicesevent      = NULL;
 }
 
 
 #endif
-

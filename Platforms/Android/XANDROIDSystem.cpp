@@ -35,6 +35,11 @@
 
 #include "XANDROIDSystem.h"
 
+#ifdef DIO_ACTIVE
+#include "ANDROIDJNI.h"
+#include "DIOANDROIDStreamWifiJNI.h"
+#endif
+
 
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
@@ -107,5 +112,64 @@ XSYSTEM_PLATFORM XANDROIDSYSTEM::GetPlatform(XSTRING* namestring)
   if(namestring)  namestring->Set(NL("Android"));
 
   return XSYSTEM_PLATFORM_ANDROID;  
+}
+
+
+
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @fn         int XANDROIDSYSTEM::GetWifiRSSILevel()
+* @brief      Get wifi RSSI level
+* @ingroup    PLATFORM_ANDROID
+* 
+* @return     int : Requested value.
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
+int XANDROIDSYSTEM::GetWifiRSSILevel()
+{
+  int   rssi        = 0;
+  int   indexstatus = -1;
+  bool  haverssi    = false;
+
+  #if defined(DIO_ACTIVE) && (defined(DIO_STREAMTWIFI_ACTIVE) || defined(DIO_WIFIMANAGERMODE_ACTIVE))
+  JNIEnv* env     = ANDROIDJNI::GetJNIEnv();
+  jobject manager = DIOANDROIDSTREAMWIFIJNI::GetWifiManager();
+
+  if(env && manager)
+    {
+      jclass    managerclass = env->GetObjectClass(manager);
+      jmethodID getinfo      = managerclass ? env->GetMethodID(managerclass, "getConnectionInfo", "()Landroid/net/wifi/WifiInfo;") : NULL;
+      jobject   info         = getinfo ? env->CallObjectMethod(manager, getinfo) : NULL;
+
+      if(!DIOANDROIDSTREAMWIFIJNI::ExceptionPending() && info)
+        {
+          jclass    infoclass = env->GetObjectClass(info);
+          jmethodID getrssi   = infoclass ? env->GetMethodID(infoclass, "getRssi", "()I") : NULL;
+          jmethodID getnetid  = infoclass ? env->GetMethodID(infoclass, "getNetworkId", "()I") : NULL;
+          int       netid     = getnetid ? env->CallIntMethod(info, getnetid) : -1;
+
+          if(getrssi && (netid != -1))
+            {
+              rssi     = env->CallIntMethod(info, getrssi);
+              haverssi = true;
+            }
+
+          if(infoclass) env->DeleteLocalRef(infoclass);
+          env->DeleteLocalRef(info);
+        }
+
+      if(managerclass) env->DeleteLocalRef(managerclass);
+      DIOANDROIDSTREAMWIFIJNI::Release(manager);
+    }
+  #endif
+
+  if(!haverssi) return -1;
+
+  indexstatus = 4;
+  if(rssi < -67) indexstatus = 3;
+  if(rssi < -70) indexstatus = 2;
+  if(rssi < -80) indexstatus = 1;
+
+  return indexstatus;
 }
 

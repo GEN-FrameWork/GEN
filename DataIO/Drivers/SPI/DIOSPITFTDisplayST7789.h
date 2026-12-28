@@ -47,8 +47,19 @@
 #define DIOSPITFTDISPLAYST7789_TFTWIDTH                  240
 #define DIOSPITFTDISPLAYST7789_TFTHEIGHT                 240
 
+#define DIOSPITFTDISPLAYST7789_TFTWIDTH_240x320          240
+#define DIOSPITFTDISPLAYST7789_TFTHEIGHT_240x320         320
+
 #define DIOSPITFTDISPLAYST7789_240x240_XSTART            0
 #define DIOSPITFTDISPLAYST7789_240x240_YSTART            0
+
+#define DIOSPITFTDISPLAYST7789_240x320_XSTART            0
+#define DIOSPITFTDISPLAYST7789_240x320_YSTART            0
+
+#define DIOSPITFTDISPLAYST7789_ROTATION_0                DIODISPLAYDEVICE_ROTATION_0
+#define DIOSPITFTDISPLAYST7789_ROTATION_90               DIODISPLAYDEVICE_ROTATION_90
+#define DIOSPITFTDISPLAYST7789_ROTATION_180              DIODISPLAYDEVICE_ROTATION_180
+#define DIOSPITFTDISPLAYST7789_ROTATION_270              DIODISPLAYDEVICE_ROTATION_270
 
 #define DIOSPITFTDISPLAYST7789_CMD_ST7789_NOP            0x00
 #define DIOSPITFTDISPLAYST7789_CMD_ST7789_SWRESET        0x01
@@ -111,6 +122,9 @@ class DIOSPITFTDISPLAYST7789 : public DIODISPLAYDEVICE, public DIODEVICESPI
 
     bool                    SetActiveBlackLight             (bool active);
 
+    bool                    SetRotation                     (int rotate);
+    int                     GetRotation                     ();
+
   private:
 
     void                    Clean                           ();
@@ -132,6 +146,8 @@ class DIOSPITFTDISPLAYST7789 : public DIODISPLAYDEVICE, public DIODEVICESPI
     XBYTE                   _ystart;
 
     XBYTE                   rotation;
+    XDWORD                  nativewidth;
+    XDWORD                  nativeheight;
 };
 
 

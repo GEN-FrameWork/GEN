@@ -58,6 +58,9 @@ class DIOSTREAMUSBCONFIG : public DIOSTREAMCONFIG
 
     XSTRING*                      GetResource                       ();
 
+    bool                          IsRawMode                         ();
+    void                          SetRawMode                        (bool israwmode);
+
     bool                          GetToString                       (XSTRING* string);
     bool                          GetToString                       (XSTRING& string);
 
@@ -73,6 +76,7 @@ class DIOSTREAMUSBCONFIG : public DIOSTREAMCONFIG
     XDWORD                        productID;
     DIOSTREAMDEVICEUSBCLASS       classdev;
     XSTRING                       resource;
+    bool                          israwmode;
 
   private:
 

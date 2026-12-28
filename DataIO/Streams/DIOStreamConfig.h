@@ -45,6 +45,7 @@ enum DIOSTREAMTYPE
   DIOSTREAMTYPE_UDP                       ,
   DIOSTREAMTYPE_TCPIP                     ,
   DIOSTREAMTYPE_BLUETOOTH                 ,
+  DIOSTREAMTYPE_BLUETOOTHLE               ,
   DIOSTREAMTYPE_SPI                       ,
   DIOSTREAMTYPE_I2C                       ,
 };

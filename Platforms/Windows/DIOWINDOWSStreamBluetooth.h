@@ -91,6 +91,7 @@ class DIOWINDOWSSTREAMBLUETOOTH : public DIOSTREAMBLUETOOTH , public XFSMACHINE
   protected:
 
     bool                      SDP_RegisterService                 (bool reg, char* service_name, char* service_dsc, char* service_prov, void* addr);
+    int                       ResolveRemoteChannel                ();
 
   private:
 

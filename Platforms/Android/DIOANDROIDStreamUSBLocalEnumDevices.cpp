@@ -153,7 +153,7 @@ bool DIOANDROIDSTREAMUSBLOCALENUMDEVICES::Search()
 
           if(!resource.IsEmpty())
             {
-              if(resource.Find(NL("/dev/bus/"), true) == XSTRING_NOTFOUND)
+              if((resource.Find(NL("/dev/bus/"), true) == XSTRING_NOTFOUND) || (resource.Find(NL("/dev/bus/usb/"), true) != XSTRING_NOTFOUND))
                 {
                   int       port;
                   int       empty[2];

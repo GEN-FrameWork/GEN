@@ -28,39 +28,23 @@
 
 #pragma once
 
-
 #if defined(DIO_ACTIVE) && defined(DIO_STREAMBLUETOOTHLE_ACTIVE)
-
 
 /*---- INCLUDES ------------------------------------------------------------------------------------------------------*/
 
-#include <errno.h>
-#include <signal.h>
-#include <stdio.h>
-#include <stdlib.h>
-#include <time.h>
-#include <sys/ioctl.h>
-#include <sys/prctl.h>
-#include <unistd.h>
-
-#include <bluetooth/bluetooth.h>
-#include <bluetooth/hci.h>
-#include <bluetooth/hci_lib.h>
-
 #include "XThreadCollected.h"
+#include "XObserver.h"
 
 #include "DIOStreamBluetoothLERemoteEnumDevices.h"
 
 /*---- DEFINES & ENUMS  ----------------------------------------------------------------------------------------------*/
 
-#define DIOLINUXSTREAMBLUETOOTHLEREMOTEENUMDEVICES_MAXLIST  1024
-
 /*---- CLASS ---------------------------------------------------------------------------------------------------------*/
 
 class XMUTEX;
-class DIOSTREAMDEVICEBLUETOOTH;
+class DIOLINUXDBUSBLUEZ;
 
-class DIOLINUXSTREAMBLUETOOTHLEREMOTEENUMDEVICES :  public DIOSTREAMBLUETOOTHLEREMOTEENUMDEVICES
+class DIOLINUXSTREAMBLUETOOTHLEREMOTEENUMDEVICES :  public DIOSTREAMBLUETOOTHLEREMOTEENUMDEVICES, public XOBSERVER
 {
   public:
                                     DIOLINUXSTREAMBLUETOOTHLEREMOTEENUMDEVICES      ();
@@ -70,29 +54,27 @@ class DIOLINUXSTREAMBLUETOOTHLEREMOTEENUMDEVICES :  public DIOSTREAMBLUETOOTHLER
     bool                            StopSearch                                      (bool waitend);
     bool                            IsSearching                                     ();
 
+    virtual void                    HandleEvent                                     (XEVENT* xevent);
+
   private:
 
     static void                     ThreadEnumDevices                               (void* thread);
     static void                     ThreadEnumDevicesEvent                          (void* thread);
 
+    bool                            RefreshDevices                                  ();
+    bool                            AddOrUpdateDevice                               (XCHAR* address, XCHAR* name, int rssi, XBUFFER* advertising);
+
     void                            Clean                                           ();
 
-    XTHREADCOLLECTED*               threadenumdevices;  
-    XTHREADCOLLECTED*               threadenumdevicesevent;  
+    DIOLINUXDBUSBLUEZ*              dbusbluez;
+    XTHREADCOLLECTED*               threadenumdevices;
+    XTHREADCOLLECTED*               threadenumdevicesevent;
 
-    int                             hcideviceID;
-    int                             hcisocket;
-    struct hci_dev_info             hcidevinfo;
-    struct hci_filter               old_hcifilter;
-    struct hci_filter               new_hcifilter;
-
-    XMUTEX*                         xmutexdevicesevent;                                    
-    XVECTOR<DIOSTREAMDEVICE*>       devicesevent;         
+    XMUTEX*                         xmutexdevicesevent;
+    XVECTOR<DIOSTREAMDEVICE*>       devicesevent;
 };
 
 
 /*---- INLINE FUNCTIONS + PROTOTYPES ---------------------------------------------------------------------------------*/
 
-
 #endif
-

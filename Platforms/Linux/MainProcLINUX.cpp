@@ -337,9 +337,19 @@ bool MAINPROCLINUX::Update()
 
   #endif
 
-  #ifndef GRP_ACTIVE
-  usleep(5000);
+  bool needsloopsleep = true;
+
+  #ifdef GRP_ACTIVE
+  if(GRPSCREEN::HasBlockingPresent())
+    {
+      needsloopsleep = false;
+    }
   #endif
+
+  if(needsloopsleep)
+    {
+      usleep(5000);
+    }
 
   return true;
 }

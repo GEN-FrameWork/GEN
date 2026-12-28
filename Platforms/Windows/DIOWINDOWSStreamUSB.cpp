@@ -38,11 +38,15 @@
 
 #include "DIOWINDOWSStreamUSB.h"
 
+#include <winusb.h>
+#include <setupapi.h>
+
 #include "XFactory.h"
 #include "XString.h"
 #include "XBuffer.h"
 
 #include "DIOStream_XEvent.h"
+#include "DIOStreamUSBConfig.h"
 
 
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
@@ -149,6 +153,53 @@ bool DIOWINDOWSSTREAMUSB::Open()
 
   if(!config)           return false;
 
+  if(IsRawMode())
+    {
+      USB_INTERFACE_DESCRIPTOR interfacedescriptor;
+      WINUSB_PIPE_INFORMATION  pipeinformation;
+      UCHAR                    pipeindex = 0;
+
+      handle = CreateFile(config->GetResource()->Get(), GENERIC_READ | GENERIC_WRITE, FILE_SHARE_READ | FILE_SHARE_WRITE, NULL, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL | FILE_FLAG_OVERLAPPED, NULL);
+      if(handle==INVALID_HANDLE_VALUE) return false;
+
+      if(!WinUsb_Initialize(handle, (PWINUSB_INTERFACE_HANDLE)&winusbhandle))
+        {
+          CloseHandle(handle);
+          handle = INVALID_HANDLE_VALUE;
+          return false;
+        }
+
+      if(WinUsb_QueryInterfaceSettings((WINUSB_INTERFACE_HANDLE)winusbhandle, 0, &interfacedescriptor))
+        {
+          pipeindex = 0;
+          while(WinUsb_QueryPipe((WINUSB_INTERFACE_HANDLE)winusbhandle, 0, pipeindex, &pipeinformation))
+            {
+              if(pipeinformation.PipeType == UsbdPipeTypeBulk)
+                {
+                  if(USB_ENDPOINT_DIRECTION_IN(pipeinformation.PipeId))
+                    {
+                      bulkinendpoint    = pipeinformation.PipeId;
+                      bulkmaxpacketsize = pipeinformation.MaximumPacketSize;
+                    }
+                   else
+                    {
+                      bulkoutendpoint = pipeinformation.PipeId;
+                    }
+                }
+
+              pipeindex++;
+            }
+        }
+
+      isinterfaceclaimed = true;
+      status             = DIOSTREAMSTATUS_CONNECTED;
+
+      ResetXBuffers();
+      ResetConnectionStatistics();
+
+      return true;
+    }
+
   XSTRING comport;
   XSTRING cfg;
 
@@ -183,6 +234,26 @@ bool DIOWINDOWSSTREAMUSB::Open()
 * --------------------------------------------------------------------------------------------------------------------*/
 bool DIOWINDOWSSTREAMUSB::Close()
 {
+  if(IsRawMode())
+    {
+      if(winusbhandle)
+        {
+          WinUsb_Free((WINUSB_INTERFACE_HANDLE)winusbhandle);
+          winusbhandle = NULL;
+        }
+
+      if(handle!=INVALID_HANDLE_VALUE)
+        {
+          CloseHandle(handle);
+          handle = INVALID_HANDLE_VALUE;
+        }
+
+      isinterfaceclaimed = false;
+      status             = DIOSTREAMSTATUS_DISCONNECTED;
+
+      return true;
+    }
+
   if(!threadconnection) return false;
 
   threadconnection->End();
@@ -401,6 +472,156 @@ XDWORD DIOWINDOWSSTREAMUSB::WriteBuffer(XBYTE* buffer, XDWORD size)
 
 /**-------------------------------------------------------------------------------------------------------------------
 * 
+* @fn         bool DIOWINDOWSSTREAMUSB::ClaimInterface(int interfaceindex)
+* @brief      Claim interface
+* @ingroup    PLATFORM_WINDOWS
+* 
+* @param[in]  interfaceindex : Interfaceindex value.
+* 
+* @return     bool : true if the operation is successful; otherwise false.
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
+bool DIOWINDOWSSTREAMUSB::ClaimInterface(int interfaceindex)
+{
+  if(!IsRawMode())     return false;
+  if(!winusbhandle)    return false;
+
+  isinterfaceclaimed = true;
+
+  return true;
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @fn         bool DIOWINDOWSSTREAMUSB::ReleaseInterface(int interfaceindex)
+* @brief      Release interface
+* @ingroup    PLATFORM_WINDOWS
+* 
+* @param[in]  interfaceindex : Interfaceindex value.
+* 
+* @return     bool : true if the operation is successful; otherwise false.
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
+bool DIOWINDOWSSTREAMUSB::ReleaseInterface(int interfaceindex)
+{
+  if(!IsRawMode()) return false;
+
+  isinterfaceclaimed = false;
+
+  return true;
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @fn         int DIOWINDOWSSTREAMUSB::ControlTransfer(XBYTE requesttype, XBYTE request, XWORD value, XWORD index, XBYTE* buffer, XWORD size, int timeout)
+* @brief      Control transfer
+* @ingroup    PLATFORM_WINDOWS
+* 
+* @param[in]  requesttype : Requesttype value.
+* @param[in]  request : Request value.
+* @param[in]  value : Value value.
+* @param[in]  index : Index value.
+* @param[in]  buffer : Buffer to use.
+* @param[in]  size : Size value.
+* @param[in]  timeout : Timeout value.
+* 
+* @return     int : Requested value.
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
+int DIOWINDOWSSTREAMUSB::ControlTransfer(XBYTE requesttype, XBYTE request, XWORD value, XWORD index, XBYTE* buffer, XWORD size, int timeout)
+{
+  WINUSB_SETUP_PACKET setup;
+  ULONG               transferred = 0;
+
+  if(!IsRawMode())  return -1;
+  if(!winusbhandle) return -1;
+
+  setup.RequestType = requesttype;
+  setup.Request     = request;
+  setup.Value       = value;
+  setup.Index       = index;
+  setup.Length      = size;
+
+  if(!WinUsb_ControlTransfer((WINUSB_INTERFACE_HANDLE)winusbhandle, setup, buffer, size, &transferred, NULL)) return -1;
+
+  return (int)transferred;
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @fn         int DIOWINDOWSSTREAMUSB::BulkWrite(XBYTE endpoint, XBYTE* buffer, XDWORD size, int timeout)
+* @brief      Bulk write
+* @ingroup    PLATFORM_WINDOWS
+* 
+* @param[in]  endpoint : Endpoint value.
+* @param[in]  buffer : Buffer to use.
+* @param[in]  size : Size value.
+* @param[in]  timeout : Timeout value.
+* 
+* @return     int : Requested value.
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
+int DIOWINDOWSSTREAMUSB::BulkWrite(XBYTE endpoint, XBYTE* buffer, XDWORD size, int timeout)
+{
+  ULONG transferred = 0;
+  UCHAR pipeid      = endpoint;
+
+  if(!IsRawMode())  return -1;
+  if(!winusbhandle) return -1;
+  if(!buffer)       return -1;
+
+  if(!pipeid) pipeid = bulkoutendpoint;
+
+  WinUsb_SetPipePolicy((WINUSB_INTERFACE_HANDLE)winusbhandle, pipeid, PIPE_TRANSFER_TIMEOUT, sizeof(ULONG), &timeout);
+
+  if(!WinUsb_WritePipe((WINUSB_INTERFACE_HANDLE)winusbhandle, pipeid, buffer, size, &transferred, NULL)) return -1;
+
+  return (int)transferred;
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @fn         int DIOWINDOWSSTREAMUSB::BulkRead(XBYTE endpoint, XBYTE* buffer, XDWORD size, int timeout)
+* @brief      Bulk read
+* @ingroup    PLATFORM_WINDOWS
+* 
+* @param[in]  endpoint : Endpoint value.
+* @param[in]  buffer : Buffer to use.
+* @param[in]  size : Size value.
+* @param[in]  timeout : Timeout value.
+* 
+* @return     int : Requested value.
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
+int DIOWINDOWSSTREAMUSB::BulkRead(XBYTE endpoint, XBYTE* buffer, XDWORD size, int timeout)
+{
+  ULONG transferred = 0;
+  UCHAR pipeid      = endpoint;
+
+  if(!IsRawMode())  return -1;
+  if(!winusbhandle) return -1;
+  if(!buffer)       return -1;
+
+  if(!pipeid) pipeid = bulkinendpoint;
+
+  WinUsb_SetPipePolicy((WINUSB_INTERFACE_HANDLE)winusbhandle, pipeid, PIPE_TRANSFER_TIMEOUT, sizeof(ULONG), &timeout);
+
+  if(!WinUsb_ReadPipe((WINUSB_INTERFACE_HANDLE)winusbhandle, pipeid, buffer, size, &transferred, NULL))
+    {
+      if(GetLastError() == ERROR_SEM_TIMEOUT) return 0;
+      return -1;
+    }
+
+  return (int)transferred;
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
+* 
 * @fn         void DIOWINDOWSSTREAMUSB::Clean()
 * @brief      Clean the attributes of the class: Default initialize
 * @note       INTERNAL
@@ -412,6 +633,7 @@ void DIOWINDOWSSTREAMUSB::Clean()
   threadconnection = NULL;
 
   handle           = INVALID_HANDLE_VALUE;
+  winusbhandle     = NULL;
   hevent           = NULL;
 
   memset(&ovi, 0, sizeof(ovi));

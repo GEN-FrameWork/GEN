@@ -35,6 +35,7 @@
 
 #include "DIOLINUXDBus_XEvent.h"
 
+#include "DIOLINUXDBus.h"
 #include "XString.h"
 #include "XPath.h"
 #include "XEvent.h"
@@ -128,6 +129,36 @@ DIOLINUXDBUS_MESSAGE* DIOLINUXDBUS_XEVENT::GetMessage()
 
 
 /**-------------------------------------------------------------------------------------------------------------------
+*
+* @fn         XSTRING* DIOLINUXDBUS_XEVENT::GetPath()
+* @brief      Get path
+* @ingroup    PLATFORM_LINUX
+*
+* @return     XSTRING* : Pointer to the requested object; NULL if it is not available.
+*
+* --------------------------------------------------------------------------------------------------------------------*/
+XSTRING* DIOLINUXDBUS_XEVENT::GetPath()
+{
+  return &path;
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
+*
+* @fn         XSTRING* DIOLINUXDBUS_XEVENT::GetIFace()
+* @brief      Get interface
+* @ingroup    PLATFORM_LINUX
+*
+* @return     XSTRING* : Pointer to the requested object; NULL if it is not available.
+*
+* --------------------------------------------------------------------------------------------------------------------*/
+XSTRING* DIOLINUXDBUS_XEVENT::GetIFace()
+{
+  return &iface;
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         void DIOLINUXDBUS_XEVENT::SetMessage(DIOLINUXDBUS_MESSAGE* message)
 * @brief      Set message
@@ -139,6 +170,12 @@ DIOLINUXDBUS_MESSAGE* DIOLINUXDBUS_XEVENT::GetMessage()
 void DIOLINUXDBUS_XEVENT::SetMessage(DIOLINUXDBUS_MESSAGE* message)
 {
   this->message = message;
+
+  if(message)
+    {
+      if(message->GetPath())  path  = (*message->GetPath());
+      if(message->GetIFace()) iface = (*message->GetIFace());
+    }
 }
 
 
@@ -154,5 +191,7 @@ void DIOLINUXDBUS_XEVENT::Clean()
 {  
   signal  = NULL;
   message = NULL;
+  path.Empty();
+  iface.Empty();
 }
 

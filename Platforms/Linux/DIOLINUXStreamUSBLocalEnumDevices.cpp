@@ -131,9 +131,23 @@ bool DIOLINUXSTREAMUSBLOCALENUMDEVICES::Search()
       udevsearchdevice  = udev_device_new_from_syspath(udev, path);
 
       udevdeviceinterface =  udev_device_get_parent_with_subsystem_devtype(udevsearchdevice, "usb", "usb_interface");
-      if(udevdeviceinterface) classstr  = udev_device_get_sysattr_value(udevdeviceinterface, "bInterfaceClass");
 
-      udevdevice = udev_device_get_parent_with_subsystem_devtype(udevsearchdevice, "usb", "usb_device");
+      if(udevsearchdevice)
+        {
+          XSTRING searchdevtype = udev_device_get_devtype(udevsearchdevice);
+
+          if(!searchdevtype.Compare(NL("usb_device"), true))
+            {
+              udevdevice = udevsearchdevice;
+              if(!udevdeviceinterface) classstr = udev_device_get_sysattr_value(udevdevice, "bDeviceClass");
+            }
+           else
+            {
+              udevdevice = udev_device_get_parent_with_subsystem_devtype(udevsearchdevice, "usb", "usb_device");
+              if(udevdeviceinterface) classstr = udev_device_get_sysattr_value(udevdeviceinterface, "bInterfaceClass");
+            }
+        }
+
       if(udevdevice)
         {
           XSTRING   devicepath;
@@ -157,7 +171,7 @@ bool DIOLINUXSTREAMUSBLOCALENUMDEVICES::Search()
 
           if(!resource.IsEmpty())
             {
-              if(resource.Find(NL("/dev/bus/"), true) == XSTRING_NOTFOUND)
+              if((resource.Find(NL("/dev/bus/"), true) == XSTRING_NOTFOUND) || (resource.Find(NL("/dev/bus/usb/"), true) != XSTRING_NOTFOUND))
                 {
                   int       port;
                   int       empty[2];
@@ -193,10 +207,10 @@ bool DIOLINUXSTREAMUSBLOCALENUMDEVICES::Search()
                       device->SetVendorID(vendorID);
                       device->SetProductID(productID);
 
-                      XBYTE classbyte;
-                      classstr.UnFormat(NL("%02X"), &classbyte);
+                      int USBClass = 0;
+                      classstr.UnFormat(NL("%02X"), &USBClass);
 
-                      device->SetClass((DIOSTREAMDEVICEUSBCLASS)classbyte);
+                      device->SetClass((DIOSTREAMDEVICEUSBCLASS)USBClass);
                       device->GetSerialString()->Set(udev_device_get_sysattr_value(udevdevice, "serial"));
 
                       // device->DebugPrintInfo();
@@ -256,17 +270,17 @@ bool DIOLINUXSTREAMUSBLOCALENUMDEVICES::IsDeviceAvailable(XCHAR* resource)
 bool DIOLINUXSTREAMUSBLOCALENUMDEVICES::GetDescriptor(struct udev_device* udevdevice, DIOSTREAMDEVICEUSB_DESCRIPTOR* descriptor)
 {
    XSTRING  string;
-   XWORD    dataword = 0;
-   XBYTE    databyte = 0;
+   int      dataword = 0;
+   int      databyte = 0;
 
  //string = udev_device_get_sysattr_value(udevdevice, "bcdusb");              string.UnFormat(NL("%04X"), &dataword);   descriptor->SetBCDUSB(dataword);
-   string = udev_device_get_sysattr_value(udevdevice, "bDeviceClass");        string.UnFormat(NL("%02X"), &databyte);   descriptor->SetDeviceClass(databyte);
-   string = udev_device_get_sysattr_value(udevdevice, "bDeviceSubClass");     string.UnFormat(NL("%02X"), &databyte);   descriptor->SetDeviceSubClass(databyte);
-   string = udev_device_get_sysattr_value(udevdevice, "bDeviceProtocol");     string.UnFormat(NL("%02X"), &databyte);   descriptor->SetDeviceProtocol(databyte);
-   string = udev_device_get_sysattr_value(udevdevice, "bMaxPacketSize0");     string.UnFormat(NL("%d"), &databyte);   descriptor->SetMaxPacketSize(databyte);
-   string = udev_device_get_sysattr_value(udevdevice, "idVendor");            string.UnFormat(NL("%04X"), &dataword);   descriptor->SetIDVendor(dataword);
-   string = udev_device_get_sysattr_value(udevdevice, "idProduct");           string.UnFormat(NL("%04X"), &dataword);   descriptor->SetIDProduct(dataword);
-   string = udev_device_get_sysattr_value(udevdevice, "bcdDevice");           string.UnFormat(NL("%04X"), &dataword);   descriptor->SetBCDDevice(dataword);
+   string = udev_device_get_sysattr_value(udevdevice, "bDeviceClass");        string.UnFormat(NL("%02X"), &databyte);   descriptor->SetDeviceClass((XBYTE)databyte);
+   string = udev_device_get_sysattr_value(udevdevice, "bDeviceSubClass");     string.UnFormat(NL("%02X"), &databyte);   descriptor->SetDeviceSubClass((XBYTE)databyte);
+   string = udev_device_get_sysattr_value(udevdevice, "bDeviceProtocol");     string.UnFormat(NL("%02X"), &databyte);   descriptor->SetDeviceProtocol((XBYTE)databyte);
+   string = udev_device_get_sysattr_value(udevdevice, "bMaxPacketSize0");     string.UnFormat(NL("%d"), &databyte);   descriptor->SetMaxPacketSize((XBYTE)databyte);
+   string = udev_device_get_sysattr_value(udevdevice, "idVendor");            string.UnFormat(NL("%04X"), &dataword);   descriptor->SetIDVendor((XWORD)dataword);
+   string = udev_device_get_sysattr_value(udevdevice, "idProduct");           string.UnFormat(NL("%04X"), &dataword);   descriptor->SetIDProduct((XWORD)dataword);
+   string = udev_device_get_sysattr_value(udevdevice, "bcdDevice");           string.UnFormat(NL("%04X"), &dataword);   descriptor->SetBCDDevice((XWORD)dataword);
    string = udev_device_get_sysattr_value(udevdevice, "manufacturer");        //string.UnFormat(NL("%d")  , &databyte);   descriptor->SetManufacturer(databyte);
 
    //XTRACE_PRINTCOLOR(XTRACE_COLOR_RED, NL("USB manufactured  [%s]"), string.Get());
@@ -279,7 +293,7 @@ bool DIOLINUXSTREAMUSBLOCALENUMDEVICES::GetDescriptor(struct udev_device* udevde
 
    //XTRACE_PRINTCOLOR(XTRACE_COLOR_RED, NL("USB serial [%s]"), string.Get());
 
-   string = udev_device_get_sysattr_value(udevdevice, "bNumConfigurations");  string.UnFormat(NL("%02X"), &databyte);   descriptor->SetNumConfigurations(databyte);
+   string = udev_device_get_sysattr_value(udevdevice, "bNumConfigurations");  string.UnFormat(NL("%02X"), &databyte);   descriptor->SetNumConfigurations((XBYTE)databyte);
 
    return true;
 }

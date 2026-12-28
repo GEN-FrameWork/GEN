@@ -275,7 +275,7 @@ bool DIOWIFIMANAGERMODE::CheckNetInterface(XSTRING* IP)
 * --------------------------------------------------------------------------------------------------------------------*/
 bool DIOWIFIMANAGERMODE::SetMode_AP(XCHAR* SSID, XCHAR* password, bool serialize)
 {
-  return true;
+  return false;
 }
 
 

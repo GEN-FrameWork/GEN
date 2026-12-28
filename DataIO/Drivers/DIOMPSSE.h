@@ -31,6 +31,7 @@
 /*---- INCLUDES ------------------------------------------------------------------------------------------------------*/
 
 #include "XString.h"
+#include "XBuffer.h"
 
 
 /*---- DEFINES & ENUMS  ----------------------------------------------------------------------------------------------*/
@@ -47,6 +48,14 @@ enum DIOMPSSE_CHIP_TYPE
   DIOMPSSE_CHIP_TYPE_232H     =   6 ,
 
   DIOMPSSE_CHIP_TYPE_UNKNOWN  =  -1
+};
+
+
+enum DIOMPSSE_PROTOCOL
+{
+  DIOMPSSE_PROTOCOL_NONE      =   0 ,
+  DIOMPSSE_PROTOCOL_I2C           ,
+  DIOMPSSE_PROTOCOL_SPI
 };
 
 
@@ -70,17 +79,32 @@ enum DIOMPSSE_CHIP_TYPE
 #define DIOMPSSE_SIO_SET_LATENCY_TIMER_REQUEST    0x09
 #define DIOMPSSE_SIO_GET_LATENCY_TIMER_REQUEST    0x0A
 #define DIOMPSSE_SIO_SET_BITMODE_REQUEST          0x0B
+#define DIOMPSSE_SPI_MAXTRANSFER                  512
 #define DIOMPSSE_SIO_READ_PINS_REQUEST            0x0C
 #define DIOMPSSE_SIO_READ_EEPROM_REQUEST          0x90
 #define DIOMPSSE_SIO_WRITE_EEPROM_REQUEST         0x91
 #define DIOMPSSE_SIO_ERASE_EEPROM_REQUEST         0x92
+
+#define DIOMPSSE_SIO_RESET_SIO                    0
+#define DIOMPSSE_SIO_RESET_PURGE_RX               1
+#define DIOMPSSE_SIO_RESET_PURGE_TX               2
+
+#define DIOMPSSE_BITMODE_RESET                    0x00
+#define DIOMPSSE_BITMODE_MPSSE                    0x02
+
+#define DIOMPSSE_REQUESTTYPE_OUT                  0x40
+#define DIOMPSSE_REQUESTTYPE_IN                   0xC0
+
+#define DIOMPSSE_I2C_CLOCK_DEFAULT                100000
+#define DIOMPSSE_SPI_CLOCK_MAX                    30000000
 
 /*---- CLASS ---------------------------------------------------------------------------------------------------------*/
 
 class DIOSTREAMUSBLOCALENUMDEVICES;
 class DIOSTREAMUSBCONFIG;
 class DIOSTREAMDEVICEUSB;
-class DIOSTREAM;
+class DIOSTREAMUSB;
+class XMUTEX;
 
 class DIOMPSSE
 {
@@ -92,6 +116,7 @@ class DIOMPSSE
     XCHAR*                            GetChipTypeName       ();
 
     bool                              Open                  (int index = 0);
+    bool                              Open                  (XSTRING* localdevicename);
 
     bool                              IsOpen                ();
 
@@ -99,24 +124,68 @@ class DIOMPSSE
 
     bool                              Close                 ();
 
+    bool                              Acquire               (DIOMPSSE_PROTOCOL protocol, XSTRING* localdevicename);
+    bool                              Release               (DIOMPSSE_PROTOCOL protocol);
+
+    bool                              ConfigureI2C          (XDWORD clockhz);
+    bool                              I2CWrite              (int address, XBYTE* buffer, XDWORD size);
+    bool                              I2CRead               (int address, XBYTE* buffer, XDWORD size);
+
+    bool                              ConfigureSPI          (XBYTE mode, XDWORD clockhz, XBYTE nbitsword);
+    bool                              SPITransfer           (XBYTE* bufferread, XBYTE* bufferwrite, XDWORD size);
+    bool                              SetADBUSGPIO          (XBYTE pin, bool value);
+    bool                              SetADBUSGPIODirection (XBYTE pin, bool output);
+    bool                              GetADBUSGPIO          (XBYTE pin);
+
+    static bool                       IsCableName           (XSTRING* localdevicename);
+    static bool                       DestroySharedIfIdle   ();
+
   private:
 
     bool                              EnumDevices           ();
+    bool                              SelectDevice          (int index, XSTRING* localdevicename);
+    bool                              OpenUSBRaw            ();
+    bool                              InitMPSSE             ();
+    bool                              CheckSync             ();
 
-    bool                              SendCommand           (XBYTE command, XBUFFER& buffer);
-    bool                              ReadResponse          (XBUFFER& buffer, int timeout);
+    bool                              ControlOut            (XBYTE request, XWORD value, XWORD index);
+    bool                              WriteMPSSE            (XBYTE* buffer, XDWORD size);
+    bool                              ReadMPSSE             (XBYTE* buffer, XDWORD size, int timeout);
+    bool                              ReadRawPacket         (XBYTE* buffer, XDWORD size, int& nread, int timeout);
+    bool                              DrainInput            ();
+
+    bool                              SetClock              (XDWORD clockhz);
+    bool                              SetI2CClock           (XDWORD clockhz);
+    bool                              SetPins               (XBYTE value, XBYTE direction);
+    bool                              I2CStart              ();
+    bool                              I2CStop               ();
+    bool                              I2CWriteByte          (XBYTE data, bool& ack);
+    bool                              I2CReadByte           (XBYTE& data, bool ack);
+
+    XWORD                             ClockDivisor          (XDWORD clockhz);
+    XWORD                             I2CClockDivisor       (XDWORD clockhz);
 
     void                              Clean                 ();
 
     DIOMPSSE_CHIP_TYPE                chiptype;
     bool                              isopen;
+    DIOMPSSE_PROTOCOL                 protocol;
+    int                               acquirecount;
 
     DIOSTREAMUSBLOCALENUMDEVICES*     dioenumUSBdevices;
     DIOSTREAMUSBCONFIG*               diostreamUSBcfg;
     DIOSTREAMDEVICEUSB*               USBdevice;
-    DIOSTREAM*                        diostreambase;
+    DIOSTREAMUSB*                     diostreamusb;
+
+    XBYTE                             pinstater;
+    XBYTE                             pindir;
+    XBYTE                             spimode;
+    XBYTE                             gpiodir;
+    XBYTE                             gpiovalue;
+    XMUTEX*                           xmutex;
 };
+
+extern DIOMPSSE* GEN_DIOMPSSE_SHARED;
 
 
 /*---- INLINE FUNCTIONS + PROTOTYPES ---------------------------------------------------------------------------------*/
-

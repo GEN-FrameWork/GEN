@@ -125,6 +125,7 @@ class DIOLINUXSTREAMBLUETOOTH : public DIOSTREAMBLUETOOTH , public XFSMACHINE
   private:
 
     bool                      ManagementOfPIN                     (bool active, XSTRING &locMACstring, XSTRING &remMACstring, XSTRING& PIN);
+    int                       ResolveRemoteChannel                ();
 
     static void               ThreadRunFunction                   (void* param);
 

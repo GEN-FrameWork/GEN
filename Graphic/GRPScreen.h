@@ -136,6 +136,9 @@ class GRPSCREEN : public GRPPROPERTIES, public XSUBJECT
     bool                                  IsValid                       ();
     bool                                  IsActive                      ();
 
+    virtual bool                          IsPresentBlocking             ();
+    static bool                           HasBlockingPresent            ();
+
     bool                                  Style_Is                      (XDWORD style);              
     void                                  Style_Add                     (XDWORD style);         
     void                                  Style_Remove                  (XDWORD style); 

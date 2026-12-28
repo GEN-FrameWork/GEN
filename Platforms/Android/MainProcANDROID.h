@@ -36,7 +36,9 @@
 
 #include "XANDROIDTrace.h"
 
+#ifdef GRP_ACTIVE
 #include "GRPANDROIDScreen.h"
+#endif
 
 #include "ANDROIDNativeActivity.h"
 
@@ -124,7 +126,9 @@ class MAINPROCANDROID :  public ANDROIDNATIVEACTIVITY_HANDLER, public ANDROIDNAT
     bool                            AssetsDir_DeleteAll                 ();
 
     #ifdef INP_ACTIVE
+    #ifdef GRP_ACTIVE
     bool                            CreateInputDevices                  (INPMANAGER* inpmanager, GRPANDROIDSCREEN* screen);
+    #endif
     bool                            DeleteInputDevices                  ();
     #endif  
 

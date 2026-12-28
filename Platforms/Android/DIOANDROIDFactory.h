@@ -75,6 +75,11 @@ class DIOANDROIDFACTORY : public DIOFACTORY
     virtual DIOMICENUMDEVICES*      CreateMicEnumDevices            ();
     virtual DIOMIC*                 CreateMic                       (DIOMICCONFIG* config);
     #endif
+
+    #ifdef DIO_WIFIMANAGERMODE_ACTIVE
+    DIOWIFIMANAGERMODE*             CreateWifiManagerMode           ();
+    virtual bool                    DeleteWifiManagerMode           (DIOWIFIMANAGERMODE* wifimanagermode);
+    #endif
 };
 
 

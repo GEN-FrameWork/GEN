@@ -70,6 +70,9 @@ DIOSPITFTDISPLAYST7789::DIOSPITFTDISPLAYST7789(XDWORD width, XDWORD height)
   this->width   = width;
   this->height  = height;
 
+  nativewidth   = width;
+  nativeheight  = height;
+
   sizebuffer    = (width * height)* sizeof(XWORD);
 }
 
@@ -163,7 +166,7 @@ bool DIOSPITFTDISPLAYST7789::Clear(XWORD color)
 {
   int size = GetSizeBuffer();
 
-  if(!TFT_SetWindow(0, 0, width, height)) return false;
+  if(!TFT_SetWindow(0, 0, width - 1, height - 1)) return false;
 
   SendCommand(DIOSPITFTDISPLAYST7789_CMD_ST7789_RAMWR);  // write to RAM
 
@@ -200,7 +203,7 @@ bool DIOSPITFTDISPLAYST7789::Update(XBYTE* buffer)
 {
   if(!IsInitialized()) return false;
 
-  if(!TFT_SetWindow(0, 0, width, height)) return false;
+  if(!TFT_SetWindow(0, 0, width - 1, height - 1)) return false;
 
   SendCommand(DIOSPITFTDISPLAYST7789_CMD_ST7789_RAMWR);  // write to RAM
 
@@ -228,7 +231,9 @@ bool DIOSPITFTDISPLAYST7789::PutPixel(XWORD x, XWORD y, XWORD color)
 {
   if(!IsInitialized()) return false;
 
-  if(!TFT_SetWindow(x, y, x+1, y+1)) return false;
+  if((x >= width) || (y >= height)) return false;
+
+  if(!TFT_SetWindow(x, y, x, y)) return false;
 
   SendCommand(DIOSPITFTDISPLAYST7789_CMD_ST7789_RAMWR);  // write to RAM
 
@@ -276,6 +281,52 @@ bool DIOSPITFTDISPLAYST7789::SetActiveBlackLight(bool active)
 
 /**-------------------------------------------------------------------------------------------------------------------
 * 
+* @fn         bool DIOSPITFTDISPLAYST7789::SetRotation(int rotate)
+* @brief      Set rotation
+* @ingroup    DATAIO
+* 
+* @param[in]  rotate : Rotate value. 0, 90, 180 or 270.
+* 
+* @return     bool : true if the operation is successful; otherwise false.
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
+bool DIOSPITFTDISPLAYST7789::SetRotation(int rotate)
+{
+  if(!IsInitialized()) return false;
+
+  switch(rotate)
+    {
+      case DIOSPITFTDISPLAYST7789_ROTATION_0   :
+      case DIOSPITFTDISPLAYST7789_ROTATION_90  :
+      case DIOSPITFTDISPLAYST7789_ROTATION_180 :
+      case DIOSPITFTDISPLAYST7789_ROTATION_270 : break;
+
+      default                                  : return false;
+    }
+
+  TFT_SetRotation((XBYTE)(rotate / 90));
+
+  return true;
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @fn         int DIOSPITFTDISPLAYST7789::GetRotation()
+* @brief      Get rotation
+* @ingroup    DATAIO
+* 
+* @return     int : Requested value.
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
+int DIOSPITFTDISPLAYST7789::GetRotation()
+{
+  return (rotation * 90);
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
+* 
 * @fn         bool DIOSPITFTDISPLAYST7789::TFT_Init()
 * @brief      TFT init
 * @ingroup    DATAIO
@@ -285,10 +336,25 @@ bool DIOSPITFTDISPLAYST7789::SetActiveBlackLight(bool active)
 * --------------------------------------------------------------------------------------------------------------------*/
 bool DIOSPITFTDISPLAYST7789::TFT_Init()
 {
+  XWORD xend = 0;
+  XWORD yend = 0;
+
   _colstart  = 0;
   _rowstart  = 0;
   _xstart    = 0;
   _ystart    = 0;
+
+  if((nativewidth == DIOSPITFTDISPLAYST7789_TFTWIDTH) && (nativeheight == DIOSPITFTDISPLAYST7789_TFTHEIGHT))
+    {
+      _colstart = DIOSPITFTDISPLAYST7789_240x240_XSTART;
+      _rowstart = 80;
+    }
+
+  _xstart = _colstart;
+  _ystart = _rowstart;
+
+  xend = (XWORD)((width  - 1) + _colstart);
+  yend = (XWORD)((height - 1) + _rowstart);
 
   //TFT_Reset();
 
@@ -304,16 +370,16 @@ bool DIOSPITFTDISPLAYST7789::TFT_Init()
   if(!SendCommandParams(DIOSPITFTDISPLAYST7789_CMD_ST7789_MADCTL  , 1, 0x00)) return false;         // Memory access ctrl (directions) 0x00 Row addr/col addr, bottom to top refresh
 
   if(!SendCommandParams(DIOSPITFTDISPLAYST7789_CMD_ST7789_CASET   , 4                               // Column addr set
-                                                                  , 0x00                            // XSTART = 0
-                                                                  , DIOSPITFTDISPLAYST7789_240x240_XSTART
-                                                                  , (DIOSPITFTDISPLAYST7789_TFTWIDTH + DIOSPITFTDISPLAYST7789_240x240_XSTART) >> 8
-                                                                  , (DIOSPITFTDISPLAYST7789_TFTWIDTH + DIOSPITFTDISPLAYST7789_240x240_XSTART) & 0xFF)) return false;   // XEND = 240
+                                                                  , 0x00
+                                                                  , _colstart
+                                                                  , (XBYTE)(xend >> 8)
+                                                                  , (XBYTE)(xend & 0xFF))) return false;
 
   if(!SendCommandParams(DIOSPITFTDISPLAYST7789_CMD_ST7789_RASET   , 4                               // Row addr set
-                                                                  , 0x00                            // YSTART = 0
-                                                                  , DIOSPITFTDISPLAYST7789_240x240_YSTART
-                                                                  , (DIOSPITFTDISPLAYST7789_TFTHEIGHT + DIOSPITFTDISPLAYST7789_240x240_YSTART) >> 8
-                                                                  , (DIOSPITFTDISPLAYST7789_TFTHEIGHT + DIOSPITFTDISPLAYST7789_240x240_YSTART) & 0xFF)) return false;   // YEND = 240
+                                                                  , 0x00
+                                                                  , _rowstart
+                                                                  , (XBYTE)(yend >> 8)
+                                                                  , (XBYTE)(yend & 0xFF))) return false;
 
 
   if(!SendCommand(DIOSPITFTDISPLAYST7789_CMD_ST7789_INVON)) return false;                           // Inversion ON
@@ -325,7 +391,7 @@ bool DIOSPITFTDISPLAYST7789::TFT_Init()
   if(!SendCommand(DIOSPITFTDISPLAYST7789_CMD_ST7789_DISPON)) return false;                          // Main display turn on, no args, w/delay
   GEN_XSLEEP.MilliSeconds(20);
 
-  TFT_SetRotation(1); 
+  TFT_SetRotation(0); 
 
   return true;
 }
@@ -421,31 +487,48 @@ bool DIOSPITFTDISPLAYST7789::TFT_SetWindow(int xs, int ys, int xe, int ye)
 * --------------------------------------------------------------------------------------------------------------------*/
 void DIOSPITFTDISPLAYST7789::TFT_SetRotation(XBYTE mode) 
 {
+  bool is240x240 = ((nativewidth == DIOSPITFTDISPLAYST7789_TFTWIDTH) && (nativeheight == DIOSPITFTDISPLAYST7789_TFTHEIGHT));
+
   SendCommand(DIOSPITFTDISPLAYST7789_CMD_ST7789_MADCTL);
 
   rotation = (mode & 3);
 
   switch(rotation) 
     {
-      case 0: SendData((XBYTE)(DIOSPITFTDISPLAYST7789_CMD_ST7789_MADCTL_MX | DIOSPITFTDISPLAYST7789_CMD_ST7789_MADCTL_MY | DIOSPITFTDISPLAYST7789_CMD_ST7789_MADCTL_RGB));
+      case 0: if(is240x240) SendData((XBYTE)(DIOSPITFTDISPLAYST7789_CMD_ST7789_MADCTL_MY | DIOSPITFTDISPLAYST7789_CMD_ST7789_MADCTL_RGB));
+               else         SendData((XBYTE)(DIOSPITFTDISPLAYST7789_CMD_ST7789_MADCTL_MX | DIOSPITFTDISPLAYST7789_CMD_ST7789_MADCTL_MY | DIOSPITFTDISPLAYST7789_CMD_ST7789_MADCTL_RGB));
               _xstart = _colstart;
               _ystart = _rowstart;
               break;
 
-      case 1: SendData((XBYTE)(DIOSPITFTDISPLAYST7789_CMD_ST7789_MADCTL_MY | DIOSPITFTDISPLAYST7789_CMD_ST7789_MADCTL_MV | DIOSPITFTDISPLAYST7789_CMD_ST7789_MADCTL_RGB));
+      case 1: if(is240x240) SendData((XBYTE)(DIOSPITFTDISPLAYST7789_CMD_ST7789_MADCTL_MX | DIOSPITFTDISPLAYST7789_CMD_ST7789_MADCTL_MY | DIOSPITFTDISPLAYST7789_CMD_ST7789_MADCTL_MV | DIOSPITFTDISPLAYST7789_CMD_ST7789_MADCTL_RGB));
+               else         SendData((XBYTE)(DIOSPITFTDISPLAYST7789_CMD_ST7789_MADCTL_MY | DIOSPITFTDISPLAYST7789_CMD_ST7789_MADCTL_MV | DIOSPITFTDISPLAYST7789_CMD_ST7789_MADCTL_RGB));
               _ystart = _colstart;
               _xstart = _rowstart;
               break;
 
-      case 2: SendData((XBYTE)(DIOSPITFTDISPLAYST7789_CMD_ST7789_MADCTL_RGB));
+      case 2: if(is240x240) SendData((XBYTE)(DIOSPITFTDISPLAYST7789_CMD_ST7789_MADCTL_MX | DIOSPITFTDISPLAYST7789_CMD_ST7789_MADCTL_RGB));
+               else         SendData((XBYTE)(DIOSPITFTDISPLAYST7789_CMD_ST7789_MADCTL_RGB));
               _xstart = 0;
               _ystart = 0;
               break;
 
-      case 3: SendData((XBYTE)(DIOSPITFTDISPLAYST7789_CMD_ST7789_MADCTL_MX | DIOSPITFTDISPLAYST7789_CMD_ST7789_MADCTL_MV | DIOSPITFTDISPLAYST7789_CMD_ST7789_MADCTL_RGB));
+      case 3: if(is240x240) SendData((XBYTE)(DIOSPITFTDISPLAYST7789_CMD_ST7789_MADCTL_MV | DIOSPITFTDISPLAYST7789_CMD_ST7789_MADCTL_RGB));
+               else         SendData((XBYTE)(DIOSPITFTDISPLAYST7789_CMD_ST7789_MADCTL_MX | DIOSPITFTDISPLAYST7789_CMD_ST7789_MADCTL_MV | DIOSPITFTDISPLAYST7789_CMD_ST7789_MADCTL_RGB));
               _xstart = 0;
               _ystart = 0;
               break;
+    }
+
+  if(rotation & 1)
+    {
+      width  = nativeheight;
+      height = nativewidth;
+    }
+   else
+    {
+      width  = nativewidth;
+      height = nativeheight;
     }
 }
 
@@ -593,6 +676,13 @@ void DIOSPITFTDISPLAYST7789::Clean()
 {
   diostream = NULL;
 
-  rotation  = 0;
+  _colstart = 0;
+  _rowstart = 0;
+  _xstart   = 0;
+  _ystart   = 0;
+
+  rotation     = 0;
+  nativewidth  = 0;
+  nativeheight = 0;
 }
 

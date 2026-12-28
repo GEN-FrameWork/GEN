@@ -302,9 +302,12 @@ void DIOWINDOWSSTREAMBLUETOOTHREMOTEENUMDEVICES::ThreadEnumDevices(void* data)
                                                                                    , (char*)&protocolinfo
                                                                                    , &protocolinfosize)!=0)
                                                                   {
+                                                                    closesocket(sock);
                                                                     enumeration->SetEvent(DIOWINDOWSBTENUMFSMEVENT_SEARCHEND);
                                                                     break;
                                                                   }
+
+                                                                closesocket(sock);
 
                                                                 ZeroMemory(&enumeration->wsaq, sizeof(enumeration->wsaq));
 
@@ -497,33 +500,31 @@ BOOL __stdcall SDP_ServiceCallback(ULONG attribID, LPBYTE valuestream, ULONG cbs
 
                                                                                         if(data.type == SDP_TYPE_SEQUENCE)
                                                                                           {
-
-                                                                                            //---------------------------------------------------
-                                                                                            // XBUFFER xbuffer(BLUETOOTH_xfactory);
-                                                                                            // for(ULONG c=0; c<data.data.sequence.length; c++)
-                                                                                            // xbuffer.Add((XBYTE)data.data.sequence.value[c]);
-                                                                                            // XTRACE_PRINTCOLOR(1, NL("Sequence: "));
-                                                                                            // XTRACE_PRINTDATABLOCKCOLOR(XTRACE_COLOR_BLUE, xbuffer);
-                                                                                            //---------------------------------------------------
-
-                                                                                            BYTE* buffer  = (BYTE*)element;
-
-                                                                                            if(buffer[0] == 0x35)
+                                                                                            DIOSTREAMDEVICEBLUETOOTHSDPSERVICEPROTOCOL* protocol = service->GetProtocol(service->GetNProtocols());
+                                                                                            if(protocol)
                                                                                               {
-                                                                                                DIOSTREAMDEVICEBLUETOOTHSDPSERVICEPROTOCOL* protocol = service->GetProtocol(service->GetNProtocols());
-                                                                                                if(protocol)
+                                                                                                SDP_ELEMENT_DATA              innerdata;
+                                                                                                HBLUETOOTH_CONTAINER_ELEMENT  innerelement = NULL;
+                                                                                                XDWORD                        type         = 0;
+                                                                                                XWORD                         channel      = 0;
+                                                                                                LPBYTE                        innervalue   = data.data.sequence.value;
+                                                                                                ULONG                         innersize    = data.data.sequence.length;
+
+                                                                                                while(TRUE)
                                                                                                   {
-                                                                                                    XDWORD type    = (XDWORD)((buffer[3]<<8)|(buffer[4]));
-                                                                                                    XBYTE  size    = (XBYTE)buffer[1];
-                                                                                                    XWORD  channel = 0;
+                                                                                                    int innerresult = BluetoothSdpGetContainerElementData(innervalue, innersize, (HBLUETOOTH_CONTAINER_ELEMENT*)&innerelement, &innerdata);
+                                                                                                    if(innerresult == ERROR_NO_MORE_ITEMS) break;
+                                                                                                    if(innerresult != ERROR_SUCCESS) break;
 
-                                                                                                    if(size>3) channel = (WORD)buffer[7];
-
-                                                                                                    protocol->SetType(type);
-                                                                                                    protocol->SetChannel(channel);
-
-                                                                                                    service->SetNProtocols(service->GetNProtocols()+1);
+                                                                                                    if((innerdata.type == SDP_TYPE_UUID) && (innerdata.specificType == SDP_ST_UUID16)) type = (XDWORD)innerdata.data.uuid16;
+                                                                                                    if((innerdata.type == SDP_TYPE_UUID) && (innerdata.specificType == SDP_ST_UUID32)) type = (XDWORD)innerdata.data.uuid32;
+                                                                                                    if((innerdata.type == SDP_TYPE_UINT) && (innerdata.specificType == SDP_ST_UINT8))  channel = (XWORD)innerdata.data.uint8;
+                                                                                                    if((innerdata.type == SDP_TYPE_UINT) && (innerdata.specificType == SDP_ST_UINT16)) channel = (XWORD)innerdata.data.uint16;
                                                                                                   }
+
+                                                                                                protocol->SetType(type);
+                                                                                                protocol->SetChannel(channel);
+                                                                                                service->SetNProtocols(service->GetNProtocols()+1);
                                                                                               }
                                                                                           }
                                                                                       }

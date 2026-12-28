@@ -58,6 +58,7 @@
 
 #include "DIOStream_XEvent.h"
 #include "DIOStreamUSBConfig.h"
+#include "DIOANDROIDStreamUSBJNI.h"
 
 
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
@@ -138,6 +139,13 @@ DIOANDROIDSTREAMUSB::~DIOANDROIDSTREAMUSB()
 * --------------------------------------------------------------------------------------------------------------------*/
 DIOSTREAMSTATUS DIOANDROIDSTREAMUSB::GetStatus()
 {
+  if(IsRawMode())
+    {
+      if(!usbjni) return DIOSTREAMSTATUS_DISCONNECTED;
+      if(!config) return DIOSTREAMSTATUS_DISCONNECTED;
+      return status;
+    }
+
   if(fd<0)    return DIOSTREAMSTATUS_DISCONNECTED;
   if(!config) return DIOSTREAMSTATUS_DISCONNECTED;
 
@@ -158,9 +166,29 @@ bool DIOANDROIDSTREAMUSB::Open()
 {
   if(!config) return false;
 
+  if(IsRawMode())
+    {
+      if(!usbjni) usbjni = GEN_NEW DIOANDROIDSTREAMUSBJNI();
+      if(!usbjni) return false;
+
+      if(!usbjni->Open(config->GetVendorID(), config->GetProductID(), config->GetResource())) return false;
+
+      bulkinendpoint    = usbjni->GetBulkInEndpoint();
+      bulkoutendpoint   = usbjni->GetBulkOutEndpoint();
+      bulkmaxpacketsize = usbjni->GetBulkMaxPacketSize();
+      isinterfaceclaimed = true;
+
+      status = DIOSTREAMSTATUS_CONNECTED;
+
+      ResetXBuffers();
+      ResetConnectionStatistics();
+
+      return true;
+    }
+
   XBUFFER charstr;
 
-  (*config->GetDeviceID()).ConvertToASCII(charstr); 
+  (*config->GetResource()).ConvertToASCII(charstr); 
   fd= open(charstr.GetPtrChar(), O_RDWR | O_NOCTTY | O_NONBLOCK);  
   if(fd<0) return false;
 
@@ -205,6 +233,21 @@ bool DIOANDROIDSTREAMUSB::Disconnect()
 * --------------------------------------------------------------------------------------------------------------------*/
 bool DIOANDROIDSTREAMUSB::Close()
 {
+  if(IsRawMode())
+    {
+      if(usbjni)
+        {
+          usbjni->Close();
+          GEN_DELETE usbjni;
+          usbjni = NULL;
+        }
+
+      isinterfaceclaimed = false;
+      status             = DIOSTREAMSTATUS_DISCONNECTED;
+
+      return true;
+    }
+
   if(!threadconnection) return false;
 
   threadconnection->End();
@@ -265,9 +308,9 @@ void DIOANDROIDSTREAMUSB::ThreadConnection(void* data)
 
                                                                   if(!diostream->IsBlockRead())
                                                                     {
-                                                                      XBYTE buffer;
+                                                                      XBYTE buffer[DIOSTREAM_MAXBUFFER];
 
-                                                                      XDWORD br = diostream->ReadBuffer(buffer, DIOSTREAMUSB_MAXBUFFER);
+                                                                      XDWORD br = diostream->ReadBuffer(buffer, DIOSTREAM_MAXBUFFER);
                                                                       if(br)
                                                                         {
                                                                           //XTRACE_PRINTDATABLOCKCOLOR(XTRACE_COLOR_BLUE, (XBYTE*)diostream->buffer, (int)br);
@@ -429,11 +472,122 @@ XDWORD DIOANDROIDSTREAMUSB::WriteBuffer(XBYTE* buffer, XDWORD size)
 * @ingroup    PLATFORM_ANDROID
 * 
 * --------------------------------------------------------------------------------------------------------------------*/
+bool DIOANDROIDSTREAMUSB::ClaimInterface(int interfaceindex)
+{
+  if(!usbjni) return false;
+
+  isinterfaceclaimed = usbjni->ClaimInterface(interfaceindex);
+
+  return isinterfaceclaimed;
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @fn         bool DIOANDROIDSTREAMUSB::ReleaseInterface(int interfaceindex)
+* @brief      Release interface
+* @ingroup    PLATFORM_ANDROID
+* 
+* @param[in]  interfaceindex : Interfaceindex value.
+* 
+* @return     bool : true if the operation is successful; otherwise false.
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
+bool DIOANDROIDSTREAMUSB::ReleaseInterface(int interfaceindex)
+{
+  if(!usbjni) return false;
+
+  if(!usbjni->ReleaseInterface(interfaceindex)) return false;
+
+  isinterfaceclaimed = false;
+
+  return true;
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @fn         int DIOANDROIDSTREAMUSB::ControlTransfer(XBYTE requesttype, XBYTE request, XWORD value, XWORD index, XBYTE* buffer, XWORD size, int timeout)
+* @brief      Control transfer
+* @ingroup    PLATFORM_ANDROID
+* 
+* @param[in]  requesttype : Requesttype value.
+* @param[in]  request : Request value.
+* @param[in]  value : Value value.
+* @param[in]  index : Index value.
+* @param[in]  buffer : Buffer to use.
+* @param[in]  size : Size value.
+* @param[in]  timeout : Timeout value.
+* 
+* @return     int : Requested value.
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
+int DIOANDROIDSTREAMUSB::ControlTransfer(XBYTE requesttype, XBYTE request, XWORD value, XWORD index, XBYTE* buffer, XWORD size, int timeout)
+{
+  if(!usbjni) return -1;
+
+  return usbjni->ControlTransfer(requesttype, request, value, index, buffer, size, timeout);
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @fn         int DIOANDROIDSTREAMUSB::BulkWrite(XBYTE endpoint, XBYTE* buffer, XDWORD size, int timeout)
+* @brief      Bulk write
+* @ingroup    PLATFORM_ANDROID
+* 
+* @param[in]  endpoint : Endpoint value.
+* @param[in]  buffer : Buffer to use.
+* @param[in]  size : Size value.
+* @param[in]  timeout : Timeout value.
+* 
+* @return     int : Requested value.
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
+int DIOANDROIDSTREAMUSB::BulkWrite(XBYTE endpoint, XBYTE* buffer, XDWORD size, int timeout)
+{
+  if(!usbjni) return -1;
+
+  return usbjni->BulkTransfer(endpoint ? endpoint : bulkoutendpoint, buffer, size, timeout);
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @fn         int DIOANDROIDSTREAMUSB::BulkRead(XBYTE endpoint, XBYTE* buffer, XDWORD size, int timeout)
+* @brief      Bulk read
+* @ingroup    PLATFORM_ANDROID
+* 
+* @param[in]  endpoint : Endpoint value.
+* @param[in]  buffer : Buffer to use.
+* @param[in]  size : Size value.
+* @param[in]  timeout : Timeout value.
+* 
+* @return     int : Requested value.
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
+int DIOANDROIDSTREAMUSB::BulkRead(XBYTE endpoint, XBYTE* buffer, XDWORD size, int timeout)
+{
+  if(!usbjni) return -1;
+
+  return usbjni->BulkTransfer(endpoint ? endpoint : bulkinendpoint, buffer, size, timeout);
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @fn         void DIOANDROIDSTREAMUSB::Clean()
+* @brief      Clean the attributes of the class: Default initialize
+* @note       INTERNAL
+* @ingroup    PLATFORM_ANDROID
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
 void DIOANDROIDSTREAMUSB::Clean()
 {
   fd            = -1;
   readtimeout   = 3000;
   writetimeout  = 3000;
+  usbjni        = NULL;
 }
 
 

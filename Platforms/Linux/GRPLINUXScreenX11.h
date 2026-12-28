@@ -149,6 +149,8 @@ class GRPLINUXSCREENX11 : public GRPSCREEN
     Window*                               GetWindowRoot                     ();
     XVisualInfo*                          GetVisualInfo                     ();
 
+    bool                                  IsPresentBlocking                 ();
+
     #ifdef GRP_OPENGL_ACTIVE
     GRPLINUXBLITGLESX11*                  GetBlitGLES                       ();
     #endif

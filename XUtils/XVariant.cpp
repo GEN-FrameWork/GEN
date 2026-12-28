@@ -1313,8 +1313,10 @@ bool XVARIANT::GetDataVariant(XVARIANT& value)
                                           type    = value.type;                                          
                                           break;
 
-      case XVARIANT_TYPE_BUFFER         : (*this) = (const XBUFFER*)&value;
-                                          type    = value.type;                                          
+      case XVARIANT_TYPE_BUFFER         : { XBUFFER* buffer = (XBUFFER*)value.GetData();
+                                            if(buffer) (*this) = (*buffer);
+                                            type = value.type;
+                                          }
                                           break;
 
       case XVARIANT_TYPE_MULTIPLE       : { if(!SetAsMultiple()) break;

@@ -110,11 +110,15 @@
 #include "XFileZIP.h"
 
 #include "APPFlowBase.h"
+#ifdef GRP_ACTIVE
 #include "APPFlowGraphics.h"
+#endif
 
+#ifdef GRP_ACTIVE
 #include "GRPXEvent.h"
 #include "GRPViewPort.h"
 #include "GRP2DCanvas.h"
+#endif
 
 #include "ANDROIDJNI.h"
 
@@ -369,6 +373,10 @@ INPDEVICE* MAINPROCANDROID::GetTouchscreen()
 * --------------------------------------------------------------------------------------------------------------------*/
 bool MAINPROCANDROID::OnTouchEvent(AInputEvent* event)
 {
+#ifndef INP_ACTIVE
+  (void)event;
+  return false;
+#else
   XTRACE_PRINTCOLOR(XTRACE_COLOR_BLUE , NL("[ANDROID Event] INI OnTouchEvent"));
 
   int32_t action        = AMotionEvent_getAction(event);
@@ -468,6 +476,7 @@ bool MAINPROCANDROID::OnTouchEvent(AInputEvent* event)
   XTRACE_PRINTCOLOR(XTRACE_COLOR_BLUE , NL("[ANDROID Event] END OnTouchEvent"));
 
   return true;
+#endif
 }
 
 
@@ -484,6 +493,10 @@ bool MAINPROCANDROID::OnTouchEvent(AInputEvent* event)
 * --------------------------------------------------------------------------------------------------------------------*/
 bool MAINPROCANDROID::OnKeyboardEvent(AInputEvent* event)
 {
+#ifndef INP_ACTIVE
+  (void)event;
+  return false;
+#else
   XTRACE_PRINTCOLOR(XTRACE_COLOR_BLUE, NL("[ANDROID Event] INI OnKeyboardEvent Android code [%04x]"), AKeyEvent_getKeyCode(event));
 
   INPDEVICE* keyboard = androidmain.GetKeyboard();
@@ -507,6 +520,7 @@ bool MAINPROCANDROID::OnKeyboardEvent(AInputEvent* event)
   XTRACE_PRINTCOLOR(XTRACE_COLOR_BLUE , NL("[ANDROID Event] END OnKeyboardEvent"));
 
   return false;
+#endif
 }
 
 
@@ -733,6 +747,7 @@ void MAINPROCANDROID::OnConfigurationChanged()
 
   if(!app) return;
 
+  #ifdef GRP_ACTIVE
   APPFLOWGRAPHICS* applicationgrp  = (APPFLOWGRAPHICS*)app;
   if(applicationgrp)
     {
@@ -755,6 +770,7 @@ void MAINPROCANDROID::OnConfigurationChanged()
           #endif
         }
     }
+  #endif
 }
 
 
@@ -835,6 +851,7 @@ void MAINPROCANDROID::OnCreateWindow()
       return;
     }
 
+  #ifdef GRP_ACTIVE
   APPFLOWGRAPHICS* applicationgrp  = (APPFLOWGRAPHICS*)app;
   if(applicationgrp)
     {
@@ -926,6 +943,7 @@ void MAINPROCANDROID::OnCreateWindow()
           }
         }
     }
+  #endif
 }
 
 
@@ -949,6 +967,7 @@ void MAINPROCANDROID::OnDestroyWindow()
 
   if(!app) return;
 
+  #ifdef GRP_ACTIVE
   APPFLOWGRAPHICS* applicationgrp  = (APPFLOWGRAPHICS*)app;
   if(applicationgrp)
     {
@@ -962,6 +981,7 @@ void MAINPROCANDROID::OnDestroyWindow()
             }       
         }      
     }
+  #endif
 }
 
 
@@ -1627,7 +1647,7 @@ bool MAINPROCANDROID::AssetsDir_DeleteAll()
 }
 
 
-#ifdef INP_ACTIVE
+#if defined(INP_ACTIVE) && defined(GRP_ACTIVE)
 
 /**-------------------------------------------------------------------------------------------------------------------
 * 
@@ -1652,6 +1672,9 @@ bool MAINPROCANDROID::CreateInputDevices(INPMANAGER* inpmanager, GRPANDROIDSCREE
   return true;
 }
 
+#endif
+
+#ifdef INP_ACTIVE
 
 /**-------------------------------------------------------------------------------------------------------------------
 * 

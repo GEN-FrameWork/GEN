@@ -81,6 +81,17 @@
 #include "XPath.h"
 #include "XLanguage_ISO_639_3.h"
 #include "XProcessManager.h"
+#include "XFile.h"
+#include "XSleep.h"
+
+#ifdef DIO_ACTIVE
+#include "DIOFactory.h"
+#include "DIOStreamDeviceIP.h"
+#include "DIOStreamEnumDevices.h"
+#ifdef LINUX_DIO_NETWORKMANAGER_ACTIVE
+#include "DIOLINUXDBusNetManager.h"
+#endif
+#endif
 
 
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
@@ -1455,5 +1466,104 @@ bool XLINUXSYSTEM::Sound_SetLevel(bool read, long* level)
   return false;
 
   #endif 
+}
+
+
+
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @fn         int XLINUXSYSTEM::GetWifiRSSILevel()
+* @brief      Get wifi RSSI level
+* @ingroup    PLATFORM_LINUX
+* 
+* @return     int : Requested value.
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
+int XLINUXSYSTEM::GetWifiRSSILevel()
+{
+  int     rssi        = 0;
+  int     indexstatus = -1;
+  bool    haverssi    = false;
+  XSTRING iface;
+
+  #if defined(DIO_ACTIVE) && defined(ANYTYPEOFDIOSTREAMIO)
+  DIOSTREAMENUMDEVICES* enumdevices = GEN_DIOFACTORY.CreateStreamEnumDevices(DIOSTREAMENUMTYPE_IP_LOCAL);
+  if(enumdevices)
+    {
+      enumdevices->Search();
+      while(enumdevices->IsSearching())
+        {
+          GEN_XSLEEP.MilliSeconds(10);
+        }
+
+      for(int c=0; c<(int)enumdevices->GetDevices()->GetSize(); c++)
+        {
+          DIOSTREAMDEVICEIP* deviceIP = (DIOSTREAMDEVICEIP*)enumdevices->GetDevices()->Get(c);
+          if(!deviceIP) continue;
+          if(deviceIP->GetIPType() != DIOSTREAMIPDEVICE_TYPE_WIFI) continue;
+
+          iface = deviceIP->GetName()->Get();
+          break;
+        }
+
+      GEN_DIOFACTORY.DeleteStreamEnumDevices(enumdevices);
+    }
+  #endif
+
+  #ifdef LINUX_DIO_NETWORKMANAGER_ACTIVE
+  if(!haverssi)
+    {
+      DIOLINUXDBUSNETMANAGER netmanager;
+      if(netmanager.Ini())
+        {
+          if(netmanager.IsAvailable()) haverssi = netmanager.Wifi_GetRSSI(iface.IsEmpty() ? NULL : iface.Get(), rssi);
+          netmanager.End();
+        }
+    }
+  #endif
+
+  if((!haverssi) && (!iface.IsEmpty()))
+    {
+      XSTRING command;
+      XSTRING output;
+      XSTRING wpacli;
+      XBUFFER outputbuffer;
+      XFILE*  xfile      = GEN_XFACTORY.Create_File();
+      int     returncode = 0;
+
+      if(xfile)
+        {
+          if(xfile->Exist(NL("/sbin/wpa_cli")))           wpacli = NL("/sbin/wpa_cli");
+           else if(xfile->Exist(NL("/usr/sbin/wpa_cli"))) wpacli = NL("/usr/sbin/wpa_cli");
+           else if(xfile->Exist(NL("/usr/bin/wpa_cli")))  wpacli = NL("/usr/bin/wpa_cli");
+
+          GEN_XFACTORY.Delete_File(xfile);
+        }
+
+      if(wpacli.IsEmpty()) wpacli = NL("/sbin/wpa_cli");
+
+      command.Format(NL("-i %s signal_poll"), iface.Get());
+      GEN_XPROCESSMANAGER.Application_Execute(wpacli.Get(), command.Get(), NULL, &outputbuffer, &returncode);
+      outputbuffer.Add((XBYTE)0x00);
+      output.Set((char*)outputbuffer.Get());
+
+      int index = output.Find(NL("RSSI="), true);
+      if(index != XSTRING_NOTFOUND)
+        {
+          XSTRING rssistr;
+          output.Copy(index + 5, rssistr);
+          rssi     = rssistr.ConvertToInt();
+          haverssi = true;
+        }
+    }
+
+  if(!haverssi) return -1;
+
+  indexstatus = 4;
+  if(rssi < -67) indexstatus = 3;
+  if(rssi < -70) indexstatus = 2;
+  if(rssi < -80) indexstatus = 1;
+
+  return indexstatus;
 }
 

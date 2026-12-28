@@ -49,6 +49,8 @@ class GRPLINUXSCREENFRAMEBUFFER : public GRPSCREEN
     bool                          Update                      (GRP2DCANVAS* canvas);
     bool                          Delete                      ();
 
+    bool                          IsPresentBlocking           ();
+
     bool                          Resize                      (int width, int height);
 
     bool                          Show                        (bool active);

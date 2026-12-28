@@ -32,6 +32,8 @@
 
 /*---- INCLUDES ------------------------------------------------------------------------------------------------------*/
 
+#include "XThreadCollected.h"
+
 #include "DIOStreamBluetoothLERemoteEnumDevices.h"
 
 
@@ -40,6 +42,7 @@
 
 /*---- CLASS ---------------------------------------------------------------------------------------------------------*/
 
+class XMUTEX;
 
 class DIOWINDOWSSTREAMBLUETOOTHLEREMOTEENUMDEVICES : public DIOSTREAMBLUETOOTHLEREMOTEENUMDEVICES
 {
@@ -47,14 +50,25 @@ class DIOWINDOWSSTREAMBLUETOOTHLEREMOTEENUMDEVICES : public DIOSTREAMBLUETOOTHLE
                                       DIOWINDOWSSTREAMBLUETOOTHLEREMOTEENUMDEVICES    ();
       virtual                        ~DIOWINDOWSSTREAMBLUETOOTHLEREMOTEENUMDEVICES    ();
 
-
       bool                            Search                                          ();
       bool                            StopSearch                                      (bool waitend);
       bool                            IsSearching                                     ();
 
+      bool                            AddOrUpdateDevice                               (XCHAR* address, XCHAR* name, int rssi, XBUFFER* advertising);
+
   private:
 
-    void                              Clean                                           ();       
+    static void                       ThreadEnumDevicesEvent                          (void* thread);
+
+    void                              Clean                                           ();
+
+    void*                             watcher;
+    bool                              issearching;
+
+    XTHREADCOLLECTED*                 threadenumdevicesevent;
+    XMUTEX*                           xmutexdevices;
+    XMUTEX*                           xmutexdevicesevent;
+    XVECTOR<DIOSTREAMDEVICE*>         devicesevent;
 };
 
 
@@ -62,4 +76,3 @@ class DIOWINDOWSSTREAMBLUETOOTHLEREMOTEENUMDEVICES : public DIOSTREAMBLUETOOTHLE
 
 
 #endif
-

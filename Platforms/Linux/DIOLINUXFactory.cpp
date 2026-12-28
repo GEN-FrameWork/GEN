@@ -84,6 +84,8 @@
 
 #ifdef DIO_STREAMBLUETOOTHLE_ACTIVE
 #include "DIOLINUXStreamBluetoothLERemoteEnumDevices.h"
+#include "DIOStreamBluetoothLEConfig.h"
+#include "DIOLINUXStreamBluetoothLE.h"
 #endif
 
 #ifdef DIO_STREAMTWIFI_ACTIVE
@@ -97,11 +99,19 @@
 #ifdef DIO_STREAMSPI_ACTIVE
 #include "DIOStreamSPIConfig.h"
 #include "DIOLINUXStreamSPI.h"
+#ifdef DIO_STREAMMPSSESPI_ACTIVE
+#include "DIOStreamSPIMPSSE.h"
+#include "DIOMPSSE.h"
+#endif
 #endif
 
 #ifdef DIO_STREAMI2C_ACTIVE
 #include "DIOStreamI2CConfig.h"
 #include "DIOLINUXStreamI2C.h"
+#ifdef DIO_STREAMMPSSEI2C_ACTIVE
+#include "DIOStreamI2CMPSSE.h"
+#include "DIOMPSSE.h"
+#endif
 #endif
 
 #ifdef DIO_PING_ACTIVE
@@ -305,12 +315,32 @@ DIOSTREAM* DIOLINUXFACTORY::CreateStreamIO(DIOSTREAMCONFIG* config)
           case DIOSTREAMTYPE_BLUETOOTH  : _class = GEN_NEW DIOLINUXSTREAMBLUETOOTH();   break;
           #endif
 
+          #ifdef DIO_STREAMBLUETOOTHLE_ACTIVE
+          case DIOSTREAMTYPE_BLUETOOTHLE: _class = GEN_NEW DIOLINUXSTREAMBLUETOOTHLE(); break;
+          #endif
+
           #ifdef DIO_STREAMSPI_ACTIVE
-          case DIOSTREAMTYPE_SPI        : _class = GEN_NEW DIOLINUXSTREAMSPI();         break;
+          case DIOSTREAMTYPE_SPI        : {
+                                            #ifdef DIO_STREAMMPSSESPI_ACTIVE
+                                            DIOSTREAMSPICONFIG* spicfg = (DIOSTREAMSPICONFIG*)config;
+                                            if(DIOMPSSE::IsCableName(spicfg->GetLocalDeviceName())) _class = GEN_NEW DIOSTREAMSPIMPSSE();
+                                             else
+                                            #endif
+                                              _class = GEN_NEW DIOLINUXSTREAMSPI();
+                                          }
+                                          break;
           #endif
 
           #ifdef DIO_STREAMI2C_ACTIVE
-          case DIOSTREAMTYPE_I2C        : _class = GEN_NEW DIOLINUXSTREAMI2C();         break;
+          case DIOSTREAMTYPE_I2C        : {
+                                            #ifdef DIO_STREAMMPSSEI2C_ACTIVE
+                                            DIOSTREAMI2CCONFIG* i2ccfg = (DIOSTREAMI2CCONFIG*)config;
+                                            if(DIOMPSSE::IsCableName(i2ccfg->GetLocalDeviceName())) _class = GEN_NEW DIOSTREAMI2CMPSSE();
+                                             else
+                                            #endif
+                                              _class = GEN_NEW DIOLINUXSTREAMI2C();
+                                          }
+                                          break;
           #endif
                               default   : break;
         }

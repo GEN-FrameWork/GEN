@@ -32,9 +32,13 @@
 
 #include "DIOWifiManagerMode.h"
 
+
+
 /*---- DEFINES & ENUMS  ----------------------------------------------------------------------------------------------*/
 
 #define DIOLINUXWIFIMANAGERMODE_PREFIXCOMMAND     NL("-i %s")
+
+
 
 /*---- CLASS ---------------------------------------------------------------------------------------------------------*/
 
@@ -54,6 +58,9 @@ class DIOLINUXWIFIMANAGERMODE : public DIOWIFIMANAGERMODE
 
   private:
 
+    bool             ResolveInterface              ();
+    bool             ResolveWPACLI                 (XSTRING& wpacli);
+
     bool             WPA_SetMode                   (int mode, XCHAR* SSID, XCHAR* password, int indexnetwork, bool serialize);
     bool             WPA_IsDisconnected            ();
     bool             WPA_Disconnect                ();
@@ -62,20 +69,21 @@ class DIOLINUXWIFIMANAGERMODE : public DIOWIFIMANAGERMODE
     bool             WPA_SetValue                  (int indexnetwork, XCHAR* namevalue, XCHAR* value, bool isstring = true);
     bool             WPA_SetValue                  (int indexnetwork, XSTRING& namevalue, XSTRING& value);
     bool             WPA_GetListRemoteAP           (XVECTOR<XSTRING*>& nameAPs);
-    bool             WPA_CLI_Command               (XSTRING& command, XSTRING& output);
+    bool             WPA_CLI_Command               (XSTRING& command, XSTRING& output, bool needok = true);
+    bool             WPA_RequestDHCP               ();
 
     bool             NM_SetMode                    (int mode, XCHAR* SSID, XCHAR* password, int indexnetwork, bool serialize);
     bool             NM_IsDisconnected             ();
     bool             NM_Disconnect                 ();
-    bool             NM_CLI_Command                (XSTRING& command, XSTRING& output);  
-
+    bool             NM_GetListRemoteAP            (XVECTOR<XSTRING*>& nameAPs);
 
     void             Clean                         ();
 
     XSTRING          prefixcommand; 
     XSTRING          lastSSID;
+    XSTRING          wpacli;
 };
 
 
-/*---- INLINE FUNCTIONS + PROTOTYPES ---------------------------------------------------------------------------------*/
 
+/*---- INLINE FUNCTIONS + PROTOTYPES ---------------------------------------------------------------------------------*/

@@ -1309,7 +1309,7 @@ bool XWINDOWSSYSTEM::GetBatteryLevel(bool& isincharge, XBYTE& levelpercent)
 * --------------------------------------------------------------------------------------------------------------------*/
 int XWINDOWSSYSTEM::GetWifiRSSILevel()
 {
-  int                         index_status        = 0;
+  int                         index_status        = -1;
 
   HANDLE                      handleclient        = NULL;
   DWORD                       max_client          = 2;
@@ -1317,40 +1317,39 @@ int XWINDOWSSYSTEM::GetWifiRSSILevel()
   DWORD                       result              = 0;
   PWLAN_INTERFACE_INFO_LIST   interfacelist       = NULL;
   PWLAN_INTERFACE_INFO        interfacelinfo      = NULL;
-  PWLAN_INTERFACE_CAPABILITY  interfacecapability = NULL;
 
   result = WlanOpenHandle(max_client, NULL, &current_version, &handleclient);
-  if(result != ERROR_SUCCESS) return false;
+  if(result != ERROR_SUCCESS) return -1;
 
   result = WlanEnumInterfaces(handleclient, NULL, &interfacelist);
-  if(result != ERROR_SUCCESS) return false;
-
+  if(result != ERROR_SUCCESS)
+    {
+      WlanCloseHandle(handleclient, NULL);
+      return -1;
+    }
 
   for(DWORD c=0; c<interfacelist->dwNumberOfItems; c++)
     {
-      bool needactivated = false;
-
       interfacelinfo = (WLAN_INTERFACE_INFO*)&interfacelist->InterfaceInfo[c];            
       if(interfacelinfo->isState == wlan_interface_state_connected)
         {
-          index_status = 4;
-
-          PVOID*                  ptr_rssi = 0;
-          DWORD                   sizerssi = sizeof(ptr_rssi);
+          PVOID                   datarssi            = NULL;
+          DWORD                   sizerssi            = 0;
           WLAN_OPCODE_VALUE_TYPE  wlanopcodevaluetype = wlan_opcode_value_type_invalid;
 
-          result = WlanQueryInterface(handleclient, &interfacelinfo->InterfaceGuid, wlan_intf_opcode_rssi, NULL, &sizerssi, ptr_rssi, &wlanopcodevaluetype);
+          index_status = 4;
 
-          if(result == ERROR_SUCCESS)
+          result = WlanQueryInterface(handleclient, &interfacelinfo->InterfaceGuid, wlan_intf_opcode_rssi, NULL, &sizerssi, &datarssi, &wlanopcodevaluetype);
+          if((result == ERROR_SUCCESS) && datarssi)
             {
-              if(ptr_rssi)
-                {               
-                  int rssi = (int)(*(int*)(ptr_rssi));
+              int rssi = *((LONG*)datarssi);
 
-                  if(rssi < -67) index_status = 3; 
-                  if(rssi < -70) index_status = 2; 
-                  if(rssi < -80) index_status = 1;                     
-                }
+              if(rssi < -67) index_status = 3; 
+              if(rssi < -70) index_status = 2; 
+              if(rssi < -80) index_status = 1;
+
+              WlanFreeMemory(datarssi);
+              datarssi = NULL;
             }
         }
     }

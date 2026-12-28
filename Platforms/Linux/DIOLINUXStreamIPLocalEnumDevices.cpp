@@ -46,6 +46,8 @@
 #include <linux/if_ether.h>
 #include <arpa/inet.h>
 
+#include "XFactory.h"
+#include "XDir.h"
 #include "XTrace.h"
 #include "DIOStreamDeviceIP.h"
 
@@ -169,6 +171,20 @@ bool DIOLINUXSTREAMIPLOCALENUMDEVICES::Search()
             if(device->GetName()->Find(NL("ens") , true) != XSTRING_NOTFOUND)  device->SetIPType(DIOSTREAMIPDEVICE_TYPE_ETHERNET);   // Cent OS 7
             if(device->GetName()->Find(NL("ppp") , true) != XSTRING_NOTFOUND)  device->SetIPType(DIOSTREAMIPDEVICE_TYPE_PPP);        // Modem / ppp
             if(device->GetName()->Find(NL("wlan"), true) != XSTRING_NOTFOUND)  device->SetIPType(DIOSTREAMIPDEVICE_TYPE_WIFI);
+
+            XDIR* xdir = GEN_XFACTORY.Create_Dir();
+            if(xdir)
+              {
+                XPATH xpathwireless;
+                XPATH xpathphy;
+
+                xpathwireless.Format(NL("/sys/class/net/%s/wireless"), device->GetName()->Get());
+                xpathphy.Format(NL("/sys/class/net/%s/phy80211"), device->GetName()->Get());
+
+                if(xdir->Exist(xpathwireless) || xdir->Exist(xpathphy)) device->SetIPType(DIOSTREAMIPDEVICE_TYPE_WIFI);
+
+                GEN_XFACTORY.Delete_Dir(xdir);
+              }
             if(device->GetName()->Find(NL("wwan"), true) != XSTRING_NOTFOUND)  device->SetIPType(DIOSTREAMIPDEVICE_TYPE_WWAN);
             if(device->GetName()->Find(NL("lo")  , true) != XSTRING_NOTFOUND)  device->SetIPType(DIOSTREAMIPDEVICE_TYPE_LOOPBACK);
 

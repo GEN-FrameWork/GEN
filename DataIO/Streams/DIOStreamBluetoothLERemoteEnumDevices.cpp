@@ -164,7 +164,7 @@ XDWORD DIOSTREAMBLUETOOTHLEREMOTEENUMDEVICES::GetSearchMode()
 * --------------------------------------------------------------------------------------------------------------------*/
 void DIOSTREAMBLUETOOTHLEREMOTEENUMDEVICES::SetSearchMode(XDWORD searchmode)
 {
-  this->searchmode |= searchmode;
+  this->searchmode = searchmode;
 }
 
 

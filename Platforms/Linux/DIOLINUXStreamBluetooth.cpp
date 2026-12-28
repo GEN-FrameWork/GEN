@@ -39,12 +39,15 @@
 #include "DIOLINUXStreamBluetooth.h"
 
 #include "XFactory.h"
-#include "XDir.h"
-#include "XFileTXT.h"
+#include "XSleep.h"
 #include "XTrace.h"
 
 #include "DIOStreamBluetoothConfig.h"
 #include "DIOStreamDeviceBluetooth.h"
+
+#ifdef LINUX_DIO_DBUS_ACTIVE
+#include "DIOLINUXDBusBlueZ.h"
+#endif
 
 
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
@@ -360,99 +363,137 @@ sdp_session_t* DIOLINUXSTREAMBLUETOOTH::SDP_RegisterService(char* service_name, 
 * --------------------------------------------------------------------------------------------------------------------*/
 bool DIOLINUXSTREAMBLUETOOTH::ManagementOfPIN(bool active, XSTRING &localMACstring, XSTRING &remoteMACstring, XSTRING& PIN)
 {
-  XDIR*   xdir;
-  XSTRING local;
-  XSTRING remote;
-  XPATH   xpathfile;
-  bool    status = false;;
+  #ifdef LINUX_DIO_DBUS_ACTIVE
+  DIOLINUXDBUSBLUEZ dbusbluez;
+  XSTRING           devicepath;
+  bool              status = false;
 
-  local  = localMACstring;
-  remote = remoteMACstring;
+  localMACstring.ToUpperCase();
+  remoteMACstring.ToUpperCase();
 
-  local.ToUpperCase();
-  remote.ToUpperCase();
-
-  //XTRACE_PRINTCOLOR(1, NL("Local  MAC: %s"), local.Get());
-  //XTRACE_PRINTCOLOR(1, NL("Remote MAC: %s"), remote.Get());
-
-  xpathfile.Format(NL("/var/lib/bluetooth/%s"), local.Get());
-  //xpathfile.Format(NL("D:/Projects/pinprobe/%s"), local.Get());
-  xpathfile.Slash_Add();
-
-  xdir=GEN_XFACTORY.Create_Dir();
-  if(!xdir) return false;
-
-  if(!xdir->Exist(xpathfile))
+  if(!active)
     {
-      status = xdir->Make(xpathfile);
-    } else status = true;
-
-  if(status)
-    {
-      xpathfile += NL("pincodes");
-
-      XFILETXT* filetxt = GEN_NEW XFILETXT();
-      if(!filetxt) return false;
-
-      status = filetxt->Open(xpathfile, false);
-      if(!status) status = filetxt->Create(xpathfile);
-
-      if(status)
-        {
-          status = filetxt->ReadAllFile();
-          if(status)
-            {
-              int indexfound = XSTRING_NOTFOUND;
-              for(int c=0;c<filetxt->GetNLines();c++)
-                {
-                  XSTRING* line = filetxt->GetLine(c);
-                  if(line)
-                    {
-                      int index = line->Find(remote, true);
-                      if(index!=XSTRING_NOTFOUND)
-                        {
-                          indexfound = c;
-                          break;
-                        }
-                    }
-                }
-
-              if(active)
-                {
-                  if(indexfound != XSTRING_NOTFOUND)
-                    {
-                      XSTRING* line = filetxt->GetLine(indexfound);
-                      if(line) line->Format(NL("%s %s"), remote.Get(), PIN.Get());
-                    }
-                   else
-                    {
-                      XSTRING line;
-                      line.Format(NL("%s %s"), remote.Get(), PIN.Get());
-                      filetxt->AddLine(line);
-                    }
-
-                  status = filetxt->WriteAllFile();
-                }
-               else
-                {
-                  filetxt->DeleteLine(indexfound);
-                }
-
-              filetxt->Close();
-
-              if(!filetxt->GetNLines())
-                {
-                  filetxt->GetPrimaryFile()->Erase(xpathfile);
-                }
-            }
-        }
-
-      GEN_DELETE filetxt;
+      DIOLINUXDBUSBLUEZ_AGENT::GetInstance().ClearPIN();
+      return true;
     }
 
-  GEN_XFACTORY.Delete_Dir(xdir);
+  if(!DIOLINUXDBUSBLUEZ_AGENT::GetInstance().SetPIN(PIN)) return false;
+  if(!dbusbluez.Ini()) return false;
+
+  if(!dbusbluez.FindDeviceByAddress(remoteMACstring.Get(), devicepath))
+    {
+      if(dbusbluez.Adapter_StartDiscoveryBR())
+        {
+          GEN_XSLEEP.MilliSeconds(2000);
+          dbusbluez.Adapter_StopDiscovery();
+          dbusbluez.FindDeviceByAddress(remoteMACstring.Get(), devicepath);
+        }
+    }
+
+  if(!devicepath.IsEmpty()) status = dbusbluez.Device_Pair(devicepath.Get());
+
+  dbusbluez.End();
 
   return status;
+  #else
+  return false;
+  #endif
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
+*
+* @fn         int DIOLINUXSTREAMBLUETOOTH::ResolveRemoteChannel()
+* @brief      Resolve remote channel
+* @ingroup    PLATFORM_LINUX
+*
+* @return     int : Requested value.
+*
+* --------------------------------------------------------------------------------------------------------------------*/
+int DIOLINUXSTREAMBLUETOOTH::ResolveRemoteChannel()
+{
+  int            channel = 0;
+  XSTRING        localMACstring;
+  XSTRING        remoteMACstring;
+  XBUFFER        localascii;
+  XBUFFER        remoteascii;
+  bdaddr_t       src;
+  bdaddr_t       dst;
+  uuid_t         serviceuuid;
+  sdp_list_t*    searchlist = NULL;
+  sdp_list_t*    attridlist = NULL;
+  sdp_list_t*    records    = NULL;
+  uint32_t       range      = 0x0000ffff;
+  sdp_session_t* session    = NULL;
+
+  if(!config) return 0;
+
+  channel = config->GetRemoteChannel();
+  if(channel > 0) return channel;
+
+  config->GetLocalMAC()->GetXString(localMACstring);
+  config->GetRemoteMAC()->GetXString(remoteMACstring);
+
+  localMACstring.ConvertToASCII(localascii);
+  remoteMACstring.ConvertToASCII(remoteascii);
+
+  if(!localascii.GetPtrChar() || !remoteascii.GetPtrChar()) return 0;
+
+  str2ba(localascii.GetPtrChar(), &src);
+  str2ba(remoteascii.GetPtrChar(), &dst);
+
+  session = sdp_connect(&src, &dst, SDP_RETRY_IF_BUSY);
+  if(!session) return 0;
+
+  sdp_uuid16_create(&serviceuuid, SERIAL_PORT_SVCLASS_ID);
+  searchlist = sdp_list_append(NULL, &serviceuuid);
+  attridlist = sdp_list_append(NULL, &range);
+
+  if(sdp_service_search_attr_req(session, searchlist, SDP_ATTR_REQ_RANGE, attridlist, &records) == 0)
+    {
+      sdp_list_t* record = records;
+
+      while(record)
+        {
+          sdp_record_t* sdprecord = (sdp_record_t*)record->data;
+          sdp_list_t*   protocols = NULL;
+
+          if(sdprecord && (sdp_get_access_protos(sdprecord, &protocols) == 0))
+            {
+              int foundchannel = sdp_get_proto_port(protocols, RFCOMM_UUID);
+
+              sdp_list_foreach(protocols, (sdp_list_func_t)sdp_list_free, NULL);
+              sdp_list_free(protocols, NULL);
+
+              if(foundchannel > 0)
+                {
+                  channel = foundchannel;
+                  break;
+                }
+            }
+
+          record = record->next;
+        }
+    }
+
+  if(records)
+    {
+      sdp_list_t* record = records;
+      while(record)
+        {
+          sdp_record_t* sdprecord = (sdp_record_t*)record->data;
+          if(sdprecord) sdp_record_free(sdprecord);
+          record = record->next;
+        }
+      sdp_list_free(records, NULL);
+    }
+
+  if(searchlist) sdp_list_free(searchlist, NULL);
+  if(attridlist) sdp_list_free(attridlist, NULL);
+
+  sdp_close(session);
+
+  return channel;
 }
 
 
@@ -534,13 +575,21 @@ void DIOLINUXSTREAMBLUETOOTH::ThreadRunFunction(void* param)
                                                           {
                                                             XBYTE buffer[DIOSTREAM_MAXBUFFER];
 
-                                                            XDWORD size = recv(diostream->handlesocket, (char*)buffer, DIOSTREAM_MAXBUFFER, 0);
-                                                            if(size<=0)
+                                                            int size = recv(diostream->handlesocket, (char*)buffer, DIOSTREAM_MAXBUFFER, 0);
+                                                            if(size < 0)
+                                                              {
+                                                                if((errno != EAGAIN) && (errno != EWOULDBLOCK))
+                                                                  {
+                                                                    diostream->SetEvent(DIOLINUXBTFSMEVENT_DISCONNECTING);
+                                                                    break;
+                                                                  }
+                                                              }
+                                                             else if(size == 0)
                                                               {
                                                                 diostream->SetEvent(DIOLINUXBTFSMEVENT_DISCONNECTING);
                                                                 break;
                                                               }
-                                                             else diostream->inbuffer->Add(buffer, size);
+                                                             else diostream->inbuffer->Add(buffer, (XDWORD)size);
 
                                                             FD_CLR(diostream->handlesocket, &read_flags);
                                                           }
@@ -553,15 +602,23 @@ void DIOLINUXSTREAMBLUETOOTH::ThreadRunFunction(void* param)
                                                             if(esize)
                                                               {
                                                                 diostream->outbuffer->SetBlocked(true);
-                                                                XDWORD size = send(diostream->handlesocket, (char*)diostream->outbuffer->Get(), esize, 0);
+                                                                int size = send(diostream->handlesocket, (char*)diostream->outbuffer->Get(), esize, 0);
                                                                 diostream->outbuffer->SetBlocked(false);
 
-                                                                if(size<=0)
+                                                                if(size < 0)
+                                                                  {
+                                                                    if((errno != EAGAIN) && (errno != EWOULDBLOCK))
+                                                                      {
+                                                                        diostream->SetEvent(DIOLINUXBTFSMEVENT_DISCONNECTING);
+                                                                        break;
+                                                                      }
+                                                                  }
+                                                                 else if(size == 0)
                                                                   {
                                                                     diostream->SetEvent(DIOLINUXBTFSMEVENT_DISCONNECTING);
                                                                     break;
-
-                                                                  } else  diostream->outbuffer->Extract(NULL, 0, size);
+                                                                  }
+                                                                 else diostream->outbuffer->Extract(NULL, 0, (XDWORD)size);
                                                               }
 
                                                             FD_CLR(diostream->handlesocket, &write_flags);
@@ -602,20 +659,22 @@ void DIOLINUXSTREAMBLUETOOTH::ThreadRunFunction(void* param)
                                                                 //str2ba(device->GetMAC()->GetOEM(), &loc_addr.rc_bdaddr);
                                                                 loc_addr.rc_channel = (uint8_t) 1;
 
-                                                                int err;
-                                                                int port = 1;
-                                                                for(port = 1; port <= 31; port++ )
+                                                                int  err   = -1;
+                                                                int  port  = 1;
+                                                                bool bound = false;
+
+                                                                for(port = 1; port <= 30; port++)
                                                                   {
-                                                                    loc_addr.rc_channel = port;
+                                                                    loc_addr.rc_channel = (uint8_t)port;
                                                                     err = bind(diostream->handleserver, (struct sockaddr *)&loc_addr, sizeof(loc_addr));
-                                                                    if( ! err || errno == EINVAL )
+                                                                    if(!err)
                                                                       {
-                                                                        diostream->SetEvent(DIOLINUXBTFSMEVENT_DISCONNECTING);
+                                                                        bound = true;
                                                                         break;
                                                                       }
                                                                   }
 
-                                                                if(port == 31)
+                                                                if(!bound)
                                                                   {
                                                                     diostream->SetEvent(DIOLINUXBTFSMEVENT_DISCONNECTING);
                                                                     break;
@@ -695,7 +754,12 @@ void DIOLINUXSTREAMBLUETOOTH::ThreadRunFunction(void* param)
 
 
                                                                 rem_addr.rc_family = AF_BLUETOOTH;
-                                                                rem_addr.rc_channel = (uint8_t) diostream->config->GetRemoteChannel();
+                                                                rem_addr.rc_channel = (uint8_t) diostream->ResolveRemoteChannel();
+                                                                if(!rem_addr.rc_channel)
+                                                                  {
+                                                                    diostream->SetEvent(DIOLINUXBTFSMEVENT_DISCONNECTING);
+                                                                    break;
+                                                                  }
 
                                                                 { XBUFFER charstr;
 

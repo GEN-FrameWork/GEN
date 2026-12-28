@@ -143,12 +143,24 @@ bool DIOWINDOWSSTREAMBLUETOOTHLOCALENUMDEVICES::Search()
                 }
             }
 
+          if(hradio)
+            {
+              CloseHandle(hradio);
+              hradio = NULL;
+            }
+
           foundnext = BluetoothFindNextRadio(hfind, (HANDLE*)&hradio);
 
           if(foundnext) index++;
 
 
         } while(foundnext);
+
+      if(hradio)
+        {
+          CloseHandle(hradio);
+          hradio = NULL;
+        }
 
       BluetoothFindRadioClose(hfind);
     }

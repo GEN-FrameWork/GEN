@@ -148,6 +148,6 @@ bool DIOSTREAMWIFIREMOTEENUMDEVICES::IsDeviceAvailable(XCHAR* resource)
 * --------------------------------------------------------------------------------------------------------------------*/
 void DIOSTREAMWIFIREMOTEENUMDEVICES::Clean()
 {
-  type = DIOSTREAMENUMTYPE_BLUETOOTH_REMOTE;
+  type = DIOSTREAMENUMTYPE_WIFI_REMOTE;
 }
 

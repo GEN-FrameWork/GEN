@@ -83,6 +83,8 @@ class XLINUXSYSTEM : public XSYSTEM
     bool                        Sound_SetLevel                (int level); 
     bool                        Sound_SetMutex                (bool on);   
 
+    int                         GetWifiRSSILevel              ();   
+
   private:
 
     bool                        Sound_SetLevel                (bool read, long* level);

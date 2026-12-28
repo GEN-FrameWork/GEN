@@ -54,9 +54,28 @@ class DIOSTREAMUSB : public DIOSTREAM
 
     virtual bool                  CleanBuffers                      ();
 
+    bool                          IsRawMode                         ();
+    void                          SetRawMode                        (bool israwmode);
+
+    virtual bool                  ClaimInterface                    (int interfaceindex);
+    virtual bool                  ReleaseInterface                  (int interfaceindex);
+
+    virtual int                   ControlTransfer                   (XBYTE requesttype, XBYTE request, XWORD value, XWORD index, XBYTE* buffer, XWORD size, int timeout);
+    virtual int                   BulkWrite                         (XBYTE endpoint, XBYTE* buffer, XDWORD size, int timeout);
+    virtual int                   BulkRead                          (XBYTE endpoint, XBYTE* buffer, XDWORD size, int timeout);
+
+    XBYTE                         GetBulkInEndpoint                 ();
+    XBYTE                         GetBulkOutEndpoint                ();
+    XWORD                         GetBulkMaxPacketSize              ();
+
   protected:
 
     DIOSTREAMUSBCONFIG*           config;
+    bool                          israwmode;
+    bool                          isinterfaceclaimed;
+    XBYTE                         bulkinendpoint;
+    XBYTE                         bulkoutendpoint;
+    XWORD                         bulkmaxpacketsize;
 
   private:
 

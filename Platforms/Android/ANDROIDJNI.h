@@ -57,12 +57,15 @@ class ANDROIDJNI
 
     static bool                     CheckJavaException        ();
 
+    static jobject                  GetActivity               ();
+
   private:
 
     static JavaVM*                  currentjavaVM;
     static jint                     currentjavaversion;
     static jobject                  ClassLoader;
     static jmethodID                FindClassMethod;
+    static jobject                  activity;
 
 
     static void JavaEnvDestructor(void*);

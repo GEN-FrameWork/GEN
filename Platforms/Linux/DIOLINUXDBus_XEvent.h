@@ -39,8 +39,8 @@
 
 enum DIOLINUXDBUS_XEVENT_TYPE
 {
-  DIOLINUXDBUS_XEVENT_TYPE_UNKNOW                = XEVENT_TYPE_LINUX_DBUS  ,  
-  DIOLINUXDBUS_XEVENT_TYPE_SIGNAL                                          ,  
+  DIOLINUXDBUS_XEVENT_TYPE_UNKNOW                = XEVENT_TYPE_LINUX_DBUS  ,
+  DIOLINUXDBUS_XEVENT_TYPE_SIGNAL                                          ,
 };
 
 /*---- CLASS ---------------------------------------------------------------------------------------------------------*/
@@ -58,19 +58,21 @@ class DIOLINUXDBUS_XEVENT : public XEVENT
                                             DIOLINUXDBUS_XEVENT           (XSUBJECT* subject, XDWORD type = DIOLINUXDBUS_XEVENT_TYPE_UNKNOW);
     virtual                                ~DIOLINUXDBUS_XEVENT           ();
 
-    DIOLINUXDBUS_SIGNAL*                    GetSignal                     ();                      
+    DIOLINUXDBUS_SIGNAL*                    GetSignal                     ();
     void                                    SetSignal                     (DIOLINUXDBUS_SIGNAL* signal);
 
-    DIOLINUXDBUS_MESSAGE*                   GetMessage                    ();                      
+    DIOLINUXDBUS_MESSAGE*                   GetMessage                    ();
     void                                    SetMessage                    (DIOLINUXDBUS_MESSAGE* message);
 
+    XSTRING*                                GetPath                       ();
+    XSTRING*                                GetIFace                      ();
 
   private:
 
-    void                                    Clean                         ();    
+    void                                    Clean                         ();
 
     DIOLINUXDBUS_SIGNAL*                    signal;
     DIOLINUXDBUS_MESSAGE*                   message;
-
+    XSTRING                                 path;
+    XSTRING                                 iface;
 };
-

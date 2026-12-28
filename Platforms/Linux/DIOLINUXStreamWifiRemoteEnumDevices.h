@@ -37,6 +37,7 @@
 
 #include "XFSMachine.h"
 #include "XThreadCollected.h"
+#include "XString.h"
 
 #include "DIOMAC.h"
 #include "DIOStreamWifiRemoteEnumDevices.h"
@@ -79,6 +80,9 @@ class DIOLINUXSTREAMWIFIREMOTEENUMDEVICES :  public DIOSTREAMWIFIREMOTEENUMDEVIC
   private:
 
     static void               ThreadEnumDevices                               (void* thread); 
+
+    bool                      ResolveInterface                                (XSTRING& netinterface);
+    bool                      ScanByWPA                                       (XSTRING& netinterface);
 
     void                      Clean                                           ();
 

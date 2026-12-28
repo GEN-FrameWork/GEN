@@ -99,6 +99,13 @@ class DIOSTM32STREAMUSB : public DIOSTREAMUSB, public XFSMACHINE
 
     bool                        CleanBuffers                  ();
 
+    bool                        ClaimInterface                (int interfaceindex);
+    bool                        ReleaseInterface              (int interfaceindex);
+
+    int                         ControlTransfer               (XBYTE requesttype, XBYTE request, XWORD value, XWORD index, XBYTE* buffer, XWORD size, int timeout);
+    int                         BulkWrite                     (XBYTE endpoint, XBYTE* buffer, XDWORD size, int timeout);
+    int                         BulkRead                      (XBYTE endpoint, XBYTE* buffer, XDWORD size, int timeout);
+
     void                        HAL_USB_RxCpltCallback        (uint8_t* Buf, uint32_t *Len);
 
   protected:

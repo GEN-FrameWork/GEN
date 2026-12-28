@@ -344,9 +344,25 @@ bool MAINPROCWINDOWS::Update()
     }
   #endif
 
-  #ifndef GRP_ACTIVE
-  Sleep(5);
-  #endif
+  bool needsloopsleep = true;
+
+  if(!isrunningasservice)
+    {
+      #ifdef APPFLOW_GRAPHICS_NOTCONSOLE_ACTIVE
+      // WinMain: skip the sleep only while a GLES vsync present is pacing the loop.
+      #ifdef GRP_ACTIVE
+      if(GRPSCREEN::HasBlockingPresent())
+        {
+          needsloopsleep = false;
+        }
+      #endif
+      #endif
+    }
+
+  if(needsloopsleep)
+    {
+      Sleep(5);
+    }
 
   return true;
 }

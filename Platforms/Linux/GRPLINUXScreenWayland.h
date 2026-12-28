@@ -142,6 +142,8 @@ class GRPLINUXSCREENWAYLAND : public GRPSCREEN
     int                                    GetWindowWidth                    ();
     int                                    GetWindowHeight                   ();
 
+    bool                                  IsPresentBlocking                 ();
+
     #ifdef GRP_OPENGL_ACTIVE
     GRPLINUXBLITGLESWAYLAND*              GetBlitGLES                       ();
     #endif

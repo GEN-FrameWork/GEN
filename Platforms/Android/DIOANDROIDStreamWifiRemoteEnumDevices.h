@@ -40,6 +40,7 @@
 #include "DIOStreamWifiRemoteEnumDevices.h"
 
 
+
 /*---- DEFINES & ENUMS  ----------------------------------------------------------------------------------------------*/
 
 
@@ -62,10 +63,11 @@ enum DIOANDROIDWIFIENUMFSMSTATES
 };
 
 
+
 /*---- CLASS ---------------------------------------------------------------------------------------------------------*/
 
 
-class XTHREAD;
+class XTHREADCOLLECTED;
 class DIOSTREAMDEVICEWIFI;
 
 
@@ -79,18 +81,27 @@ class DIOANDROIDSTREAMWIFIREMOTEENUMDEVICES :  public DIOSTREAMWIFIREMOTEENUMDEV
     bool                      StopSearch                                      (bool waitend);
     bool                      IsSearching                                     ();
 
+    void                      SetScanCompleted                                ();
+
   private:
 
     static void               ThreadEnumDevices                               (void* thread);
 
+    bool                      RegisterReceiver                                ();
+    bool                      UnregisterReceiver                              ();
+    bool                      StartScan                                       ();
+    bool                      ReadScanResults                                 ();
+
     void                      Clean                                           ();
 
-    XTHREAD*                  threadenumdevices;
+    XTHREADCOLLECTED*         threadenumdevices;
+    void*                     receiver;
+    bool                      scancompleted;
 };
+
 
 
 /*---- INLINE FUNCTIONS + PROTOTYPES ---------------------------------------------------------------------------------*/
 
 
 #endif
-

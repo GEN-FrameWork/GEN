@@ -1,13 +1,13 @@
 /**-------------------------------------------------------------------------------------------------------------------
-* 
+*
 * @file       DIOANDROIDStreamBluetoothRemoteEnumDevices.cpp
-* 
+*
 * @class      DIOANDROIDSTREAMBLUETOOTHREMOTEENUMDEVICES
 * @brief      ANDROID Data Input/Output Bluetooth Remote Enum Devices class
 * @ingroup    PLATFORM_ANDROID
-* 
+*
 * @copyright  EndoraSoft. All rights reserved.
-* 
+*
 * @cond
 * Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated
 * documentation files(the "Software"), to deal in the Software without restriction, including without limitation
@@ -23,7 +23,7 @@
 * TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 * SOFTWARE.
 * @endcond
-* 
+*
 * --------------------------------------------------------------------------------------------------------------------*/
 
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
@@ -38,30 +38,12 @@
 
 #include "DIOANDROIDStreamBluetoothRemoteEnumDevices.h"
 
-#include <stdio.h>
-#include <stdlib.h>
-#include <fcntl.h>
-#include <errno.h>
-#include <unistd.h>
-#include <malloc.h>
-#include <syslog.h>
-#include <signal.h>
-
-#include <sys/un.h>
-#include <sys/socket.h>
-#include <sys/time.h>
-#include <sys/types.h>
-#include <sys/param.h>
-#include <sys/ioctl.h>
-#include <sys/time.h>
-
-#include <netinet/in.h>
-
 #include "XFactory.h"
-#include "XVector.h"
-#include "XString.h"
-#include "XThread.h"
-#include "DIOStream.h"
+#include "XSleep.h"
+#include "XThreadCollected.h"
+
+#include "ANDROIDJNI.h"
+#include "DIOANDROIDStreamBluetoothJNI.h"
 #include "DIOStreamDeviceBluetooth.h"
 
 
@@ -72,74 +54,92 @@
 
 /*---- GENERAL VARIABLE ----------------------------------------------------------------------------------------------*/
 
-DIOSTREAMDEVICEBLUETOOTHSDPSERVICE*  SDP_lastservice = NULL;
-static char                          UUID_str[MAX_LEN_UUID_STR];
+static DIOANDROIDSTREAMBLUETOOTHREMOTEENUMDEVICES* DIOANDROIDBT_ACTIVESEARCH = NULL;
 
 
 /*---- CLASS MEMBERS -------------------------------------------------------------------------------------------------*/
 
-extern "C"
-{
-  static inline int   sdp_is_local_nonblock     (const bdaddr_t* device);
-  sdp_session_t*      sdp_connect_nonblock      (const bdaddr_t* src, const bdaddr_t* dst, uint32_t flags);
 
-  void                print_service_class       (void* value, void* userData);
-  void                print_service_desc        (void* value, void* user);
-  void                print_access_protos       (void* value, void* userData);
-  void                print_service_attr        (sdp_record_t* rec);
+/**-------------------------------------------------------------------------------------------------------------------
+*
+* @fn         void DIOANDROIDBT_OnDeviceFound(JNIEnv* env, jclass, jstring address, jstring name, jint rssi)
+* @brief      Receives one classic Bluetooth device from the Android discovery callback.
+* @ingroup    PLATFORM_ANDROID
+*
+* @param[in]  env : JNI environment pointer to use.
+* @param[in]  address : Device address Java string.
+* @param[in]  name : Device name Java string.
+* @param[in]  rssi : Signal strength value.
+*
+* @return     Does not return a value.
+*
+* --------------------------------------------------------------------------------------------------------------------*/
+extern "C" void DIOANDROIDBT_OnDeviceFound(JNIEnv* env, jclass, jstring address, jstring name, jint rssi)
+{
+  if(!DIOANDROIDBT_ACTIVESEARCH) return;
+
+  XSTRING mac;
+  XSTRING devicename;
+
+  DIOANDROIDSTREAMBLUETOOTHJNI::JStringToXString(address, mac);
+  DIOANDROIDSTREAMBLUETOOTHJNI::JStringToXString(name, devicename);
+
+  DIOANDROIDBT_ACTIVESEARCH->AddFoundDevice(mac, devicename, (int)rssi);
+
+  (void)env;
 }
 
 
 /**-------------------------------------------------------------------------------------------------------------------
-* 
-* @fn         DIOANDROIDSTREAMBLUETOOTHREMOTEENUMDEVICES::DIOANDROIDSTREAMBLUETOOTHREMOTEENUMDEVICES() : DIOSTREAMBLUETOOTHREMOTEENUMDEVICES() , XFSMACHINE(0)
+*
+* @fn         void DIOANDROIDBT_OnDiscoveryFinished(JNIEnv* env, jclass)
+* @brief      Marks the classic Bluetooth discovery as finished.
+* @ingroup    PLATFORM_ANDROID
+*
+* @param[in]  env : JNI environment pointer to use.
+*
+* @return     Does not return a value.
+*
+* --------------------------------------------------------------------------------------------------------------------*/
+extern "C" void DIOANDROIDBT_OnDiscoveryFinished(JNIEnv* env, jclass)
+{
+  if(DIOANDROIDBT_ACTIVESEARCH) DIOANDROIDBT_ACTIVESEARCH->SetDiscoveryFinished(true);
+
+  (void)env;
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
+*
+* @fn         DIOANDROIDSTREAMBLUETOOTHREMOTEENUMDEVICES::DIOANDROIDSTREAMBLUETOOTHREMOTEENUMDEVICES() : DIOSTREAMBLUETOOTHREMOTEENUMDEVICES()
 * @brief      Constructor of class
 * @ingroup    PLATFORM_ANDROID
-* 
+*
 * --------------------------------------------------------------------------------------------------------------------*/
-DIOANDROIDSTREAMBLUETOOTHREMOTEENUMDEVICES::DIOANDROIDSTREAMBLUETOOTHREMOTEENUMDEVICES() : DIOSTREAMBLUETOOTHREMOTEENUMDEVICES() , XFSMACHINE(0)
+DIOANDROIDSTREAMBLUETOOTHREMOTEENUMDEVICES::DIOANDROIDSTREAMBLUETOOTHREMOTEENUMDEVICES() : DIOSTREAMBLUETOOTHREMOTEENUMDEVICES()
 {
   Clean();
 
-  AddState( DIOANDROIDBTENUMFSMSTATE_NONE               ,
-            DIOANDROIDBTENUMFSMEVENT_SEARCHMAC          , DIOANDROIDBTENUMFSMSTATE_SEARCHMAC        ,
-            DIOANDROIDBTENUMFSMEVENT_SEARCHEND          , DIOANDROIDBTENUMFSMSTATE_SEARCHEND        ,
-            XFSMACHINESTATE_EVENTDEFEND);
-
-  AddState( DIOANDROIDBTENUMFSMSTATE_SEARCHMAC          ,
-            DIOANDROIDBTENUMFSMEVENT_SEARCHSERVICES     , DIOANDROIDBTENUMFSMSTATE_SEARCHSERVICES   ,
-            DIOANDROIDBTENUMFSMEVENT_SEARCHEND          , DIOANDROIDBTENUMFSMSTATE_SEARCHEND        ,
-            XFSMACHINESTATE_EVENTDEFEND);
-
-  AddState( DIOANDROIDBTENUMFSMSTATE_SEARCHSERVICES     ,
-            DIOANDROIDBTENUMFSMEVENT_SEARCHEND          , DIOANDROIDBTENUMFSMSTATE_SEARCHEND        ,
-            XFSMACHINESTATE_EVENTDEFEND);
-
-  AddState( DIOANDROIDBTENUMFSMSTATE_SEARCHEND          ,
-            DIOANDROIDBTENUMFSMEVENT_SEARCHMAC          , DIOANDROIDBTENUMFSMSTATE_SEARCHMAC        ,
-            XFSMACHINESTATE_EVENTDEFEND);
-
-  threadenumdevices = CREATEXTHREAD(NL("DIOANDROIDSTREAMBLUETOOTHREMOTEENUMDEVICES::DIOANDROIDSTREAMBLUETOOTHREMOTEENUMDEVICES"), ThreadEnumDevices, (void*)this);
-  if(threadenumdevices) threadenumdevices->Ini();
+  xmutexdevices = GEN_XFACTORY.Create_Mutex();
 }
 
 
 /**-------------------------------------------------------------------------------------------------------------------
-* 
+*
 * @fn         DIOANDROIDSTREAMBLUETOOTHREMOTEENUMDEVICES::~DIOANDROIDSTREAMBLUETOOTHREMOTEENUMDEVICES()
 * @brief      Destructor of class
 * @note       VIRTUAL
 * @ingroup    PLATFORM_ANDROID
-* 
+*
 * --------------------------------------------------------------------------------------------------------------------*/
 DIOANDROIDSTREAMBLUETOOTHREMOTEENUMDEVICES::~DIOANDROIDSTREAMBLUETOOTHREMOTEENUMDEVICES()
 {
   StopSearch(true);
 
-  if(threadenumdevices)
+  if(xmutexdevices)
     {
-      threadenumdevices->End();
-      DELETEXTHREAD(threadenumdevices);
+      GEN_XFACTORY.Delete_Mutex(xmutexdevices);
+      xmutexdevices = NULL;
     }
 
   Clean();
@@ -147,618 +147,459 @@ DIOANDROIDSTREAMBLUETOOTHREMOTEENUMDEVICES::~DIOANDROIDSTREAMBLUETOOTHREMOTEENUM
 
 
 /**-------------------------------------------------------------------------------------------------------------------
-* 
+*
 * @fn         bool DIOANDROIDSTREAMBLUETOOTHREMOTEENUMDEVICES::Search()
 * @brief      Search
 * @ingroup    PLATFORM_ANDROID
-* 
+*
 * @return     bool : true if the operation is successful; otherwise false.
-* 
+*
 * --------------------------------------------------------------------------------------------------------------------*/
 bool DIOANDROIDSTREAMBLUETOOTHREMOTEENUMDEVICES::Search()
 {
-  if(!threadenumdevices)       return false;
+  if(threadenumdevices) return false;
 
   DelAllDevices();
 
-  SetEvent(DIOANDROIDBTENUMFSMEVENT_SEARCHMAC);
+  if(!DIOANDROIDSTREAMBLUETOOTHJNI::IsReady()) return false;
 
-  threadenumdevices->Run(true);
+  javaadapter = DIOANDROIDSTREAMBLUETOOTHJNI::GetAdapter();
+  if(!javaadapter) return false;
 
-  if(xtimerout)
+  JNIEnv* env = ANDROIDJNI::GetJNIEnv();
+  if(!env)
     {
-      xtimerout->Reset();
-      while(GetCurrentState() == DIOANDROIDBTENUMFSMSTATE_NONE)
-        {
-          if(xtimerout) xtimerout->SleepMilliSeconds(10);
-
-          if(xtimerout->GetMeasureSeconds() >= 5)
-            {
-              return false;
-            }
-        }
+      StopSearch(false);
+      return false;
     }
 
+  jclass    adapterclass = env->GetObjectClass((jobject)javaadapter);
+  jmethodID isenabled    = adapterclass ? env->GetMethodID(adapterclass, "isEnabled", "()Z") : NULL;
+  jboolean  enabled      = JNI_FALSE;
+
+  if(isenabled) enabled = env->CallBooleanMethod((jobject)javaadapter, isenabled);
+
+  if(adapterclass) env->DeleteLocalRef(adapterclass);
+
+  if(DIOANDROIDSTREAMBLUETOOTHJNI::ExceptionPending() || !enabled)
+    {
+      StopSearch(false);
+      return false;
+    }
+
+  if(!RegisterReceiver())
+    {
+      StopSearch(false);
+      return false;
+    }
+
+  DIOANDROIDBT_ACTIVESEARCH = this;
+  discoveryfinished         = false;
+
+  AddBondedDevices();
+
+  if(!StartDiscovery())
+    {
+      StopSearch(false);
+      return false;
+    }
+
+  threadenumdevices = CREATEXTHREAD(XTHREADGROUPID_DIOSTREAMBLUETOOTH, NL("DIOANDROIDSTREAMBLUETOOTHREMOTEENUMDEVICES::Search"), ThreadEnumDevices, (void*)this);
+  if(!threadenumdevices)
+    {
+      StopSearch(false);
+      return false;
+    }
+
+  if(!threadenumdevices->Ini())
+    {
+      StopSearch(false);
+      return false;
+    }
 
   return true;
 }
 
 
 /**-------------------------------------------------------------------------------------------------------------------
-* 
+*
 * @fn         bool DIOANDROIDSTREAMBLUETOOTHREMOTEENUMDEVICES::StopSearch(bool waitend)
 * @brief      Stop search
 * @ingroup    PLATFORM_ANDROID
-* 
+*
 * @param[in]  waitend : Waitend value.
-* 
+*
 * @return     bool : true if the operation is successful; otherwise false.
-* 
+*
 * --------------------------------------------------------------------------------------------------------------------*/
 bool DIOANDROIDSTREAMBLUETOOTHREMOTEENUMDEVICES::StopSearch(bool waitend)
 {
-  if(!IsSearching()) return false;
+  CancelDiscovery();
+  UnregisterReceiver();
 
-  SetEvent(DIOANDROIDBTENUMFSMEVENT_SEARCHEND);
-
-  if(waitend)
+  if(threadenumdevices)
     {
-      while(GetCurrentState()!=DIOANDROIDBTENUMFSMEVENT_SEARCHEND)
-        {
-          if(xtimerout) xtimerout->SleepMilliSeconds(10);
-        }
+      threadenumdevices->End();
+      DELETEXTHREAD(XTHREADGROUPID_DIOSTREAMBLUETOOTH, threadenumdevices);
+      threadenumdevices = NULL;
     }
 
-  if(threadenumdevices) threadenumdevices->Run(false);
+  if(DIOANDROIDBT_ACTIVESEARCH == this) DIOANDROIDBT_ACTIVESEARCH = NULL;
 
-  sleep(1000);
+  if(javaadapter)
+    {
+      DIOANDROIDSTREAMBLUETOOTHJNI::Release((jobject)javaadapter);
+      javaadapter = NULL;
+    }
+
+  discoveryfinished = false;
+
+  (void)waitend;
 
   return true;
-};
+}
 
 
 /**-------------------------------------------------------------------------------------------------------------------
-* 
+*
 * @fn         bool DIOANDROIDSTREAMBLUETOOTHREMOTEENUMDEVICES::IsSearching()
 * @brief      Is searching
 * @ingroup    PLATFORM_ANDROID
-* 
+*
 * @return     bool : true if the condition is met; otherwise false.
-* 
+*
 * --------------------------------------------------------------------------------------------------------------------*/
 bool DIOANDROIDSTREAMBLUETOOTHREMOTEENUMDEVICES::IsSearching()
 {
   if(!threadenumdevices) return false;
-
   if(!threadenumdevices->IsRunning()) return false;
-
-  if((GetCurrentState() == DIOANDROIDBTENUMFSMSTATE_SEARCHMAC) || (GetCurrentState() == DIOANDROIDBTENUMFSMSTATE_SEARCHSERVICES)) return true;
-
-  return false;
-};
-
-
-/**-------------------------------------------------------------------------------------------------------------------
-* 
-* @fn         bool DIOANDROIDSTREAMBLUETOOTHREMOTEENUMDEVICES::GetAddrFromLocalDevice(int localdeviceindex, char* btaddr)
-* @brief      Get addr from local device
-* @ingroup    PLATFORM_ANDROID
-* 
-* @param[in]  localdeviceindex : Localdeviceindex value.
-* @param[in]  btaddr : Btaddr pointer to use.
-* 
-* @return     bool : true if the operation is successful; otherwise false.
-* 
-* --------------------------------------------------------------------------------------------------------------------*/
-bool DIOANDROIDSTREAMBLUETOOTHREMOTEENUMDEVICES::GetAddrFromLocalDevice(int localdeviceindex, char* btaddr)
-{
-  struct hci_dev_info* di;
-
-  di = GEN_NEW hci_dev_info();
-  if(!di) return false;
-
-  int error = hci_devinfo(localdeviceindex, di);
-  if(error>=0) ba2str(&di->bdaddr, btaddr);
-
-  GEN_DELETE di;
-
-  if(error<0) return false;
 
   return true;
 }
 
 
 /**-------------------------------------------------------------------------------------------------------------------
-* 
-* @fn         int DIOANDROIDSTREAMBLUETOOTHREMOTEENUMDEVICES::IsReadyConnect(int socket)
-* @brief      Is ready connect
+*
+* @fn         void DIOANDROIDSTREAMBLUETOOTHREMOTEENUMDEVICES::AddFoundDevice(XSTRING& mac, XSTRING& name, int rssi)
+* @brief      Add found device
 * @ingroup    PLATFORM_ANDROID
-* 
-* @param[in]  socket : Socket value.
-* 
-* @return     int : Requested value.
-* 
+*
+* @param[in]  mac : Mac address.
+* @param[in]  name : Device name.
+* @param[in]  rssi : RSSI value.
+*
 * --------------------------------------------------------------------------------------------------------------------*/
-int DIOANDROIDSTREAMBLUETOOTHREMOTEENUMDEVICES::IsReadyConnect(int socket)
+void DIOANDROIDSTREAMBLUETOOTHREMOTEENUMDEVICES::AddFoundDevice(XSTRING& mac, XSTRING& name, int rssi)
 {
-  struct timeval  tv;
-  int             rc;
-  fd_set          fdr;
-  fd_set          fdw;
-  fd_set          fds;
+  if(mac.IsEmpty()) return;
 
-  if(socket==-1) return -1;
+  if(xmutexdevices) xmutexdevices->Lock();
 
-  FD_ZERO(&fdr);
-  FD_ZERO(&fdw);
-  FD_ZERO(&fds);
-
-  FD_SET((unsigned int)socket, &fdr);
-  FD_SET((unsigned int)socket, &fdw);
-  FD_SET((unsigned int)socket, &fds);
-
-  tv.tv_sec  = 0;
-  tv.tv_usec = 100;
-
-  rc = select(socket+1, &fdr, &fdw, &fds, &tv);
-  if(rc==-1) return -1;
-  if(rc== 2) return -1;
-
-  int status1 = FD_ISSET(socket, &fdr) ? 1 : 0;
-  int status2 = FD_ISSET(socket, &fdw) ? 1 : 0;
-  int status3 = FD_ISSET(socket, &fds) ? 1 : 0;
-
-  if(status3) return -1;
-  if(((status1) || (status2)) && (rc==1))  return  1;
-
-  return 0;
-}
-
-
-/**-------------------------------------------------------------------------------------------------------------------
-* 
-* @fn         bool DIOANDROIDSTREAMBLUETOOTHREMOTEENUMDEVICES::ScanDevices(XVECTOR<DIOSTREAMDEVICE*>* devices)
-* @brief      Scan devices
-* @ingroup    PLATFORM_ANDROID
-* 
-* @param[in]  devices : Devices pointer to use.
-* 
-* @return     bool : true if the operation is successful; otherwise false.
-* 
-* --------------------------------------------------------------------------------------------------------------------*/
-bool DIOANDROIDSTREAMBLUETOOTHREMOTEENUMDEVICES::ScanDevices(XVECTOR<DIOSTREAMDEVICE*>* devices)
-{
-  inquiry_info* info = NULL;
-  int           maxanswers     = 255;  // Max answers
-  int           timeout        = 6;    // 8;    // Inquiry time per device is 1.28x8=10.24 secs/device
-  int           nanswers;
-  bool          status         = false;
-
-  info = (inquiry_info*)GEN_NEW XBYTE[maxanswers * sizeof(inquiry_info)];
-  if(!info) return false;
-
-  int flags = IREQ_CACHE_FLUSH;
-  int retry = 30;
-
-  nanswers = hci_inquiry(0, timeout, maxanswers, NULL, &info, flags);
-
-  for(int c=0;c<nanswers;c++)
+  if(!DeviceExists(mac))
     {
-      inquiry_info*  infodev = (info+c);
-      char           addr[32];
-
       DIOSTREAMDEVICEBLUETOOTH* device = GEN_NEW DIOSTREAMDEVICEBLUETOOTH();
       if(device)
         {
-          uint32_t devclass;
-
-          ba2str(&infodev->bdaddr, addr);
-          device->GetMAC()->Set(addr);
-
-          devclass = (uint32_t)(infodev->dev_class[2]) << 16 |
-                     (uint32_t)(infodev->dev_class[1]) <<  8 |
-                     (uint32_t)(infodev->dev_class[0]);
-
-          device->GetServiceClass()->SetData1((XDWORD)devclass);
-
-          ScanDevicesName(device);
-
-          devices->Add(device);
+          device->SetIndex((int)devices.GetSize());
+          device->GetName()->Set(name);
+          device->GetMAC()->Set(mac);
+          device->SetRSSI(rssi);
+          device->SetIsVisible(true);
+          devices.Add(device);
         }
-
-      status = true;
     }
 
-  GEN_DELETE_ARRAY info;
-
-  return status;
+  if(xmutexdevices) xmutexdevices->UnLock();
 }
 
 
 /**-------------------------------------------------------------------------------------------------------------------
-* 
-* @fn         bool DIOANDROIDSTREAMBLUETOOTHREMOTEENUMDEVICES::ScanDevicesName(DIOSTREAMDEVICEBLUETOOTH* device)
-* @brief      Scan devices name
+*
+* @fn         void DIOANDROIDSTREAMBLUETOOTHREMOTEENUMDEVICES::SetDiscoveryFinished(bool finished)
+* @brief      Set discovery finished
 * @ingroup    PLATFORM_ANDROID
-* 
-* @param[in]  device : Device pointer to use.
-* 
-* @return     bool : true if the operation is successful; otherwise false.
-* 
+*
+* @param[in]  finished : Finished value.
+*
 * --------------------------------------------------------------------------------------------------------------------*/
-bool DIOANDROIDSTREAMBLUETOOTHREMOTEENUMDEVICES::ScanDevicesName(DIOSTREAMDEVICEBLUETOOTH* device)
+void DIOANDROIDSTREAMBLUETOOTHREMOTEENUMDEVICES::SetDiscoveryFinished(bool finished)
 {
-  if(!device) return false;
+  discoveryfinished = finished;
+}
 
-  bdaddr_t bdaddr;
-  XSTRING  MACstring;
-  bool     status = false;
 
-  char* name = GEN_NEW char[_MAXSTR];
-  if(!name)  return false;
+/**-------------------------------------------------------------------------------------------------------------------
+*
+* @fn         bool DIOANDROIDSTREAMBLUETOOTHREMOTEENUMDEVICES::RegisterReceiver()
+* @brief      Register receiver
+* @ingroup    PLATFORM_ANDROID
+*
+* @return     bool : true if the operation is successful; otherwise false.
+*
+* --------------------------------------------------------------------------------------------------------------------*/
+bool DIOANDROIDSTREAMBLUETOOTHREMOTEENUMDEVICES::RegisterReceiver()
+{
+  JNIEnv* env     = ANDROIDJNI::GetJNIEnv();
+  jobject context = DIOANDROIDSTREAMBLUETOOTHJNI::GetContext();
+  jclass  receiverclass;
 
-  memset(name, 0, _MAXSTR);
-  memset(&bdaddr, 0, sizeof(bdaddr_t));
+  if(!env || !context) return false;
 
-  device->GetMAC()->GetXString(MACstring);
+  receiverclass = DIOANDROIDSTREAMBLUETOOTHJNI::FindApplicationClass("com.gen.bluetooth.GENBluetoothDiscoveryReceiver");
+  if(!receiverclass) return false;
 
-  XBUFFER charstr;
+  JNINativeMethod methods[2];
 
-  MACstring.ConvertToASCII(charstr); 
-  str2ba(charstr.GetPtrChar(), &bdaddr);
+  methods[0].name      = (char*)"OnDeviceFound";
+  methods[0].signature = (char*)"(Ljava/lang/String;Ljava/lang/String;I)V";
+  methods[0].fnPtr     = (void*)DIOANDROIDBT_OnDeviceFound;
 
-  int handlesocket = hci_open_dev(0);
-  if(handlesocket>=0)
+  methods[1].name      = (char*)"OnDiscoveryFinished";
+  methods[1].signature = (char*)"()V";
+  methods[1].fnPtr     = (void*)DIOANDROIDBT_OnDiscoveryFinished;
+
+  if(env->RegisterNatives(receiverclass, methods, 2) != 0)
     {
-      if(hci_read_remote_name(handlesocket, &bdaddr, _MAXSTR, name, 0)>=0)
-        {
-          device->GetName()->ConvertFromUTF8((XBYTE*)name, strlen(name));
-          status = true;
-        }
-
-      close(handlesocket);
-    }
-
-  GEN_DELETE_ARRAY name;
-
-  return status;
-}
-
-
-/**-------------------------------------------------------------------------------------------------------------------
-* 
-* @fn         bool DIOANDROIDSTREAMBLUETOOTHREMOTEENUMDEVICES::ScanDevicesServices(XVECTOR<DIOSTREAMDEVICE*>* devices)
-* @brief      Scan devices services
-* @ingroup    PLATFORM_ANDROID
-* 
-* @param[in]  devices : Devices pointer to use.
-* 
-* @return     bool : true if the operation is successful; otherwise false.
-* 
-* --------------------------------------------------------------------------------------------------------------------*/
-bool DIOANDROIDSTREAMBLUETOOTHREMOTEENUMDEVICES::ScanDevicesServices(XVECTOR<DIOSTREAMDEVICE*>* devices)
-{
-  DIOSTREAMDEVICEBLUETOOTH* device;
-  int                       index = 0;
-
-  do{ device = (DIOSTREAMDEVICEBLUETOOTH*)(devices->Get(index));
-      if(!device) break;
-
-      struct search_context context;
-
-      uint8_t     protocol[16] = { 0x00, 0x00, 0x10 ,0x02, 0x00, 0x00, 0x10, 0x00, 0x80, 0x00, 0x00, 0x80, 0x5F, 0x9B, 0x34, 0xFB };  // Public
-    //uint8_t     protocol[16] = { 0x00, 0x00, 0x01 ,0x00, 0x00, 0x00, 0x10, 0x00, 0x80, 0x00, 0x00, 0x80, 0x5F, 0x9B, 0x34, 0xFB };  // L2CAP_PROTOCOL_UUID
-
-
-      memset(&context, '\0', sizeof(struct search_context));
-
-      //sdp_uuid16_create(&protocol, PUBLIC_BROWSE_GROUP);
-
-      sdp_uuid128_create(&(context.group), &protocol);
-
-
-      if(!ScanDeviceServices(device, &context))
-        {
-
-        }
-
-      index++;
-
-    } while(device);
-
-  return true;
-}
-
-
-/**-------------------------------------------------------------------------------------------------------------------
-* 
-* @fn         bool DIOANDROIDSTREAMBLUETOOTHREMOTEENUMDEVICES::ScanDeviceServices(DIOSTREAMDEVICEBLUETOOTH* device, struct search_context* context)
-* @brief      Scan device services
-* @ingroup    PLATFORM_ANDROID
-* 
-* @param[in]  device : Device pointer to use.
-* @param[in]  context : Context object to use.
-* 
-* @return     bool : true if the operation is successful; otherwise false.
-* 
-* --------------------------------------------------------------------------------------------------------------------*/
-bool DIOANDROIDSTREAMBLUETOOTHREMOTEENUMDEVICES::ScanDeviceServices(DIOSTREAMDEVICEBLUETOOTH* device, struct search_context* context)
-{
-  if(!device) return false;
-
-  bdaddr_t        origin;
-  bdaddr_t        target;
-  sdp_list_t*     attrid;
-  sdp_list_t*     search;
-  sdp_list_t*     seq;
-  sdp_list_t*     next;
-  uint32_t        range = 0x0000ffff;
-  sdp_session_t*  session;
-  char            addrlocaldevice[DIOMAC_MAXSIZESTR];
-  int             timeout   = 5*100; //seconds
-
-
-  if(!GetAddrFromLocalDevice(0, addrlocaldevice)) return false;
-
-  XSTRING  MACstring;
-
-  device->GetMAC()->GetXString(MACstring);
-
-  str2ba(addrlocaldevice, &origin);
-
-  XBUFFER charstr;
-
-  MACstring.ConvertToASCII(charstr);
-  str2ba(charstr.GetPtrChar() , &target);
-
-  // ----------------------------------------------------------------------
-  // Special version Blocking
-  session = sdp_connect(&origin, &target, SDP_RETRY_IF_BUSY);
-  if(!session) return false;
-
-  attrid = sdp_list_append(0, &range);
-  search = sdp_list_append(0, &context->group);
-
-  if(sdp_service_search_attr_req(session, search, SDP_ATTR_REQ_RANGE, attrid, &seq))
-    {
-      sdp_close(session);
+      DIOANDROIDSTREAMBLUETOOTHJNI::ExceptionPending();
+      env->DeleteLocalRef(receiverclass);
       return false;
     }
 
-  sdp_list_free(attrid, 0);
-  sdp_list_free(search, 0);
-
-  for(; seq; seq = next)
+  jmethodID regist = env->GetStaticMethodID(receiverclass, "Register", "(Landroid/content/Context;)Lcom/gen/bluetooth/GENBluetoothDiscoveryReceiver;");
+  if(!regist || DIOANDROIDSTREAMBLUETOOTHJNI::ExceptionPending())
     {
-      struct search_context   sub_context;
-      size_t                  _rec = (size_t)seq->data;
-      sdp_record_t*           rec  = (sdp_record_t *)_rec;
-
-      if(_rec && ((int)_rec!=-1))
-        {
-          DIOSTREAMDEVICEBLUETOOTHSDPSERVICE* service = GEN_NEW DIOSTREAMDEVICEBLUETOOTHSDPSERVICE();
-          if(service)
-            {
-              sdp_data_t* data     = 0;
-              sdp_list_t* list     = 0;
-              sdp_list_t* proto    = 0;
-              int         sizedata = 0;
-              char        str[128];
-
-              service->SetRecHandle(rec->handle);
-
-              memset(str, 0, 128);    sdp_get_service_name (rec, str , 128-1);      service->GetName()->Set(str);
-              memset(str, 0, 128);    sdp_get_service_desc (rec, str , 128-1);      service->GetDescription()->Set(str);
-              memset(str, 0, 128);    sdp_get_provider_name(rec, str , 128-1);      service->GetProvider()->Set(str);
-
-              SDP_lastservice = service;
-
-              if(sdp_get_service_classes(rec, &list) == 0)
-                {
-                  sdp_list_foreach(list, print_service_class, 0);
-                  sdp_list_free(list, free);
-                }
-
-              if(sdp_get_access_protos(rec, &proto) == 0)
-                {
-                  sdp_list_foreach(proto, print_access_protos, 0);
-                  sdp_list_foreach(proto, (sdp_list_func_t)sdp_list_free, 0);
-                  sdp_list_free(proto, 0);
-                }
-
-              SDP_lastservice = NULL;
-              if(service->GetID())
-                    device->Service_Add(service);
-                else GEN_DELETE service;
-            }
-
-          if(sdp_get_group_id(rec, &sub_context.group) != -1)
-            {
-              memcpy(&sub_context, context, sizeof(struct search_context));
-              if(sub_context.group.value.uuid16!= context->group.value.uuid16) ScanDeviceServices(device, &sub_context);
-            }
-        }
-
-      next = seq->next;
-      free(seq);
-
-      sdp_record_free(rec);
+      env->DeleteLocalRef(receiverclass);
+      return false;
     }
 
-  sdp_close(session);
+  jobject localreceiver = env->CallStaticObjectMethod(receiverclass, regist, context);
+  env->DeleteLocalRef(receiverclass);
+
+  if(DIOANDROIDSTREAMBLUETOOTHJNI::ExceptionPending() || !localreceiver) return false;
+
+  javareceiver = env->NewGlobalRef(localreceiver);
+  env->DeleteLocalRef(localreceiver);
+
+  return javareceiver ? true : false;
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
+*
+* @fn         void DIOANDROIDSTREAMBLUETOOTHREMOTEENUMDEVICES::UnregisterReceiver()
+* @brief      Unregister receiver
+* @ingroup    PLATFORM_ANDROID
+*
+* --------------------------------------------------------------------------------------------------------------------*/
+void DIOANDROIDSTREAMBLUETOOTHREMOTEENUMDEVICES::UnregisterReceiver()
+{
+  JNIEnv* env     = ANDROIDJNI::GetJNIEnv();
+  jobject context = DIOANDROIDSTREAMBLUETOOTHJNI::GetContext();
+
+  if(!javareceiver) return;
+
+  if(env && context)
+    {
+      jclass receiverclass = DIOANDROIDSTREAMBLUETOOTHJNI::FindApplicationClass("com.gen.bluetooth.GENBluetoothDiscoveryReceiver");
+      if(receiverclass)
+        {
+          jmethodID unregist = env->GetStaticMethodID(receiverclass, "Unregister", "(Landroid/content/Context;Lcom/gen/bluetooth/GENBluetoothDiscoveryReceiver;)V");
+          if(unregist) env->CallStaticVoidMethod(receiverclass, unregist, context, (jobject)javareceiver);
+          DIOANDROIDSTREAMBLUETOOTHJNI::ExceptionPending();
+          env->DeleteLocalRef(receiverclass);
+        }
+    }
+
+  DIOANDROIDSTREAMBLUETOOTHJNI::Release((jobject)javareceiver);
+  javareceiver = NULL;
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
+*
+* @fn         bool DIOANDROIDSTREAMBLUETOOTHREMOTEENUMDEVICES::AddBondedDevices()
+* @brief      Add bonded devices
+* @ingroup    PLATFORM_ANDROID
+*
+* @return     bool : true if the operation is successful; otherwise false.
+*
+* --------------------------------------------------------------------------------------------------------------------*/
+bool DIOANDROIDSTREAMBLUETOOTHREMOTEENUMDEVICES::AddBondedDevices()
+{
+  JNIEnv* env = ANDROIDJNI::GetJNIEnv();
+  if(!env || !javaadapter) return false;
+
+  jclass    adapterclass = env->GetObjectClass((jobject)javaadapter);
+  jmethodID getbonded    = adapterclass ? env->GetMethodID(adapterclass, "getBondedDevices", "()Ljava/util/Set;") : NULL;
+  if(!getbonded)
+    {
+      if(adapterclass) env->DeleteLocalRef(adapterclass);
+      return false;
+    }
+
+  jobject set = env->CallObjectMethod((jobject)javaadapter, getbonded);
+  if(adapterclass) env->DeleteLocalRef(adapterclass);
+
+  if(DIOANDROIDSTREAMBLUETOOTHJNI::ExceptionPending() || !set) return false;
+
+  jclass    setclass  = env->FindClass("java/util/Set");
+  jmethodID iterator  = setclass ? env->GetMethodID(setclass, "iterator", "()Ljava/util/Iterator;") : NULL;
+  jobject   it        = iterator ? env->CallObjectMethod(set, iterator) : NULL;
+
+  if(setclass) env->DeleteLocalRef(setclass);
+  env->DeleteLocalRef(set);
+
+  if(DIOANDROIDSTREAMBLUETOOTHJNI::ExceptionPending() || !it) return false;
+
+  jclass    itclass = env->FindClass("java/util/Iterator");
+  jmethodID hasnext = itclass ? env->GetMethodID(itclass, "hasNext", "()Z") : NULL;
+  jmethodID next    = itclass ? env->GetMethodID(itclass, "next", "()Ljava/lang/Object;") : NULL;
+
+  while(hasnext && next && env->CallBooleanMethod(it, hasnext))
+    {
+      jobject device = env->CallObjectMethod(it, next);
+      if(DIOANDROIDSTREAMBLUETOOTHJNI::ExceptionPending() || !device) break;
+
+      jclass    deviceclass = env->GetObjectClass(device);
+      jmethodID getname     = deviceclass ? env->GetMethodID(deviceclass, "getName", "()Ljava/lang/String;") : NULL;
+      jmethodID getaddress  = deviceclass ? env->GetMethodID(deviceclass, "getAddress", "()Ljava/lang/String;") : NULL;
+      jstring   jname       = getname ? (jstring)env->CallObjectMethod(device, getname) : NULL;
+      jstring   jaddress    = getaddress ? (jstring)env->CallObjectMethod(device, getaddress) : NULL;
+      XSTRING   name;
+      XSTRING   mac;
+
+      DIOANDROIDSTREAMBLUETOOTHJNI::ExceptionPending();
+      DIOANDROIDSTREAMBLUETOOTHJNI::JStringToXString(jaddress, mac);
+      DIOANDROIDSTREAMBLUETOOTHJNI::JStringToXString(jname, name);
+      AddFoundDevice(mac, name, 0);
+
+      if(jname)        env->DeleteLocalRef(jname);
+      if(jaddress)     env->DeleteLocalRef(jaddress);
+      if(deviceclass)  env->DeleteLocalRef(deviceclass);
+      env->DeleteLocalRef(device);
+    }
+
+  if(itclass) env->DeleteLocalRef(itclass);
+  env->DeleteLocalRef(it);
 
   return true;
 }
 
 
 /**-------------------------------------------------------------------------------------------------------------------
-* 
-* @fn         void DIOANDROIDSTREAMBLUETOOTHREMOTEENUMDEVICES::ThreadEnumDevices(void* param)
-* @brief      Thread enum devices
+*
+* @fn         bool DIOANDROIDSTREAMBLUETOOTHREMOTEENUMDEVICES::StartDiscovery()
+* @brief      Start discovery
 * @ingroup    PLATFORM_ANDROID
-* 
-* @param[in]  param : Param pointer to use.
-* 
+*
+* @return     bool : true if the operation is successful; otherwise false.
+*
 * --------------------------------------------------------------------------------------------------------------------*/
-void DIOANDROIDSTREAMBLUETOOTHREMOTEENUMDEVICES::ThreadEnumDevices(void* param)
+bool DIOANDROIDSTREAMBLUETOOTHREMOTEENUMDEVICES::StartDiscovery()
 {
-  DIOANDROIDSTREAMBLUETOOTHREMOTEENUMDEVICES* enumeration = (DIOANDROIDSTREAMBLUETOOTHREMOTEENUMDEVICES*)param;
-  if(!enumeration) return;
+  JNIEnv* env = ANDROIDJNI::GetJNIEnv();
+  if(!env || !javaadapter) return false;
 
-  if(enumeration->GetEvent()==DIOANDROIDBTENUMFSMEVENT_NONE) // No hay nuevos Eventos
-    {
-      switch(enumeration->GetCurrentState())
-        {
-          case DIOANDROIDBTENUMFSMSTATE_NONE            : break;
+  jclass    adapterclass = env->GetObjectClass((jobject)javaadapter);
+  jmethodID startdisc    = adapterclass ? env->GetMethodID(adapterclass, "startDiscovery", "()Z") : NULL;
+  jboolean  started      = JNI_FALSE;
 
-          case DIOANDROIDBTENUMFSMSTATE_SEARCHMAC       : enumeration->SetEvent(DIOANDROIDBTENUMFSMEVENT_SEARCHSERVICES);
-                                                        break;
+  if(startdisc) started = env->CallBooleanMethod((jobject)javaadapter, startdisc);
+  if(adapterclass) env->DeleteLocalRef(adapterclass);
 
-          case DIOANDROIDBTENUMFSMSTATE_SEARCHSERVICES  : enumeration->SetEvent(DIOANDROIDBTENUMFSMEVENT_SEARCHEND);
-                                                        break;
+  if(DIOANDROIDSTREAMBLUETOOTHJNI::ExceptionPending()) return false;
 
-          case DIOANDROIDBTENUMFSMSTATE_SEARCHEND       : break;
-
-
-        }
-    }
-   else
-    {
-      if(enumeration->GetEvent()<DIOANDROIDBTENUM_LASTEVENT)
-        {
-          enumeration->CheckTransition();
-
-          switch(enumeration->GetCurrentState())
-            {
-              case DIOANDROIDBTENUMFSMSTATE_NONE            : break;
-
-              case DIOANDROIDBTENUMFSMSTATE_SEARCHMAC       : enumeration->ScanDevices(&enumeration->devices);
-                                                            break;
-
-              case DIOANDROIDBTENUMFSMSTATE_SEARCHSERVICES  : enumeration->ScanDevicesServices(&enumeration->devices);
-                                                            break;
-
-              case DIOANDROIDBTENUMFSMSTATE_SEARCHEND       : break;
-           }
-        }
-    }
-
-}
-
-
-extern "C"
-{
-
-
-  /**-------------------------------------------------------------------------------------------------------------------
-* 
-* @fn         void print_service_class(void* value, void* userData)
-* @brief      void print_service_class
-* @ingroup    PLATFORM_ANDROID
-* 
-* @param[in]  value : Value pointer to use.
-* @param[in]  userData : User Data pointer to use.
-* 
-* --------------------------------------------------------------------------------------------------------------------*/
-  void print_service_class(void* value, void* userData)
-  {
-    if(!SDP_lastservice) return;
-
-    //XTRACE_PRINTCOLOR(4, NL("print_service_class"));
-
-    uuid_t* uuid = (uuid_t*)value;
-    sdp_uuid2strn(uuid, UUID_str, MAX_LEN_UUID_STR);
-
-    XDWORD ID = 0;
-
-    sscanf(UUID_str, "%x", &ID);
-    SDP_lastservice->SetID(ID);
-  }
-
-
-  /**-------------------------------------------------------------------------------------------------------------------
-* 
-* @fn         void print_service_desc(void* value, void* user)
-* @brief      void print_service_desc
-* @ingroup    PLATFORM_ANDROID
-* 
-* @param[in]  value : Value pointer to use.
-* @param[in]  user : User name.
-* 
-* --------------------------------------------------------------------------------------------------------------------*/
-  void print_service_desc(void* value, void* user)
-  {
-    if(!SDP_lastservice) return;
-
-    char        str[MAX_LEN_PROTOCOL_UUID_STR];
-    sdp_data_t* p = (sdp_data_t*)value;
-    int proto     = 0;
-    int i         = 0;
-
-    DIOSTREAMDEVICEBLUETOOTHSDPSERVICEPROTOCOL* protocol = SDP_lastservice->GetProtocol(SDP_lastservice->GetNProtocols());
-    if(!protocol) return;
-
-    for(;p; p = p->next, i++)
-      {
-        switch(p->dtd)
-          {
-            case SDP_UUID16   :
-            case SDP_UUID32   :
-            case SDP_UUID128  : proto = sdp_uuid_to_proto(&p->val.uuid);
-                                protocol->SetType(proto);
-                                break;
-
-            case SDP_UINT8    : if(proto == RFCOMM_UUID) protocol->SetChannel(p->val.uint8);
-                                break;
-
-                      default : XTRACE_PRINTCOLOR(1, NL("[type unknown]"));
-                                break;
-
-          }
-       }
-
-    XTRACE_PRINTCOLOR(4, NL("Protocol: %08X %08X %d"), SDP_lastservice->GetID(), protocol->GetType(), protocol->GetChannel());
-
-    SDP_lastservice->SetNProtocols(SDP_lastservice->GetNProtocols()+1);
-  }
-
-
-  /**-------------------------------------------------------------------------------------------------------------------
-* 
-* @fn         void print_access_protos(void* value, void* userData)
-* @brief      void print_access_protos
-* @ingroup    PLATFORM_ANDROID
-* 
-* @param[in]  value : Value pointer to use.
-* @param[in]  userData : User Data pointer to use.
-* 
-* --------------------------------------------------------------------------------------------------------------------*/
-  void print_access_protos(void* value, void* userData)
-  {
-    //XTRACE_PRINTCOLOR(4, NL("print_access_protos"));
-
-    sdp_list_t* protDescSeq = (sdp_list_t*)value;
-    sdp_list_foreach(protDescSeq, print_service_desc, 0);
-  }
-
-
+  return started ? true : false;
 }
 
 
 /**-------------------------------------------------------------------------------------------------------------------
-* 
+*
+* @fn         void DIOANDROIDSTREAMBLUETOOTHREMOTEENUMDEVICES::CancelDiscovery()
+* @brief      Cancel discovery
+* @ingroup    PLATFORM_ANDROID
+*
+* --------------------------------------------------------------------------------------------------------------------*/
+void DIOANDROIDSTREAMBLUETOOTHREMOTEENUMDEVICES::CancelDiscovery()
+{
+  JNIEnv* env = ANDROIDJNI::GetJNIEnv();
+  if(!env || !javaadapter) return;
+
+  jclass    adapterclass = env->GetObjectClass((jobject)javaadapter);
+  jmethodID canceldisc   = adapterclass ? env->GetMethodID(adapterclass, "cancelDiscovery", "()Z") : NULL;
+
+  if(canceldisc) env->CallBooleanMethod((jobject)javaadapter, canceldisc);
+  DIOANDROIDSTREAMBLUETOOTHJNI::ExceptionPending();
+
+  if(adapterclass) env->DeleteLocalRef(adapterclass);
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
+*
+* @fn         bool DIOANDROIDSTREAMBLUETOOTHREMOTEENUMDEVICES::DeviceExists(XSTRING& mac)
+* @brief      Device exists
+* @ingroup    PLATFORM_ANDROID
+*
+* @param[in]  mac : Mac address.
+*
+* @return     bool : true if the condition is met; otherwise false.
+*
+* --------------------------------------------------------------------------------------------------------------------*/
+bool DIOANDROIDSTREAMBLUETOOTHREMOTEENUMDEVICES::DeviceExists(XSTRING& mac)
+{
+  for(XDWORD c=0; c<devices.GetSize(); c++)
+    {
+      DIOSTREAMDEVICEBLUETOOTH* device = (DIOSTREAMDEVICEBLUETOOTH*)devices.Get(c);
+      if(!device) continue;
+
+      XSTRING current;
+      device->GetMAC()->GetXString(current);
+      if(!current.Compare(mac, true)) return true;
+    }
+
+  return false;
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
+*
+* @fn         void DIOANDROIDSTREAMBLUETOOTHREMOTEENUMDEVICES::ThreadEnumDevices(void* param)
+* @brief      Thread enum devices
+* @ingroup    PLATFORM_ANDROID
+*
+* @param[in]  param : Param pointer to use.
+*
+* --------------------------------------------------------------------------------------------------------------------*/
+void DIOANDROIDSTREAMBLUETOOTHREMOTEENUMDEVICES::ThreadEnumDevices(void* param)
+{
+  DIOANDROIDSTREAMBLUETOOTHREMOTEENUMDEVICES* remotedevices = (DIOANDROIDSTREAMBLUETOOTHREMOTEENUMDEVICES*)param;
+  if(!remotedevices) return;
+
+  if(remotedevices->discoveryfinished)
+    {
+      remotedevices->discoveryfinished = false;
+      if(!remotedevices->StartDiscovery()) remotedevices->discoveryfinished = true;
+    }
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
+*
 * @fn         void DIOANDROIDSTREAMBLUETOOTHREMOTEENUMDEVICES::Clean()
 * @brief      Clean the attributes of the class: Default initialize
 * @note       INTERNAL
 * @ingroup    PLATFORM_ANDROID
-* 
+*
 * --------------------------------------------------------------------------------------------------------------------*/
 void DIOANDROIDSTREAMBLUETOOTHREMOTEENUMDEVICES::Clean()
 {
   threadenumdevices = NULL;
-
+  xmutexdevices     = NULL;
+  javaadapter       = NULL;
+  javareceiver      = NULL;
+  discoveryfinished = false;
 }
 
 
 #endif
-

@@ -235,6 +235,38 @@ bool DIODISPLAYDEVICE::SetActiveBlackLight(bool active)
 
 /**-------------------------------------------------------------------------------------------------------------------
 * 
+* @fn         bool DIODISPLAYDEVICE::SetRotation(int rotate)
+* @brief      Set rotation
+* @ingroup    DATAIO
+* 
+* @param[in]  rotate : Rotate value. 0, 90, 180 or 270.
+* 
+* @return     bool : true if the operation is successful; otherwise false.
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
+bool DIODISPLAYDEVICE::SetRotation(int rotate)
+{
+  return false;
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @fn         int DIODISPLAYDEVICE::GetRotation()
+* @brief      Get rotation
+* @ingroup    DATAIO
+* 
+* @return     int : Requested value.
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
+int DIODISPLAYDEVICE::GetRotation()
+{
+  return DIODISPLAYDEVICE_ROTATION_0;
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
+* 
 * @fn         void DIODISPLAYDEVICE::Clean()
 * @brief      Clean the attributes of the class: Default initialize
 * @note       INTERNAL

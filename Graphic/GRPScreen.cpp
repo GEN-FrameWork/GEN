@@ -39,6 +39,7 @@
 #include "GRP2DCanvas.h"
 #include "GRPViewPort.h"
 #include "GRPFrameRate.h"
+#include "XMap.h"
 
 #ifdef USERINTERFACE_ACTIVE
 #include "UI_Manager.h"
@@ -224,6 +225,50 @@ bool GRPSCREEN::IsValid()
 bool GRPSCREEN::IsActive()
 {
   return isactive;
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
+*
+* @fn         bool GRPSCREEN::IsPresentBlocking()
+* @brief      Is present blocking: true when this screen's present waits (typically vsync) and can pace the main loop.
+* @note       VIRTUAL. The default software present does not wait, so the main loop must sleep instead.
+* @ingroup    GRAPHIC
+*
+* @return     bool : true if the condition is met; otherwise false.
+*
+* --------------------------------------------------------------------------------------------------------------------*/
+bool GRPSCREEN::IsPresentBlocking()
+{
+  return false;
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
+*
+* @fn         bool GRPSCREEN::HasBlockingPresent()
+* @brief      Has blocking present: true when at least one live screen is pacing the main loop with a blocking present.
+* @note       STATIC
+* @ingroup    GRAPHIC
+*
+* @return     bool : true if the condition is met; otherwise false.
+*
+* --------------------------------------------------------------------------------------------------------------------*/
+bool GRPSCREEN::HasBlockingPresent()
+{
+  XMAP<void*, GRPSCREEN*>* listscreens = GetListScreens();
+  if(!listscreens) return false;
+
+  for(XDWORD c=0; c<listscreens->GetSize(); c++)
+    {
+      GRPSCREEN* screen = listscreens->GetElement(c);
+      if(screen && screen->IsPresentBlocking())
+        {
+          return true;
+        }
+    }
+
+  return false;
 }
 
 

@@ -37,7 +37,6 @@
 
 #include "XFactory.h"
 #include "XBuffer.h"
-#include "XTrace.h"
 
 #include "DIOFactory.h"
 #include "DIOStreamSPIConfig.h"
@@ -175,9 +174,10 @@ bool DIOSPIOLEDDISPLAYSSD1331::Update(XBYTE* buffer)
   if(!IsInitialized()) return false;
   if(!buffer)          return false;
 
-  if(!MaxWindow()) return false;
+  if(!MaxWindow())              return false;
+  if(!SendData(buffer, sizebuffer)) return false;
 
-  return SendData(buffer, sizebuffer);
+  return true;
 }
 
 

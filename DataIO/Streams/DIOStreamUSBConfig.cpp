@@ -200,6 +200,36 @@ XSTRING* DIOSTREAMUSBCONFIG::GetResource()
 
 /**-------------------------------------------------------------------------------------------------------------------
 * 
+* @fn         bool DIOSTREAMUSBCONFIG::IsRawMode()
+* @brief      Is raw mode
+* @ingroup    DATAIO
+* 
+* @return     bool : true if the condition is met; otherwise false.
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
+bool DIOSTREAMUSBCONFIG::IsRawMode()
+{
+  return israwmode;
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @fn         void DIOSTREAMUSBCONFIG::SetRawMode(bool israwmode)
+* @brief      Set raw mode
+* @ingroup    DATAIO
+* 
+* @param[in]  israwmode : Israwmode value.
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
+void DIOSTREAMUSBCONFIG::SetRawMode(bool israwmode)
+{
+  this->israwmode = israwmode;
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
+* 
 * @fn         bool DIOSTREAMUSBCONFIG::GetToString(XSTRING* string)
 * @brief      Get to string
 * @ingroup    DATAIO
@@ -343,5 +373,6 @@ void DIOSTREAMUSBCONFIG::Clean()
   vendorID    = 0;
   productID   = 0;
   classdev    = DIOSTREAMDEVICEUSBCLASS_DEVICE_USECLASSINFORMATIONINTERFACEDESCRIPTORS;
+  israwmode   = false;
 }
 

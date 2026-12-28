@@ -28,63 +28,25 @@
 
 #pragma once
 
-/*---- INCLUDES ------------------------------------------------------------------------------------------------------*/
-
-#include <bluetooth/bluetooth.h>
-#include <bluetooth/sdp.h>
-#include <bluetooth/sdp_lib.h>
-#include <bluetooth/hci.h>
-#include <bluetooth/hci_lib.h>
-#include <bluetooth/l2cap.h>
-
-#include "XFSMachine.h"
-#include "XThreadCollected.h"
-
-#include "DIOMAC.h"
-#include "DIOStreamBluetoothRemoteEnumDevices.h"
-
-
 #if defined(DIO_ACTIVE) && defined(DIO_STREAMBLUETOOTH_ACTIVE)
 
+/*---- INCLUDES ------------------------------------------------------------------------------------------------------*/
+
+#include "XThreadCollected.h"
+#include "XObserver.h"
+#include "XVector.h"
+#include "XString.h"
+
+#include "DIOStreamBluetoothRemoteEnumDevices.h"
 
 /*---- DEFINES & ENUMS  ----------------------------------------------------------------------------------------------*/
 
-
-enum DIOLINUXBTENUMFSMFSMEVENTS
-{
-  DIOLINUXBTENUMFSMEVENT_NONE             = 0 ,
-  DIOLINUXBTENUMFSMEVENT_SEARCHMAC            ,
-  DIOLINUXBTENUMFSMEVENT_SEARCHSERVICES       ,
-  DIOLINUXBTENUMFSMEVENT_SEARCHNAME           ,
-  DIOLINUXBTENUMFSMEVENT_SEARCHEND            ,
-
-  DIOLINUXBTENUM_LASTEVENT
-};
-
-enum DIOLINUXBTENUMFSMSTATES
-{
-  DIOLINUXBTENUMFSMSTATE_NONE             = 0 ,
-  DIOLINUXBTENUMFSMSTATE_SEARCHMAC            ,
-  DIOLINUXBTENUMFSMSTATE_SEARCHSERVICES       ,
-  DIOLINUXBTENUMFSMSTATE_SEARCHNAME           ,
-  DIOLINUXBTENUMFSMSTATE_SEARCHEND            ,
-
-  DIOLINUXBTENUM_LASTSTATE
-};
-
 /*---- CLASS ---------------------------------------------------------------------------------------------------------*/
 
+class DIOLINUXDBUSBLUEZ;
 class DIOSTREAMDEVICEBLUETOOTH;
 
-struct search_context
-{
-  char*       svc;
-  uuid_t      group;
-  int         tree;
-  uint32_t    handle;
-};
-
-class DIOLINUXSTREAMBLUETOOTHREMOTEENUMDEVICES :  public DIOSTREAMBLUETOOTHREMOTEENUMDEVICES, public XFSMACHINE
+class DIOLINUXSTREAMBLUETOOTHREMOTEENUMDEVICES :  public DIOSTREAMBLUETOOTHREMOTEENUMDEVICES, public XOBSERVER
 {
   public:
                               DIOLINUXSTREAMBLUETOOTHREMOTEENUMDEVICES        ();
@@ -94,28 +56,24 @@ class DIOLINUXSTREAMBLUETOOTHREMOTEENUMDEVICES :  public DIOSTREAMBLUETOOTHREMOT
     bool                      StopSearch                                      (bool waitend);
     bool                      IsSearching                                     ();
 
-  private:  
+    virtual void              HandleEvent                                     (XEVENT* xevent);
 
-    bool                      GetAddrFromLocalDevice                          (int localdeviceindex, char* btaddr);
+  private:
 
-    int                       IsReadyConnect                                  (int socket);
+    static void               ThreadEnumDevices                               (void* thread);
 
-    void                      SearchServices                                  ();
-    bool                      ScanDevices                                     (XVECTOR<DIOSTREAMDEVICE*>* devices);
-    bool                      ScanDevicesName                                 (DIOSTREAMDEVICEBLUETOOTH* device);
-    bool                      ScanDevicesServices                             (XVECTOR<DIOSTREAMDEVICE*>* devices);
-    bool                      ScanDeviceServices                              (DIOSTREAMDEVICEBLUETOOTH* device, struct search_context* context);
-
-    static void               ThreadEnumDevices                               (void* thread);  
+    bool                      RefreshDevices                                  ();
+    bool                      AddOrUpdateDevice                               (XCHAR* address, XCHAR* name, int rssi, XVECTOR<XSTRING*>* uuids);
+    bool                      FillDeviceServices                              (DIOSTREAMDEVICEBLUETOOTH* device, XVECTOR<XSTRING*>* uuids);
+    XDWORD                    ServiceIDFromUUID                               (XSTRING& uuid);
 
     void                      Clean                                           ();
 
+    DIOLINUXDBUSBLUEZ*        dbusbluez;
     XTHREADCOLLECTED*         threadenumdevices;
 };
 
 
 /*---- INLINE FUNCTIONS + PROTOTYPES ---------------------------------------------------------------------------------*/
 
-
 #endif
-

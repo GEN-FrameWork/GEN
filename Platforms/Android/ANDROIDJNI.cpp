@@ -50,10 +50,11 @@
 
 /*---- GENERAL VARIABLE ----------------------------------------------------------------------------------------------*/
 
-JavaVM*   ANDROIDJNI::currentjavaVM;
-jint      ANDROIDJNI::currentjavaversion;
-jobject   ANDROIDJNI::ClassLoader;
-jmethodID ANDROIDJNI::FindClassMethod;
+JavaVM*   ANDROIDJNI::currentjavaVM     = NULL;
+jint      ANDROIDJNI::currentjavaversion = 0;
+jobject   ANDROIDJNI::ClassLoader       = NULL;
+jmethodID ANDROIDJNI::FindClassMethod   = NULL;
+jobject   ANDROIDJNI::activity          = NULL;
 
 
 /*---- CLASS MEMBERS -------------------------------------------------------------------------------------------------*/
@@ -81,6 +82,14 @@ void ANDROIDJNI::InitializeJNI(android_app* application, jint javaversion)
     }
 
   jobject   mainactivity  = application->activity->clazz;
+
+  if(activity)
+    {
+      env->DeleteGlobalRef(activity);
+      activity = NULL;
+    }
+
+  activity = env->NewGlobalRef(mainactivity);
 
   jclass    MainClass             = env->GetObjectClass(mainactivity);
   jclass    classClass            = env->FindClass("java/lang/Class");
@@ -116,6 +125,7 @@ JNIEnv* ANDROIDJNI::GetJNIEnv()
   if(!currentjavaVM)
     {
       XTRACE_PRINTCOLOR(XTRACE_COLOR_RED, NL("[ANDROID] No Current Java VM"));
+      return NULL;
     }
 
   jint getenvresult = currentjavaVM->GetEnv((void**)&env, currentjavaversion);
@@ -149,6 +159,8 @@ JNIEnv* ANDROIDJNI::GetJNIEnv()
 * --------------------------------------------------------------------------------------------------------------------*/
 void ANDROIDJNI::DetachJNIEnv()
 {
+  if(!currentjavaVM) return;
+
   currentjavaVM->DetachCurrentThread();
 }
 
@@ -225,7 +237,7 @@ jclass ANDROIDJNI::FindJNIClass(XCHAR* name)
 jclass ANDROIDJNI::FindJNIClass(const char* name)
 {
   JNIEnv* env = ANDROIDJNI::GetJNIEnv();
-  if(!env)
+  if(!env || !ClassLoader || !FindClassMethod || !name)
     {
       return NULL;
     }
@@ -289,6 +301,21 @@ bool ANDROIDJNI::CheckJavaException()
     }
 
   return false;
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
+*
+* @fn         jobject ANDROIDJNI::GetActivity()
+* @brief      Get activity
+* @ingroup    PLATFORM_ANDROID
+*
+* @return     jobject : Activity global reference; NULL if JNI is not initialized.
+*
+* --------------------------------------------------------------------------------------------------------------------*/
+jobject ANDROIDJNI::GetActivity()
+{
+  return activity;
 }
 
 

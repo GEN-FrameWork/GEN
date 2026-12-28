@@ -39,9 +39,16 @@ enum DIODISPLAYDEVICE_INDEX_GPIOENTRYID
   DIODISPLAYDEVICE_INDEX_GPIOENTRYID_RESET            = 0 ,
   DIODISPLAYDEVICE_INDEX_GPIOENTRYID_DC                   ,
   DIODISPLAYDEVICE_INDEX_GPIOENTRYID_BACKLIGHT            ,
+  DIODISPLAYDEVICE_INDEX_GPIOENTRYID_BUSY                 ,
 
   DIODISPLAYDEVICE_INDEX_GPIOENTRYID_MAX  
 };
+
+
+#define DIODISPLAYDEVICE_ROTATION_0                       0
+#define DIODISPLAYDEVICE_ROTATION_90                      90
+#define DIODISPLAYDEVICE_ROTATION_180                     180
+#define DIODISPLAYDEVICE_ROTATION_270                     270
 
 
 /*---- CLASS ---------------------------------------------------------------------------------------------------------*/
@@ -81,6 +88,9 @@ class DIODISPLAYDEVICE : public DIODISPLAYDEVICE_CONFIG
     bool                          SetGPIOEntryID                  (DIODISPLAYDEVICE_INDEX_GPIOENTRYID index, XDWORD GPIOentryID);
 
     virtual bool                  SetActiveBlackLight             (bool active);
+
+    virtual bool                  SetRotation                     (int rotate);
+    virtual int                   GetRotation                     ();
 
   protected:
 

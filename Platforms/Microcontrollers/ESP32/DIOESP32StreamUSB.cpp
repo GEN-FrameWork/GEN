@@ -393,6 +393,100 @@ void DIOESP32STREAMUSB::ThreadConnection(void* param)
 * @ingroup    PLATFORM_ESP32
 * 
 * --------------------------------------------------------------------------------------------------------------------*/
+bool DIOESP32STREAMUSB::ClaimInterface(int interfaceindex)
+{
+  return false;
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @fn         bool DIOESP32STREAMUSB::ReleaseInterface(int interfaceindex)
+* @brief      Release interface
+* @ingroup    PLATFORM_ESP32
+* 
+* @param[in]  interfaceindex : Interfaceindex value.
+* 
+* @return     bool : true if the operation is successful; otherwise false.
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
+bool DIOESP32STREAMUSB::ReleaseInterface(int interfaceindex)
+{
+  return false;
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @fn         int DIOESP32STREAMUSB::ControlTransfer(XBYTE requesttype, XBYTE request, XWORD value, XWORD index, XBYTE* buffer, XWORD size, int timeout)
+* @brief      Control transfer
+* @ingroup    PLATFORM_ESP32
+* 
+* @param[in]  requesttype : Requesttype value.
+* @param[in]  request : Request value.
+* @param[in]  value : Value value.
+* @param[in]  index : Index value.
+* @param[in]  buffer : Buffer to use.
+* @param[in]  size : Size value.
+* @param[in]  timeout : Timeout value.
+* 
+* @return     int : Requested value.
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
+int DIOESP32STREAMUSB::ControlTransfer(XBYTE requesttype, XBYTE request, XWORD value, XWORD index, XBYTE* buffer, XWORD size, int timeout)
+{
+  return -1;
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @fn         int DIOESP32STREAMUSB::BulkWrite(XBYTE endpoint, XBYTE* buffer, XDWORD size, int timeout)
+* @brief      Bulk write
+* @ingroup    PLATFORM_ESP32
+* 
+* @param[in]  endpoint : Endpoint value.
+* @param[in]  buffer : Buffer to use.
+* @param[in]  size : Size value.
+* @param[in]  timeout : Timeout value.
+* 
+* @return     int : Requested value.
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
+int DIOESP32STREAMUSB::BulkWrite(XBYTE endpoint, XBYTE* buffer, XDWORD size, int timeout)
+{
+  return -1;
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @fn         int DIOESP32STREAMUSB::BulkRead(XBYTE endpoint, XBYTE* buffer, XDWORD size, int timeout)
+* @brief      Bulk read
+* @ingroup    PLATFORM_ESP32
+* 
+* @param[in]  endpoint : Endpoint value.
+* @param[in]  buffer : Buffer to use.
+* @param[in]  size : Size value.
+* @param[in]  timeout : Timeout value.
+* 
+* @return     int : Requested value.
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
+int DIOESP32STREAMUSB::BulkRead(XBYTE endpoint, XBYTE* buffer, XDWORD size, int timeout)
+{
+  return -1;
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @fn         void DIOESP32STREAMUSB::Clean()
+* @brief      Clean the attributes of the class: Default initialize
+* @note       INTERNAL
+* @ingroup    PLATFORM_ESP32
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
 void DIOESP32STREAMUSB::Clean()
 {
   threadconnection   = NULL;

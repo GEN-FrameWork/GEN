@@ -59,6 +59,8 @@ class GRPWINDOWSSCREEN : public GRPSCREEN
     bool                                  Update                              (GRP2DCANVAS* canvas);
     bool                                  UpdateTransparent                   (GRP2DCANVAS* canvas);
 
+    bool                                  IsPresentBlocking                   ();
+
     bool                                  Get_Position                        (int &x, int &y);
     bool                                  Set_Position                        (int x, int y);
     bool                                  Set_Geometry                        (int x, int y, int clientwidth, int clientheight);

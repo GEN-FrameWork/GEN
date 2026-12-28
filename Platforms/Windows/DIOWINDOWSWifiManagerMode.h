@@ -33,11 +33,12 @@
 #include "DIOWifiManagerMode.h"
 
 
+
 /*---- DEFINES & ENUMS  ----------------------------------------------------------------------------------------------*/
 
 
-/*---- CLASS ---------------------------------------------------------------------------------------------------------*/
 
+/*---- CLASS ---------------------------------------------------------------------------------------------------------*/
 
 class DIOWINDOWSWIFIMANAGERMODE : public DIOWIFIMANAGERMODE
 {
@@ -45,18 +46,23 @@ class DIOWINDOWSWIFIMANAGERMODE : public DIOWIFIMANAGERMODE
                                       DIOWINDOWSWIFIMANAGERMODE     ();
     virtual                          ~DIOWINDOWSWIFIMANAGERMODE     ();
 
+    bool                              SetMode_AP                    (XCHAR* SSID, XCHAR* password, bool serialize);
     bool                              SetMode_Client                (XCHAR* SSID, XCHAR* password, bool serialize);    
 
     bool                              IsDisconnected                ();
     bool                              Disconnect                    ();  
 
+    bool                              APList_Reload                 ();
+
   private:
 
-    bool                              IsConnected                   ();    
+    bool                              IsConnected                   ();
+    bool                              EscapeXML                     (XSTRING& text);
+    bool                              InterfaceMatch                (XCHAR* description);
 
     void                              Clean                         ();
 };
 
 
-/*---- INLINE FUNCTIONS + PROTOTYPES ---------------------------------------------------------------------------------*/
 
+/*---- INLINE FUNCTIONS + PROTOTYPES ---------------------------------------------------------------------------------*/

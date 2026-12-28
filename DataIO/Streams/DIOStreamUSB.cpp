@@ -175,6 +175,182 @@ bool DIOSTREAMUSB::CleanBuffers()
 
 /**-------------------------------------------------------------------------------------------------------------------
 * 
+* @fn         bool DIOSTREAMUSB::IsRawMode()
+* @brief      Is raw mode
+* @ingroup    DATAIO
+* 
+* @return     bool : true if the condition is met; otherwise false.
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
+bool DIOSTREAMUSB::IsRawMode()
+{
+  if(config && config->IsRawMode()) return true;
+
+  return israwmode;
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @fn         void DIOSTREAMUSB::SetRawMode(bool israwmode)
+* @brief      Set raw mode
+* @ingroup    DATAIO
+* 
+* @param[in]  israwmode : Israwmode value.
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
+void DIOSTREAMUSB::SetRawMode(bool israwmode)
+{
+  this->israwmode = israwmode;
+
+  if(config) config->SetRawMode(israwmode);
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @fn         bool DIOSTREAMUSB::ClaimInterface(int interfaceindex)
+* @brief      Claim interface
+* @ingroup    DATAIO
+* 
+* @param[in]  interfaceindex : Interfaceindex value.
+* 
+* @return     bool : true if the operation is successful; otherwise false.
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
+bool DIOSTREAMUSB::ClaimInterface(int interfaceindex)
+{
+  return false;
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @fn         bool DIOSTREAMUSB::ReleaseInterface(int interfaceindex)
+* @brief      Release interface
+* @ingroup    DATAIO
+* 
+* @param[in]  interfaceindex : Interfaceindex value.
+* 
+* @return     bool : true if the operation is successful; otherwise false.
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
+bool DIOSTREAMUSB::ReleaseInterface(int interfaceindex)
+{
+  return false;
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @fn         int DIOSTREAMUSB::ControlTransfer(XBYTE requesttype, XBYTE request, XWORD value, XWORD index, XBYTE* buffer, XWORD size, int timeout)
+* @brief      Control transfer
+* @ingroup    DATAIO
+* 
+* @param[in]  requesttype : Requesttype value.
+* @param[in]  request : Request value.
+* @param[in]  value : Value value.
+* @param[in]  index : Index value.
+* @param[in]  buffer : Buffer to use.
+* @param[in]  size : Size value.
+* @param[in]  timeout : Timeout value.
+* 
+* @return     int : Requested value.
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
+int DIOSTREAMUSB::ControlTransfer(XBYTE requesttype, XBYTE request, XWORD value, XWORD index, XBYTE* buffer, XWORD size, int timeout)
+{
+  return -1;
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @fn         int DIOSTREAMUSB::BulkWrite(XBYTE endpoint, XBYTE* buffer, XDWORD size, int timeout)
+* @brief      Bulk write
+* @ingroup    DATAIO
+* 
+* @param[in]  endpoint : Endpoint value.
+* @param[in]  buffer : Buffer to use.
+* @param[in]  size : Size value.
+* @param[in]  timeout : Timeout value.
+* 
+* @return     int : Requested value.
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
+int DIOSTREAMUSB::BulkWrite(XBYTE endpoint, XBYTE* buffer, XDWORD size, int timeout)
+{
+  return -1;
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @fn         int DIOSTREAMUSB::BulkRead(XBYTE endpoint, XBYTE* buffer, XDWORD size, int timeout)
+* @brief      Bulk read
+* @ingroup    DATAIO
+* 
+* @param[in]  endpoint : Endpoint value.
+* @param[in]  buffer : Buffer to use.
+* @param[in]  size : Size value.
+* @param[in]  timeout : Timeout value.
+* 
+* @return     int : Requested value.
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
+int DIOSTREAMUSB::BulkRead(XBYTE endpoint, XBYTE* buffer, XDWORD size, int timeout)
+{
+  return -1;
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @fn         XBYTE DIOSTREAMUSB::GetBulkInEndpoint()
+* @brief      Get bulk in endpoint
+* @ingroup    DATAIO
+* 
+* @return     XBYTE : Requested value.
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
+XBYTE DIOSTREAMUSB::GetBulkInEndpoint()
+{
+  return bulkinendpoint;
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @fn         XBYTE DIOSTREAMUSB::GetBulkOutEndpoint()
+* @brief      Get bulk out endpoint
+* @ingroup    DATAIO
+* 
+* @return     XBYTE : Requested value.
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
+XBYTE DIOSTREAMUSB::GetBulkOutEndpoint()
+{
+  return bulkoutendpoint;
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @fn         XWORD DIOSTREAMUSB::GetBulkMaxPacketSize()
+* @brief      Get bulk max packet size
+* @ingroup    DATAIO
+* 
+* @return     XWORD : Requested value.
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
+XWORD DIOSTREAMUSB::GetBulkMaxPacketSize()
+{
+  return bulkmaxpacketsize;
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
+* 
 * @fn         void DIOSTREAMUSB::Clean()
 * @brief      Clean the attributes of the class: Default initialize
 * @note       INTERNAL
@@ -183,6 +359,11 @@ bool DIOSTREAMUSB::CleanBuffers()
 * --------------------------------------------------------------------------------------------------------------------*/
 void DIOSTREAMUSB::Clean()
 {
-  config = NULL;
+  config               = NULL;
+  israwmode            = false;
+  isinterfaceclaimed   = false;
+  bulkinendpoint       = 0x81;
+  bulkoutendpoint      = 0x02;
+  bulkmaxpacketsize    = 512;
 }
 

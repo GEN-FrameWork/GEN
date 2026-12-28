@@ -38,11 +38,11 @@
 
 #include "DIOLINUXStreamBluetoothLocalEnumDevices.h"
 
-#include <bluetooth/bluetooth.h>
-#include <bluetooth/hci.h>
-#include <bluetooth/hci_lib.h>
-
 #include "DIOStreamDeviceBluetooth.h"
+
+#ifdef LINUX_DIO_DBUS_ACTIVE
+#include "DIOLINUXDBusBlueZ.h"
+#endif
 
 
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
@@ -96,30 +96,44 @@ bool DIOLINUXSTREAMBLUETOOTHLOCALENUMDEVICES::Search()
 {
   DelAllDevices();
 
-  struct hci_dev_info di;
-  int                 indexdev = 0;
+  #ifdef LINUX_DIO_DBUS_ACTIVE
+  {
+    DIOLINUXDBUSBLUEZ                  dbusbluez;
+    XVECTOR<DIOLINUXDBUSBLUEZ_DEVICE*> adapters;
 
-  while(hci_devinfo(indexdev, &di)>=0)
-    {
-      DIOSTREAMDEVICEBLUETOOTH* device = GEN_NEW DIOSTREAMDEVICEBLUETOOTH();
-      if(device)
-        {
-          char addr[32];
+    if(!dbusbluez.Ini()) return false;
+    if(!dbusbluez.GetAdapters(&adapters))
+      {
+        dbusbluez.End();
+        return false;
+      }
 
-          device->GetName()->Set(di.name);
+    for(XDWORD c=0; c<adapters.GetSize(); c++)
+      {
+        DIOLINUXDBUSBLUEZ_DEVICE* adapter = adapters.Get(c);
+        if(adapter)
+          {
+            DIOSTREAMDEVICEBLUETOOTH* device = GEN_NEW DIOSTREAMDEVICEBLUETOOTH();
+            if(device)
+              {
+                device->SetIndex((int)c);
+                device->GetName()->Set((*adapter->GetName()));
+                device->GetMAC()->Set((*adapter->GetAddress()));
+                devices.Add(device);
+              }
+          }
+      }
 
-          ba2str(&di.bdaddr, addr);
-          device->GetMAC()->Set(addr);
+    adapters.DeleteContents();
+    adapters.DeleteAll();
+    dbusbluez.End();
 
-          devices.Add(device);
-        }
-
-      indexdev++;
-    }
-
-  return true;
+    return true;
+  }
+  #else
+  return false;
+  #endif
 }
 
 
 #endif
-

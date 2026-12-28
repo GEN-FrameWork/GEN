@@ -462,6 +462,30 @@ bool GRPLINUXSCREENX11::UpdateTransparent(GRP2DCANVAS* canvas)
 
 
 /**-------------------------------------------------------------------------------------------------------------------
+*
+* @fn         bool GRPLINUXSCREENX11::IsPresentBlocking()
+* @brief      Is present blocking: true when a shown GLES present is waiting for vsync.
+* @ingroup    PLATFORM_LINUX
+*
+* @return     bool : true if the condition is met; otherwise false.
+*
+* --------------------------------------------------------------------------------------------------------------------*/
+bool GRPLINUXSCREENX11::IsPresentBlocking()
+{
+  if(!IsShow()) return false;
+
+  #ifdef GRP_OPENGL_ACTIVE
+  if(blitgles && blitgles->GetUseVSync())
+    {
+      return true;
+    }
+  #endif
+
+  return false;
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         bool GRPLINUXSCREENX11::Delete()
 * @brief      Delete resource
