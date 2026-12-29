@@ -30,6 +30,7 @@
 
 /*---- INCLUDES ------------------------------------------------------------------------------------------------------*/
 
+#include "ff.h"
 #include "diskio.h"
 
 #include "XSTM32_HAL.h"
@@ -84,7 +85,10 @@ class XSTM32_FATSD_SPI
     DRESULT                 Disk_Write              (XBYTE pdrive, const XBYTE* buffer, XDWORD sector, XDWORD count);
     DRESULT                 Disk_IOTCL              (XBYTE drive, XBYTE ctrl, void* buffer);
 
-    bool                    End                     ();  
+    bool                    End                     ();
+
+    static void             Attach                  (XSTM32_FATSD_SPI* fatsd);
+    static XSTM32_FATSD_SPI* GetActive              ();  
 
   private:
 

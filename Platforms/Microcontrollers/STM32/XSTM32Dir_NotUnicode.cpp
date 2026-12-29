@@ -60,7 +60,7 @@ XSTM32DIR_NOTUNICODE::XSTM32DIR_NOTUNICODE(): XDIR()
 {
   Clean();
 
-  fresult = f_mount(&userFATFS, "/", 1);
+  fresult = f_mount(&userFATFS, "", 1);
   if(fresult == FR_OK) ismount = true; 
 }
 

@@ -41,6 +41,7 @@
 #include "DIOStreamUARTConfig.h"
 
 #include "DIOSTM32StreamUART.h"
+#include "GEN_STM32_Board.h"
 
 #include "XMemory_Control.h"
 
@@ -138,11 +139,7 @@ bool DIOSTM32STREAMUART::Open()
     {
       case  1 : huart.Instance = USART1;      break;
 
-// case  2 : huart.Instance = USART2;      break;
-// #ifndef HW_STM32F4XX
-// case  3 : huart.Instance = USART3;      break;
-// #endif
-// default : return false;
+      default : return false;
     }
 
   indexport = (config->GetPort()-1);
@@ -153,6 +150,7 @@ bool DIOSTM32STREAMUART::Open()
   if(HAL_UART_Init(&huart) != HAL_OK) return false;
 
   diostreamuartptrhandle[indexport] = this;
+  GEN_STM32_SetUART1IRQHandle(&huart);
 
   __HAL_UART_ENABLE_IT(&huart, UART_IT_RXNE);
 
@@ -393,6 +391,7 @@ bool DIOSTM32STREAMUART::Close()
   if(GetStatus()==DIOSTREAMSTATUS_DISCONNECTED) return false;
 
   diostreamuartptrhandle[indexport] = NULL;
+  GEN_STM32_SetUART1IRQHandle(GEN_STM32_GetUART1Handle());
 
   return true;
 }

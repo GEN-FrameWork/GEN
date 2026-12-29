@@ -34,10 +34,17 @@
 /*---- INCLUDES ------------------------------------------------------------------------------------------------------*/
 
 #include "XSTM32_FATSD_SPI.h"
+#include "GEN_STM32_Board.h"
 
 #include "XMemory_Control.h"
 
 /*---- GENERAL VARIABLE ----------------------------------------------------------------------------------------------*/
+
+static XSTM32_FATSD_SPI*  GEN_STM32_FATSD_ACTIVE = NULL;
+static XSTM32_FATSD_SPI   GEN_STM32_FATSD_DEFAULT;
+
+#define GEN_STM32_FATSD_GPIO_CS       0x0000F001
+#define GEN_STM32_FATSD_GPIO_SWITCH   0x0000F002
 
 /*---- CLASS MEMBERS -------------------------------------------------------------------------------------------------*/
 
@@ -90,8 +97,10 @@ bool XSTM32_FATSD_SPI::Ini(SPI_HandleTypeDef* handleSPI, XDWORD GPIOentryID_CS, 
   this->GPIOentryID_CS      = GPIOentryID_CS; 
   this->GPIOentryID_switch  = GPIOentryID_switch;
 
+  #ifdef DIO_GPIO_ACTIVE
   if(GPIOentryID_CS     != DIOGPIO_ID_NOTDEFINED)   GEN_DIOGPIO.SetMode(GPIOentryID_CS, DIOGPIO_MODE_OUTPUT);  
   if(GPIOentryID_switch != DIOGPIO_ID_NOTDEFINED)   GEN_DIOGPIO.SetMode(GPIOentryID_switch , DIOGPIO_MODE_INPUT);
+  #endif
 
   this->handleSPI = handleSPI;
   this->timeout   = timeout;
@@ -203,7 +212,11 @@ bool XSTM32_FATSD_SPI::Disk_IsInserted()
 {
   if(GPIOentryID_switch == DIOGPIO_ID_NOTDEFINED) return true;
 
+  #ifdef DIO_GPIO_ACTIVE
   return GEN_DIOGPIO.GetValue(GPIOentryID_switch);
+  #else
+  return true;
+  #endif
 }
 
 
@@ -579,7 +592,9 @@ void XSTM32_FATSD_SPI::CS_Select()
 {
   if(GPIOentryID_CS == DIOGPIO_ID_NOTDEFINED) return;
 
+  #ifdef DIO_GPIO_ACTIVE
   GEN_DIOGPIO.SetValue(GPIOentryID_CS, false);
+  #endif
 }
 
 
@@ -594,7 +609,9 @@ void XSTM32_FATSD_SPI::CS_Deselect()
 {
   if(GPIOentryID_CS == DIOGPIO_ID_NOTDEFINED) return;
 
+  #ifdef DIO_GPIO_ACTIVE
   GEN_DIOGPIO.SetValue(GPIOentryID_CS, true);
+  #endif
 }
 
 
@@ -925,5 +942,82 @@ void XSTM32_FATSD_SPI::Clean()
   status                = STA_NOINIT;     
   powerflag             = false;
   cardtype              = 0;
+}
+
+
+void XSTM32_FATSD_SPI::Attach(XSTM32_FATSD_SPI* fatsd)
+{
+  GEN_STM32_FATSD_ACTIVE = fatsd;
+}
+
+
+XSTM32_FATSD_SPI* XSTM32_FATSD_SPI::GetActive()
+{
+  if(GEN_STM32_FATSD_ACTIVE) return GEN_STM32_FATSD_ACTIVE;
+
+  #ifdef DIO_GPIO_ACTIVE
+  if(!DIOGPIO::GetIsInstanced()) return NULL;
+
+  SPI_HandleTypeDef* hspi = GEN_STM32_GetSPI1Handle();
+  if(!hspi) return NULL;
+
+  DIOGPIO_ENTRY* entrycs = GEN_DIOGPIO.GPIOEntry_GetByPin(GPIO_PIN_4, DIOGPIO_PINSGROUP_A);
+  if(!entrycs) entrycs = GEN_DIOGPIO.GPIOEntry_CreateByPin(GEN_STM32_FATSD_GPIO_CS, GPIO_PIN_4, DIOGPIO_PINSGROUP_A);
+
+  DIOGPIO_ENTRY* entryswitch = GEN_DIOGPIO.GPIOEntry_GetByPin(GPIO_PIN_8, DIOGPIO_PINSGROUP_A);
+  if(!entryswitch) entryswitch = GEN_DIOGPIO.GPIOEntry_CreateByPin(GEN_STM32_FATSD_GPIO_SWITCH, GPIO_PIN_8, DIOGPIO_PINSGROUP_A);
+
+  if(!entrycs) return NULL;
+
+  if(!GEN_STM32_FATSD_DEFAULT.Ini(hspi, entrycs->GetID(), entryswitch ? entryswitch->GetID() : DIOGPIO_ID_NOTDEFINED))
+    {
+      return NULL;
+    }
+
+  GEN_STM32_FATSD_ACTIVE = &GEN_STM32_FATSD_DEFAULT;
+  #endif
+
+  return GEN_STM32_FATSD_ACTIVE;
+}
+
+
+extern "C"
+{
+
+DSTATUS GEN_STM32_Disk_Status(BYTE pdrv)
+{
+  XSTM32_FATSD_SPI* fatsd = XSTM32_FATSD_SPI::GetActive();
+  if(!fatsd) return STA_NOINIT;
+  return fatsd->Disk_Status((XBYTE)pdrv);
+}
+
+DSTATUS GEN_STM32_Disk_Initialize(BYTE pdrv)
+{
+  XSTM32_FATSD_SPI* fatsd = XSTM32_FATSD_SPI::GetActive();
+  if(!fatsd) return STA_NOINIT;
+  return fatsd->Disk_Initialize((XBYTE)pdrv);
+}
+
+DRESULT GEN_STM32_Disk_Read(BYTE pdrv, BYTE* buff, LBA_t sector, UINT count)
+{
+  XSTM32_FATSD_SPI* fatsd = XSTM32_FATSD_SPI::GetActive();
+  if(!fatsd) return RES_NOTRDY;
+  return fatsd->Disk_Read((XBYTE)pdrv, (XBYTE*)buff, (XDWORD)sector, (XDWORD)count);
+}
+
+DRESULT GEN_STM32_Disk_Write(BYTE pdrv, const BYTE* buff, LBA_t sector, UINT count)
+{
+  XSTM32_FATSD_SPI* fatsd = XSTM32_FATSD_SPI::GetActive();
+  if(!fatsd) return RES_NOTRDY;
+  return fatsd->Disk_Write((XBYTE)pdrv, (const XBYTE*)buff, (XDWORD)sector, (XDWORD)count);
+}
+
+DRESULT GEN_STM32_Disk_Ioctl(BYTE pdrv, BYTE cmd, void* buff)
+{
+  XSTM32_FATSD_SPI* fatsd = XSTM32_FATSD_SPI::GetActive();
+  if(!fatsd) return RES_NOTRDY;
+  return fatsd->Disk_IOTCL((XBYTE)pdrv, (XBYTE)cmd, buff);
+}
+
 }
 

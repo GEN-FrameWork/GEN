@@ -493,5 +493,13 @@ void DIOSTM32STREAMUSB::Clean()
 }
 
 
+extern "C" void GEN_STM32_USB_CDC_Receive(uint8_t* buffer, uint32_t* len)
+{
+  if(!diostreamusbptrhandle) return;
+
+  diostreamusbptrhandle->HAL_USB_RxCpltCallback(buffer, len);
+}
+
+
 #endif
 

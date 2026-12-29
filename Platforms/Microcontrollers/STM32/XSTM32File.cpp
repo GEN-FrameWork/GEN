@@ -33,7 +33,7 @@
 
 /*---- INCLUDES ------------------------------------------------------------------------------------------------------*/
 
-
+#include "XBuffer.h"
 #include "XPath.h"
 #include "XString.h"
 #include "XTrace.h"
@@ -62,12 +62,12 @@ XSTM32FILE::XSTM32FILE(): XFILE()
 
   XSTRING root;
 
-  root = NL("/");
+  root = NL("");
 
   XBUFFER xbufferexchange;
-  root.ConvertToBufferExchange(xbufferexchange);
+  root.ConvertToUTF8(xbufferexchange);
 
-  fresult = f_mount(&userFATFS, xbufferexchange.Get(), 1);
+  fresult = f_mount(&userFATFS, (const TCHAR*)xbufferexchange.Get(), 1);
 
   if(fresult == FR_OK) ismount = true; 
 }
@@ -109,9 +109,9 @@ bool XSTM32FILE::Exist(XCHAR* path)
   if(pathstring.IsEmpty()) return false; 
 
   XBUFFER xbufferexchange;
-  pathstring.ConvertToBufferExchange(xbufferexchange);
+  pathstring.ConvertToUTF8(xbufferexchange);
 
-  fresult = f_stat(xbufferexchange.Get(), &fileinfo);			
+  fresult = f_stat((const TCHAR*)xbufferexchange.Get(), &fileinfo);			
 
   cachesize =0;
   if(fresult == FR_OK) cachesize = (XQWORD)fileinfo.fsize;  
@@ -149,8 +149,8 @@ bool XSTM32FILE::Open(XCHAR* path, bool isreadonly)
   if(!isreadonly) mode |= FA_WRITE;
 
   XBUFFER xbufferexchange;
-  pathstring.ConvertToBufferExchange(xbufferexchange);
-  fresult = f_open(&file, xbufferexchange.Get() , mode);
+  pathstring.ConvertToUTF8(xbufferexchange);
+  fresult = f_open(&file, (const TCHAR*)xbufferexchange.Get() , mode);
 
   cachesize = 0;   
   if(fresult == FR_OK) cachesize = (XQWORD)f_size(&file);
@@ -190,8 +190,8 @@ bool XSTM32FILE::Create(XCHAR* path)
   XBYTE mode  = (FA_CREATE_ALWAYS | FA_CREATE_ALWAYS | FA_READ | FA_WRITE);
 
   XBUFFER xbufferexchange;
-  pathstring.ConvertToBufferExchange(xbufferexchange);
-  fresult = f_open(&file, xbufferexchange.Get() , mode);
+  pathstring.ConvertToUTF8(xbufferexchange);
+  fresult = f_open(&file, (const TCHAR*)xbufferexchange.Get() , mode);
 
   cachesize = 0;   
 
@@ -446,8 +446,8 @@ bool XSTM32FILE::Erase(XCHAR* path, bool overwrite)
   if(pathstring.IsEmpty()) return false; 
 
   XBUFFER xbufferexchange;
-  pathstring.ConvertToBufferExchange(xbufferexchange);
-  fresult = f_unlink(xbufferexchange.Get());
+  pathstring.ConvertToUTF8(xbufferexchange);
+  fresult = f_unlink((const TCHAR*)xbufferexchange.Get());
 
   status = (fresult == FR_OK)?true:false;  
 
@@ -481,10 +481,10 @@ bool XSTM32FILE::Rename(XCHAR* pathold, XCHAR* pathnew)
   XBUFFER xbufferexchange_pathold;
   XBUFFER xbufferexchange_pathnew;
 
-  pathold_str.ConvertToBufferExchange(xbufferexchange_pathold);
-  pathnew_str.ConvertToBufferExchange(xbufferexchange_pathnew);
+  pathold_str.ConvertToUTF8(xbufferexchange_pathold);
+  pathnew_str.ConvertToUTF8(xbufferexchange_pathnew);
 
-  fresult = f_rename(xbufferexchange_pathold.Get(), xbufferexchange_pathnew.Get());	
+  fresult = f_rename((const TCHAR*)xbufferexchange_pathold.Get(), (const TCHAR*)xbufferexchange_pathnew.Get());	
 
   status = (fresult == FR_OK)?true:false;  
 

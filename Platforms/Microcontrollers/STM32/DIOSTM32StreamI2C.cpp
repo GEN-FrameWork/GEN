@@ -41,6 +41,7 @@
 #include "DIOStreamI2CConfig.h"
 
 #include "DIOSTM32StreamI2C.h"
+#include "GEN_STM32_Board.h"
 
 #include "XMemory_Control.h"
 
@@ -274,24 +275,39 @@ bool DIOSTM32STREAMI2C::Open()
       DIOSTM32STREAMI2CPORT* port = GEN_NEW DIOSTM32STREAMI2CPORT();
       if(!port) return false;
 
-      hi2c = GEN_NEW I2C_HandleTypeDef();
-      if(!hi2c)
-        {
-          GEN_DELETE port;
-          return false;
-        }
-
       switch(config->GetPort())
         {
-          case  1 : hi2c->Instance = I2C1;       break;
+          case  1 : hi2c = GEN_STM32_GetI2C1Handle();
+                    if(!hi2c)
+                      {
+                        GEN_DELETE port;
+                        return false;
+                      }
+                    break;
+
           #if defined(STM32F411xE) || defined(STM32F446x)
-          case  2 : hi2c->Instance = I2C2;       break;
-          #endif
-          #if defined(HW_STM32WB55XX)
-          case  3 : hi2c->Instance = I2C3;       break;
+          case  2 : hi2c = GEN_NEW I2C_HandleTypeDef();
+                    if(!hi2c)
+                      {
+                        GEN_DELETE port;
+                        return false;
+                      }
+                    hi2c->Instance = I2C2;
+                    break;
           #endif
 
-          default : return false;
+          #if defined(HW_STM32WB55XX)
+          case  3 : hi2c = GEN_STM32_GetI2C3Handle();
+                    if(!hi2c)
+                      {
+                        GEN_DELETE port;
+                        return false;
+                      }
+                    break;
+          #endif
+
+          default : GEN_DELETE port;
+                    return false;
         }
 
       #if defined(HW_STM32F0XX) || defined(HW_STM32F3XX)
@@ -552,7 +568,16 @@ bool DIOSTM32STREAMI2C::Close()
     {
       HAL_I2C_DeInit(DIOSTM32STREAMI2C::ports[indexport]->GetHandleI2C());
 
-      GEN_DELETE DIOSTM32STREAMI2C::ports[indexport]->GetHandleI2C();
+      if(DIOSTM32STREAMI2C::ports[indexport]->GetHandleI2C() &&
+         (DIOSTM32STREAMI2C::ports[indexport]->GetHandleI2C()->Instance != I2C1)
+        #if defined(HW_STM32WB55XX)
+         && (DIOSTM32STREAMI2C::ports[indexport]->GetHandleI2C()->Instance != I2C3)
+        #endif
+        )
+        {
+          GEN_DELETE DIOSTM32STREAMI2C::ports[indexport]->GetHandleI2C();
+        }
+
       GEN_DELETE DIOSTM32STREAMI2C::ports[indexport];
 
       DIOSTM32STREAMI2C::ports[indexport] = NULL;

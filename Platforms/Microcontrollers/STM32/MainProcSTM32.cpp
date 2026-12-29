@@ -38,6 +38,7 @@
 #include <stddef.h>
 
 #include "XSTM32_HAL.h"
+#include "GEN_STM32_Board.h"
 #include "XSTM32Factory.h"
 #include "XSTM32System.h"
 #include "XSTM32Rand.h"
@@ -57,6 +58,8 @@
 
 #include "VersionFrameWork.h"
 
+#include "XPath.h"
+#include "XPathsManager.h"
 #include "XThreadListNonPreemptive.h"
 #include "XTranslation_GEN.h"
 #include "XTranslation.h"
@@ -67,6 +70,7 @@
 
 #include "MainProcSTM32.h"
 
+#include "GEN_Control.h"
 #include "XMemory_Control.h"
 
 /*---- GENERAL VARIABLE ----------------------------------------------------------------------------------------------*/
@@ -121,6 +125,13 @@ bool MAINPROCSTM32::Ini(APPFLOWMAIN* appmain)
 {
   this->appmain = appmain;
 
+  GEN_STM32_BoardInit();
+
+  #ifdef XTRACE_ACTIVE
+  STM32trace.SetHuart(GEN_STM32_GetUART1Handle());
+  STM32trace.AddTarget(XTRACE_TYPE_SPECIAL, XTRACE_DEFAULT_SPECIALAIM);
+  #endif
+
   if(!Factorys_Ini()) return false;
 
   #ifdef APPFLOW_ACTIVE
@@ -135,6 +146,10 @@ bool MAINPROCSTM32::Ini(APPFLOWMAIN* appmain)
     {
       if(!Main_Proc_PlatformIni(this)) return false;
     }
+
+  XPATH xpathroot;
+  xpathroot.Set(NL(""));
+  GEN_XPATHSMANAGER.AddPathSection(XPATHSMANAGERSECTIONTYPE_ROOT, xpathroot);
 
   if(Main_Proc_Ini)
     {
@@ -217,7 +232,7 @@ bool MAINPROCSTM32::End()
 
   #endif
 
-  VERSION::DelInstance();
+  VERSIONFRAMEWORK::DelInstance();
 
   XFILE_DISPLAYNOTCLOSEFILES
   XFEEDBACK_CONTROL_DISPLAYFEEDBACK
@@ -307,16 +322,26 @@ bool MAINPROCSTM32::Factorys_End()
 
   XPATHSMANAGER::DelInstance();
 
+  #ifdef XTRANSLATION_ACTIVE
   XTRANSLATION::DelInstance();
+  #endif
+  #ifdef XTRANSLATION_GEN_ACTIVE
   XTRANSLATION_GEN::DelInstance();
+  #endif
 
   XRAND::DelInstance();
 
+  #ifdef XSLEEP_ACTIVE
   XSLEEP::DelInstance();
+  #endif
 
+  #ifdef XSYSTEM_ACTIVE
   XSYSTEM::DelInstance();
+  #endif
 
+  #ifdef XPUBLISHER_ACTIVE
   XPUBLISHER::DelInstance();
+  #endif
 
   XTHREADLISTNONPREEMPTIVE::DelInstance();
 
@@ -364,7 +389,11 @@ void MAINPROCSTM32::Clean()
 {
   int status = 0;
 
+  #ifdef APPFLOW_ACTIVE
   if(mainprocstm32.Ini(&GEN_appmain))
+  #else
+  if(mainprocstm32.Ini())
+  #endif
     {
       while(mainprocstm32.Update())
         {

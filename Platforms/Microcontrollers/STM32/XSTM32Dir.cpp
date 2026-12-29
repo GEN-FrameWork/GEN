@@ -33,6 +33,8 @@
 
 /*---- INCLUDES ------------------------------------------------------------------------------------------------------*/
 
+#include <string.h>
+
 #include "XBase.h"
 #include "XFactory.h"
 #include "XFile.h"
@@ -62,11 +64,11 @@ XSTM32DIR::XSTM32DIR(): XDIR()
 
   XSTRING root;
 
-  root = NL("/");
+  root = NL("");
 
   XBUFFER xbufferexchange;
-  root.ConvertToBufferExchange(xbufferexchange);
-  fresult = f_mount(&userFATFS, xbufferexchange.Get(), 1);
+  root.ConvertToUTF8(xbufferexchange);
+  fresult = f_mount(&userFATFS, (const TCHAR*)xbufferexchange.Get(), 1);
 
   if(fresult == FR_OK) ismount = true; 
 }
@@ -110,8 +112,8 @@ bool XSTM32DIR::Exist(XCHAR* path)
   pathstring.Slash_Normalize(true);
 
   XBUFFER xbufferexchange;
-  pathstring.ConvertToBufferExchange(xbufferexchange);
-  fresult = f_opendir(&dir, xbufferexchange.Get());					
+  pathstring.ConvertToUTF8(xbufferexchange);
+  fresult = f_opendir(&dir, (const TCHAR*)xbufferexchange.Get());					
 
   if(fresult == FR_OK) fresult = f_closedir(&dir);	
 
@@ -166,8 +168,8 @@ bool XSTM32DIR::Make(XCHAR* path, bool recursive)
                   xpathsequence.Slash_Delete(); 
 
                   XBUFFER xbufferexchange;
-                  xpathsequence.ConvertToBufferExchange(xbufferexchange);                  
-                  fresult = f_mkdir(xbufferexchange.Get());
+                  xpathsequence.ConvertToUTF8(xbufferexchange);                  
+                  fresult = f_mkdir((const TCHAR*)xbufferexchange.Get());
 
                   xpathsequence.Slash_Add(); 
 
@@ -183,8 +185,8 @@ bool XSTM32DIR::Make(XCHAR* path, bool recursive)
    else
     {
       XBUFFER xbufferexchange;
-      xpath.ConvertToBufferExchange(xbufferexchange);      
-      fresult = f_mkdir(xbufferexchange.Get());	
+      xpath.ConvertToUTF8(xbufferexchange);      
+      fresult = f_mkdir((const TCHAR*)xbufferexchange.Get());	
 
       if(fresult != FR_OK) return false;  
     }
@@ -217,8 +219,8 @@ bool XSTM32DIR::ChangeTo(XCHAR* path)
   xpath.Slash_Normalize(true);
 
   XBUFFER xbufferexchange;
-  xpath.ConvertToBufferExchange(xbufferexchange);  
-  fresult = f_chdir(xbufferexchange.Get());	 
+  xpath.ConvertToUTF8(xbufferexchange);  
+  fresult = f_chdir((const TCHAR*)xbufferexchange.Get());	 
 
   if(fresult != FR_OK) return false;  
 
@@ -280,8 +282,8 @@ bool XSTM32DIR::Delete(XCHAR* path, bool all)
   xpath.Slash_Normalize(true);
 
   XBUFFER xbufferexchange;
-  xpath.ConvertToBufferExchange(xbufferexchange);  
-  fresult = f_unlink(xbufferexchange.Get());	
+  xpath.ConvertToUTF8(xbufferexchange);  
+  fresult = f_unlink((const TCHAR*)xbufferexchange.Get());	
 
   if(fresult != FR_OK) return false;  
 
@@ -302,7 +304,7 @@ bool XSTM32DIR::Delete(XCHAR* path, bool all)
 * --------------------------------------------------------------------------------------------------------------------*/
 bool XSTM32DIR::GetActual(XPATH& xpath)
 {   
-  XWORD buffer[_MAXPATH];
+  TCHAR buffer[_MAXPATH];
 
   memset(buffer, 0, sizeof(buffer));
 
@@ -362,10 +364,16 @@ bool XSTM32DIR::FirstSearch(XCHAR* xpath, XCHAR* patternsearch, XDIRELEMENT* sea
   XBUFFER               xbufferexchange_pathsearch;
   XBUFFER               xbufferexchange_patternsearch;
 
-  pathsearch_str.ConvertToBufferExchange(xbufferexchange_pathsearch);
-  patternsearch_str.ConvertToBufferExchange(xbufferexchange_patternsearch);
+  pathsearch_str.ConvertToUTF8(xbufferexchange_pathsearch);
+  patternsearch_str.ConvertToUTF8(xbufferexchange_patternsearch);
 
-  fresult = f_findfirst(&searchinfo->dir, &searchinfo->fileinfo, xbufferexchange_pathsearch.Get(), xbufferexchange_patternsearch.Get());  
+  memset(searchinfo->pattern, 0, sizeof(searchinfo->pattern));
+  if(xbufferexchange_patternsearch.Get())
+    {
+      strncpy(searchinfo->pattern, (const char*)xbufferexchange_patternsearch.Get(), _MAXPATH - 1);
+    }
+
+  fresult = f_findfirst(&searchinfo->dir, &searchinfo->fileinfo, (const TCHAR*)xbufferexchange_pathsearch.Get(), searchinfo->pattern);  
 
   if(fresult != FR_OK || !searchinfo->fileinfo.fname[0]) 
     {      
@@ -403,10 +411,7 @@ bool XSTM32DIR::NextSearch(XDIRELEMENT* searchelement)
   XSTM32DIR_SEARCHINFO* searchinfo = (XSTM32DIR_SEARCHINFO*)searchelement->GetFindFileData();
   if(!searchinfo) return false;
 
-  XBUFFER xbufferexchange;
-  (*searchelement->GetPatternSearch()).ConvertToBufferExchange(xbufferexchange);
-
-  searchinfo->dir.pat = xbufferexchange.Get();   
+  searchinfo->dir.pat = searchinfo->pattern;
   fresult = f_findnext(&searchinfo->dir, &searchinfo->fileinfo);
 
   if(fresult != FR_OK || !searchinfo->fileinfo.fname[0]) 

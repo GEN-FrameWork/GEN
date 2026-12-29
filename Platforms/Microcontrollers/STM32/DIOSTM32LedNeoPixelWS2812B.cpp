@@ -39,6 +39,7 @@
 #include "XSleep.h"
 #include "XBuffer.h"
 
+#include "DIOGPIO.h"
 #include "DIOSTM32LedNeoPixelWS2812B.h"
 
 #include "XMemory_Control.h"
@@ -97,9 +98,13 @@ bool DIOSTM32LEDNEOPIXELWS2812B::Send()
       case DIOGPIO_PINSGROUP_B    : stm32_group = ((GPIO_TypeDef *) GPIOB_BASE);   break;
       case DIOGPIO_PINSGROUP_C    : stm32_group = ((GPIO_TypeDef *) GPIOC_BASE);   break;
       case DIOGPIO_PINSGROUP_D    : stm32_group = ((GPIO_TypeDef *) GPIOD_BASE);   break; 
+      #if defined(GPIOE_BASE)
       case DIOGPIO_PINSGROUP_E    : stm32_group = ((GPIO_TypeDef *) GPIOE_BASE);   break;
-      #if defined(HW_STM32F4XX)
-      case DIOGPIO_PINSGROUP_F    : stm32_group = ((GPIO_TypeDef *) GPIOF_BASE);   break; 
+      #else
+      case DIOGPIO_PINSGROUP_E    : break;
+      #endif
+      #if defined(GPIOF_BASE)
+      case DIOGPIO_PINSGROUP_F    : stm32_group = ((GPIO_TypeDef *) GPIOF_BASE);   break;
       #else
       case DIOGPIO_PINSGROUP_F    : break;
       #endif

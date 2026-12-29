@@ -119,7 +119,7 @@ class DIOSPIEPAPERDISPLAYSSD1681 : public DIODISPLAYDEVICE, public DIODEVICESPI
 
     bool                    SampleBusy                      (int milliseconds);
 
-    XBYTE                   rotation;
+    int                     rotation;
     XDWORD                  nativewidth;
     XDWORD                  nativeheight;
     bool                    busyroseonreset;

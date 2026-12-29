@@ -434,7 +434,7 @@ bool DIOSPIEPAPERDISPLAYSSD1681::SetRotation(int rotate)
      (rotate != DIOSPIEPAPERDISPLAYSSD1681_ROTATION_180) &&
      (rotate != DIOSPIEPAPERDISPLAYSSD1681_ROTATION_270)) return false;
 
-  rotation = (XBYTE)rotate;
+  rotation = rotate;
 
   return true;
 }

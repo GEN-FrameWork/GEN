@@ -83,6 +83,20 @@ DIOSTM32GPIO::~DIOSTM32GPIO()
 * --------------------------------------------------------------------------------------------------------------------*/
 bool DIOSTM32GPIO::Ini()
 {
+  __HAL_RCC_GPIOA_CLK_ENABLE();
+  __HAL_RCC_GPIOB_CLK_ENABLE();
+  __HAL_RCC_GPIOC_CLK_ENABLE();
+  __HAL_RCC_GPIOD_CLK_ENABLE();
+  #if defined(__HAL_RCC_GPIOE_CLK_ENABLE)
+  __HAL_RCC_GPIOE_CLK_ENABLE();
+  #endif
+  #if defined(__HAL_RCC_GPIOF_CLK_ENABLE)
+  __HAL_RCC_GPIOF_CLK_ENABLE();
+  #endif
+  #if defined(__HAL_RCC_GPIOH_CLK_ENABLE)
+  __HAL_RCC_GPIOH_CLK_ENABLE();
+  #endif
+
   return true;
 }
 
@@ -117,12 +131,16 @@ bool DIOSTM32GPIO::SetMode(DIOGPIO_ENTRY* entry, XWORD mode)
       case DIOGPIO_PINSGROUP_B    : GPIOgroup = GPIOB;   break;
       case DIOGPIO_PINSGROUP_C    : GPIOgroup = GPIOC;   break;
       case DIOGPIO_PINSGROUP_D    : GPIOgroup = GPIOD;   break;
+      #if defined(GPIOE)
       case DIOGPIO_PINSGROUP_E    : GPIOgroup = GPIOE;   break;
-      #if defined(HW_STM32F4XX)
+      #else
+      case DIOGPIO_PINSGROUP_E    : break;
+      #endif
+      #if defined(GPIOF)
       case DIOGPIO_PINSGROUP_F    : GPIOgroup = GPIOF;   break;
-      #else    
+      #else
       case DIOGPIO_PINSGROUP_F    : break;
-      #endif                
+      #endif
     }
 
   if((mode & DIOGPIO_MODE_INTERRUPT) == DIOGPIO_MODE_INTERRUPT)
@@ -183,8 +201,12 @@ bool DIOSTM32GPIO::GetValue(DIOGPIO_ENTRY* entry)
       case DIOGPIO_PINSGROUP_B    : GPIOgroup = GPIOB;   break;
       case DIOGPIO_PINSGROUP_C    : GPIOgroup = GPIOC;   break;
       case DIOGPIO_PINSGROUP_D    : GPIOgroup = GPIOD;   break;
+      #if defined(GPIOE)
       case DIOGPIO_PINSGROUP_E    : GPIOgroup = GPIOE;   break;
-      #if defined(HW_STM32F4XX)
+      #else
+      case DIOGPIO_PINSGROUP_E    : break;
+      #endif
+      #if defined(GPIOF)
       case DIOGPIO_PINSGROUP_F    : GPIOgroup = GPIOF;   break;
       #else
       case DIOGPIO_PINSGROUP_F    : break;
@@ -223,8 +245,12 @@ bool DIOSTM32GPIO::SetValue(DIOGPIO_ENTRY* entry, bool value)
       case DIOGPIO_PINSGROUP_B    : GPIOgroup = GPIOB;   break;
       case DIOGPIO_PINSGROUP_C    : GPIOgroup = GPIOC;   break;
       case DIOGPIO_PINSGROUP_D    : GPIOgroup = GPIOD;   break;
+      #if defined(GPIOE)
       case DIOGPIO_PINSGROUP_E    : GPIOgroup = GPIOE;   break;
-      #if defined(HW_STM32F4XX)
+      #else
+      case DIOGPIO_PINSGROUP_E    : break;
+      #endif
+      #if defined(GPIOF)
       case DIOGPIO_PINSGROUP_F    : GPIOgroup = GPIOF;   break;
       #else
       case DIOGPIO_PINSGROUP_F    : break;

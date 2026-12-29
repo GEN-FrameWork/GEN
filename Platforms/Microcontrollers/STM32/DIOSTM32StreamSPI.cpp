@@ -41,6 +41,7 @@
 #include "DIOStreamSPIConfig.h"
 
 #include "DIOSTM32StreamSPI.h"
+#include "GEN_STM32_Board.h"
 
 #include "XMemory_Control.h"
 
@@ -269,18 +270,27 @@ bool DIOSTM32STREAMSPI::Open()
       DIOSTM32STREAMSPIPORT* port = GEN_NEW DIOSTM32STREAMSPIPORT();
       if(!port) return false;
 
-      hspi = GEN_NEW SPI_HandleTypeDef();
-      if(!hspi)
-        {
-          GEN_DELETE port;
-          return false;
-        }
-
       switch(config->GetPort())
         {
-          case  1 : hspi->Instance = SPI1;       break;
-          case  2 : hspi->Instance = SPI2;       break;
-          default : return false;
+          case  1 : hspi = GEN_STM32_GetSPI1Handle();
+                    if(!hspi)
+                      {
+                        GEN_DELETE port;
+                        return false;
+                      }
+                    break;
+
+          case  2 : hspi = GEN_NEW SPI_HandleTypeDef();
+                    if(!hspi)
+                      {
+                        GEN_DELETE port;
+                        return false;
+                      }
+                    hspi->Instance = SPI2;
+                    break;
+
+          default : GEN_DELETE port;
+                    return false;
         }
 
 
@@ -289,14 +299,14 @@ bool DIOSTM32STREAMSPI::Open()
       hspi->Init.DataSize           = SPI_DATASIZE_8BIT;
       hspi->Init.CLKPolarity        = SPI_POLARITY_LOW;
       hspi->Init.CLKPhase           = SPI_PHASE_1EDGE;
-      hspi->Init.NSS                = SPI_NSS_HARD_OUTPUT;
-      hspi->Init.BaudRatePrescaler  = SPI_BAUDRATEPRESCALER_2;
+      hspi->Init.NSS                = SPI_NSS_SOFT;
+      hspi->Init.BaudRatePrescaler  = SPI_BAUDRATEPRESCALER_16;
       hspi->Init.FirstBit           = SPI_FIRSTBIT_MSB;
       hspi->Init.TIMode             = SPI_TIMODE_DISABLE;
       hspi->Init.CRCCalculation     = SPI_CRCCALCULATION_DISABLE;
       hspi->Init.CRCPolynomial      = 7;
       hspi->Init.CRCLength          = SPI_CRC_LENGTH_DATASIZE;
-      hspi->Init.NSSPMode           = SPI_NSS_PULSE_ENABLE;
+      hspi->Init.NSSPMode           = SPI_NSS_PULSE_DISABLE;
 
       if(HAL_SPI_Init(hspi) != HAL_OK)
         {
@@ -492,7 +502,11 @@ bool DIOSTM32STREAMSPI::Close()
     {
       HAL_SPI_DeInit(DIOSTM32STREAMSPI::ports[indexport]->GetHandleSPI());
 
-      GEN_DELETE DIOSTM32STREAMSPI::ports[indexport]->GetHandleSPI();
+      if(DIOSTM32STREAMSPI::ports[indexport]->GetHandleSPI() != GEN_STM32_GetSPI1Handle())
+        {
+          GEN_DELETE DIOSTM32STREAMSPI::ports[indexport]->GetHandleSPI();
+        }
+
       GEN_DELETE DIOSTM32STREAMSPI::ports[indexport];
 
       DIOSTM32STREAMSPI::ports[indexport] = NULL;

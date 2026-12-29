@@ -55,6 +55,7 @@ typedef struct
 {
   DIR       dir;
   FILINFO   fileinfo;
+  TCHAR     pattern[_MAXPATH];
 
 } XSTM32DIR_SEARCHINFO; 
 

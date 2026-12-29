@@ -103,7 +103,6 @@ void XSTM32TRACE::PrintSpecial(XTRACE_TARGET* target, XBYTE level, XCHAR* string
   if(reenter)
     {
       XBUFFER         xbufferpackettmp;
-      static XBUFFER   xbuffercache;
       XSTM32DATETIME   xdatetime;
 
       SetTraceTextToXBuffer(0xFFFFFFFF, 0xFFFFFFFF, level, sequence, &xdatetime, string, xbufferpackettmp);      

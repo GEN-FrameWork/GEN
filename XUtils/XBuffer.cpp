@@ -335,6 +335,12 @@ bool XBUFFER::Add(XBYTE* pbuffer, XDWORD psize)
 
   SetBlocked(true);
 
+  if(psize > (((XDWORD)-1) - size))
+    {
+      SetBlocked(false);
+      return false;
+    }
+
   XDWORD ppos     = size;
   bool   status   = true;
 
@@ -2146,6 +2152,12 @@ bool XBUFFER::Resize(XDWORD newsize, bool setblocked)
           XBYTE* newbuffer = NULL;
           XDWORD oldsize   = size;
 
+          if(addblockmemsize > (((XDWORD)-1) - newsize))
+            {
+              if(setblocked) SetBlocked(false);
+              return false;
+            }
+
           sizeassign = (newsize + addblockmemsize); 
 
           newbuffer = GEN_NEW XBYTE[sizeassign];
@@ -2186,9 +2198,11 @@ bool XBUFFER::Resize(XDWORD newsize, bool setblocked)
           size        = newsize;
           position    = 0;
 
-          if(buffer && (oldsize > size))
+          if(buffer && (oldsize > newsize))
             {
-              memset(&buffer[size], 0, (oldsize - size));
+              XDWORD clearsize = (oldsize - newsize);
+
+              memset(&buffer[newsize], 0, clearsize);
             }
         }
 
