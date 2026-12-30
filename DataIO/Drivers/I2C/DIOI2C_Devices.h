@@ -34,6 +34,7 @@
 #include "DIOI2C6AxisTrackingBMI270.h"          
 #include "DIOI2C9AxisTrackingMPU9150.h"         
 #include "DIOI2CADDAConverterPCF8591.h"         
+#include "DIOI2CADConverterADS1115.h"          
 #include "DIOI2CAirQualityCCS811.h"             
 #include "DIOI2CEEprom24XXX.h"                  
 #include "DIOI2CGPIOMCP2317.h"                  
