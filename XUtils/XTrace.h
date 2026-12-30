@@ -80,7 +80,16 @@ enum XTRACE_TYPE_STATUS_MSG
 #define XTRACE_LEVEL_TAB(level)             (level|XTRACE_LEVEL_WITHTAB)
 #define XTRACE_LEVEL_CODE(level)            (level|XTRACE_LEVEL_WITHCODE)
 
-#ifdef MICROCONTROLLER
+#ifdef HW_ESP32
+  #define XTRACE_SIZELIMITDEFAULT           4096      // Bytes
+  #ifdef XTRACE_NOINTERNET
+    #define XTRACE_MAXNTARGETS              1
+  #else
+    #define XTRACE_MAXNTARGETS              2
+  #endif
+  #define XTRACE_MAXSIZEDATABLOCK           1024
+  #define XTRACE_MAXNETBUFFER               512
+#elif defined(MICROCONTROLLER)
   #define XTRACE_SIZELIMITDEFAULT           512       // Bytes
   #define XTRACE_MAXNTARGETS                1
   #define XTRACE_MAXSIZEDATABLOCK           512

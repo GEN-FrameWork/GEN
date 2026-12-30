@@ -26,142 +26,42 @@
 * 
 * --------------------------------------------------------------------------------------------------------------------*/
 
-/*---- PRECOMPILATION CONTROL ----------------------------------------------------------------------------------------*/
+#if defined(DIO_ACTIVE) && defined(DIO_STREAMI2C_ACTIVE)
+
+/*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
 #include "GEN_Defines.h"
 
-#if defined(DIO_ACTIVE) && defined(DIO_STREAMI2C_ACTIVE)
 
 /*---- INCLUDES ------------------------------------------------------------------------------------------------------*/
 
+#include "DIOESP32StreamI2C.h"
+
+#include <string.h>
+
+#include "GEN_ESP32_Board.h"
+
 #include "XFactory.h"
+#include "XBuffer.h"
 #include "XThreadCollected.h"
 
 #include "DIOStream_XEvent.h"
 #include "DIOStreamI2CConfig.h"
 
-#include "DIOESP32StreamI2C.h"
 
-#include "XMemory_Control.h"
+/*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
+
+#include "GEN_Control.h"
+
 
 /*---- GENERAL VARIABLE ----------------------------------------------------------------------------------------------*/
 
-DIOESP32STREAMI2CPORT*    DIOESP32STREAMI2C::ports[DIOESP32STREAMI2C_MAXPORTS]     = { NULL, NULL, NULL, NULL };
-DIOESP32STREAMI2C*        DIOESP32STREAMI2C::handles[DIOESP32STREAMI2C_MAXHANDLES] = { NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL };
+// One shared master bus per I2C port.
+static i2c_master_bus_handle_t  DIOESP32STREAMI2C_bus[XESP32_HAL_I2CCOUNT];
+static XDWORD                   DIOESP32STREAMI2C_counterref[XESP32_HAL_I2CCOUNT];
+
 
 /*---- CLASS MEMBERS -------------------------------------------------------------------------------------------------*/
-
-
-/*--------------------------------------------------------------------------------------------------------------------*/
-// DIOESP32STREAMI2CPORT
-/*--------------------------------------------------------------------------------------------------------------------*/
-
-
-/**-------------------------------------------------------------------------------------------------------------------
-* 
-* @fn         DIOESP32STREAMI2CPORT::DIOESP32STREAMI2CPORT()
-* @brief      Constructor of class
-* @ingroup    PLATFORM_ESP32
-* 
-* --------------------------------------------------------------------------------------------------------------------*/
-DIOESP32STREAMI2CPORT::DIOESP32STREAMI2CPORT()
-{
-  Clean();
-}
-
-
-/**-------------------------------------------------------------------------------------------------------------------
-* 
-* @fn         DIOESP32STREAMI2CPORT::~DIOESP32STREAMI2CPORT()
-* @brief      Destructor of class
-* @note       VIRTUAL
-* @ingroup    PLATFORM_ESP32
-* 
-* --------------------------------------------------------------------------------------------------------------------*/
-DIOESP32STREAMI2CPORT::~DIOESP32STREAMI2CPORT()
-{
-  Clean();
-}
-
-
-/**-------------------------------------------------------------------------------------------------------------------
-* 
-* @fn         XDWORD DIOESP32STREAMI2CPORT::GetCounterRef()
-* @brief      Get counter ref
-* @ingroup    PLATFORM_ESP32
-* 
-* @return     XDWORD : Requested value.
-* 
-* --------------------------------------------------------------------------------------------------------------------*/
-XDWORD DIOESP32STREAMI2CPORT::GetCounterRef()
-{
-  return counterref;
-}
-
-
-/**-------------------------------------------------------------------------------------------------------------------
-* 
-* @fn         void DIOESP32STREAMI2CPORT::SetCounterRef(XDWORD counterref)
-* @brief      Set counter ref
-* @ingroup    PLATFORM_ESP32
-* 
-* @param[in]  counterref : Counterref value.
-* 
-* --------------------------------------------------------------------------------------------------------------------*/
-void DIOESP32STREAMI2CPORT::SetCounterRef(XDWORD counterref)
-{
-  this->counterref = counterref;
-}
-
-
-/**-------------------------------------------------------------------------------------------------------------------
-* 
-* @fn         I2C_HandleTypeDef* DIOESP32STREAMI2CPORT::GetHandleI2C()
-* @brief      Get handle I2C
-* @ingroup    PLATFORM_ESP32
-* 
-* @return     I2C_HandleTypeDef* : Pointer to the requested object; NULL if it is not available.
-* 
-* --------------------------------------------------------------------------------------------------------------------*/
-I2C_HandleTypeDef* DIOESP32STREAMI2CPORT::GetHandleI2C()
-{
-  return hi2c;
-}
-
-
-/**-------------------------------------------------------------------------------------------------------------------
-* 
-* @fn         void DIOESP32STREAMI2CPORT::SetHandleI2C(I2C_HandleTypeDef* hi2c)
-* @brief      Set handle I2C
-* @ingroup    PLATFORM_ESP32
-* 
-* @param[in]  hi2c : Hi2c pointer to use.
-* 
-* --------------------------------------------------------------------------------------------------------------------*/
-void DIOESP32STREAMI2CPORT::SetHandleI2C(I2C_HandleTypeDef* hi2c)
-{
-  this->hi2c = hi2c;
-}
-
-
-/**-------------------------------------------------------------------------------------------------------------------
-* 
-* @fn         void DIOESP32STREAMI2CPORT::Clean()
-* @brief      Clean the attributes of the class: Default initialize
-* @note       INTERNAL
-* @ingroup    PLATFORM_ESP32
-* 
-* --------------------------------------------------------------------------------------------------------------------*/
-void DIOESP32STREAMI2CPORT::Clean()
-{
-  counterref        = 0;
-  hi2c              = NULL;
-}
-
-
-/*--------------------------------------------------------------------------------------------------------------------*/
-// DIOESP32STREAMI2C
-/*--------------------------------------------------------------------------------------------------------------------*/
 
 
 /**-------------------------------------------------------------------------------------------------------------------
@@ -175,26 +75,6 @@ DIOESP32STREAMI2C::DIOESP32STREAMI2C() : DIOSTREAMI2C()
 {
   Clean();
 
-  AddState( DIOSTREAMI2C_FSMSTATE_NONE            ,
-            DIOSTREAMI2C_FSMEVENT_CONNECTED       , DIOSTREAMI2C_FSMSTATE_CONNECTED        ,
-            DIOSTREAMI2C_FSMEVENT_DISCONNECTING   , DIOSTREAMI2C_FSMSTATE_DISCONNECTING    ,
-            XFSMACHINESTATE_EVENTDEFEND);
-
-  AddState( DIOSTREAMI2C_FSMSTATE_CONNECTED       ,
-            DIOSTREAMI2C_FSMEVENT_WAITINGTOREAD   , DIOSTREAMI2C_FSMSTATE_WAITINGTOREAD    ,
-            DIOSTREAMI2C_FSMEVENT_DISCONNECTING   , DIOSTREAMI2C_FSMSTATE_DISCONNECTING    ,
-            XFSMACHINESTATE_EVENTDEFEND);
-
-  AddState( DIOSTREAMI2C_FSMSTATE_WAITINGTOREAD   ,
-            DIOSTREAMI2C_FSMEVENT_CONNECTED       , DIOSTREAMI2C_FSMSTATE_CONNECTED        ,
-            DIOSTREAMI2C_FSMEVENT_DISCONNECTING   , DIOSTREAMI2C_FSMSTATE_DISCONNECTING    ,
-            XFSMACHINESTATE_EVENTDEFEND);
-
-  AddState( DIOSTREAMI2C_FSMSTATE_DISCONNECTING   ,
-            DIOSTREAMI2C_FSMEVENT_CONNECTED       , DIOSTREAMI2C_FSMSTATE_CONNECTED        ,
-            DIOSTREAMI2C_FSMEVENT_WAITINGTOREAD   , DIOSTREAMI2C_FSMSTATE_WAITINGTOREAD    ,
-            XFSMACHINESTATE_EVENTDEFEND);
-
   threadconnection = CREATEXTHREAD(XTHREADGROUPID_DIOSTREAMI2C, NL("DIOESP32STREAMI2C::DIOESP32STREAMI2C"), ThreadConnection, (void*)this);
 }
 
@@ -203,7 +83,6 @@ DIOESP32STREAMI2C::DIOESP32STREAMI2C() : DIOSTREAMI2C()
 * 
 * @fn         DIOESP32STREAMI2C::~DIOESP32STREAMI2C()
 * @brief      Destructor of class
-* @note       VIRTUAL
 * @ingroup    PLATFORM_ESP32
 * 
 * --------------------------------------------------------------------------------------------------------------------*/
@@ -211,7 +90,11 @@ DIOESP32STREAMI2C::~DIOESP32STREAMI2C()
 {
   Close();
 
-  if(threadconnection) DELETEXTHREAD(XTHREADGROUPID_DIOSTREAMI2C, threadconnection);
+  if(threadconnection)
+    {
+      DELETEXTHREAD(XTHREADGROUPID_DIOSTREAMI2C, threadconnection);
+      threadconnection = NULL;
+    }
 
   Clean();
 }
@@ -219,25 +102,8 @@ DIOESP32STREAMI2C::~DIOESP32STREAMI2C()
 
 /**-------------------------------------------------------------------------------------------------------------------
 * 
-* @fn         DIOSTREAMSTATUS DIOESP32STREAMI2C::GetStatus()
-* @brief      Get status
-* @ingroup    PLATFORM_ESP32
-* 
-* @return     DIOSTREAMSTATUS : Requested value.
-* 
-* --------------------------------------------------------------------------------------------------------------------*/
-DIOSTREAMSTATUS DIOESP32STREAMI2C::GetStatus()
-{
-  if(!config) return DIOSTREAMSTATUS_DISCONNECTED;
-
-  return status;
-}
-
-
-/**-------------------------------------------------------------------------------------------------------------------
-* 
 * @fn         bool DIOESP32STREAMI2C::Open()
-* @brief      Open
+* @brief      Open an I2C device on the board bus
 * @ingroup    PLATFORM_ESP32
 * 
 * @return     bool : true if the operation is successful; otherwise false.
@@ -245,129 +111,124 @@ DIOSTREAMSTATUS DIOESP32STREAMI2C::GetStatus()
 * --------------------------------------------------------------------------------------------------------------------*/
 bool DIOESP32STREAMI2C::Open()
 {
-  bool result = false;
-
-  if(!threadconnection)  return false;
   if(!config)           return false;
+  if(!threadconnection) return false;
+  if(!inbuffer)         return false;
+  if(!outbuffer)        return false;
+  if(device)            return false;
 
-  for(int c=0; c<DIOESP32STREAMI2C_MAXHANDLES; c++)
+  if(config->GetMode() == DIOSTREAMMODE_SLAVE) return false;
+
+  // Port 0 (default) and port 1 select the I2C bus of the board.
+  int port = config->GetPort();
+  if((port < 0) || (port > 1)) return false;
+
+  int index = GEN_ESP32_BOARD_I2C;
+  if((index < 0) || (index >= XESP32_HAL_I2CCOUNT)) return false;
+
+  if(!GEN_ESP32_IsPinAvailable(GEN_ESP32_BOARD_PIN_I2C_SDA)) return false;
+  if(!GEN_ESP32_IsPinAvailable(GEN_ESP32_BOARD_PIN_I2C_SCL)) return false;
+
+  i2c_device_config_t deviceconfig;
+
+  memset(&deviceconfig, 0, sizeof(deviceconfig));
+
+  switch(config->GetAddressSize())
     {
-      if(DIOESP32STREAMI2C::handles[c] == this) return false;
-
-      if(!DIOESP32STREAMI2C::handles[c])
-        {
-          indexhandle = c;
-          DIOESP32STREAMI2C::handles[indexhandle] = this;
-          break;
-        }
+      case DIOSTREAMI2CCONFIG_ADDRESSSIZE_DEFAULT :
+      case DIOSTREAMI2CCONFIG_ADDRESSSIZE_7BITS   : deviceconfig.dev_addr_length = I2C_ADDR_BIT_LEN_7;
+                                                    maxaddress = 0x7F;
+                                                    break;
+      #if SOC_I2C_SUPPORT_10BIT_ADDR
+      case DIOSTREAMI2CCONFIG_ADDRESSSIZE_10BITS  : deviceconfig.dev_addr_length = I2C_ADDR_BIT_LEN_10;
+                                                    maxaddress = 0x3FF;
+                                                    break;
+      #endif
+      default                                     : return false;
     }
 
-  if(indexhandle == -1) return false;
+  int remoteaddress = config->GetRemoteAddress();
+  if((remoteaddress < 0) || (remoteaddress > maxaddress)) return false;
 
-  if(config->GetLocalAddress()  != DIOSTREAMI2CCONFIG_ADDRESSINVALID)  localaddress  = (config->GetLocalAddress()  << 1);
-  if(config->GetRemoteAddress() != DIOSTREAMI2CCONFIG_ADDRESSINVALID)  remoteaddress = (config->GetRemoteAddress() << 1);
-
-  indexport = config->GetPort()-1;
-
-  if(!DIOESP32STREAMI2C::ports[indexport])
+  if(!DIOESP32STREAMI2C_counterref[index])
     {
-      DIOESP32STREAMI2CPORT* port = GEN_NEW DIOESP32STREAMI2CPORT();
-      if(!port) return false;
+      i2c_master_bus_config_t busconfig;
 
-      hi2c = GEN_NEW I2C_HandleTypeDef();
-      if(!hi2c)
+      memset(&busconfig, 0, sizeof(busconfig));
+
+      busconfig.i2c_port                     = index;
+      busconfig.sda_io_num                   = (gpio_num_t)GEN_ESP32_BOARD_PIN_I2C_SDA;
+      busconfig.scl_io_num                   = (gpio_num_t)GEN_ESP32_BOARD_PIN_I2C_SCL;
+      busconfig.clk_source                   = I2C_CLK_SRC_DEFAULT;
+      busconfig.glitch_ignore_cnt            = 7;
+      busconfig.flags.enable_internal_pullup = 1;
+
+      if(i2c_new_master_bus(&busconfig, &DIOESP32STREAMI2C_bus[index]) != ESP_OK)
         {
-          GEN_DELETE port;
+          DIOESP32STREAMI2C_bus[index] = NULL;
           return false;
         }
-
-      switch(config->GetPort())
-        {
-          case  1 : hi2c->Instance = I2C1;       break;
-          #if defined(ESP32F411xE) || defined(ESP32F446x)
-          case  2 : hi2c->Instance = I2C2;       break;
-          #endif
-          #if defined(HW_ESP32WB55XX)
-          case  3 : hi2c->Instance = I2C3;       break;
-          #endif
-
-          default : return false;
-        }
-
-      #if defined(HW_ESP32F0XX) || defined(HW_ESP32F3XX)
-      hi2c->Init.Timing           = 0x2000090E;
-      #endif
-
-      #if defined(HW_ESP32WB55XX) 
-      hi2c->Init.Timing           = 0x10707DBC;
-      //hi2c->Init.Timing           = 0x00602173;   //  (400KHz)
-      #endif
-
-      #if defined(ESP32F411xE) || defined(ESP32F446x)
-      hi2c->Init.ClockSpeed       = 100000;
-      #endif
-
-      hi2c->Init.OwnAddress1      = localaddress;
-
-      switch(config->GetAddressSize())
-        {
-          case DIOSTREAMI2CCONFIG_ADDRESSSIZE_DEFAULT :
-          case DIOSTREAMI2CCONFIG_ADDRESSSIZE_7BITS   : hi2c->Init.AddressingMode   = I2C_ADDRESSINGMODE_7BIT;    break;
-          case DIOSTREAMI2CCONFIG_ADDRESSSIZE_10BITS  : hi2c->Init.AddressingMode   = I2C_ADDRESSINGMODE_10BIT;   break;
-        }
-
-      hi2c->Init.DualAddressMode  = I2C_DUALADDRESS_DISABLE;
-      hi2c->Init.OwnAddress2      = 0;
-      #if defined(HW_ESP32F0XX) || defined(HW_ESP32F3XX) || defined(HW_ESP32WB55XX) 
-      hi2c->Init.OwnAddress2Masks = I2C_OA2_NOMASK;
-      #endif
-      hi2c->Init.GeneralCallMode  = I2C_GENERALCALL_DISABLE;
-      hi2c->Init.NoStretchMode    = config->IsStretchActive()?I2C_NOSTRETCH_ENABLE:I2C_NOSTRETCH_DISABLE;
-
-      result =(HAL_I2C_Init(hi2c) == HAL_OK)?true:false;
-      if(result)
-        {      
-          #if defined(HW_ESP32F0XX) || defined(HW_ESP32F3XX) || defined(HW_ESP32WB55XX) 
-          result = (HAL_I2CEx_ConfigAnalogFilter(hi2c, I2C_ANALOGFILTER_ENABLE) == HAL_OK)?true:false;
-          #endif
-
-          if(result)
-            {      
-              result = (HAL_I2CEx_ConfigDigitalFilter(hi2c, 0) == HAL_OK)?true:false;        
-              if(result)
-                {
-                  if(config->GetMode() == DIOSTREAMMODE_MASTER)
-                    {
-                      result = (HAL_I2C_IsDeviceReady(hi2c, (uint16_t)remoteaddress, 10, 1000) == HAL_OK)?true:false;                                                     
-                    }
-                }
-            }
-        }
-
-      port->SetHandleI2C(hi2c);
-      DIOESP32STREAMI2C::ports[indexport] = port;
-    }
-   else
-    {
-      hi2c = DIOESP32STREAMI2C::ports[indexport]->GetHandleI2C();
-      DIOESP32STREAMI2C::ports[indexport]->SetCounterRef(DIOESP32STREAMI2C::ports[indexport]->GetCounterRef()+1);
-
-      result = true;
     }
 
-  if(result)
+  DIOESP32STREAMI2C_counterref[index]++;
+  i2cport = index;
+
+  deviceconfig.device_address = (uint16_t)remoteaddress;
+  deviceconfig.scl_speed_hz   = GEN_ESP32_BOARD_I2C_SPEED;
+  deviceconfig.scl_wait_us    = config->IsStretchActive() ? DIOESP32STREAMI2C_STRETCHTIMEOUT : 0;
+
+  if(i2c_master_bus_add_device(DIOESP32STREAMI2C_bus[index], &deviceconfig, &device) != ESP_OK)
     {
-      SetEvent(DIOSTREAMI2C_FSMEVENT_CONNECTED);
+      device = NULL;
+      ReleaseDriver();
+      return false;
+    }
 
-      status = DIOSTREAMSTATUS_CONNECTED;
+  address  = remoteaddress;
+  sizeread = 0;
 
-      memset(bufferdata, 0, DIOSTREAM_MAXBUFFER);
+  SetCurrentState(DIOSTREAMI2C_FSMSTATE_NONE);
+  SetEvent(DIOSTREAMI2C_FSMEVENT_CONNECTED);
 
-      ResetXBuffers();
-      ResetConnectionStatistics();
+  status = DIOSTREAMSTATUS_CONNECTED;
 
-      result =threadconnection->Ini();
-    }      
+  ResetXBuffers();
+  ResetConnectionStatistics();
+
+  if(!threadconnection->Ini())
+    {
+      Close();
+      return false;
+    }
+
+  return true;
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @fn         bool DIOESP32STREAMI2C::WaitToFilledReadingBuffer(int filledto, int timeout)
+* @brief      Request a read and wait until the input buffer is filled
+* @ingroup    PLATFORM_ESP32
+* 
+* @param[in]  filledto : filledto value.
+* @param[in]  timeout : timeout value.
+* 
+* @return     bool : true if the operation is successful; otherwise false.
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
+bool DIOESP32STREAMI2C::WaitToFilledReadingBuffer(int filledto, int timeout)
+{
+  if(!device) return false;
+
+  if(filledto == DIOSTREAM_SOMETHINGTOREAD) filledto = 1;
+  if(filledto <= 0) return false;
+
+  sizeread = (XDWORD)filledto;
+
+  bool result = DIOSTREAM::WaitToFilledReadingBuffer(filledto, timeout);
+
+  sizeread = 0;
 
   return result;
 }
@@ -375,138 +236,45 @@ bool DIOESP32STREAMI2C::Open()
 
 /**-------------------------------------------------------------------------------------------------------------------
 * 
-* @fn         bool DIOESP32STREAMI2C::WaitToFilledReadingBuffer(int filledto, int timeout)
-* @brief      Wait to filled reading buffer
-* @ingroup    PLATFORM_ESP32
-* 
-* @param[in]  filledto : Filledto value.
-* @param[in]  timeout : Timeout value.
-* 
-* @return     bool : true if the operation is successful; otherwise false.
-* 
-* --------------------------------------------------------------------------------------------------------------------*/
-bool DIOESP32STREAMI2C::WaitToFilledReadingBuffer(int filledto, int timeout)
-{
-  if(filledto == DIOSTREAM_SOMETHINGTOREAD) sizebufferdata = 1; else sizebufferdata = filledto;
-
-  switch(config->GetMode())
-    {
-      case DIOSTREAMMODE_MASTER     : HAL_I2C_Master_Receive_IT(hi2c, (uint16_t)remoteaddress, (uint8_t*)bufferdata, sizebufferdata);
-                                      break;
-
-      case DIOSTREAMMODE_SEMIMASTER :
-      case DIOSTREAMMODE_SLAVE      : HAL_I2C_Slave_Receive_IT(hi2c, (uint8_t*)bufferdata, sizebufferdata);
-                                      break;
-                           default  : break;
-    }
-
-  return DIOSTREAM::WaitToFilledReadingBuffer(sizebufferdata, timeout);                                        
-}
-
-
-/**-------------------------------------------------------------------------------------------------------------------
-* 
 * @fn         XDWORD DIOESP32STREAMI2C::ReadDirect(XBYTE* buffer, XDWORD size)
-* @brief      Read direct
+* @brief      Read bytes from the I2C device
 * @ingroup    PLATFORM_ESP32
 * 
-* @param[in]  buffer : Buffer to use.
-* @param[in]  size : Size value.
+* @param[in]  buffer : buffer value.
+* @param[in]  size : size value.
 * 
 * @return     XDWORD : Requested value.
 * 
 * --------------------------------------------------------------------------------------------------------------------*/
 XDWORD DIOESP32STREAMI2C::ReadDirect(XBYTE* buffer, XDWORD size)
 {
-  if(!config)                                          return 0;
-  if(GetStatus()==DIOSTREAMSTATUS_DISCONNECTED) return 0;
+  if(!buffer || !size)  return 0;
+  if(!UpdateAddress())  return 0;
 
-  XDWORD br = 0;
+  if(i2c_master_receive(device, buffer, size, DIOESP32STREAMI2C_TIMEOUT + (int)(size / 4)) != ESP_OK) return 0;
 
-  switch(config->GetMode())
-    {
-      case DIOSTREAMMODE_MASTER     : if(HAL_I2C_Master_Receive(hi2c, (uint16_t)remoteaddress, buffer, size, 1000) == HAL_OK) br = size;
-                                      break;
-
-      case DIOSTREAMMODE_SEMIMASTER :
-      case DIOSTREAMMODE_SLAVE      : if(HAL_I2C_Slave_Receive(hi2c, buffer, size, 1000) == HAL_OK) br = size;
-                                      break;
-
-                            default : break;
-    }
-
-  return br;
+  return size;
 }
 
 
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         XDWORD DIOESP32STREAMI2C::WriteDirect(XBYTE* buffer, XDWORD size)
-* @brief      Write direct
+* @brief      Write bytes to the I2C device
 * @ingroup    PLATFORM_ESP32
 * 
-* @param[in]  buffer : Buffer to use.
-* @param[in]  size : Size value.
+* @param[in]  buffer : buffer value.
+* @param[in]  size : size value.
 * 
 * @return     XDWORD : Requested value.
 * 
 * --------------------------------------------------------------------------------------------------------------------*/
 XDWORD DIOESP32STREAMI2C::WriteDirect(XBYTE* buffer, XDWORD size)
 {
-  if(!config)                                          return 0;
-  if(GetStatus()==DIOSTREAMSTATUS_DISCONNECTED) return 0;
+  if(!buffer || !size)  return 0;
+  if(!UpdateAddress())  return 0;
 
-  XDWORD bw = 0;
-
-  if(!size) return 0;
-
-   switch(config->GetMode())
-    {
-      case DIOSTREAMMODE_MASTER       :
-      case DIOSTREAMMODE_SEMIMASTER   : //HAL_I2C_Mem_Write(&hi2c_fuel_gauge, LTC2942_ADDR, address, I2C_MEMADD_SIZE_8BIT, &value, 1, 10);
-
-                                        if(HAL_I2C_Master_Transmit(hi2c, (uint16_t)remoteaddress, buffer, size, 1000) == HAL_OK) bw = size;
-                                        break;
-
-      case DIOSTREAMMODE_SLAVE        : if(HAL_I2C_Slave_Transmit(hi2c, buffer, size, 1000) == HAL_OK) bw = size;
-                                        break;
-
-                              default : break;
-    }
-
-  return bw;
-}
-
-
-/**-------------------------------------------------------------------------------------------------------------------
-* 
-* @fn         XDWORD DIOESP32STREAMI2C::Write(XBYTE* buffer, XDWORD size)
-* @brief      Write
-* @ingroup    PLATFORM_ESP32
-* 
-* @param[in]  buffer : Buffer to use.
-* @param[in]  size : Size value.
-* 
-* @return     XDWORD : Requested value.
-* 
-* --------------------------------------------------------------------------------------------------------------------*/
-XDWORD DIOESP32STREAMI2C::Write(XBYTE* buffer, XDWORD size)
-{
-  if(!outbuffer) return 0;
-
-  while(outbuffer->IsBlocked())
-    {
-
-    }
-
-  outbuffer->SetBlocked(true);
-
-  if(!outbuffer->Add(buffer, size))  return 0;
-
-  nbyteswrite+=size;
-  if(xtimernotactivity) xtimernotactivity->Reset();
-
-  outbuffer->SetBlocked(false);
+  if(i2c_master_transmit(device, buffer, size, DIOESP32STREAMI2C_TIMEOUT + (int)(size / 4)) != ESP_OK) return 0;
 
   return size;
 }
@@ -515,22 +283,24 @@ XDWORD DIOESP32STREAMI2C::Write(XBYTE* buffer, XDWORD size)
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         bool DIOESP32STREAMI2C::Disconnect()
-* @brief      Disconnect
+* @brief      Disconnect the stream
 * @ingroup    PLATFORM_ESP32
 * 
-* @return     bool : true if the condition is met; otherwise false.
+* @return     bool : true if the operation is successful; otherwise false.
 * 
 * --------------------------------------------------------------------------------------------------------------------*/
 bool DIOESP32STREAMI2C::Disconnect()
 {
-  return false;
+  if(!device) return false;
+
+  return SetEvent(DIOSTREAMI2C_FSMEVENT_DISCONNECTING);
 }
 
 
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         bool DIOESP32STREAMI2C::Close()
-* @brief      Close
+* @brief      Close the I2C device and release the bus reference
 * @ingroup    PLATFORM_ESP32
 * 
 * @return     bool : true if the operation is successful; otherwise false.
@@ -542,25 +312,13 @@ bool DIOESP32STREAMI2C::Close()
 
   threadconnection->End();
 
-  if(GetStatus()==DIOSTREAMSTATUS_DISCONNECTED) return false;
+  ReleaseDriver();
 
-  if(!DIOESP32STREAMI2C::handles[indexhandle]) return false;
+  SetEvent(DIOSTREAMI2C_FSMEVENT_NONE);
+  SetCurrentState(DIOSTREAMI2C_FSMSTATE_NONE);
 
-  DIOESP32STREAMI2C::handles[indexhandle] = NULL;
-
-  if(!DIOESP32STREAMI2C::ports[indexport]->GetCounterRef())
-    {
-      HAL_I2C_DeInit(DIOESP32STREAMI2C::ports[indexport]->GetHandleI2C());
-
-      GEN_DELETE DIOESP32STREAMI2C::ports[indexport]->GetHandleI2C();
-      GEN_DELETE DIOESP32STREAMI2C::ports[indexport];
-
-      DIOESP32STREAMI2C::ports[indexport] = NULL;
-    }
-   else
-    {
-      DIOESP32STREAMI2C::ports[indexport]->SetCounterRef(DIOESP32STREAMI2C::ports[indexport]->GetCounterRef()-1);
-    }
+  status   = DIOSTREAMSTATUS_DISCONNECTED;
+  sizeread = 0;
 
   return true;
 }
@@ -568,107 +326,69 @@ bool DIOESP32STREAMI2C::Close()
 
 /**-------------------------------------------------------------------------------------------------------------------
 * 
-* @fn         bool DIOESP32STREAMI2C::CleanBuffers()
-* @brief      Clean buffers
-* @note       INTERNAL
+* @fn         bool DIOESP32STREAMI2C::UpdateAddress()
+* @brief      Apply the remote address currently set in the configuration
 * @ingroup    PLATFORM_ESP32
 * 
 * @return     bool : true if the operation is successful; otherwise false.
 * 
 * --------------------------------------------------------------------------------------------------------------------*/
-bool DIOESP32STREAMI2C::CleanBuffers()
+bool DIOESP32STREAMI2C::UpdateAddress()
 {
-  return false;
+  if(!config || !device) return false;
+
+  int remoteaddress = config->GetRemoteAddress();
+  if((remoteaddress < 0) || (remoteaddress > maxaddress)) return false;
+
+  if(remoteaddress == address) return true;
+
+  if(i2c_master_device_change_address(device, (uint16_t)remoteaddress, DIOESP32STREAMI2C_TIMEOUT) != ESP_OK) return false;
+
+  address = remoteaddress;
+
+  return true;
 }
 
 
 /**-------------------------------------------------------------------------------------------------------------------
 * 
-* @fn         void HAL_I2C_MasterRxCpltCallback(I2C_HandleTypeDef* hi2c)
-* @brief      AL_I2C_MasterRxCpltCallback
+* @fn         void DIOESP32STREAMI2C::ReleaseDriver()
+* @brief      Release the I2C device and its bus reference
 * @ingroup    PLATFORM_ESP32
 * 
-* @param[in]  hi2c : Hi2c pointer to use.
-* 
 * --------------------------------------------------------------------------------------------------------------------*/
-void HAL_I2C_MasterRxCpltCallback(I2C_HandleTypeDef* hi2c)
+void DIOESP32STREAMI2C::ReleaseDriver()
 {
-  int indexport = -1;
-
-  if(hi2c->Instance == I2C1) indexport = 0;
-  //if(hi2c->Instance == I2C2) indexport = 1;
-
-  for(int c=0; c<DIOESP32STREAMI2C_MAXHANDLES; c++)
+  if(device)
     {
-      if(DIOESP32STREAMI2C::handles[c])
-        {
-          if(DIOESP32STREAMI2C::handles[c]->indexport  == indexport)
-            {
-              if(DIOESP32STREAMI2C::handles[c]->GetStatus() == DIOSTREAMSTATUS_CONNECTED)
-                {
-                  if(!DIOESP32STREAMI2C::handles[c]->IsBlockRead())
-                    {
-                      if(!DIOESP32STREAMI2C::handles[c]->inbuffer->IsBlocked())
-                        {
-                          if(DIOESP32STREAMI2C::handles[c]->readcache[indexport].GetSize())
-                            {
-                              DIOESP32STREAMI2C::handles[c]->inbuffer->Add(DIOESP32STREAMI2C::handles[c]->readcache);
-                              DIOESP32STREAMI2C::handles[c]->readcache[indexport].Delete();
-                            }
-
-                          DIOESP32STREAMI2C::handles[c]->inbuffer->Add(DIOESP32STREAMI2C::handles[c]->bufferdata, DIOESP32STREAMI2C::handles[c]->sizebufferdata);
-                        }
-                       else
-                        {
-                          DIOESP32STREAMI2C::handles[c]->readcache[indexport].Add(DIOESP32STREAMI2C::handles[c]->bufferdata, DIOESP32STREAMI2C::handles[c]->sizebufferdata);
-                        }
-                    }
-                }
-
-              DIOESP32STREAMI2C::handles[c]->sizebufferdata = 0;
-            }
-        }
+      i2c_master_bus_rm_device(device);
+      device = NULL;
     }
-}
 
+  if(i2cport >= 0)
+    {
+      if(DIOESP32STREAMI2C_counterref[i2cport]) DIOESP32STREAMI2C_counterref[i2cport]--;
 
-/**-------------------------------------------------------------------------------------------------------------------
-* 
-* @fn         void HAL_I2C_SlaveRxCpltCallback(I2C_HandleTypeDef* hi2c)
-* @brief      AL_I2C_SlaveRxCpltCallback
-* @ingroup    PLATFORM_ESP32
-* 
-* @param[in]  hi2c : Hi2c pointer to use.
-* 
-* --------------------------------------------------------------------------------------------------------------------*/
-void HAL_I2C_SlaveRxCpltCallback(I2C_HandleTypeDef* hi2c)
-{
-  HAL_I2C_MasterRxCpltCallback(hi2c);
-}
+      if(!DIOESP32STREAMI2C_counterref[i2cport] && DIOESP32STREAMI2C_bus[i2cport])
+        {
+          i2c_del_master_bus(DIOESP32STREAMI2C_bus[i2cport]);
+          DIOESP32STREAMI2C_bus[i2cport] = NULL;
+        }
 
+      i2cport = -1;
+    }
 
-/**-------------------------------------------------------------------------------------------------------------------
-* 
-* @fn         void HAL_I2C_ErrorCallback(I2C_HandleTypeDef *hi2c)
-* @brief      AL_I2C_ErrorCallback
-* @ingroup    PLATFORM_ESP32
-* 
-* @param[in]  hi2c : Hi2c pointer to use.
-* 
-* --------------------------------------------------------------------------------------------------------------------*/
-void HAL_I2C_ErrorCallback(I2C_HandleTypeDef *hi2c)
-{
-  XTRACE_PRINTCOLOR(XTRACE_COLOR_RED, NL("I2C comunication error  %d"), hi2c->ErrorCode);
+  address = DIOSTREAMI2CCONFIG_ADDRESSINVALID;
 }
 
 
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         void DIOESP32STREAMI2C::ThreadConnection(void* param)
-* @brief      Thread connection
+* @brief      Cooperative thread of the I2C stream
 * @ingroup    PLATFORM_ESP32
 * 
-* @param[in]  param : Param pointer to use.
+* @param[in]  param : param value.
 * 
 * --------------------------------------------------------------------------------------------------------------------*/
 void DIOESP32STREAMI2C::ThreadConnection(void* param)
@@ -676,77 +396,72 @@ void DIOESP32STREAMI2C::ThreadConnection(void* param)
   DIOESP32STREAMI2C* diostream = (DIOESP32STREAMI2C*)param;
   if(!diostream) return;
 
-  if(diostream->GetEvent()==DIOSTREAMI2C_FSMEVENT_NONE)
+  if(diostream->GetEvent() == DIOSTREAMI2C_FSMEVENT_NONE) // No hay nuevos Eventos
     {
       switch(diostream->GetCurrentState())
         {
-          case DIOSTREAMI2C_FSMSTATE_NONE                   : break;
-
-          case DIOSTREAMI2C_FSMSTATE_CONNECTED              : break;
-
-          case DIOSTREAMI2C_FSMSTATE_WAITINGTOREAD          : if(!diostream->IsBlockRead())
-                                                                {
-                                                                  if(!diostream->inbuffer->IsBlocked())
+          case DIOSTREAMI2C_FSMSTATE_NONE                     : break;
+          case DIOSTREAMI2C_FSMSTATE_CONNECTED                : break;
+          case DIOSTREAMI2C_FSMSTATE_WAITINGTOREAD            : {
+                                                                  if(!diostream->IsBlockWrite() && !diostream->outbuffer->IsBlocked())
                                                                     {
-                                                                      if(diostream->readcache[diostream->indexport].GetSize())
+                                                                      XDWORD size = diostream->outbuffer->GetSize();
+                                                                      if(size)
                                                                         {
-                                                                          diostream->inbuffer->Add(diostream->readcache[diostream->indexport]);
-                                                                          diostream->readcache[diostream->indexport].Delete();
+                                                                          diostream->outbuffer->SetBlocked(true);
+                                                                          XDWORD bw = diostream->WriteDirect(diostream->outbuffer->Get(), size);
+                                                                          diostream->outbuffer->SetBlocked(false);
+
+                                                                          if(bw) diostream->outbuffer->Extract(NULL, 0, bw);
                                                                         }
                                                                     }
-                                                                }
 
-                                                              if(!diostream->IsBlockWrite())
-                                                                {
-                                                                  if(!diostream->outbuffer->IsBlocked())
+                                                                  if(!diostream->IsBlockRead() && diostream->sizeread)
                                                                     {
-                                                                      int esize = diostream->outbuffer->GetSize();
-                                                                      if(esize>DIOSTREAM_MAXBUFFER) esize = DIOSTREAM_MAXBUFFER;
-
-                                                                      if(esize)
+                                                                      XBYTE* data = GEN_NEW XBYTE[diostream->sizeread];
+                                                                      if(data)
                                                                         {
-                                                                          diostream->outbuffer->Extract(diostream->writebuffer, 0, esize);
-                                                                          XDWORD _esize = diostream->WriteDirect(diostream->writebuffer, esize);
-                                                                          if(_esize != esize)
+                                                                          if(diostream->ReadDirect(data, diostream->sizeread))
                                                                             {
-                                                                              diostream->outbuffer->Add(diostream->writebuffer, esize);
-                                                                            }                                                                        
+                                                                              diostream->inbuffer->Add(data, diostream->sizeread);
+                                                                              diostream->sizeread = 0;
+                                                                            }
+
+                                                                          GEN_DELETE_ARRAY data;
                                                                         }
                                                                     }
                                                                 }
-                                                              break;
-
-          case DIOSTREAMI2C_FSMSTATE_DISCONNECTING          : break;
-
+                                                                break;
+          case DIOSTREAMI2C_FSMSTATE_SENDINGDATA              : break;
+          case DIOSTREAMI2C_FSMSTATE_DISCONNECTING            : break;
         }
     }
    else
     {
-      if(diostream->GetEvent()<DIOSTREAMI2C_LASTEVENT)
+      if(diostream->GetEvent() < DIOSTREAMI2C_LASTEVENT)
         {
           diostream->CheckTransition();
 
           switch(diostream->GetCurrentState())
             {
-              case DIOSTREAMI2C_FSMSTATE_NONE               : break;
+              case DIOSTREAMI2C_FSMSTATE_NONE                 : break;
+              case DIOSTREAMI2C_FSMSTATE_CONNECTED            : { DIOSTREAM_XEVENT xevent(diostream, DIOSTREAM_XEVENT_TYPE_CONNECTED);
+                                                                  xevent.SetDIOStream(diostream);
+                                                                  diostream->PostEvent(&xevent);
 
-              case DIOSTREAMI2C_FSMSTATE_CONNECTED          : { DIOSTREAM_XEVENT xevent(diostream, DIOSTREAM_XEVENT_TYPE_CONNECTED);
-                                                                xevent.SetDIOStream(diostream);
-                                                                diostream->PostEvent(&xevent);
+                                                                  diostream->SetEvent(DIOSTREAMI2C_FSMEVENT_WAITINGTOREAD);
+                                                                }
+                                                                break;
+              case DIOSTREAMI2C_FSMSTATE_WAITINGTOREAD        : break;
+              case DIOSTREAMI2C_FSMSTATE_SENDINGDATA          : break;
+              case DIOSTREAMI2C_FSMSTATE_DISCONNECTING        : { DIOSTREAM_XEVENT xevent(diostream, DIOSTREAM_XEVENT_TYPE_DISCONNECTED);
+                                                                  xevent.SetDIOStream(diostream);
+                                                                  diostream->PostEvent(&xevent);
 
-                                                                diostream->SetEvent(DIOSTREAMI2C_FSMEVENT_WAITINGTOREAD);
-                                                              }
-                                                              break;
-
-              case DIOSTREAMI2C_FSMSTATE_WAITINGTOREAD      : break;
-
-              case DIOSTREAMI2C_FSMSTATE_DISCONNECTING      : { DIOSTREAM_XEVENT xevent(diostream, DIOSTREAM_XEVENT_TYPE_DISCONNECTED);
-                                                                xevent.SetDIOStream(diostream);
-                                                                diostream->PostEvent(&xevent);
-
-                                                                diostream->status = DIOSTREAMSTATUS_DISCONNECTED;
-                                                              }
-                                                              break;
+                                                                  diostream->threadconnection->Run(false);
+                                                                  diostream->status = DIOSTREAMSTATUS_DISCONNECTED;
+                                                                }
+                                                                break;
             }
         }
     }
@@ -757,19 +472,16 @@ void DIOESP32STREAMI2C::ThreadConnection(void* param)
 * 
 * @fn         void DIOESP32STREAMI2C::Clean()
 * @brief      Clean the attributes of the class: Default initialize
-* @note       INTERNAL
 * @ingroup    PLATFORM_ESP32
 * 
 * --------------------------------------------------------------------------------------------------------------------*/
 void DIOESP32STREAMI2C::Clean()
 {
-  hi2c              = NULL;
-  localaddress      = 0;
-  remoteaddress     = 0;
-  threadconnection   = NULL;
-  indexhandle       = -1;
-  indexport         = -1;
-  sizebufferdata    = 0;
+  i2cport     = -1;
+  device      = NULL;
+  address     = DIOSTREAMI2CCONFIG_ADDRESSINVALID;
+  maxaddress  = 0x7F;
+  sizeread    = 0;
 }
 
 

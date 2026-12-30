@@ -35,9 +35,13 @@
 
 #include "XESP32File.h"
 
+#include <string.h>
+
+#include "XESP32_FATSD_SPI.h"
+
+#include "XBuffer.h"
 #include "XPath.h"
 #include "XString.h"
-#include "XTrace.h"
 
 #include "Cipher.h"
 
@@ -49,7 +53,6 @@
 
 /*---- GENERAL VARIABLE ----------------------------------------------------------------------------------------------*/
 
-
 /*---- CLASS MEMBERS -------------------------------------------------------------------------------------------------*/
 
 
@@ -58,6 +61,8 @@
 * @fn         XESP32FILE::XESP32FILE(): XFILE()
 * @brief      Constructor of class
 * @ingroup    PLATFORM_ESP32
+* 
+* @param[in]  XFILE : XFILE value.
 * 
 * --------------------------------------------------------------------------------------------------------------------*/
 XESP32FILE::XESP32FILE(): XFILE()
@@ -76,94 +81,172 @@ XESP32FILE::XESP32FILE(): XFILE()
 * --------------------------------------------------------------------------------------------------------------------*/
 XESP32FILE::~XESP32FILE()
 {
+  if(isopen) Close();
+
   Clean();
 }
 
 
 /**-------------------------------------------------------------------------------------------------------------------
 * 
-* @fn         bool XESP32FILE::Exist(XCHAR* path)
-* @brief      Exist
+* @fn         bool XESP32FILE::ConvertPath(XCHAR* path, XBUFFER& xbuffer)
+* @brief      Convert a GEN path to a FatFs UTF-8 path
 * @ingroup    PLATFORM_ESP32
 * 
-* @param[in]  path : Path to use.
+* @param[in]  path : path value.
+* @param[in]  xbuffer : xbuffer value.
 * 
 * @return     bool : true if the operation is successful; otherwise false.
 * 
 * --------------------------------------------------------------------------------------------------------------------*/
-bool XESP32FILE::Exist(XCHAR* path)
-{  
-  bool status = false;
+bool XESP32FILE::ConvertPath(XCHAR* path, XBUFFER& xbuffer)
+{
+  if(!path || !path[0]) return false;
 
-  return status;
+  XPATH xpath;
+
+  xpath = path;
+  xpath.Slash_Normalize(false);
+
+  // Keep the root slash.
+  while((xpath.GetSize() > 1) && xpath.Slash_HaveAtLast())
+    {
+      xpath.Slash_Delete();
+    }
+
+  return xpath.ConvertToUTF8(xbuffer);
 }
 
 
 /**-------------------------------------------------------------------------------------------------------------------
 * 
-* @fn         bool XESP32FILE::Open(XCHAR* path, bool isreadonly)
-* @brief      Open
+* @fn         bool XESP32FILE::Exist(XCHAR* path)
+* @brief      Check whether a file exists
 * @ingroup    PLATFORM_ESP32
 * 
-* @param[in]  path : Path to use.
-* @param[in]  isreadonly : Isreadonly value.
+* @param[in]  path : path value.
 * 
 * @return     bool : true if the operation is successful; otherwise false.
 * 
 * --------------------------------------------------------------------------------------------------------------------*/
-bool XESP32FILE::Open(XCHAR* path, bool isreadonly)
+bool XESP32FILE::Exist(XCHAR* path)
 {
-  bool status = false;;
+  XBUFFER xbuffer;
+  FILINFO fileinfo;
 
-  return status;
+  if(!ConvertPath(path, xbuffer)) return false;
+  if(!XESP32_FATSD_SPI::Mount())  return false;
+
+  if(f_stat((const TCHAR*)xbuffer.Get(), &fileinfo) != FR_OK) return false;
+  if(fileinfo.fattrib & AM_DIR) return false;
+
+  if(!isopen) cachesize = (XQWORD)fileinfo.fsize;
+
+  return true;
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @fn         bool XESP32FILE::Open(XCHAR* path, bool readonly)
+* @brief      Open an existing file
+* @ingroup    PLATFORM_ESP32
+* 
+* @param[in]  path : path value.
+* @param[in]  readonly : readonly value.
+* 
+* @return     bool : true if the operation is successful; otherwise false.
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
+bool XESP32FILE::Open(XCHAR* path, bool readonly)
+{
+  return OpenMode(path, readonly ? (FA_OPEN_EXISTING | FA_READ) : (FA_OPEN_EXISTING | FA_READ | FA_WRITE), readonly);
 }
 
 
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         bool XESP32FILE::Create(XCHAR* path)
-* @brief      Create resource
+* @brief      Create a file
 * @ingroup    PLATFORM_ESP32
 * 
-* @param[in]  path : Path to use.
+* @param[in]  path : path value.
 * 
 * @return     bool : true if the operation is successful; otherwise false.
 * 
 * --------------------------------------------------------------------------------------------------------------------*/
 bool XESP32FILE::Create(XCHAR* path)
 {
-  bool status = false;
+  return OpenMode(path, FA_CREATE_ALWAYS | FA_READ | FA_WRITE, false);
+}
 
-  return status;
+
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @fn         bool XESP32FILE::OpenMode(XCHAR* path, XBYTE mode, bool readonly)
+* @brief      Open a file with a FatFs mode
+* @ingroup    PLATFORM_ESP32
+* 
+* @param[in]  path : path value.
+* @param[in]  mode : mode value.
+* @param[in]  readonly : readonly value.
+* 
+* @return     bool : true if the operation is successful; otherwise false.
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
+bool XESP32FILE::OpenMode(XCHAR* path, XBYTE mode, bool readonly)
+{
+  XBUFFER xbuffer;
+
+  if(!ConvertPath(path, xbuffer)) return false;
+  if(!XESP32_FATSD_SPI::Mount())  return false;
+
+  if(isopen) Close();
+
+  if(f_open(&file, (const TCHAR*)xbuffer.Get(), mode) != FR_OK) return false;
+
+  xpathnamefile = path;
+  isopen        = true;
+  isreadonly    = readonly;
+  cachesize     = (XQWORD)f_size(&file);
+
+  return true;
 }
 
 
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         bool XESP32FILE::SetSize(XQWORD size)
-* @brief      Set size
+* @brief      Set the file size
 * @ingroup    PLATFORM_ESP32
 * 
-* @param[in]  size : Size value.
+* @param[in]  size : size value.
 * 
 * @return     bool : true if the operation is successful; otherwise false.
 * 
 * --------------------------------------------------------------------------------------------------------------------*/
 bool XESP32FILE::SetSize(XQWORD size)
 {
-  size = 0;
+  if(!isopen || isreadonly) return false;
+  if(size > 0xFFFFFFFF)     return false;
 
-  return false;
+  if(f_lseek(&file, (FSIZE_t)size) != FR_OK) return false;
+
+  bool status = (f_truncate(&file) == FR_OK) ? true : false;
+
+  cachesize = (XQWORD)f_size(&file);
+
+  return (status && (cachesize == size)) ? true : false;
 }
 
 
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         bool XESP32FILE::GetPosition(XQWORD& position)
-* @brief      Get position
+* @brief      Get the file position
 * @ingroup    PLATFORM_ESP32
 * 
-* @param[in]  position : Position value.
+* @param[in]  position : position value.
 * 
 * @return     bool : true if the operation is successful; otherwise false.
 * 
@@ -172,6 +255,10 @@ bool XESP32FILE::GetPosition(XQWORD& position)
 {
   position = 0;
 
+  if(!isopen) return false;
+
+  position = (XQWORD)f_tell(&file);
+
   return true;
 }
 
@@ -179,164 +266,228 @@ bool XESP32FILE::GetPosition(XQWORD& position)
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         bool XESP32FILE::SetPosition(XQWORD position)
-* @brief      Set position
+* @brief      Set the file position
 * @ingroup    PLATFORM_ESP32
 * 
-* @param[in]  position : Position value.
+* @param[in]  position : position value.
 * 
 * @return     bool : true if the operation is successful; otherwise false.
 * 
 * --------------------------------------------------------------------------------------------------------------------*/
 bool XESP32FILE::SetPosition(XQWORD position)
-{  
-  bool status = false;
+{
+  if(!isopen) return false;
 
-  return status;
+  cachesize = (XQWORD)f_size(&file);
+
+  if(position == (XQWORD)XFILE_SEEKEND) position = cachesize;
+  if(position > cachesize)              return false;
+
+  return (f_lseek(&file, (FSIZE_t)position) == FR_OK) ? true : false;
 }
 
 
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         bool XESP32FILE::Read(XBYTE* buffer, XDWORD size, CIPHER* cipher)
-* @brief      Read
+* @brief      Read from the file
 * @ingroup    PLATFORM_ESP32
 * 
-* @param[in]  buffer : Buffer to use.
-* @param[in]  size : Size value.
-* @param[in]  cipher : Cipher pointer to use.
+* @param[in]  buffer : buffer value.
+* @param[in]  size : size value.
+* @param[in]  cipher : cipher value.
 * 
 * @return     bool : true if the operation is successful; otherwise false.
 * 
 * --------------------------------------------------------------------------------------------------------------------*/
 bool XESP32FILE::Read(XBYTE* buffer, XDWORD size, CIPHER* cipher)
 {
-  bool  status = false;
+  UINT readsize = 0;
 
-  return status;
+  if(!isopen) return false;
+  if(!size)   return true;
+  if(!buffer) return false;
+
+  if(f_read(&file, buffer, (UINT)size, &readsize) != FR_OK) return false;
+  if(readsize != size) return false;
+
+  if(cipher) cipher->Uncipher(buffer, readsize);
+
+  return true;
 }
 
 
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         bool XESP32FILE::Read(XBYTE* buffer, XDWORD* size, CIPHER* cipher)
-* @brief      Read
+* @brief      Read from the file and return the bytes read
 * @ingroup    PLATFORM_ESP32
 * 
-* @param[in]  buffer : Buffer to use.
-* @param[in]  size : Size value.
-* @param[in]  cipher : Cipher pointer to use.
+* @param[in]  buffer : buffer value.
+* @param[in]  size : size value.
+* @param[in]  cipher : cipher value.
 * 
 * @return     bool : true if the operation is successful; otherwise false.
 * 
 * --------------------------------------------------------------------------------------------------------------------*/
 bool XESP32FILE::Read(XBYTE* buffer, XDWORD* size, CIPHER* cipher)
-{ 
-  bool  status = false;
+{
+  UINT readsize = 0;
 
-  return status;
+  if(!isopen || !size) return false;
+
+  UINT sizetoread = (UINT)(*size);
+  (*size) = 0;
+
+  if(!sizetoread) return true;
+  if(!buffer)     return false;
+
+  if(f_read(&file, buffer, sizetoread, &readsize) != FR_OK) return false;
+
+  if(cipher && readsize) cipher->Uncipher(buffer, readsize);
+
+  (*size) = readsize;
+
+  return true;
 }
 
 
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         bool XESP32FILE::Write(XBYTE* buffer, XDWORD size, CIPHER* cipher)
-* @brief      Write
+* @brief      Write to the file
 * @ingroup    PLATFORM_ESP32
 * 
-* @param[in]  buffer : Buffer to use.
-* @param[in]  size : Size value.
-* @param[in]  cipher : Cipher pointer to use.
+* @param[in]  buffer : buffer value.
+* @param[in]  size : size value.
+* @param[in]  cipher : cipher value.
 * 
 * @return     bool : true if the operation is successful; otherwise false.
 * 
 * --------------------------------------------------------------------------------------------------------------------*/
 bool XESP32FILE::Write(XBYTE* buffer, XDWORD size, CIPHER* cipher)
 {
-  bool  status = false;
+  UINT writesize = 0;
 
-  return status;
+  if(!isopen || isreadonly) return false;
+  if(!size)                 return true;
+  if(!buffer)               return false;
+
+  if(cipher)
+    {
+      if(!cipher->Cipher(buffer, size)) return false;
+      buffer = cipher->GetResult()->Get();
+    }
+
+  FRESULT fresult = f_write(&file, buffer, (UINT)size, &writesize);
+
+  cachesize = (XQWORD)f_size(&file);
+
+  return ((fresult == FR_OK) && (writesize == size)) ? true : false;
 }
 
 
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         bool XESP32FILE::Flush()
-* @brief      Flush
+* @brief      Flush the file
 * @ingroup    PLATFORM_ESP32
 * 
 * @return     bool : true if the operation is successful; otherwise false.
 * 
 * --------------------------------------------------------------------------------------------------------------------*/
 bool XESP32FILE::Flush()
-{  
-  bool status = false;
+{
+  if(!isopen) return false;
 
-  return status;
+  if(f_sync(&file) != FR_OK) return false;
+
+  cachesize = (XQWORD)f_size(&file);
+
+  return true;
 }
 
 
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         bool XESP32FILE::Close()
-* @brief      Close
+* @brief      Close the file
 * @ingroup    PLATFORM_ESP32
 * 
 * @return     bool : true if the operation is successful; otherwise false.
 * 
 * --------------------------------------------------------------------------------------------------------------------*/
 bool XESP32FILE::Close()
-{  
-  return false;  
+{
+  if(!isopen) return false;
+
+  FRESULT fresult = f_close(&file);
+
+  xpathnamefile.Empty();
+  isopen    = false;
+  cachesize = 0;
+
+  return (fresult == FR_OK) ? true : false;
 }
 
 
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         bool XESP32FILE::Erase(XCHAR* path, bool overwrite)
-* @brief      Erase
+* @brief      Erase a file
 * @ingroup    PLATFORM_ESP32
 * 
-* @param[in]  path : Path to use.
-* @param[in]  overwrite : Overwrite value.
+* @param[in]  path : path value.
+* @param[in]  overwrite : overwrite value.
 * 
 * @return     bool : true if the operation is successful; otherwise false.
 * 
 * --------------------------------------------------------------------------------------------------------------------*/
 bool XESP32FILE::Erase(XCHAR* path, bool overwrite)
 {
-  bool status = false;
+  XBUFFER xbuffer;
 
-  return status;
+  if(!Exist(path))                return false;
+  if(!ConvertPath(path, xbuffer)) return false;
+
+  if(overwrite && !OverwriteContent(path)) return false;
+
+  return (f_unlink((const TCHAR*)xbuffer.Get()) == FR_OK) ? true : false;
 }
 
 
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         bool XESP32FILE::Rename(XCHAR* pathold, XCHAR* pathnew)
-* @brief      Rename
+* @brief      Rename a file
 * @ingroup    PLATFORM_ESP32
 * 
-* @param[in]  pathold : Pathold pointer to use.
-* @param[in]  pathnew : Pathnew pointer to use.
+* @param[in]  pathold : pathold value.
+* @param[in]  pathnew : pathnew value.
 * 
 * @return     bool : true if the operation is successful; otherwise false.
 * 
 * --------------------------------------------------------------------------------------------------------------------*/
 bool XESP32FILE::Rename(XCHAR* pathold, XCHAR* pathnew)
-{  
-  bool status = false;
+{
+  XBUFFER xbufferold;
+  XBUFFER xbuffernew;
 
-  return status;
+  if(!ConvertPath(pathold, xbufferold)) return false;
+  if(!ConvertPath(pathnew, xbuffernew)) return false;
+  if(!XESP32_FATSD_SPI::Mount())        return false;
+
+  return (f_rename((const TCHAR*)xbufferold.Get(), (const TCHAR*)xbuffernew.Get()) == FR_OK) ? true : false;
 }
 
 
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         FILE* XESP32FILE::CreateStructHandle()
-* @brief      Create struct handle
+* @brief      Create a FILE handle
 * @ingroup    PLATFORM_ESP32
 * 
-* @return     FILE* : Pointer to the requested object; NULL if it is not available.
+* @return     FILE* : Requested value.
 * 
 * --------------------------------------------------------------------------------------------------------------------*/
 FILE* XESP32FILE::CreateStructHandle()
@@ -348,7 +499,7 @@ FILE* XESP32FILE::CreateStructHandle()
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         bool XESP32FILE::DeleteStructHandle()
-* @brief      Delete struct handle
+* @brief      Delete the FILE handle
 * @ingroup    PLATFORM_ESP32
 * 
 * @return     bool : true if the operation is successful; otherwise false.
@@ -363,7 +514,7 @@ bool XESP32FILE::DeleteStructHandle()
 /**-------------------------------------------------------------------------------------------------------------------
 * 
 * @fn         bool XESP32FILE::ActualizeSize()
-* @brief      Actualize size
+* @brief      Refresh the file size
 * @ingroup    PLATFORM_ESP32
 * 
 * @return     bool : true if the operation is successful; otherwise false.
@@ -371,7 +522,11 @@ bool XESP32FILE::DeleteStructHandle()
 * --------------------------------------------------------------------------------------------------------------------*/
 bool XESP32FILE::ActualizeSize()
 {
-  return Exist(xpathnamefile.Get());
+  if(!isopen) return false;
+
+  cachesize = (XQWORD)f_size(&file);
+
+  return true;
 }
 
 
@@ -385,6 +540,5 @@ bool XESP32FILE::ActualizeSize()
 * --------------------------------------------------------------------------------------------------------------------*/
 void XESP32FILE::Clean()
 {
-
+  memset(&file, 0, sizeof(FIL));
 }
-

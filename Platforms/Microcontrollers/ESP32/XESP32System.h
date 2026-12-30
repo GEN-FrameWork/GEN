@@ -51,6 +51,7 @@ class XESP32SYSTEM : public XSYSTEM
     bool                    GetMemoryInfo               (XDWORD& total, XDWORD& free);
 
     bool                    ShutDown                    (XSYSTEM_CHANGESTATUSTYPE type);
+    int                     GetWifiRSSILevel            ();
 
   private:
 

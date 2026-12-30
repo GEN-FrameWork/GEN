@@ -143,6 +143,7 @@
 * @}
 *
 * @defgroup PLATFORM_ESP32 Platform ESP32
+* @brief    ESP32 and ESP32-S3 backends on ESP-IDF: core services, buses, storage, Wi-Fi, IP and Bluetooth.
 * @{
 * 
 * @}
@@ -199,6 +200,7 @@
     #define LINUX
   #endif
 #elif defined(__AVR__) || defined(__XTENSA__) || \
+      (defined(__riscv) && (defined(HW_ESP32) || defined(ESP_PLATFORM))) || \
       (defined(__arm__) && !defined(__linux__))
   #ifndef MICROCONTROLLER     
     #define MICROCONTROLLER

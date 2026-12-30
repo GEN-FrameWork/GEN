@@ -39,7 +39,9 @@
 
 /*---- DEFINES & ENUMS  ----------------------------------------------------------------------------------------------*/
 
-#ifdef MICROCONTROLLER
+#ifdef HW_ESP32
+  #define XVECTOR_DEFAULTADDINLIMIT   16
+#elif defined(MICROCONTROLLER)
   #define XVECTOR_DEFAULTADDINLIMIT   2
 #else
   #define XVECTOR_DEFAULTADDINLIMIT   100

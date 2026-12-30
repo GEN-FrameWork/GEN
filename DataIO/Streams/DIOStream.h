@@ -64,7 +64,9 @@ enum DIOSTREAMERROR
   DIOSTREAMERROR_TLSPROTOCOL                ,
 };
 
-#ifndef MICROCONTROLLER
+#ifdef HW_ESP32
+#define DIOSTREAM_MAXBUFFER             1024     // 1k
+#elif !defined(MICROCONTROLLER)
 #define DIOSTREAM_MAXBUFFER             1024*10  // 10k
 #else
 #define DIOSTREAM_MAXBUFFER             32

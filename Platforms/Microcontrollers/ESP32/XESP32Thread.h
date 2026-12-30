@@ -65,10 +65,13 @@ class XESP32THREAD  : public XTHREAD
      virtual bool         Wait                      (int miliseconds = XTHREAD_DEFAULTWAITYIELD);
      virtual bool         End                       ();
 
+     static bool          ExecuteFunctions          ();
 
   private:
 
      void                 Clean                     ();
+
+     static bool          isexecuting;
 };
 
 

@@ -35,9 +35,8 @@
 
 #include "XESP32Rand.h"
 
-#include "esp_random.h"
+#include "XESP32_HAL.h"
 
-#include "XTrace.h"
 
 
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
@@ -46,6 +45,8 @@
 
 
 /*---- GENERAL VARIABLE ----------------------------------------------------------------------------------------------*/
+
+int XESP32RAND::radios = 0;
 
 
 /*---- CLASS MEMBERS -------------------------------------------------------------------------------------------------*/
@@ -107,7 +108,8 @@ bool XESP32RAND::Ini()
 * --------------------------------------------------------------------------------------------------------------------*/
 bool XESP32RAND::IsCryptographicallySecure()
 {
-  return true;
+  // The hardware RNG only has true entropy while a radio is running.
+  return (radios != 0);
 }
 
 
@@ -147,7 +149,9 @@ bool XESP32RAND::Generate(XBYTE* buffer, XDWORD size)
 * --------------------------------------------------------------------------------------------------------------------*/
 int XESP32RAND::MaxElements(int max)
 {
-  return GETRANDOM(0, max-1);
+  if(max <= 0) return 0;
+
+  return Between(0, max-1);
 }
 
 
@@ -164,7 +168,9 @@ int XESP32RAND::MaxElements(int max)
 * --------------------------------------------------------------------------------------------------------------------*/
 int XESP32RAND::Max(int max)
 {
-  return GETRANDOM(0, max);
+  if(max <= 0) return 0;
+
+  return Between(0, max);
 }
 
 
@@ -182,7 +188,38 @@ int XESP32RAND::Max(int max)
 * --------------------------------------------------------------------------------------------------------------------*/
 int XESP32RAND::Between(int min, int max)
 {
-  return GETRANDOM(min, max);
+  if(min >= max) return min;
+
+  XQWORD range = (XQWORD)((XQWORDSIG)max - (XQWORDSIG)min) + 1;
+  XQWORD total = ((XQWORD)0xFFFFFFFF) + 1;
+  XQWORD limit = total - (total % range);
+  XDWORD value = 0;
+
+  // Discard the values that would bias the result.
+  do
+    {
+      value = (XDWORD)esp_random();
+    }
+  while((XQWORD)value >= limit);
+
+  return (int)((XQWORDSIG)min + (XQWORDSIG)((XQWORD)value % range));
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @fn         void XESP32RAND::SetRadioActive(int radio, bool active)
+* @brief      Set whether a radio is feeding entropy to the hardware RNG
+* @ingroup    PLATFORM_ESP32
+* 
+* @param[in]  radio : radio value.
+* @param[in]  active : active value.
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
+void XESP32RAND::SetRadioActive(int radio, bool active)
+{
+  if(active) radios |= radio;
+   else      radios &= ~radio;
 }
 
 
@@ -196,6 +233,5 @@ int XESP32RAND::Between(int min, int max)
 * --------------------------------------------------------------------------------------------------------------------*/
 void XESP32RAND::Clean()
 {
-  initialvalue = 0;
 }
 

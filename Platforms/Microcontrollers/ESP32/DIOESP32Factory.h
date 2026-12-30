@@ -44,8 +44,15 @@ class DIOESP32FACTORY : public DIOFACTORY
   public:
 
     #ifdef ANYTYPEOFDIOSTREAMIO
+    virtual DIOSTREAMENUMDEVICES*         CreateStreamEnumDevices       (DIOSTREAMENUMTYPE type);
+    virtual bool                          DeleteStreamEnumDevices       (DIOSTREAMENUMDEVICES* enumdevices);
     virtual DIOSTREAM*                    CreateStreamIO                (DIOSTREAMCONFIG* config);
     virtual bool                          DeleteStreamIO                (DIOSTREAM* diostream);
+    #endif
+
+    #ifdef DIO_WIFIMANAGERMODE_ACTIVE
+    virtual DIOWIFIMANAGERMODE*           CreateWifiManagerMode         ();
+    virtual bool                          DeleteWifiManagerMode         (DIOWIFIMANAGERMODE* wifimanagermode);
     #endif
 
     #ifdef DIO_LEDNEOPIXELWS2812B_ACTIVE    

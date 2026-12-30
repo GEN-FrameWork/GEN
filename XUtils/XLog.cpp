@@ -1129,6 +1129,10 @@ bool XLOGBASE::Backup_CreateNameZIP(XPATH& xpathzipfile)
 * --------------------------------------------------------------------------------------------------------------------*/
 bool XLOGBASE::Backup_AdjustNFilesInCompressed()
 {
+  #ifdef HW_ESP32
+  // Compressed backups need XFILEZIP, which is not available on ESP32.
+  return false;
+  #else
   XFILEUNZIP xfileunzip;
   XPATH      xpathzipfile;
 
@@ -1148,6 +1152,7 @@ bool XLOGBASE::Backup_AdjustNFilesInCompressed()
     }
 
   return true;
+  #endif
 }
 
 
@@ -1192,6 +1197,7 @@ bool XLOGBASE::Backup_AdjustNFiles(XCHAR* pathnamelog, bool iscompress)
       Backup_AdjustNFilesInCompressed();
     }
 
+  #ifndef HW_ESP32
   if(iscompress)
     {
       XFILEZIP* xfilezip = GEN_NEW XFILEZIP();
@@ -1217,6 +1223,7 @@ bool XLOGBASE::Backup_AdjustNFiles(XCHAR* pathnamelog, bool iscompress)
           status = xfilebackup->Erase(pathnamelog);
         }
     }
+  #endif
 
   GEN_XFACTORY.Delete_File(xfilebackup);
 

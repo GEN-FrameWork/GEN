@@ -149,6 +149,41 @@ bool DIOSPITFTDISPLAYILI9341::Clear(XWORD color)
 {
   int size = (GetSizeBuffer() / sizeof(XWORD));
 
+  #ifdef HW_ESP32
+  // Send the fill in small blocks to keep the image buffer out of RAM.
+  if(!IsInitialized()) return false;
+
+  if(!TFT_SetWindow(0, 0, 319, 239)) return false;
+  if(!SendCommand(0x2c)) return false;
+
+  XWORD block[512];
+
+  for(int c=0; c<512; c++)
+    {
+      block[c] = color;
+    }
+
+  bool status = true;
+
+  DIOSPITFTDISPLAYILI9341_DCHIGH;
+
+  while(size > 0)
+    {
+      int count = (size < 512) ? size : 512;
+
+      if(!diostream->Write((XBYTE*)block, count * sizeof(XWORD)) || !diostream->WaitToFlushOutXBuffer(timeout))
+        {
+          status = false;
+          break;
+        }
+
+      size -= count;
+    }
+
+  DIOSPITFTDISPLAYILI9341_DCLOW;
+
+  return status;
+  #else
   XWORD* buffer = GEN_NEW XWORD[size];
   if(!buffer) return false;
 
@@ -162,6 +197,7 @@ bool DIOSPITFTDISPLAYILI9341::Clear(XWORD color)
   GEN_DELETE_ARRAY buffer;
 
   return status;
+  #endif
 }
 
 
@@ -183,10 +219,23 @@ bool DIOSPITFTDISPLAYILI9341::Update(XBYTE* buffer)
   if(!TFT_SetWindow(0, 0, 319, 239)) return false;
   if(!SendCommand(0x2c)) return false;
 
+  #ifdef HW_ESP32
+  if(!buffer) return false;
+
+  DIOSPITFTDISPLAYILI9341_DCHIGH;
+
+  bool status = diostream->Write(buffer, GetSizeBuffer())?true:false;
+  if(status) status = diostream->WaitToFlushOutXBuffer(timeout);
+
+  DIOSPITFTDISPLAYILI9341_DCLOW;
+
+  return status;
+  #else
   databuffer.Delete();
   databuffer.Add(buffer, GetSizeBuffer());
 
   return SendData();
+  #endif
 }
 
 

@@ -53,6 +53,10 @@ class XTRANSLATION_GEN_SENTENCE
     XDWORD                                codelanguage;
     XCHAR*                                sentence;
     XDWORD                                fixed;
+
+    #ifdef HW_ESP32
+    bool                                  isliteral;
+    #endif
 };
 
 class XTRANSLATION_GEN
@@ -93,6 +97,10 @@ class XTRANSLATION_GEN
     XSTRING                               emptysentence;
     XVECTOR<XDWORD>                       languageavailables;
     XVECTOR<XTRANSLATION_GEN_SENTENCE*>   sentences;
+
+    #ifdef HW_ESP32
+    bool                                  isloading;
+    #endif
 };
 
 

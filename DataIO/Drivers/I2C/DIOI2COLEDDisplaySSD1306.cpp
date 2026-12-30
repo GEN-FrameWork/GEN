@@ -131,7 +131,12 @@ bool DIOI2COLEDDISPLAYSSD1306::IniDevice()
     {
       if(diostream->WaitToConnected(timeout))
         {
+          #ifdef HW_ESP32
+          // A missing display does not acknowledge the first command.
+          if(!SendCommand(DIOI2COLEDDISPLAYSSD1306_COMMAND_DISPLAY_OFF)) return false;         // 0xAE
+          #else
           SendCommand(DIOI2COLEDDISPLAYSSD1306_COMMAND_DISPLAY_OFF);                            // 0xAE
+          #endif
           SendCommand(DIOI2COLEDDISPLAYSSD1306_COMMAND_DISPLAY_CLOCK_DIV_RATIO_SET);            // 0xD5
           SendCommand(0xF0);                                                                    // Suggest ratio
           SendCommand(DIOI2COLEDDISPLAYSSD1306_COMMAND_MULTIPLEX_RADIO_SET);                    // 0xA8
@@ -499,10 +504,14 @@ bool DIOI2COLEDDISPLAYSSD1306::Send(XBYTE control, XBYTE* data, int sizedata)
   xbuffer.Add(control);
   xbuffer.Add(data, sizedata);
 
+  #ifdef HW_ESP32
+  return (diostream->WriteDirect(xbuffer.Get(), xbuffer.GetSize()) == xbuffer.GetSize()) ? true : false;
+  #else
   if(!diostream->Write(xbuffer))                 return false;
   if(!diostream->WaitToFlushOutXBuffer(timeout)) return false;
 
   return true;
+  #endif
 }
 
 

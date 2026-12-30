@@ -35,6 +35,10 @@
 
 #include "XESP32Sleep.h"
 
+#include "XESP32_HAL.h"
+
+#include "XESP32Thread.h"
+
 
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
@@ -85,7 +89,10 @@ XESP32SLEEP::~XESP32SLEEP()
 * --------------------------------------------------------------------------------------------------------------------*/
 void XESP32SLEEP::Seconds(int seconds)
 {
-
+  for(int c=0; c<seconds; c++)
+    {
+      MilliSeconds(1000);
+    }
 }
 
 
@@ -100,7 +107,29 @@ void XESP32SLEEP::Seconds(int seconds)
 * --------------------------------------------------------------------------------------------------------------------*/
 void XESP32SLEEP::MilliSeconds(int milliseconds)
 {
+  XQWORD starttime = (XQWORD)esp_timer_get_time();
 
+  XESP32THREAD::ExecuteFunctions();
+
+  if(milliseconds <= 0) return;
+
+  XQWORD waittime = (XQWORD)milliseconds * 1000;
+
+  while(true)
+    {
+      XQWORD elapsedtime = (XQWORD)esp_timer_get_time() - starttime;
+      if(elapsedtime >= waittime) break;
+
+      XDWORD remaining = (XDWORD)((waittime - elapsedtime + 999) / 1000);
+      if(remaining > XESP32SLEEP_THREADSLICE) remaining = XESP32SLEEP_THREADSLICE;
+
+      TickType_t ticks = pdMS_TO_TICKS(remaining);
+      if(!ticks) ticks = 1;
+
+      vTaskDelay(ticks);
+
+      if(((XQWORD)esp_timer_get_time() - starttime) < waittime) XESP32THREAD::ExecuteFunctions();
+    }
 }
 
 
@@ -115,7 +144,9 @@ void XESP32SLEEP::MilliSeconds(int milliseconds)
 * --------------------------------------------------------------------------------------------------------------------*/
 void XESP32SLEEP::MicroSeconds(int microseconds)
 {
+  if(microseconds <= 0) return;
 
+  esp_rom_delay_us((uint32_t)microseconds);
 }
 
 
@@ -130,6 +161,9 @@ void XESP32SLEEP::MicroSeconds(int microseconds)
 * --------------------------------------------------------------------------------------------------------------------*/
 void XESP32SLEEP::NanoSeconds(int nanoseconds)
 {
+  if(nanoseconds <= 0) return;
 
+  // The shortest available wait is one microsecond.
+  esp_rom_delay_us((uint32_t)(((XQWORD)nanoseconds + 999) / 1000));
 }
 

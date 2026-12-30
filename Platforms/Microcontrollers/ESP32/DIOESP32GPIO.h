@@ -28,35 +28,54 @@
 
 #pragma once
 
+#if defined(DIO_ACTIVE) && defined(DIO_GPIO_ACTIVE)
+
 /*---- INCLUDES ------------------------------------------------------------------------------------------------------*/
+
+#include "XThreadCollected.h"
 
 #include "DIOGPIO.h"
 
+
 /*---- DEFINES & ENUMS  ----------------------------------------------------------------------------------------------*/
+
 
 /*---- CLASS ---------------------------------------------------------------------------------------------------------*/
 
 class DIOESP32GPIO : public DIOGPIO
 {
-
   public:
-                              DIOESP32GPIO        ();
-    virtual                  ~DIOESP32GPIO        ();
+                              DIOESP32GPIO            ();
+    virtual                  ~DIOESP32GPIO            ();
 
-    bool                      Ini                 ();    
+    bool                      Ini                     ();
 
-    bool                      SetMode             (DIOGPIO_ENTRY* entry, XWORD mode);  
+    bool                      SetMode                 (DIOGPIO_ENTRY* entry, XWORD mode);
+    bool                      GetValue                (DIOGPIO_ENTRY* entry);
+    bool                      SetValue                (DIOGPIO_ENTRY* entry, bool value);
 
-    bool                      GetValue            (DIOGPIO_ENTRY* entry);
-    bool                      SetValue            (DIOGPIO_ENTRY* entry, bool value);
-
-    bool                      End                 ();
+    bool                      End                     ();
 
   private:
 
-    void                      Clean               ();
+    int                       GetPin                  (DIOGPIO_ENTRY* entry);
 
+    bool                      Interrupt_Add           (int pin);
+    void                      Interrupt_Remove        (int pin);
+
+    static void               Interrupt_Handler       (void* param);
+    static void               ThreadInterrupt         (void* param);
+
+    void                      Clean                   ();
+
+    XTHREADCOLLECTED*         threadinterrupt;
+    bool                      isisrinstalled;
+    XQWORD                    pinmask;
+    XQWORD                    interruptmask;
 };
+
 
 /*---- INLINE FUNCTIONS + PROTOTYPES ---------------------------------------------------------------------------------*/
 
+
+#endif

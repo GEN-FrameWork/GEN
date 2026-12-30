@@ -30,7 +30,9 @@
 
 /*---- INCLUDES ------------------------------------------------------------------------------------------------------*/
 
+#ifdef XTRACE_ACTIVE
 #include "XESP32Trace.h"
+#endif
 
 #include "MainProc.h"
 

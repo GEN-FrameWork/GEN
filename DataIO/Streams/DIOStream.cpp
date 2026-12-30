@@ -69,10 +69,12 @@ DIOSTREAM::DIOSTREAM()
   inbuffer  = GEN_NEW XBUFFER();
   outbuffer = GEN_NEW XBUFFER();
 
+  #ifndef HW_ESP32
   // Media frames arrive in large socket reads. The default 128-byte growth
   // reallocates and copies the whole backlog on almost every append.
   if(inbuffer)  inbuffer->SetAddBlockMemSize(256 * 1024);
   if(outbuffer) outbuffer->SetAddBlockMemSize(256 * 1024);
+  #endif
 
   xmutextimerout=GEN_XFACTORY.Create_Mutex();
   xtimerconnection=GEN_XFACTORY.CreateTimer();
@@ -415,6 +417,14 @@ bool DIOSTREAM::WaitToFilledReadingBuffer(int filledto, int timeout)
   xtimerout->Reset();
 
   if(xmutextimerout) xmutextimerout->Lock();
+
+  #ifdef HW_ESP32
+  // Cooperative stream threads only run when called, so advance them before waiting.
+  for(int c=0; (c<3) && ((int)GetInXBuffer()->GetSize() < ((filledto == DIOSTREAM_SOMETHINGTOREAD) ? 1 : filledto)); c++)
+    {
+      Wait(0);
+    }
+  #endif
 
   while(1)
     {
@@ -934,6 +944,14 @@ bool DIOSTREAM::WaitToFlushOutXBuffer(int timeout, bool mutexactive)
     {
       xmutextimerout->Lock();
     }
+
+  #ifdef HW_ESP32
+  // Cooperative stream threads only run when called, so advance them before waiting.
+  for(int c=0; (c<3) && !IsFlushOutXBuffer(); c++)
+    {
+      Wait(0);
+    }
+  #endif
 
   while(!IsFlushOutXBuffer())
     {

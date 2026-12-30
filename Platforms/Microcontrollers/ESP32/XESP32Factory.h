@@ -31,6 +31,7 @@
 /*---- INCLUDES ------------------------------------------------------------------------------------------------------*/
 
 #include "XFactory.h"
+#include "XSystem.h"
 
 /*---- DEFINES & ENUMS  ----------------------------------------------------------------------------------------------*/
 
@@ -49,14 +50,18 @@ class XESP32FACTORY : public XFACTORY
     virtual XRAND*              CreateRand              ();
     virtual bool                DeleteRand              (XRAND* rand);
 
+    #ifdef XFILE_ACTIVE
     XFILE*                      Create_File             ();
     bool                        Delete_File             (XFILE* file);
+    #endif
 
     XDIR*                       Create_Dir              ();
     bool                        Delete_Dir              (XDIR* dir);
 
+    #ifdef XSYSTEM_ACTIVE
     virtual XSYSTEM*            CreateSystem            ();
     virtual bool                DeleteSystem            (XSYSTEM* system);
+    #endif
 
     virtual XMUTEX*             Create_Mutex            ();
     virtual bool                Delete_Mutex            (XMUTEX* phone);

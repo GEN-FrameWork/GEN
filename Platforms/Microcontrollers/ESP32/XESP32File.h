@@ -30,9 +30,12 @@
 
 /*---- INCLUDES ------------------------------------------------------------------------------------------------------*/
 
+#include "ff.h"
+
 #include "XBase.h"
 #include "XFile.h"
 #include "XPath.h"
+
 
 /*---- DEFINES & ENUMS  ----------------------------------------------------------------------------------------------*/
 
@@ -47,22 +50,17 @@ class XESP32FILE : public XFILE
     virtual          ~XESP32FILE                ();
 
     bool              Exist                     (XCHAR* path);
-
     bool              Open                      (XCHAR* path, bool readonly = true);
     bool              Create                    (XCHAR* path);
 
     bool              SetSize                   (XQWORD size);
-
     bool              GetPosition               (XQWORD& position);
     bool              SetPosition               (XQWORD position);
 
     bool              Read                      (XBYTE* buffer, XDWORD size , CIPHER* cipher = NULL);
     bool              Read                      (XBYTE* buffer, XDWORD* size, CIPHER* cipher = NULL);
-
     bool              Write                     (XBYTE* buffer, XDWORD size , CIPHER* cipher = NULL);
-
     bool              Flush                     ();
-
     bool              Close                     ();
 
     bool              Erase                     (XCHAR* path, bool overwrite = false);
@@ -71,15 +69,20 @@ class XESP32FILE : public XFILE
     FILE*             CreateStructHandle        ();
     bool              DeleteStructHandle        ();
 
+    static bool       ConvertPath               (XCHAR* path, XBUFFER& xbuffer);
+
   protected:
 
     bool              ActualizeSize             ();
 
   private:
 
-    void              Clean                     ();             
+    bool              OpenMode                  (XCHAR* path, XBYTE mode, bool readonly);
+
+    void              Clean                     ();
+
+    FIL               file;
 };
 
 
 /*---- INLINE FUNCTIONS + PROTOTYPES ---------------------------------------------------------------------------------*/
-

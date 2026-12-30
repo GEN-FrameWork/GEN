@@ -198,6 +198,10 @@ bool DIOSPIOLEDDISPLAYSSD1306::Clear(XBYTE color)
 * --------------------------------------------------------------------------------------------------------------------*/
 bool DIOSPIOLEDDISPLAYSSD1306::Update(XBYTE* buffer)
 {  
+  if(!buffer) return false;
+
+  this->buffer = buffer;
+
   XBYTE nblocks;
 
   nblocks = (width >> 4) * (height >> 3);
@@ -236,7 +240,8 @@ bool DIOSPIOLEDDISPLAYSSD1306::Update(XBYTE* buffer)
 * --------------------------------------------------------------------------------------------------------------------*/
 bool DIOSPIOLEDDISPLAYSSD1306::PutPixel(XWORD x, XWORD y, bool color)
 {
-  XBYTE* buffer = NULL;
+  if(!buffer) return false;
+  if((x >= width) || (y >= height)) return false;
 
   // Goto to point
   SetXY((XBYTE)x, (XBYTE)y);
@@ -269,7 +274,9 @@ bool DIOSPIOLEDDISPLAYSSD1306::PutPixel(XWORD x, XWORD y, bool color)
 * --------------------------------------------------------------------------------------------------------------------*/
 bool DIOSPIOLEDDISPLAYSSD1306::End()
 {
-  Clear(0x00);
+  if(diostream) Clear(0x00);
+
+  buffer = NULL;
 
   if(!DIODEVICESPI::End()) return false;
 
@@ -551,6 +558,7 @@ bool DIOSPIOLEDDISPLAYSSD1306::SendData(XBYTE* data, int size)
 * --------------------------------------------------------------------------------------------------------------------*/
 bool DIOSPIOLEDDISPLAYSSD1306::Send(XBYTE* data, int size)
 {  
+  if(!diostream)                                 return false;
   if(!diostream->Write(data, size))              return false;
   if(!diostream->WaitToFlushOutXBuffer(timeout)) return false;
 
@@ -570,6 +578,7 @@ void DIOSPIOLEDDISPLAYSSD1306::Clean()
 { 
   x             = 0;
   y             = 0;  
+  buffer        = NULL;
 }
 
 

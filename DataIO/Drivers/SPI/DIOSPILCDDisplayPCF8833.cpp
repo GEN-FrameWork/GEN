@@ -213,6 +213,15 @@ bool DIOSPILCDDISPLAYPCF8833::Update(XBYTE* buffer)
       DIOSPILCDDISPLAYPCF8833_ADDDATA(databuffer, buffer[d+1]);
       DIOSPILCDDISPLAYPCF8833_ADDDATA(databuffer, buffer[d]);
       d+=2;
+
+      #ifdef HW_ESP32
+      // Every 4 pixels (8 words of 9 bits) end on a byte boundary.
+      if(!((c + 1) % 256) && ((c + 1) < (width * height)))
+        {
+          if(!Buffer_Send(databuffer)) return false;
+          Buffer_Delete(databuffer);
+        }
+      #endif
     }
 
   return Buffer_Send(databuffer);

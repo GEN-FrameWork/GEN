@@ -3,7 +3,7 @@
 * @file       XESP32EEPROMMemoryManager.h
 * 
 * @class      XESP32EEPROMMEMORYMANAGER
-* @brief      eXtended Utils ESP32 EEPROM Memory Manager class
+* @brief      eXtended ESP32 EEPROM Memory Manager class
 * @ingroup    PLATFORM_ESP32
 * 
 * @copyright  EndoraSoft. All rights reserved.
@@ -30,22 +30,25 @@
 
 /*---- INCLUDES ------------------------------------------------------------------------------------------------------*/
 
-#include "XBase.h"
+#include "nvs.h"
 
+#include "XBase.h"
 #include "XEEPROMMemoryManager.h"
+
 
 /*---- DEFINES & ENUMS  ----------------------------------------------------------------------------------------------*/
 
-#define XESP32EEPROMMEMORYMANAGER_BASE      BKPSRAM_BASE
-#define XESP32EEPROMMEMORYMANAGER_MAXSIZE   4096
+#define XESP32EEPROMMEMORYMANAGER_NAMESPACE   "gen_eeprom"
+#define XESP32EEPROMMEMORYMANAGER_MAXSIZE     4096
+#define XESP32EEPROMMEMORYMANAGER_BLOCKSIZE   256
+#define XESP32EEPROMMEMORYMANAGER_ERASED      0xFF
+
 
 /*---- CLASS ---------------------------------------------------------------------------------------------------------*/
-
 
 class XESP32EEPROMMEMORYMANAGER : public XEEPROMMEMORYMANAGER
 {
   public:
-
                                   XESP32EEPROMMEMORYMANAGER         ();
     virtual                      ~XESP32EEPROMMEMORYMANAGER         ();
 
@@ -54,11 +57,18 @@ class XESP32EEPROMMEMORYMANAGER : public XEEPROMMEMORYMANAGER
 
     bool                          Read                              (XDWORD offset, XBYTE* data, XDWORD size);
     bool                          Write                             (XDWORD offset, XBYTE* data, XDWORD size);
-
     bool                          EraseAll                          ();
 
+  private:
+
+    bool                          ReadBlock                         (XDWORD block, XBYTE* buffer);
+    bool                          WriteBlock                        (XDWORD block, XBYTE* buffer);
+
+    void                          Clean                             ();
+
+    nvs_handle_t                  handle;
+    bool                          isopen;
 };
 
 
 /*---- INLINE FUNCTIONS + PROTOTYPES ---------------------------------------------------------------------------------*/
-

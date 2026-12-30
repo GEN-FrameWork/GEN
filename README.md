@@ -65,6 +65,7 @@ In different physical Hardwares:
 - All PC platforms: i386, amd64.
 - ARM platforms: Raspberry Pi, Artila, GumStix, Orange Pi, Banana PI, etc ...
 - ST Microcontrollers (STMFxxx).
+- Espressif ESP32 and ESP32-S3 microcontrollers with ESP-IDF (GPIO, UART, I2C, SPI, USB, NeoPixel, microSD, Wi-Fi, TCP/IP, TLS and Bluetooth).
 
 Where you can not use "still" GEN FrameWork:
 - There is no support in Apple devices: Mac OS and IOs (iPad, iPhone, etc.)

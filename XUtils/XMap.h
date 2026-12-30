@@ -35,7 +35,9 @@
 
 /*---- DEFINES & ENUMS  ----------------------------------------------------------------------------------------------*/
 
-#ifdef MICROCONTROLLER
+#ifdef HW_ESP32
+  #define XMAP_ADDINLIMIT           8
+#elif defined(MICROCONTROLLER)
   #define XMAP_ADDINLIMIT           2
 #else
   #define XMAP_ADDINLIMIT           10

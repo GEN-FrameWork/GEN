@@ -74,7 +74,11 @@ XTRANSLATION_GEN_SENTENCE::XTRANSLATION_GEN_SENTENCE()
 * --------------------------------------------------------------------------------------------------------------------*/
 XTRANSLATION_GEN_SENTENCE::~XTRANSLATION_GEN_SENTENCE()
 {
+  #ifdef HW_ESP32
+  if(sentence && !isliteral) GEN_DELETE_ARRAY sentence;
+  #else
   if(sentence) GEN_DELETE_ARRAY sentence;
+  #endif
 
   Clean();
 }
@@ -94,6 +98,10 @@ void XTRANSLATION_GEN_SENTENCE::Clean()
   codelanguage  = 0;
   sentence      = NULL;
   fixed         = 0;
+
+  #ifdef HW_ESP32
+  isliteral     = false;
+  #endif
 }
 
 
@@ -265,6 +273,12 @@ bool XTRANSLATION_GEN::SetActual(XDWORD codelanguage)
 
   this->codelanguage = codelanguage;
 
+  #ifdef HW_ESP32
+  // Only the sentences of the current language are kept in memory.
+  Sentences_DeleteAll();
+  Sentences_AddAll();
+  #endif
+
   return true;
 }
 
@@ -312,10 +326,30 @@ bool XTRANSLATION_GEN::Sentence_Add(XDWORD ID, XDWORD codelanguage, XCHAR* sente
   if(!codelanguage) return false;
   if(!sentence)     return false;
 
+  #ifdef HW_ESP32
+  if(isloading && (codelanguage != this->codelanguage)) return false;
+  #endif
+
   if(Sentence_Get(ID, codelanguage)) return false;
 
   XTRANSLATION_GEN_SENTENCE* sentenceGEN = GEN_NEW XTRANSLATION_GEN_SENTENCE();
   if(!sentenceGEN) return false;
+
+  #ifdef HW_ESP32
+  if(isloading)
+    {
+      // Catalogue literals stay in flash.
+      sentenceGEN->ID           = ID;
+      sentenceGEN->codelanguage = codelanguage;
+      sentenceGEN->sentence     = sentence;
+      sentenceGEN->fixed        = fixed;
+      sentenceGEN->isliteral    = true;
+
+      sentences.Add(sentenceGEN);
+
+      return true;
+    }
+  #endif
 
   int sizesentence = XSTRING::GetSize(sentence);
 
@@ -428,6 +462,10 @@ bool XTRANSLATION_GEN::Sentences_AddAll()
   languageavailables.Add(XLANGUAGE_ISO_639_3_CODE_GER);
   languageavailables.Add(XLANGUAGE_ISO_639_3_CODE_CHI);
   languageavailables.Add(XLANGUAGE_ISO_639_3_CODE_BAQ);
+
+  #ifdef HW_ESP32
+  isloading = true;
+  #endif
 
   #ifdef ANONYMOUS_MODE
 
@@ -1460,6 +1498,10 @@ bool XTRANSLATION_GEN::Sentences_AddAll()
 
   #endif
 
+  #ifdef HW_ESP32
+  isloading = false;
+  #endif
+
   return true;
 }
 
@@ -1497,5 +1539,9 @@ void XTRANSLATION_GEN::Clean()
   codelanguage  = XLANGUAGE_ISO_639_3_CODE_ENG;
 
   emptysentence = NL("--");
+
+  #ifdef HW_ESP32
+  isloading     = false;
+  #endif
 }
 

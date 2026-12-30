@@ -106,6 +106,11 @@ typedef void*                 POINTER;
 #define __MIN(a,b)            (((a)<(b))?(a):(b))
 #endif
 
+#ifdef HW_ESP32
+#define _MAXSTR               128
+#define _MAXPATH              128
+#define _MAXBUFFER            256
+#else
 #ifdef MICROCONTROLLER
 #define _MAXSTR               32
 #else
@@ -113,6 +118,7 @@ typedef void*                 POINTER;
 #endif
 #define _MAXPATH              _MAXSTR
 #define _MAXBUFFER            _MAXSTR
+#endif
 
 #define PI                    3.141592654f
 

@@ -30,11 +30,12 @@
 
 /*---- INCLUDES ------------------------------------------------------------------------------------------------------*/
 
-#include <stdlib.h>
-
 #include "XRand.h"
 
 /*---- DEFINES & ENUMS  ----------------------------------------------------------------------------------------------*/
+
+#define XESP32RAND_RADIO_WIFI               0x01
+#define XESP32RAND_RADIO_BLUETOOTH          0x02
 
 
 /*---- CLASS ---------------------------------------------------------------------------------------------------------*/
@@ -52,11 +53,13 @@ class XESP32RAND : public XRAND
     int                   Max               (int max);
     int                   Between           (int min, int max);
 
+    static void           SetRadioActive    (int radio, bool active);
+
   private:
 
     void                  Clean             ();
 
-    int                   initialvalue;
+    static int            radios;
 };
 
 

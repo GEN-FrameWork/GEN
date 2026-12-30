@@ -40,9 +40,13 @@
 #include "XESP32DateTime.h"
 #include "XESP32Timer.h"
 #include "XESP32Rand.h"
+#ifdef XFILE_ACTIVE
 #include "XESP32File.h"
+#endif
 #include "XESP32Dir.h"
+#ifdef XSYSTEM_ACTIVE
 #include "XESP32System.h"
+#endif
 #include "XESP32Thread.h"
 
 #include "XFactoryMacros.h"
@@ -68,14 +72,18 @@ DELETEFUNC(XESP32FACTORY  , XDATETIME       , XESP32DATETIME         , DeleteDat
 CREATEFUNC(XESP32FACTORY  , XRAND           , XESP32RAND             , CreateRand)
 DELETEFUNC(XESP32FACTORY  , XRAND           , XESP32RAND             , DeleteRand)
 
+#ifdef XFILE_ACTIVE
 CREATEFUNC(XESP32FACTORY  , XFILE           , XESP32FILE             , Create_File)
 DELETEFUNC(XESP32FACTORY  , XFILE           , XESP32FILE             , Delete_File)
+#endif
 
 CREATEFUNC(XESP32FACTORY  , XDIR            , XESP32DIR              , Create_Dir)
 DELETEFUNC(XESP32FACTORY  , XDIR            , XESP32DIR              , Delete_Dir)
 
+#ifdef XSYSTEM_ACTIVE
 CREATEFUNC(XESP32FACTORY  , XSYSTEM         , XESP32SYSTEM           , CreateSystem)
 DELETEFUNC(XESP32FACTORY  , XSYSTEM         , XESP32SYSTEM           , DeleteSystem)
+#endif
 
 CREATEFUNC(XESP32FACTORY  , XMUTEX          , XESP32MUTEX            , Create_Mutex)
 DELETEFUNC(XESP32FACTORY  , XMUTEX          , XESP32MUTEX            , Delete_Mutex)

@@ -30,11 +30,22 @@
 
 /*---- INCLUDES ------------------------------------------------------------------------------------------------------*/
 
+#include "ff.h"
+
 #include "XBase.h"
 #include "XDir.h"
 #include "XPath.h"
 
+
 /*---- DEFINES & ENUMS  ----------------------------------------------------------------------------------------------*/
+
+typedef struct
+{
+  DIR       dir;
+  FILINFO   fileinfo;
+  TCHAR     pattern[_MAXPATH];
+
+} XESP32DIR_SEARCHINFO;
 
 
 /*---- CLASS ---------------------------------------------------------------------------------------------------------*/
@@ -49,7 +60,6 @@ class XESP32DIR : public XDIR
     bool                Make                    (XCHAR* path, bool recursive = true);
     bool                ChangeTo                (XCHAR* path);
     bool                Delete                  (XCHAR* path, bool all);
-
     bool                GetActual               (XPATH& xpath);
 
     bool                FirstSearch             (XCHAR* xpath, XCHAR* patternsearch, XDIRELEMENT* searchelement);
@@ -57,9 +67,11 @@ class XESP32DIR : public XDIR
 
   private:
 
+    bool                ReconvertSearchData     (XDIRELEMENT* searchelement, FILINFO* fileinfo);
+    void                EndSearch               (XDIRELEMENT* searchelement);
+
     void                Clean                   ();
 };
 
 
 /*---- INLINE FUNCTIONS + PROTOTYPES ---------------------------------------------------------------------------------*/
-

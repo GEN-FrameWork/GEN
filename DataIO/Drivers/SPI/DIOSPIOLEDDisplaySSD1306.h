@@ -151,6 +151,7 @@ class DIOSPIOLEDDISPLAYSSD1306 : public DIODISPLAYDEVICE, public DIODEVICESPI
 
     XBYTE                     x;
     XBYTE                     y;
+    XBYTE*                    buffer;
 };
 
 

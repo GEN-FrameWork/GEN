@@ -1522,6 +1522,7 @@ int XLINUXSYSTEM::GetWifiRSSILevel()
     }
   #endif
 
+  #ifdef XPROCESSMANAGER_ACTIVE
   if((!haverssi) && (!iface.IsEmpty()))
     {
       XSTRING command;
@@ -1556,6 +1557,7 @@ int XLINUXSYSTEM::GetWifiRSSILevel()
           haverssi = true;
         }
     }
+  #endif
 
   if(!haverssi) return -1;
 

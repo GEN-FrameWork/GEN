@@ -28,22 +28,13 @@
 
 #pragma once
 
-
-#if defined(DIO_ACTIVE) && defined(DIO_STREAMUSB_ACTIVE)
-
+#ifdef DIO_STREAMUSB_ACTIVE
 
 /*---- INCLUDES ------------------------------------------------------------------------------------------------------*/
 
-#include <stdio.h>
-#include <stdlib.h>
-#include <string.h>
-
 #include "XBuffer.h"
 #include "XFSMachine.h"
-
-#include "XESP32_HAL.h"
-
-#include "usb_device.h"
+#include "XThreadCollected.h"
 
 #include "DIOStreamUSB.h"
 
@@ -53,77 +44,65 @@
 enum DIOESP32USBFSMEVENTS
 {
   DIOESP32USBFSMEVENT_NONE               = 0  ,
-  DIOESP32USBFSMEVENT_CONNECTED             ,
-  DIOESP32USBFSMEVENT_WAITINGTOREAD         ,
-  DIOESP32USBFSMEVENT_DISCONNECTING         ,
+  DIOESP32USBFSMEVENT_CONNECTED               ,
+  DIOESP32USBFSMEVENT_WAITINGTOREAD           ,
+  DIOESP32USBFSMEVENT_DISCONNECTING           ,
 
   DIOESP32USB_LASTEVENT
-
 };
+
 
 enum DIOESP32USBFSMSTATES
 {
   DIOESP32USBFSMSTATE_NONE               = 0  ,
-
-  DIOESP32USBFSMSTATE_CONNECTED             ,
-  DIOESP32USBFSMSTATE_WAITINGTOREAD         ,
-  DIOESP32USBFSMSTATE_DISCONNECTING         ,
+  DIOESP32USBFSMSTATE_CONNECTED               ,
+  DIOESP32USBFSMSTATE_WAITINGTOREAD           ,
+  DIOESP32USBFSMSTATE_DISCONNECTING           ,
 
   DIOESP32USB_LASTSTATE
 };
 
-/*---- CLASS ---------------------------------------------------------------------------------------------------------*/
 
-class XFACTORY;
-class XPUBLISHER;
-class DIOFACTORY;
-class DIOSTREAMCONFIG;
-class XTHREADCOLLECTED;
+#define DIOESP32STREAMUSB_DRIVERBUFFERSIZE    1024
+#define DIOESP32STREAMUSB_CHUNKSIZE           128
+
+
+/*---- CLASS ---------------------------------------------------------------------------------------------------------*/
 
 class DIOESP32STREAMUSB : public DIOSTREAMUSB, public XFSMACHINE
 {
   public:
-                                DIOESP32STREAMUSB         ();
-    virtual                    ~DIOESP32STREAMUSB         ();
+                                DIOESP32STREAMUSB             ();
+    virtual                    ~DIOESP32STREAMUSB             ();
 
-    DIOSTREAMSTATUS             GetStatus              ();
-
+    DIOSTREAMSTATUS             GetStatus                     ();
     bool                        Open                          ();
-
+    XDWORD                      ReadDirect                    (XBYTE* buffer, XDWORD size);
     XDWORD                      WriteDirect                   (XBYTE* buffer, XDWORD size);
-
-    XDWORD                      Write                         (XBYTE* buffer, XDWORD size);
-
     bool                        Disconnect                    ();
     bool                        Close                         ();
-
     bool                        CleanBuffers                  ();
 
     bool                        ClaimInterface                (int interfaceindex);
     bool                        ReleaseInterface              (int interfaceindex);
-
     int                         ControlTransfer               (XBYTE requesttype, XBYTE request, XWORD value, XWORD index, XBYTE* buffer, XWORD size, int timeout);
     int                         BulkWrite                     (XBYTE endpoint, XBYTE* buffer, XDWORD size, int timeout);
     int                         BulkRead                      (XBYTE endpoint, XBYTE* buffer, XDWORD size, int timeout);
 
-    void                        HAL_USB_RxCpltCallback        (uint8_t* Buf, uint32_t *Len);
+  private:
 
-  protected:
-
+    void                        ReleaseDriver                 ();
     static void                 ThreadConnection              (void* param);
+
     void                        Clean                         ();
 
-    XBUFFER                     readcache;
-    XBYTE                       writebuffer[DIOSTREAM_MAXBUFFER];
-
     XTHREADCOLLECTED*           threadconnection;
+    bool                        isdriver;
+    XBYTE                       buffer[DIOESP32STREAMUSB_CHUNKSIZE];
 };
 
 
 /*---- INLINE FUNCTIONS + PROTOTYPES ---------------------------------------------------------------------------------*/
 
-extern DIOESP32STREAMUSB*  diostreamusbptrhandle;
-
 
 #endif
-

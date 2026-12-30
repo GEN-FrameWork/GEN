@@ -47,6 +47,8 @@
 
 /*---- GENERAL VARIABLE ----------------------------------------------------------------------------------------------*/
 
+bool XESP32THREAD::isexecuting = false;
+
 
 /*---- CLASS MEMBERS -------------------------------------------------------------------------------------------------*/
 
@@ -189,7 +191,7 @@ bool XESP32THREAD::Ini(bool run)
     }
    else statusfunc = XTHREADSTATUS_STOP;
 
-  return false; //XTHREADLISTNONPREEMPTIVE::GetInstance().AddThread(this);
+  return XTHREADLISTNONPREEMPTIVE::GetInstance().AddThread(this);
 }
 
 
@@ -227,7 +229,31 @@ bool XESP32THREAD::End()
 
   statusfunc = XTHREADSTATUS_EXIT;
 
-  return false; //XTHREADLISTNONPREEMPTIVE::GetInstance().DeleteThread(this);
+  return XTHREADLISTNONPREEMPTIVE::GetInstance().DeleteThread(this);
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @fn         bool XESP32THREAD::ExecuteFunctions()
+* @brief      Execute the cooperative threads once, ignoring reentrant calls
+* @note       STATIC
+* @ingroup    PLATFORM_ESP32
+* 
+* @return     bool : true if the operation is successful; otherwise false.
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
+bool XESP32THREAD::ExecuteFunctions()
+{
+  if(isexecuting) return false;
+
+  isexecuting = true;
+
+  bool status = XTHREADLISTNONPREEMPTIVE::GetInstance().ExecuteFunctions();
+
+  isexecuting = false;
+
+  return status;
 }
 
 

@@ -35,6 +35,8 @@
 
 #include "XESP32Timer.h"
 
+#include "XESP32_HAL.h"
+
 
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
 
@@ -85,7 +87,6 @@ XESP32TIMER::~XESP32TIMER()
 * --------------------------------------------------------------------------------------------------------------------*/
 XQWORD XESP32TIMER::GetMicroSecondsTickCounter()
 {
-
-  return 0;
+  return (XQWORD)esp_timer_get_time();
 }
 

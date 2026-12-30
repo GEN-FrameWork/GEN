@@ -123,7 +123,12 @@ bool DIOSPITFTDISPLAYST7789::IniDevice()
   diostreamcfg->SetNBitsWord(8);
   diostreamcfg->SetSpeed(16*1000*1000);
   diostreamcfg->SetDelay(0);
+  #ifdef HW_ESP32
+  // The display is never read, so received bytes are discarded.
+  diostreamcfg->SetIsOnlyWrite(true);
+  #else
   diostreamcfg->SetIsOnlyWrite(false);
+  #endif
 
   if(diostream->Open())
     {
@@ -173,6 +178,31 @@ bool DIOSPITFTDISPLAYST7789::Clear(XWORD color)
   XBYTE chigh = (XBYTE)(color >> 8);
   XBYTE clow  = (XBYTE)(color &  0x00FF);
 
+  #ifdef HW_ESP32
+  // Send the fill in small blocks to keep the image buffer out of RAM.
+  if(size <= 0) return false;
+
+  int blocksize = (size < 1024) ? size : 1024;
+
+  canvasbuffer.Delete();
+  if(!canvasbuffer.Resize(blocksize)) return false;
+  canvasbuffer.ResetPosition();
+
+  for(int c=0; c<blocksize; c+=2)
+    {
+      canvasbuffer.Set(chigh);
+      canvasbuffer.Set(clow);
+    }
+
+  while(size > 0)
+    {
+      if(size < blocksize) canvasbuffer.Resize(size);
+      if(!SendData()) return false;
+      size -= blocksize;
+    }
+
+  return true;
+  #else
   canvasbuffer.Delete();
   canvasbuffer.Resize(size);
   canvasbuffer.ResetPosition();
@@ -185,6 +215,7 @@ bool DIOSPITFTDISPLAYST7789::Clear(XWORD color)
     } while(c < size);
 
   return SendData();
+  #endif
 }
 
 
@@ -207,10 +238,19 @@ bool DIOSPITFTDISPLAYST7789::Update(XBYTE* buffer)
 
   SendCommand(DIOSPITFTDISPLAYST7789_CMD_ST7789_RAMWR);  // write to RAM
 
+  #ifdef HW_ESP32
+  if(!buffer) return false;
+
+  DIOSPITFTDISPLAYST7789_DC_DATA;
+
+  if(!diostream->Write(buffer, GetSizeBuffer()))  return false;
+  return diostream->WaitToFlushOutXBuffer(timeout);
+  #else
   canvasbuffer.Delete();
   canvasbuffer.Add(buffer, GetSizeBuffer());
 
   return SendData();
+  #endif
 }
 
 

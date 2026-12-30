@@ -118,7 +118,9 @@ typedef struct
 
 #define XSTRING_EXCESSCHARS             1
 
-#ifdef MICROCONTROLLER
+#ifdef HW_ESP32
+  #define XSTRING_MAXTEMPOSTR           512
+#elif defined(MICROCONTROLLER)
   #define XSTRING_MAXTEMPOSTR           128
 #else
   #define XSTRING_MAXTEMPOSTR           1024

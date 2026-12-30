@@ -32,94 +32,47 @@
 
 /*---- INCLUDES ------------------------------------------------------------------------------------------------------*/
 
-#include "XBuffer.h"
-#include "XFSMachine.h"
-
-#include "XESP32_HAL.h"
+#include "driver/spi_master.h"
 
 #include "DIOStreamSPI.h"
 
+
 /*---- DEFINES & ENUMS  ----------------------------------------------------------------------------------------------*/
 
-#define DIOESP32STREAMSPI_MAXHANDLES   2
-#define DIOESP32STREAMSPI_MAXPORTS     2
 
 /*---- CLASS ---------------------------------------------------------------------------------------------------------*/
-
-class XFACTORY;
-class XPUBLISHER;
-class DIOFACTORY;
-class DIOSTREAMCONFIG;
-class XTHREADCOLLECTED;
-
-
-class DIOESP32STREAMSPIPORT : public DIOSTREAMSPI
-{
-  public:
-                                            DIOESP32STREAMSPIPORT               ();
-    virtual                                ~DIOESP32STREAMSPIPORT               ();
-
-    XDWORD                                  GetCounterRef                       ();
-    void                                    SetCounterRef                       (XDWORD counterref);
-
-    SPI_HandleTypeDef*                      GetHandleSPI                        ();
-    void                                    SetHandleSPI                        (SPI_HandleTypeDef* hspi);
-
-  private:
-
-    void                                    Clean                               ();
-
-    XDWORD                                  counterref;
-    SPI_HandleTypeDef*                      hspi;
-};
 
 class DIOESP32STREAMSPI : public DIOSTREAMSPI
 {
   public:
-                                            DIOESP32STREAMSPI                   ();
-    virtual                                ~DIOESP32STREAMSPI                   ();
+                                DIOESP32STREAMSPI             ();
+    virtual                    ~DIOESP32STREAMSPI             ();
 
-    DIOSTREAMSTATUS                         GetStatus                    ();
+    bool                        Open                          ();
+    bool                        Close                         ();
 
-    bool                                    Open                                ();
+    using DIOSTREAMSPI::Write;
+    XDWORD                      Write                         (XBYTE* buffer, XDWORD size);
 
-    bool                                    WaitToFilledReadingBuffer           (int filledto = DIOSTREAM_SOMETHINGTOREAD, int timeout = XTIMER_INFINITE);
+    bool                        TransferBuffer                (XBYTE* bufferread, XBYTE* bufferwrite, XDWORD size);
 
-    XDWORD                                  ReadDirect                          (XBYTE* buffer, XDWORD size);
-    XDWORD                                  WriteDirect                         (XBYTE* buffer, XDWORD size);
+  private:
 
-    XDWORD                                  Write                               (XBYTE* buffer, XDWORD size);
+    bool                        Transfer                      (XBYTE* bufferread, XBYTE* bufferwrite, XDWORD size);
+    void                        ReleaseDriver                 ();
 
-    bool                                    Disconnect                          ();
-    bool                                    Close                               ();
+    void                        Clean                         ();
 
-    bool                                    CleanBuffers                        ();
-
-    SPI_HandleTypeDef*                      hspi;
-    XWORD                                   localaddress;
-    XWORD                                   remoteaddress;
-    XBYTE                                   bufferdata[DIOSTREAM_MAXBUFFER];
-    XWORD                                   sizebufferdata;
-    XBUFFER                                 readcache[DIOESP32STREAMSPI_MAXPORTS];
-
-    static DIOESP32STREAMSPIPORT*           ports[DIOESP32STREAMSPI_MAXPORTS];
-    static DIOESP32STREAMSPI*               handles[DIOESP32STREAMSPI_MAXHANDLES];
-
-    int                                     indexhandle;
-    int                                     indexport;
-
-  protected:
-
-
-    static void                             ThreadConnection                    (void* param);
-    void                                    Clean                               ();
-
-    XTHREADCOLLECTED*                       threadconnection;
-    XBYTE                                   writebuffer[DIOSTREAM_MAXBUFFER];
-
+    int                         spihost;
+    spi_device_handle_t         device;
+    XDWORD                      maxtransfer;
+    XBYTE                       spimode;
+    XBYTE                       nbitsword;
+    bool                        isopen;
 };
+
 
 /*---- INLINE FUNCTIONS + PROTOTYPES ---------------------------------------------------------------------------------*/
 
-#endif
 
+#endif

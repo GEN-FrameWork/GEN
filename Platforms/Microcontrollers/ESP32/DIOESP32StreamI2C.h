@@ -32,95 +32,56 @@
 
 /*---- INCLUDES ------------------------------------------------------------------------------------------------------*/
 
-#include "XBuffer.h"
-#include "XFSMachine.h"
+#include "driver/i2c_master.h"
 
-#include "XESP32_HAL.h"
+#include "XFSMachine.h"
+#include "XThreadCollected.h"
 
 #include "DIOStreamI2C.h"
 
+
 /*---- DEFINES & ENUMS  ----------------------------------------------------------------------------------------------*/
 
-#define DIOESP32STREAMI2C_MAXHANDLES   8
-#define DIOESP32STREAMI2C_MAXPORTS     4
+#define DIOESP32STREAMI2C_TIMEOUT             100
+#define DIOESP32STREAMI2C_STRETCHTIMEOUT      10000
+
 
 /*---- CLASS ---------------------------------------------------------------------------------------------------------*/
-
-class XFACTORY;
-class XPUBLISHER;
-class DIOFACTORY;
-class DIOSTREAMCONFIG;
-class XTHREADCOLLECTED;
-
-
-class DIOESP32STREAMI2CPORT
-{
-  public:
-                                            DIOESP32STREAMI2CPORT               ();
-    virtual                                ~DIOESP32STREAMI2CPORT               ();
-
-    XDWORD                                  GetCounterRef                       ();
-    void                                    SetCounterRef                       (XDWORD counterref);
-
-    I2C_HandleTypeDef*                      GetHandleI2C                        ();
-    void                                    SetHandleI2C                        (I2C_HandleTypeDef* hi2c);
-
-  private:
-
-    void                                    Clean                               ();
-
-    XDWORD                                  counterref;
-    I2C_HandleTypeDef*                      hi2c;
-};
 
 class DIOESP32STREAMI2C : public DIOSTREAMI2C
 {
   public:
-                                            DIOESP32STREAMI2C                   ();
-    virtual                                ~DIOESP32STREAMI2C                   ();
+                                DIOESP32STREAMI2C             ();
+    virtual                    ~DIOESP32STREAMI2C             ();
 
-    DIOSTREAMSTATUS                         GetStatus                    ();
+    bool                        Open                          ();
 
-    virtual bool                            Open                                ();
+    bool                        WaitToFilledReadingBuffer     (int filledto = DIOSTREAM_SOMETHINGTOREAD, int timeout = XTIMER_INFINITE);
 
-    bool                                    WaitToFilledReadingBuffer           (int filledto = DIOSTREAM_SOMETHINGTOREAD, int timeout = XTIMER_INFINITE);
+    XDWORD                      ReadDirect                    (XBYTE* buffer, XDWORD size);
+    XDWORD                      WriteDirect                   (XBYTE* buffer, XDWORD size);
 
-    XDWORD                                  ReadDirect                          (XBYTE* buffer, XDWORD size);
-    XDWORD                                  WriteDirect                         (XBYTE* buffer, XDWORD size);
+    bool                        Disconnect                    ();
+    bool                        Close                         ();
 
-    XDWORD                                  Write                               (XBYTE* buffer, XDWORD size);
+  private:
 
-    bool                                    Disconnect                          ();
-    bool                                    Close                               ();
+    bool                        UpdateAddress                 ();
+    void                        ReleaseDriver                 ();
 
-    bool                                    CleanBuffers                        ();
+    static void                 ThreadConnection              (void* param);
 
-    I2C_HandleTypeDef*                      hi2c;
-    XWORD                                   localaddress;
-    XWORD                                   remoteaddress;
-    XBYTE                                   bufferdata[DIOSTREAM_MAXBUFFER];
-    XWORD                                   sizebufferdata;
-    XBUFFER                                 readcache[DIOESP32STREAMI2C_MAXPORTS];
+    void                        Clean                         ();
 
-    static DIOESP32STREAMI2CPORT*           ports[DIOESP32STREAMI2C_MAXPORTS];
-    static DIOESP32STREAMI2C*               handles[DIOESP32STREAMI2C_MAXHANDLES];
-
-    int                                     indexhandle;
-    int                                     indexport;
-
-  protected:
-
-    static void                             ThreadConnection                    (void* param);
-
-    void                                    Clean                               ();
-
-    XTHREADCOLLECTED*                       threadconnection;
-    XBYTE                                   writebuffer[DIOSTREAM_MAXBUFFER];
-
+    int                         i2cport;
+    i2c_master_dev_handle_t     device;
+    int                         address;
+    int                         maxaddress;
+    XDWORD                      sizeread;
 };
 
 
 /*---- INLINE FUNCTIONS + PROTOTYPES ---------------------------------------------------------------------------------*/
 
-#endif
 
+#endif

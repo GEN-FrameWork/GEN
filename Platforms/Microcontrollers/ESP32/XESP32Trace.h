@@ -43,6 +43,9 @@
 
 /*---- DEFINES & ENUMS  ----------------------------------------------------------------------------------------------*/
 
+#define XESP32TRACE_UARTPORT_NONE           -1
+
+#define XESP32TRACE_UARTRXBUFFERSIZE        256
 
 /*---- CLASS ---------------------------------------------------------------------------------------------------------*/
 
@@ -54,10 +57,21 @@ class XESP32TRACE : public XTRACE
 
     virtual void          PrintSpecial          (XTRACE_TARGET* target, XBYTE level, XCHAR* string);
 
+    #if defined(DIO_ACTIVE) && defined(DIO_STREAMUDP_ACTIVE)
+    virtual void          PrintNet              (XTRACE_TARGET* target, XBYTE level, XCHAR* string);
+    virtual bool          GetHandleNet          (XTRACE_TARGET* target);
+    virtual bool          CloseHandleNet        (XTRACE_TARGET* target);
+    #endif
+
+    int                   GetUARTPort           ();
+    bool                  SetUARTPort           (int uartport, int pintx, int pinrx, int baudrate);
+
   private:
 
+    void                  Send                  (XBUFFER& xbuffer);
     void                  Clean                 ();
 
+    int                   uartport;
     XBUFFER               xbuffercache;
 };
 

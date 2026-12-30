@@ -41,7 +41,9 @@
 #include "XTrace.h"
 
 #include "DIOFactory.h"
+#ifdef DIO_MPSSE_ACTIVE
 #include "DIOMPSSE.h"
+#endif
 #include "DIOStreamSPI.h"
 #include "DIOStreamSPIConfig.h"
 
@@ -530,11 +532,26 @@ bool DIOSPIEPAPERDISPLAYSSD1681::Restart(XBYTE spimode)
 {
   if(!IsInitialized()) return false;
   if(!diostreamcfg)    return false;
-  if(!GEN_DIOMPSSE_SHARED) return false;
+  if(!diostream)       return false;
 
   diostreamcfg->SetSPIMode(spimode);
 
-  if(!GEN_DIOMPSSE_SHARED->ConfigureSPI(spimode, diostreamcfg->GetSpeed(), (XBYTE)diostreamcfg->GetNBitsWord())) return false;
+  #ifdef DIO_MPSSE_ACTIVE
+  if(DIOMPSSE::IsCableName(diostreamcfg->GetLocalDeviceName()))
+    {
+      if(!GEN_DIOMPSSE_SHARED) return false;
+
+      if(!GEN_DIOMPSSE_SHARED->ConfigureSPI(spimode, diostreamcfg->GetSpeed(), (XBYTE)diostreamcfg->GetNBitsWord())) return false;
+    }
+   else
+  #endif
+    {
+      // The SPI backends apply the mode when the stream is opened.
+      diostream->Close();
+
+      if(!diostream->Open())                  return false;
+      if(!diostream->WaitToConnected(timeout)) return false;
+    }
 
   busyroseoninit = false;
 

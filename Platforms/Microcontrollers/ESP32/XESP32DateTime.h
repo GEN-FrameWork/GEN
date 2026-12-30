@@ -3,7 +3,7 @@
 * @file       XESP32DateTime.h
 * 
 * @class      XESP32DATETIME
-* @brief      eXtended Utils ESP32 date time class
+* @brief      PLATFORM_ESP32 eXtended Date Time class
 * @ingroup    PLATFORM_ESP32
 * 
 * @copyright  EndoraSoft. All rights reserved.
@@ -35,6 +35,11 @@
 
 /*---- DEFINES & ENUMS  ----------------------------------------------------------------------------------------------*/
 
+#define XESP32DATETIME_SNTPSERVER             "pool.ntp.org"
+#define XESP32DATETIME_FATMINYEAR             1980
+#define XESP32DATETIME_FATMAXYEAR             2107
+#define XESP32DATETIME_FATDEFAULTYEAR         2022
+
 
 /*---- CLASS ---------------------------------------------------------------------------------------------------------*/
 
@@ -44,14 +49,29 @@ class XESP32DATETIME : public XDATETIME
                         XESP32DATETIME                  ();
     virtual            ~XESP32DATETIME                  ();
 
-    virtual bool        Read                            ();
-    virtual bool        Write                           ();
+    virtual bool        Read                            (bool islocal = true);
+    virtual bool        Write                           (bool islocal = true);
 
     virtual int         GetMeridianDifference           ();
 
     virtual bool        IsDayLigthSavingTime            (int* bias = NULL);
+
+    #ifdef ESP32_SNTP_ACTIVE
+    static bool         SNTP_Ini                        (char* server = NULL);
+    static void         SNTP_End                        ();
+    static bool         SNTP_IsIni                      ();
+    #endif
+
+  private:
+
+    void                GetActualDateTime               (bool islocal = true);
+    bool                SetActualDateTime               (bool islocal = true);
+    XQWORD              GetUTCSeconds                   ();
+
+    #ifdef ESP32_SNTP_ACTIVE
+    static bool         issntp;
+    #endif
 };
 
 
 /*---- INLINE FUNCTIONS + PROTOTYPES ---------------------------------------------------------------------------------*/
-

@@ -59,6 +59,49 @@
 #include "DIOESP32LedNeoPixelWS2812B.h"
 #endif
 
+#if defined(DIO_STREAMUDP_ACTIVE) || defined(DIO_STREAMTCPIP_ACTIVE) || defined(DIO_STREAMTWIFI_ACTIVE)
+#include "DIOESP32StreamIPLocalEnumDevices.h"
+#endif
+
+#ifdef DIO_STREAMICMP_ACTIVE
+#include "DIOESP32StreamICMP.h"
+#endif
+
+#ifdef DIO_STREAMUDP_ACTIVE
+#include "DIOESP32StreamUDP.h"
+#endif
+
+#ifdef DIO_STREAMTCPIP_ACTIVE
+#include "DIOESP32StreamTCPIP.h"
+#include "DIOESP32StreamTCPIPServer.h"
+#ifdef DIO_STREAMTLS_ACTIVE
+#include "DIOStreamTLSConfig.h"
+#include "DIOStreamTLS.h"
+#endif
+#endif
+
+#ifdef DIO_STREAMTWIFI_ACTIVE
+#include "DIOESP32StreamWifiRemoteEnumDevices.h"
+#endif
+
+#ifdef DIO_WIFIMANAGERMODE_ACTIVE
+#include "DIOESP32WifiManagerMode.h"
+#endif
+
+#if defined(DIO_STREAMBLUETOOTH_ACTIVE) || defined(DIO_STREAMBLUETOOTHLE_ACTIVE)
+#include "DIOESP32StreamBluetoothLocalEnumDevices.h"
+#endif
+
+#ifdef DIO_STREAMBLUETOOTH_ACTIVE
+#include "DIOESP32StreamBluetooth.h"
+#include "DIOESP32StreamBluetoothRemoteEnumDevices.h"
+#endif
+
+#ifdef DIO_STREAMBLUETOOTHLE_ACTIVE
+#include "DIOESP32StreamBluetoothLE.h"
+#include "DIOESP32StreamBluetoothLERemoteEnumDevices.h"
+#endif
+
 #include "DIOESP32Factory.h"
 
 #include "XMemory_Control.h"
@@ -69,6 +112,73 @@
 
 
 #ifdef ANYTYPEOFDIOSTREAMIO
+
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @fn         DIOSTREAMENUMDEVICES* DIOESP32FACTORY::CreateStreamEnumDevices(DIOSTREAMENUMTYPE type)
+* @brief      Create stream enum devices
+* @ingroup    PLATFORM_ESP32
+* 
+* @param[in]  type : type value.
+* 
+* @return     DIOSTREAMENUMDEVICES* : Requested value.
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
+DIOSTREAMENUMDEVICES* DIOESP32FACTORY::CreateStreamEnumDevices(DIOSTREAMENUMTYPE type)
+{
+  DIOSTREAMENUMDEVICES* _class = NULL;
+
+  switch(type)
+    {
+      #if defined(DIO_STREAMUDP_ACTIVE) || defined(DIO_STREAMTCPIP_ACTIVE) || defined(DIO_STREAMTWIFI_ACTIVE)
+      case DIOSTREAMENUMTYPE_IP_LOCAL             : _class = GEN_NEW DIOESP32STREAMIPLOCALENUMDEVICES();            break;
+      #endif
+
+      #ifdef DIO_STREAMTWIFI_ACTIVE
+      case DIOSTREAMENUMTYPE_WIFI_REMOTE          : _class = GEN_NEW DIOESP32STREAMWIFIREMOTEENUMDEVICES();         break;
+      #endif
+
+      #if defined(DIO_STREAMBLUETOOTH_ACTIVE) || defined(DIO_STREAMBLUETOOTHLE_ACTIVE)
+      case DIOSTREAMENUMTYPE_BLUETOOTH_LOCAL      : _class = GEN_NEW DIOESP32STREAMBLUETOOTHLOCALENUMDEVICES();     break;
+      #endif
+
+      #ifdef DIO_STREAMBLUETOOTH_ACTIVE
+      case DIOSTREAMENUMTYPE_BLUETOOTH_REMOTE     : _class = GEN_NEW DIOESP32STREAMBLUETOOTHREMOTEENUMDEVICES();    break;
+      #endif
+
+      #ifdef DIO_STREAMBLUETOOTHLE_ACTIVE
+      case DIOSTREAMENUMTYPE_BLUETOOTHLE_REMOTE   : _class = GEN_NEW DIOESP32STREAMBLUETOOTHLEREMOTEENUMDEVICES();  break;
+      #endif
+
+                                        default   : break;
+    }
+
+  if(_class) _class->SetType(type);
+
+  return _class;
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @fn         bool DIOESP32FACTORY::DeleteStreamEnumDevices(DIOSTREAMENUMDEVICES* enumdevices)
+* @brief      Delete stream enum devices
+* @ingroup    PLATFORM_ESP32
+* 
+* @param[in]  enumdevices : enumdevices value.
+* 
+* @return     bool : true if the operation is successful; otherwise false.
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
+bool DIOESP32FACTORY::DeleteStreamEnumDevices(DIOSTREAMENUMDEVICES* enumdevices)
+{
+  if(!enumdevices) return false;
+
+  GEN_DELETE enumdevices;
+
+  return true;
+}
+
 
 /**-------------------------------------------------------------------------------------------------------------------
 * 
@@ -85,16 +195,55 @@ DIOSTREAM* DIOESP32FACTORY::CreateStreamIO(DIOSTREAMCONFIG* config)
 {
   if(!config) return NULL;
 
-  // This platform does not provide a TLS stream implementation.
-  // A TLS request is mandatory and must never fall back to an unprotected stream.
-  if(config->IsTLS()) return NULL;
-
   DIOSTREAM* _class = NULL;
+
+  // A TLS request is mandatory and must never fall back to an unprotected stream.
+  if(config->IsTLS())
+    {
+      #if defined(DIO_STREAMTCPIP_ACTIVE) && defined(DIO_STREAMTLS_ACTIVE)
+      if(config->GetType() == DIOSTREAMTYPE_TCPIP)
+        {
+          // The listener accepts plain TCP and wraps each client in TLS.
+          if(config->GetMode() == DIOSTREAMMODE_SERVERMULTISOCKET) _class = GEN_NEW DIOESP32STREAMTCPIPSERVER();
+           else                                                    _class = GEN_NEW DIOSTREAMTLS<DIOESP32STREAMTCPIP>();
+        }
+      #endif
+
+      if(_class)
+        {
+          _class->SetType(config->GetType());
+          _class->SetConfig(config);
+        }
+
+      return _class;
+    }
 
   switch(config->GetType())
     {
       case DIOSTREAMTYPE_UNKNOWN    :
                           default   : return NULL;
+
+      #ifdef DIO_STREAMICMP_ACTIVE
+      case DIOSTREAMTYPE_ICMP       : _class = GEN_NEW DIOESP32STREAMICMP();        break;
+      #endif
+
+      #ifdef DIO_STREAMUDP_ACTIVE
+      case DIOSTREAMTYPE_UDP        : _class = GEN_NEW DIOESP32STREAMUDP();         break;
+      #endif
+
+      #ifdef DIO_STREAMTCPIP_ACTIVE
+      case DIOSTREAMTYPE_TCPIP      : if(config->GetMode() == DIOSTREAMMODE_SERVERMULTISOCKET) _class = GEN_NEW DIOESP32STREAMTCPIPSERVER();
+                                       else                                                    _class = GEN_NEW DIOESP32STREAMTCPIP();
+                                      break;
+      #endif
+
+      #ifdef DIO_STREAMBLUETOOTH_ACTIVE
+      case DIOSTREAMTYPE_BLUETOOTH  : _class = GEN_NEW DIOESP32STREAMBLUETOOTH();   break;
+      #endif
+
+      #ifdef DIO_STREAMBLUETOOTHLE_ACTIVE
+      case DIOSTREAMTYPE_BLUETOOTHLE: _class = GEN_NEW DIOESP32STREAMBLUETOOTHLE(); break;
+      #endif
 
       #ifdef DIO_STREAMUART_ACTIVE
       case DIOSTREAMTYPE_UART       : _class = GEN_NEW DIOESP32STREAMUART();        break;
@@ -138,10 +287,51 @@ DIOSTREAM* DIOESP32FACTORY::CreateStreamIO(DIOSTREAMCONFIG* config)
 bool DIOESP32FACTORY::DeleteStreamIO(DIOSTREAM* diostream)
 {
   if(!diostream) return false;
-  delete(diostream);
+  GEN_DELETE diostream;
 
   return true;
 }
+
+
+#ifdef DIO_WIFIMANAGERMODE_ACTIVE
+
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @fn         DIOWIFIMANAGERMODE* DIOESP32FACTORY::CreateWifiManagerMode()
+* @brief      Create Wi-Fi manager mode
+* @ingroup    PLATFORM_ESP32
+* 
+* @return     DIOWIFIMANAGERMODE* : Requested value.
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
+DIOWIFIMANAGERMODE* DIOESP32FACTORY::CreateWifiManagerMode()
+{
+  return GEN_NEW DIOESP32WIFIMANAGERMODE();
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @fn         bool DIOESP32FACTORY::DeleteWifiManagerMode(DIOWIFIMANAGERMODE* wifimanagermode)
+* @brief      Delete Wi-Fi manager mode
+* @ingroup    PLATFORM_ESP32
+* 
+* @param[in]  wifimanagermode : wifimanagermode value.
+* 
+* @return     bool : true if the operation is successful; otherwise false.
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
+bool DIOESP32FACTORY::DeleteWifiManagerMode(DIOWIFIMANAGERMODE* wifimanagermode)
+{
+  if(!wifimanagermode) return false;
+
+  GEN_DELETE wifimanagermode;
+
+  return true;
+}
+
+
+#endif
 
 
 #ifdef DIO_LEDNEOPIXELWS2812B_ACTIVE 
