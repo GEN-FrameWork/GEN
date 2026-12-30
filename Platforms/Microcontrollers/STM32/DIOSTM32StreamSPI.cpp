@@ -305,8 +305,10 @@ bool DIOSTM32STREAMSPI::Open()
       hspi->Init.TIMode             = SPI_TIMODE_DISABLE;
       hspi->Init.CRCCalculation     = SPI_CRCCALCULATION_DISABLE;
       hspi->Init.CRCPolynomial      = 7;
+      #if !defined(HW_STM32F4XX)
       hspi->Init.CRCLength          = SPI_CRC_LENGTH_DATASIZE;
       hspi->Init.NSSPMode           = SPI_NSS_PULSE_DISABLE;
+      #endif
 
       if(HAL_SPI_Init(hspi) != HAL_OK)
         {

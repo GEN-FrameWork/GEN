@@ -285,7 +285,7 @@ bool DIOSTM32STREAMI2C::Open()
                       }
                     break;
 
-          #if defined(STM32F411xE) || defined(STM32F446x)
+          #if defined(STM32F407xx) || defined(STM32F411xE) || defined(STM32F446xx)
           case  2 : hi2c = GEN_NEW I2C_HandleTypeDef();
                     if(!hi2c)
                       {
@@ -319,8 +319,9 @@ bool DIOSTM32STREAMI2C::Open()
       //hi2c->Init.Timing           = 0x00602173;   //  (400KHz)
       #endif
 
-      #if defined(STM32F411xE) || defined(STM32F446x)
+      #if defined(STM32F407xx) || defined(STM32F411xE) || defined(STM32F446xx)
       hi2c->Init.ClockSpeed       = 100000;
+      hi2c->Init.DutyCycle        = I2C_DUTYCYCLE_2;
       #endif
 
       hi2c->Init.OwnAddress1      = localaddress;
@@ -349,7 +350,11 @@ bool DIOSTM32STREAMI2C::Open()
 
           if(result)
             {      
-              result = (HAL_I2CEx_ConfigDigitalFilter(hi2c, 0) == HAL_OK)?true:false;        
+              #if defined(HW_STM32F4XX) && (!defined(I2C_FLTR_ANOFF) || !defined(I2C_FLTR_DNF))
+              result = true;
+              #else
+              result = (HAL_I2CEx_ConfigDigitalFilter(hi2c, 0) == HAL_OK)?true:false;
+              #endif
               if(result)
                 {
                   if(config->GetMode() == DIOSTREAMMODE_MASTER)
