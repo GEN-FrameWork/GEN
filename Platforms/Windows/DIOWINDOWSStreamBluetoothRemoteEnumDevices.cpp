@@ -134,6 +134,19 @@ bool DIOWINDOWSSTREAMBLUETOOTHREMOTEENUMDEVICES::Search()
 {
   if(!threadenumdevices)       return false;
 
+  BLUETOOTH_FIND_RADIO_PARAMS radioparams;
+  HBLUETOOTH_RADIO_FIND       hfind;
+  HANDLE                      hradio = NULL;
+
+  memset(&radioparams, 0, sizeof(radioparams));
+  radioparams.dwSize = sizeof(radioparams);
+
+  hfind = BluetoothFindFirstRadio((BLUETOOTH_FIND_RADIO_PARAMS*)&radioparams, (HANDLE*)&hradio);
+  if(!hfind) return false;
+
+  if(hradio) CloseHandle(hradio);
+  BluetoothFindRadioClose(hfind);
+
   DelAllDevices();
 
   SetEvent(DIOWINDOWSBTENUMFSMEVENT_SEARCHMAC);
@@ -177,7 +190,7 @@ bool DIOWINDOWSSTREAMBLUETOOTHREMOTEENUMDEVICES::StopSearch(bool waitend)
 
   if(waitend)
     {
-      while(GetCurrentState()!=DIOWINDOWSBTENUMFSMEVENT_SEARCHEND)
+      while(GetCurrentState()!=DIOWINDOWSBTENUMFSMSTATE_SEARCHEND)
         {
           GEN_XSLEEP.MilliSeconds(10);
         }
