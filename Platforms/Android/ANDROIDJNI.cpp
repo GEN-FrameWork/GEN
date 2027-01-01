@@ -92,10 +92,9 @@ void ANDROIDJNI::InitializeJNI(android_app* application, jint javaversion)
   activity = env->NewGlobalRef(mainactivity);
 
   jclass    MainClass             = env->GetObjectClass(mainactivity);
-  jclass    classClass            = env->FindClass("java/lang/Class");
   jclass    classLoaderClass      = env->FindClass("java/lang/ClassLoader");
-  jmethodID getClassLoaderMethod  = env->GetMethodID(classClass, "getClassLoader", "()Ljava/lang/ClassLoader;");
-  jobject   classLoader           = env->CallObjectMethod(MainClass, getClassLoaderMethod);
+  jmethodID getClassLoaderMethod  = env->GetMethodID(MainClass, "getClassLoader", "()Ljava/lang/ClassLoader;");
+  jobject   classLoader           = env->CallObjectMethod(mainactivity, getClassLoaderMethod);
 
   ClassLoader = env->NewGlobalRef(classLoader);
 

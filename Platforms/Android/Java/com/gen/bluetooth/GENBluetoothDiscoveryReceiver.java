@@ -25,7 +25,7 @@ public class GENBluetoothDiscoveryReceiver extends BroadcastReceiver
 
     if(Build.VERSION.SDK_INT >= 33)
       {
-        context.registerReceiver(receiver, filter, Context.RECEIVER_NOT_EXPORTED);
+        context.registerReceiver(receiver, filter, Context.RECEIVER_EXPORTED);
       }
      else
       {

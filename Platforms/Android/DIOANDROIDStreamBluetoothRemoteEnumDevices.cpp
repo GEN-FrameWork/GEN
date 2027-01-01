@@ -578,8 +578,7 @@ void DIOANDROIDSTREAMBLUETOOTHREMOTEENUMDEVICES::ThreadEnumDevices(void* param)
 
   if(remotedevices->discoveryfinished)
     {
-      remotedevices->discoveryfinished = false;
-      if(!remotedevices->StartDiscovery()) remotedevices->discoveryfinished = true;
+      if(remotedevices->threadenumdevices) remotedevices->threadenumdevices->End();
     }
 }
 
