@@ -819,12 +819,19 @@ bool DIOESP32BLUETOOTH::Ini()
   #endif
   #endif
 
+  XESP32RAND::PrepareRadioStart();
+
   esp_bt_controller_config_t controller = BT_CONTROLLER_INIT_CONFIG_DEFAULT();
-  if(esp_bt_controller_init(&controller) != ESP_OK) return false;
+  if(esp_bt_controller_init(&controller) != ESP_OK)
+    {
+      XESP32RAND::SetRadioActive(XESP32RAND_RADIO_BLUETOOTH, false);
+      return false;
+    }
 
   if(esp_bt_controller_enable(mode) != ESP_OK)
     {
       esp_bt_controller_deinit();
+      XESP32RAND::SetRadioActive(XESP32RAND_RADIO_BLUETOOTH, false);
       return false;
     }
 
@@ -833,6 +840,7 @@ bool DIOESP32BLUETOOTH::Ini()
     {
       esp_bt_controller_disable();
       esp_bt_controller_deinit();
+      XESP32RAND::SetRadioActive(XESP32RAND_RADIO_BLUETOOTH, false);
       return false;
     }
 

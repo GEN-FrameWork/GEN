@@ -858,8 +858,18 @@ static bool DIOESP32NETWORK_WifiStart(wifi_mode_t mode)
       XESP32RAND::SetRadioActive(XESP32RAND_RADIO_WIFI, false);
     }
 
-  if(esp_wifi_set_mode(mode) != ESP_OK) return false;
-  if(esp_wifi_start() != ESP_OK)        return false;
+  XESP32RAND::PrepareRadioStart();
+
+  if(esp_wifi_set_mode(mode) != ESP_OK)
+    {
+      if(!DIOESP32NETWORK_isstarted) XESP32RAND::SetRadioActive(XESP32RAND_RADIO_WIFI, false);
+      return false;
+    }
+  if(esp_wifi_start() != ESP_OK)
+    {
+      XESP32RAND::SetRadioActive(XESP32RAND_RADIO_WIFI, false);
+      return false;
+    }
 
   DIOESP32NETWORK_isstarted = true;
   XESP32RAND::SetRadioActive(XESP32RAND_RADIO_WIFI, true);
@@ -891,10 +901,28 @@ static bool DIOESP32NETWORK_WifiConfigure(wifi_mode_t mode, wifi_interface_t ifa
       XESP32RAND::SetRadioActive(XESP32RAND_RADIO_WIFI, false);
     }
 
-  if(esp_wifi_set_storage(serialize ? WIFI_STORAGE_FLASH : WIFI_STORAGE_RAM) != ESP_OK) return false;
-  if(esp_wifi_set_mode(mode) != ESP_OK)           return false;
-  if(esp_wifi_set_config(iface, config) != ESP_OK) return false;
-  if(esp_wifi_start() != ESP_OK)                  return false;
+  XESP32RAND::PrepareRadioStart();
+
+  if(esp_wifi_set_storage(serialize ? WIFI_STORAGE_FLASH : WIFI_STORAGE_RAM) != ESP_OK)
+    {
+      XESP32RAND::SetRadioActive(XESP32RAND_RADIO_WIFI, false);
+      return false;
+    }
+  if(esp_wifi_set_mode(mode) != ESP_OK)
+    {
+      XESP32RAND::SetRadioActive(XESP32RAND_RADIO_WIFI, false);
+      return false;
+    }
+  if(esp_wifi_set_config(iface, config) != ESP_OK)
+    {
+      XESP32RAND::SetRadioActive(XESP32RAND_RADIO_WIFI, false);
+      return false;
+    }
+  if(esp_wifi_start() != ESP_OK)
+    {
+      XESP32RAND::SetRadioActive(XESP32RAND_RADIO_WIFI, false);
+      return false;
+    }
 
   DIOESP32NETWORK_isstarted = true;
   XESP32RAND::SetRadioActive(XESP32RAND_RADIO_WIFI, true);

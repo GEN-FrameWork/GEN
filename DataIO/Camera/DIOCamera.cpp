@@ -550,12 +550,13 @@ bool DIOCAMERA::SetLastFrame(DIOCAMERAFRAME& frame)
       XDWORD rw = capture_clipping_w;
       XDWORD rh = capture_clipping_h;
 
-      if(x >= sw) x = 0;
-      if(y >= sh) y = 0;
       if(rw == 0 || rh == 0) { rw = sw; rh = sh; }
+      if(rw > sw) rw = sw;
+      if(rh > sh) rh = sh;
 
-      if((x + rw) > sw) rw = sw - x;
-      if((y + rh) > sh) rh = sh - y;
+      // Keep clip size and slide the origin back only when the ROI would leave the frame.
+      if((x + rw) > sw) x = sw - rw;
+      if((y + rh) > sh) y = sh - rh;
 
       if(rw > 0 && rh > 0)
         {

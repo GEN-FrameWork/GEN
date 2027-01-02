@@ -37,6 +37,8 @@
 
 #include "XESP32_HAL.h"
 
+#include "bootloader_random.h"
+
 
 
 /*---- PRECOMPILATION INCLUDES ---------------------------------------------------------------------------------------*/
@@ -46,7 +48,9 @@
 
 /*---- GENERAL VARIABLE ----------------------------------------------------------------------------------------------*/
 
-int XESP32RAND::radios = 0;
+int  XESP32RAND::radios          = 0;
+bool XESP32RAND::internalentropy = false;
+bool XESP32RAND::radiostarting   = false;
 
 
 /*---- CLASS MEMBERS -------------------------------------------------------------------------------------------------*/
@@ -93,6 +97,9 @@ XESP32RAND::~XESP32RAND()
 bool XESP32RAND::Ini()
 {
   XBYTE data = 0;
+
+  if(!radios) EnableInternalEntropy();
+
   return Generate(&data, sizeof(data));
 }
 
@@ -103,13 +110,16 @@ bool XESP32RAND::Ini()
 * @brief      Report whether the ESP32 provider is cryptographically secure
 * @ingroup    PLATFORM_ESP32
 * 
-* @return     bool : true.
+* @return     bool : true when a documented hardware entropy source is active.
 * 
 * --------------------------------------------------------------------------------------------------------------------*/
 bool XESP32RAND::IsCryptographicallySecure()
 {
-  // The hardware RNG only has true entropy while a radio is running.
-  return (radios != 0);
+  // ESP-IDF reports true random numbers while Wi-Fi/Bluetooth is running, or while
+  // bootloader_random_enable() keeps the SAR ADC entropy source active.
+  if(!radios) EnableInternalEntropy();
+
+  return ((radios != 0) || internalentropy);
 }
 
 
@@ -129,6 +139,8 @@ bool XESP32RAND::Generate(XBYTE* buffer, XDWORD size)
 {
   if(!size) return true;
   if(!buffer) return false;
+
+  if(!radios) EnableInternalEntropy();
 
   esp_fill_random(buffer, size);
 
@@ -218,8 +230,69 @@ int XESP32RAND::Between(int min, int max)
 * --------------------------------------------------------------------------------------------------------------------*/
 void XESP32RAND::SetRadioActive(int radio, bool active)
 {
-  if(active) radios |= radio;
-   else      radios &= ~radio;
+  if(active)
+    {
+      DisableInternalEntropy();
+      radios |= radio;
+      radiostarting = false;
+    }
+   else
+    {
+      radios &= ~radio;
+      if(!radios)
+        {
+          radiostarting = false;
+          EnableInternalEntropy();
+        }
+    }
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
+*
+* @fn         void XESP32RAND::PrepareRadioStart()
+* @brief      Disable the SAR ADC entropy source before Wi-Fi or Bluetooth starts
+* @ingroup    PLATFORM_ESP32
+*
+* --------------------------------------------------------------------------------------------------------------------*/
+void XESP32RAND::PrepareRadioStart()
+{
+  radiostarting = true;
+  DisableInternalEntropy();
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
+*
+* @fn         void XESP32RAND::EnableInternalEntropy()
+* @brief      Enable the ESP-IDF SAR ADC entropy source used without a radio
+* @note       INTERNAL
+* @ingroup    PLATFORM_ESP32
+*
+* --------------------------------------------------------------------------------------------------------------------*/
+void XESP32RAND::EnableInternalEntropy()
+{
+  if(internalentropy || radios || radiostarting) return;
+
+  bootloader_random_enable();
+  internalentropy = true;
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
+*
+* @fn         void XESP32RAND::DisableInternalEntropy()
+* @brief      Disable the ESP-IDF SAR ADC entropy source
+* @note       INTERNAL
+* @ingroup    PLATFORM_ESP32
+*
+* --------------------------------------------------------------------------------------------------------------------*/
+void XESP32RAND::DisableInternalEntropy()
+{
+  if(!internalentropy) return;
+
+  bootloader_random_disable();
+  internalentropy = false;
 }
 
 

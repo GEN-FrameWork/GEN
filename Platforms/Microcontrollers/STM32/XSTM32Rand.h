@@ -42,11 +42,12 @@
 class XSTM32RAND : public XRAND
 {
   public:
-													XSTM32RAND        ();
-    virtual 				     ~XSTM32RAND        ();
+                          XSTM32RAND        ();
+    virtual              ~XSTM32RAND        ();
 
     virtual bool          Ini               ();
     virtual bool          IsCryptographicallySecure ();
+    virtual bool          Generate          (XBYTE* buffer, XDWORD size);
     virtual int           MaxElements       (int max);
     virtual int           Max               (int max);
     virtual int           Between           (int min, int max);
@@ -55,9 +56,10 @@ class XSTM32RAND : public XRAND
   private:
 
     void                  Clean             ();
+    bool                  HardwareGenerate  (XBYTE* buffer, XDWORD size);
+    bool                  HardwareRecover   ();
 
     int                   initialvalue;
 };
 
 /*---- INLINE FUNCTIONS + PROTOTYPES ---------------------------------------------------------------------------------*/
-

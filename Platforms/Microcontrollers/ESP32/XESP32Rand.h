@@ -54,12 +54,18 @@ class XESP32RAND : public XRAND
     int                   Between           (int min, int max);
 
     static void           SetRadioActive    (int radio, bool active);
+    static void           PrepareRadioStart ();
 
   private:
 
     void                  Clean             ();
 
+    static void           EnableInternalEntropy  ();
+    static void           DisableInternalEntropy ();
+
     static int            radios;
+    static bool           internalentropy;
+    static bool           radiostarting;
 };
 
 
