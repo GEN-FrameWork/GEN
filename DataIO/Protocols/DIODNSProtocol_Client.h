@@ -42,6 +42,7 @@
 /*---- CLASS ---------------------------------------------------------------------------------------------------------*/
 
 class XTIMER;
+class DIOSTREAM;
 class DIOSTREAMUDPCONFIG;
 class DIOSTREAMUDP;
 
@@ -54,6 +55,8 @@ class DIODNSPROTOCOLCLIENT
     bool                                    SetServer                       (DIOIP& serverIP, XWORD serverport = DIODNSPROTOCOL_DEFAULTPORT);
     bool                                    SetServer                       (XCHAR* serverIP, XWORD serverport = DIODNSPROTOCOL_DEFAULTPORT);
     bool                                    SetServer                       (XSTRING& IPserver, XWORD serverport = DIODNSPROTOCOL_DEFAULTPORT);
+    bool                                    SetTLSName                      (XCHAR* tlsname);
+    bool                                    SetTLSName                      (XSTRING& tlsname);
 
     bool                                    ResolveURL                      (XCHAR* URL, DIOIP& IPresolved, int querytype = DIODNSPROTOCOL_TYPEQUERY_A, XDWORD timeout = DIODNSPROTOCOL_DEFAULTTIMEOUT);
     bool                                    ResolveURL                      (DIOURL& URL, DIOIP& IPresolved, int querytype = DIODNSPROTOCOL_TYPEQUERY_A, XDWORD timeout = DIODNSPROTOCOL_DEFAULTTIMEOUT);
@@ -63,17 +66,30 @@ class DIODNSPROTOCOLCLIENT
     static bool                             DecodeDNSFormat                 (XBUFFER& EncodedURL, XSTRING& URL);
     static bool                             DecodeDNSFormat                 (XBYTE* EncodedURL, XSTRING& URL); 
 
-    static XBYTE*                           GetBufferName                   (XBYTE* reader, XBYTE* buffer, int* count);
+    static XBYTE*                           GetBufferName                   (XBYTE* reader, XBYTE* buffer, int* count, XDWORD buffersize);
 
   private:
 
     void                                    Clean                           ();
+
+    bool                                    ResolveURLHop                   (XCHAR* URL, DIOIP& IPresolved, int querytype, XDWORD timeout, int hops);
+    bool                                    GenerateQueryID                 (XWORD& queryid);
+    bool                                    BuildQuery                      (XCHAR* URL, int querytype, XWORD queryid, XBUFFER& askbuffer);
+    bool                                    QueryUDP                        (XBUFFER& askbuffer, XBUFFER& answerbuffer, XWORD queryid, XDWORD timeout, bool& truncated);
+    bool                                    QueryTCP                        (XBUFFER& askbuffer, XBUFFER& answerbuffer, XDWORD timeout);
+    bool                                    QueryDoT                        (XBUFFER& askbuffer, XBUFFER& answerbuffer, XDWORD timeout);
+    bool                                    ExchangeStream                  (DIOSTREAM* diostream, XBUFFER& askbuffer, XBUFFER& answerbuffer, XDWORD timeout);
+    bool                                    ReadExact                       (DIOSTREAM* diostream, XBYTE* buffer, XDWORD size, XDWORD timeout);
+    bool                                    ParseResponse                   (XBUFFER& askbuffer, XBUFFER& answerbuffer, XCHAR* URL, int querytype, XWORD queryid, DIOIP& IPresolved, XSTRING& cname, bool& truncated);
+    static bool                             ReadDNSName                     (XBYTE* buffer, XDWORD buffersize, XDWORD& offset, XSTRING& name);
+    static bool                             NamesEqual                      (XSTRING& left, XSTRING& right);
 
     DIOSTREAMUDPCONFIG*                     diostreamudpcfg;
     DIOSTREAMUDP*                           diostreamudp;
 
     DIOIP                                   serverIP;
     XWORD                                   serverport;
+    XSTRING                                 servertlsname;
 };
 
 

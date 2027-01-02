@@ -35,6 +35,7 @@
 /*---- DEFINES & ENUMS  ----------------------------------------------------------------------------------------------*/
 
 #define DIODNSPROTOCOL_DEFAULTPORT         53
+#define DIODNSPROTOCOL_DEFAULTTLSPORT      853
 
 #define DIODNSPROTOCOL_TYPEQUERY_A          1     // Ipv4 address
 #define DIODNSPROTOCOL_TYPEQUERY_NS         2     // Nameserver
@@ -42,6 +43,14 @@
 #define DIODNSPROTOCOL_TYPEQUERY_SOA        6     // Start of authority zone */
 #define DIODNSPROTOCOL_TYPEQUERY_PTR       12     // Domain name pointer
 #define DIODNSPROTOCOL_TYPEQUERY_MX        15     // Mail server
+
+#define DIODNSPROTOCOL_CLASS_IN             1
+#define DIODNSPROTOCOL_RCODE_OK             0
+#define DIODNSPROTOCOL_HEADERSIZE          12
+#define DIODNSPROTOCOL_MAXLABELSIZE        63
+#define DIODNSPROTOCOL_MAXNAMESIZE        255
+#define DIODNSPROTOCOL_MAXCNAMEHOPS         8
+#define DIODNSPROTOCOL_MAXMESSAGESIZE    65535
 
 #define DIODNSPROTOCOL_DEFAULTTIMEOUT       5     // default timeout
 

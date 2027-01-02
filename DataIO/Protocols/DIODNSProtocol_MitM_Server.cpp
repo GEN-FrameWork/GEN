@@ -231,7 +231,9 @@ bool DIODNSPROTOCOL_MITM_SERVER::Update()
     {
       XBYTE*  nameURL = NULL;
 
-      nameURL     =  DIODNSPROTOCOLCLIENT::GetBufferName(reader, receivedbuffer[0].Get(), &stop);
+      nameURL     =  DIODNSPROTOCOLCLIENT::GetBufferName(reader, receivedbuffer[0].Get(), &stop, receivedbuffer[0].GetSize());
+      if(!nameURL) return false;
+
       nameURLstr.Set((char*)nameURL);
 
       GEN_DELETE_ARRAY nameURL;

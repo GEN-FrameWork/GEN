@@ -72,12 +72,18 @@ class DIODNSRESOLVER_DNSSERVER
     XWORD                                   GetPort                         ();
     void                                    SetPort                         (XWORD port);
 
+    XSTRING*                                GetTLSName                      ();
+    bool                                    SetTLSName                      (XCHAR* tlsname);
+    bool                                    SetTLSName                      (XSTRING& tlsname);
+    bool                                    IsDoT                           ();
+
   private:
 
     void                                    Clean                           ();
 
     DIOIP                                   IP;
     XWORD                                   port;
+    XSTRING                                 tlsname;
 };
 
 class DIODNSRESOLVER
@@ -96,6 +102,9 @@ class DIODNSRESOLVER
     bool                                    DNSServer_AddDNSServer          (XSTRING& server);
     bool                                    DNSServer_AddDNSServer          (XBYTE* serverIP, XWORD port);
     bool                                    DNSServer_AddDNSServer          (DIOIP& serverIP, XWORD port);
+    bool                                    DNSServer_AddDNSServer          (XCHAR* serverIP, XWORD port);
+    bool                                    DNSServer_AddDNSServer          (DIOIP& serverIP, XWORD port, XCHAR* tlsname);
+    bool                                    DNSServer_AddDNSServer          (XCHAR* serverIP, XWORD port, XCHAR* tlsname);
     bool                                    DNSServer_IsIPonList            (DIOIP& serverIP);
     XVECTOR<DIODNSRESOLVER_DNSSERVER*>*     DNSServer_GetList               ();
     bool                                    DNSServer_DeleteAllList         ();

@@ -204,6 +204,74 @@ void DIODNSRESOLVER_DNSSERVER::SetPort(XWORD port)
 
 /**-------------------------------------------------------------------------------------------------------------------
 * 
+* @fn         XSTRING* DIODNSRESOLVER_DNSSERVER::GetTLSName()
+* @brief      Get TLS name
+* @ingroup    DATAIO
+* 
+* @return     XSTRING* : Pointer to the requested string; NULL if it is not available.
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
+XSTRING* DIODNSRESOLVER_DNSSERVER::GetTLSName()
+{
+  return &tlsname;
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @fn         bool DIODNSRESOLVER_DNSSERVER::SetTLSName(XCHAR* tlsname)
+* @brief      Set TLS name
+* @ingroup    DATAIO
+* 
+* @param[in]  tlsname : TLS certificate name of the resolver.
+* 
+* @return     bool : true if the operation is successful; otherwise false.
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
+bool DIODNSRESOLVER_DNSSERVER::SetTLSName(XCHAR* tlsname)
+{
+  this->tlsname.Empty();
+
+  if(!tlsname) return true;
+
+  return this->tlsname.Set(tlsname);
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @fn         bool DIODNSRESOLVER_DNSSERVER::SetTLSName(XSTRING& tlsname)
+* @brief      Set TLS name
+* @ingroup    DATAIO
+* 
+* @param[in]  tlsname : TLS certificate name of the resolver.
+* 
+* @return     bool : true if the operation is successful; otherwise false.
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
+bool DIODNSRESOLVER_DNSSERVER::SetTLSName(XSTRING& tlsname)
+{
+  return SetTLSName(tlsname.Get());
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @fn         bool DIODNSRESOLVER_DNSSERVER::IsDoT()
+* @brief      Is DoT
+* @ingroup    DATAIO
+* 
+* @return     bool : true if the condition is met; otherwise false.
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
+bool DIODNSRESOLVER_DNSSERVER::IsDoT()
+{
+  return tlsname.IsEmpty() ? false : true;
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
+* 
 * @fn         void DIODNSRESOLVER_DNSSERVER::Clean()
 * @brief      Clean the attributes of the class: Default initialize
 * @note       INTERNAL
@@ -213,6 +281,7 @@ void DIODNSRESOLVER_DNSSERVER::SetPort(XWORD port)
 void DIODNSRESOLVER_DNSSERVER::Clean()
 {
   port = 0;
+  tlsname.Empty();
 }
 
 
@@ -308,19 +377,20 @@ bool DIODNSRESOLVER::ResolveURL(XCHAR* URL, DIOIP& IPresolved, int querytype, XD
     }
 
   DIOURL url;
+  bool   status = false;
 
   url = URL;  
 
   if(!url.IsAURL())
     {  
-      IPresolved.Set(URL);  
+      status = IPresolved.Set(URL);  
     }
    else
     { 
       XTIMER* xtimerout=GEN_XFACTORY.CreateTimer();
       if(xtimerout) 
         { 
-          bool status;
+          status = false;
 
           if(!listDNSservers.GetSize())
             {
@@ -349,6 +419,7 @@ bool DIODNSRESOLVER::ResolveURL(XCHAR* URL, DIOIP& IPresolved, int querytype, XD
                       serverDNS->GetIP()->GetXString(serverIP);
 
                       dnsprotocolclient->SetServer(serverIP.Get(), serverDNS->GetPort());
+                      dnsprotocolclient->SetTLSName(serverDNS->GetTLSName()->Get());
 
                       status = dnsprotocolclient->ResolveURL(URL, IPresolved, querytype, timeout);
                       if(status) 
@@ -370,7 +441,7 @@ bool DIODNSRESOLVER::ResolveURL(XCHAR* URL, DIOIP& IPresolved, int querytype, XD
       //xmutexresolved->UnLock();
     }
 
-  return true;
+  return status;
 }
 
 
@@ -449,13 +520,16 @@ bool DIODNSRESOLVER::DNSServer_AddDNSServer(XCHAR* server)
     }
 
   DNSserver->GetIP()->Set(IPstring);
-  DNSserver->SetPort(port);
+  DNSserver->SetPort(port ? (XWORD)port : DIODNSPROTOCOL_DEFAULTPORT);
 
-  if(DNSServer_IsIPonList((*DNSserver->GetIP()))) 
+  for(XDWORD c=0; c<listDNSservers.GetSize(); c++)
     {
-      GEN_DELETE DNSserver;
-
-      return false;
+      DIODNSRESOLVER_DNSSERVER* listed = listDNSservers.Get(c);
+      if(listed && listed->GetIP()->Compare((*DNSserver->GetIP())) && (listed->GetPort() == DNSserver->GetPort()) && listed->GetTLSName()->IsEmpty())
+        {
+          GEN_DELETE DNSserver;
+          return false;
+        }
     }
 
   return listDNSservers.Add(DNSserver);
@@ -497,13 +571,16 @@ bool DIODNSRESOLVER::DNSServer_AddDNSServer(XBYTE* serverIP, XWORD port)
   if(!DNSserver) return false;
 
   DNSserver->GetIP()->Set(serverIP);
-  DNSserver->SetPort(port);
+  DNSserver->SetPort(port ? port : DIODNSPROTOCOL_DEFAULTPORT);
 
-  if(DNSServer_IsIPonList((*DNSserver->GetIP()))) 
+  for(XDWORD c=0; c<listDNSservers.GetSize(); c++)
     {
-      GEN_DELETE DNSserver;
-
-      return false;
+      DIODNSRESOLVER_DNSSERVER* listed = listDNSservers.Get(c);
+      if(listed && listed->GetIP()->Compare((*DNSserver->GetIP())) && (listed->GetPort() == DNSserver->GetPort()) && listed->GetTLSName()->IsEmpty())
+        {
+          GEN_DELETE DNSserver;
+          return false;
+        }
     }
 
   return listDNSservers.Add(DNSserver);
@@ -522,17 +599,122 @@ bool DIODNSRESOLVER::DNSServer_AddDNSServer(XBYTE* serverIP, XWORD port)
 * @return     bool : true if the operation is successful; otherwise false.
 * 
 * --------------------------------------------------------------------------------------------------------------------*/
+bool DIODNSRESOLVER::DNSServer_AddDNSServer(XCHAR* serverIP, XWORD port)
+{
+  DIOIP ip;
+
+  if(!serverIP) return false;
+  if(!ip.Set(serverIP)) return false;
+
+  return DNSServer_AddDNSServer(ip, port);
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @fn         bool DIODNSRESOLVER::DNSServer_AddDNSServer(DIOIP& serverIP, XWORD port)
+* @brief      DNS server add DNS server
+* @ingroup    DATAIO
+* 
+* @param[in]  serverIP : Server IP value.
+* @param[in]  port : Port number to use.
+* 
+* @return     bool : true if the operation is successful; otherwise false.
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
 bool DIODNSRESOLVER::DNSServer_AddDNSServer(DIOIP& serverIP, XWORD port)
 {
-  if(DNSServer_IsIPonList(serverIP)) return false;
+  XWORD useport = port ? port : DIODNSPROTOCOL_DEFAULTPORT;
+
+  for(XDWORD c=0; c<listDNSservers.GetSize(); c++)
+    {
+      DIODNSRESOLVER_DNSSERVER* listed = listDNSservers.Get(c);
+      if(listed && listed->GetIP()->Compare(serverIP) && (listed->GetPort() == useport) && listed->GetTLSName()->IsEmpty())
+        {
+          return false;
+        }
+    }
 
   DIODNSRESOLVER_DNSSERVER* DNSserver = GEN_NEW DIODNSRESOLVER_DNSSERVER();
   if(!DNSserver) return false;
 
   DNSserver->GetIP()->Set(serverIP.Get());
-  DNSserver->SetPort(port);
+  DNSserver->SetPort(useport);
 
   return listDNSservers.Add(DNSserver);
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @fn         bool DIODNSRESOLVER::DNSServer_AddDNSServer(DIOIP& serverIP, XWORD port, XCHAR* tlsname)
+* @brief      DNS server add DNS server
+* @ingroup    DATAIO
+* 
+* @param[in]  serverIP : Server IP value.
+* @param[in]  port : Port number to use.
+* @param[in]  tlsname : TLS certificate name of the resolver.
+* 
+* @return     bool : true if the operation is successful; otherwise false.
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
+bool DIODNSRESOLVER::DNSServer_AddDNSServer(DIOIP& serverIP, XWORD port, XCHAR* tlsname)
+{
+  DIOURL tlsurl;
+  XWORD  useport = port;
+
+  if(!tlsname || !tlsname[0]) return DNSServer_AddDNSServer(serverIP, port);
+
+  tlsurl = tlsname;
+  if(!tlsurl.IsAURL()) return false;
+
+  if((!useport) || (useport == DIODNSPROTOCOL_DEFAULTPORT)) useport = DIODNSPROTOCOL_DEFAULTTLSPORT;
+
+  for(XDWORD c=0; c<listDNSservers.GetSize(); c++)
+    {
+      DIODNSRESOLVER_DNSSERVER* listed = listDNSservers.Get(c);
+      if(listed && listed->GetIP()->Compare(serverIP) && (listed->GetPort() == useport) && (listed->GetTLSName()->Compare(tlsname, true) == 0))
+        {
+          return false;
+        }
+    }
+
+  DIODNSRESOLVER_DNSSERVER* DNSserver = GEN_NEW DIODNSRESOLVER_DNSSERVER();
+  if(!DNSserver) return false;
+
+  DNSserver->GetIP()->Set(serverIP.Get());
+  DNSserver->SetPort(useport);
+  if(!DNSserver->SetTLSName(tlsname))
+    {
+      GEN_DELETE DNSserver;
+      return false;
+    }
+
+  return listDNSservers.Add(DNSserver);
+}
+
+
+/**-------------------------------------------------------------------------------------------------------------------
+* 
+* @fn         bool DIODNSRESOLVER::DNSServer_AddDNSServer(XCHAR* serverIP, XWORD port, XCHAR* tlsname)
+* @brief      DNS server add DNS server
+* @ingroup    DATAIO
+* 
+* @param[in]  serverIP : Server IP pointer to use.
+* @param[in]  port : Port number to use.
+* @param[in]  tlsname : TLS certificate name of the resolver.
+* 
+* @return     bool : true if the operation is successful; otherwise false.
+* 
+* --------------------------------------------------------------------------------------------------------------------*/
+bool DIODNSRESOLVER::DNSServer_AddDNSServer(XCHAR* serverIP, XWORD port, XCHAR* tlsname)
+{
+  DIOIP ip;
+
+  if(!serverIP) return false;
+  if(!ip.Set(serverIP)) return false;
+
+  return DNSServer_AddDNSServer(ip, port, tlsname);
 }
 
 
